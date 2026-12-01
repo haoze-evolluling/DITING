@@ -872,8 +872,6 @@ abstract class AppL10n {
 
   String get commonOff;
 
-  String get glassModeStandard;
-
   String get glassModeUltra;
 
   String get previewBrightnessLight;

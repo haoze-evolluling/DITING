@@ -1414,9 +1414,6 @@ class AppL10nEn extends AppL10n {
   String get commonOff => 'Off';
 
   @override
-  String get glassModeStandard => 'Standard';
-
-  @override
   String get glassModeUltra => 'Ultra';
 
   @override

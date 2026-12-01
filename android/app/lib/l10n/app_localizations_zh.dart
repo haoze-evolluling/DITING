@@ -1355,9 +1355,6 @@ class AppL10nZh extends AppL10n {
   String get commonOff => '关闭';
 
   @override
-  String get glassModeStandard => '标准';
-
-  @override
   String get glassModeUltra => '极致';
 
   @override

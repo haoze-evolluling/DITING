@@ -74,12 +74,10 @@ final tabTransitionProvider =
 
 enum LiquidGlassMode {
   none,
-  standard,
   ultra;
 
   String label(AppL10n l10n) => switch (this) {
     LiquidGlassMode.none => l10n.commonOff,
-    LiquidGlassMode.standard => l10n.glassModeStandard,
     LiquidGlassMode.ultra => l10n.glassModeUltra,
   };
 
