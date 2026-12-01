@@ -1,0 +1,45 @@
+[package]
+name = "diting-engine-core"
+version = "0.1.0"
+edition = "2021"
+description = "Platform-neutral resolver, config, logging and egress core shared by the Android engine and the desktop service"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "io-util", "macros"] }
+
+# The upstream transports shared by both data planes: DoH over pooled HTTP/2 and DoT over the same
+# `rustls` provider the Android build already cross-compiles.
+bytes = "1"
+http = "1"
+http-body-util = "0.1"
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "http2", "tokio"] }
+tower-service = "0.3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pemfile = "2"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+# Upstream pin verification hashes the DER certificate; both callers leave the pin map empty unless
+# they configure one.
+der = "0.8"
+x509-cert = "0.3"
+sha2 = "0.11"
+socket2 = "0.6"
+
+diting-bootstrap-core = { path = "../diting-bootstrap-core" }
+diting-config-core = { path = "../diting-config-core" }
+diting-dns-cache-core = { path = "../diting-dns-cache-core" }
+diting-dns-core = { path = "../diting-dns-core" }
+diting-dns-wire = { path = "../diting-dns-wire" }
+diting-gate-core = { path = "../diting-gate-core" }
+diting-go-compat = { path = "../diting-go-compat" }
+diting-proxy-core = { path = "../diting-proxy-core" }
+diting-ratelimit-core = { path = "../diting-ratelimit-core" }
+diting-resolver-core = { path = "../diting-resolver-core" }
+diting-telemetry-core = { path = "../diting-telemetry-core" }
+diting-upstream-core = { path = "../diting-upstream-core" }
+
+[dev-dependencies]
+# The resolver trust tests mint a throwaway CA to prove the pin path rejects untrusted leaves.
+diting-cert-core = { path = "../diting-cert-core" }

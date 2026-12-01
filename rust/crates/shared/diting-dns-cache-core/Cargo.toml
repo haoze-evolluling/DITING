@@ -1,0 +1,13 @@
+[package]
+name = "diting-dns-cache-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+
+[dependencies]
+diting-payload-core = { path = "../diting-payload-core" }
+diting-ffi-core = { path = "../diting-ffi-core" }
+diting-dns-wire = { path = "../diting-dns-wire" }

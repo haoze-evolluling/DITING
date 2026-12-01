@@ -1,0 +1,83 @@
+library;
+
+import 'package:diting_android/widgets/app_snack.dart';
+import 'package:diting_android/ui/ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+void showConfigHint(BuildContext context, String message) {
+  showAppSnack(context, message, duration: const Duration(milliseconds: 1600));
+}
+
+class ConfigFieldRow extends StatelessWidget {
+  const ConfigFieldRow({
+    super.key,
+    required this.label,
+    required this.child,
+    this.hint,
+  });
+
+  final String label;
+  final Widget child;
+
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final hint = this.hint;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: 12,
+            children: [
+              SizedBox(
+                width: 76,
+                child: Text(label, style: AppTextRole.rowTitle.of(context)),
+              ),
+              Expanded(child: child),
+            ],
+          ),
+          if (hint != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 88),
+              child: Text(hint, style: AppTextRole.supportingText.of(context)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class ConfigRemoveButton extends StatelessWidget {
+  const ConfigRemoveButton({
+    super.key,
+    required this.tooltip,
+    required this.onPressed,
+    this.glyph = TablerIcons.circle_minus,
+  });
+
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final IconData glyph;
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonMinIconButtonTheme(
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        icon: Icon(
+          glyph,
+          size: 18,
+          color: onPressed == null
+              ? context.colorScheme.onSurface.withValues(alpha: 0.3)
+              : context.colorScheme.error,
+        ),
+      ),
+    );
+  }
+}

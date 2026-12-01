@@ -1,0 +1,91 @@
+[workspace]
+members = [
+    # 平台无关：桌面端与 Android 共用
+    "crates/shared/diting-bootstrap-core",
+    "crates/shared/diting-cert-core",
+    "crates/shared/diting-config-core",
+    "crates/shared/diting-connlog-core",
+    "crates/shared/diting-cosmetic-core",
+    "crates/shared/diting-dns-cache-core",
+    "crates/shared/diting-dns-core",
+    "crates/shared/diting-dns-wire",
+    "crates/shared/diting-dns64-core",
+    "crates/shared/diting-engine-core",
+    "crates/shared/diting-ffi-core",
+    "crates/shared/diting-flow-core",
+    "crates/shared/diting-gate-core",
+    "crates/shared/diting-go-compat",
+    "crates/shared/diting-mitm-core",
+    "crates/shared/diting-payload-core",
+    "crates/shared/diting-policy-core",
+    "crates/shared/diting-proxy-core",
+    "crates/shared/diting-ratelimit-core",
+    "crates/shared/diting-request-core",
+    "crates/shared/diting-resolver-core",
+    "crates/shared/diting-response-core",
+    "crates/shared/diting-safebrowsing-core",
+    "crates/shared/diting-services-core",
+    "crates/shared/diting-sniffer-core",
+    "crates/shared/diting-telemetry-core",
+    "crates/shared/diting-upstream-core",
+
+    # Android 专用（隧道引擎、UI 内核与合并原生库）
+    "crates/android/diting-agent-core",
+    "crates/android/diting-app-update-core",
+    "crates/android/diting-backup-core",
+    "crates/android/diting-captive-core",
+    "crates/android/diting-cleanup-core",
+    "crates/android/diting-dns-config-core",
+    "crates/android/diting-engine",
+    "crates/android/diting-event-core",
+    "crates/android/diting-hit-core",
+    "crates/android/diting-ip-quality-core",
+    "crates/android/diting-kernels",
+    "crates/android/diting-leak-core",
+    "crates/android/diting-log-core",
+    "crates/android/diting-log-query-core",
+    "crates/android/diting-native",
+    "crates/android/diting-netprofile-core",
+    "crates/android/diting-notification-core",
+    "crates/android/diting-outbound-proxy-core",
+    "crates/android/diting-probe-core",
+    "crates/android/diting-recognition-core",
+    "crates/android/diting-rule-core",
+    "crates/android/diting-rule-import-core",
+    "crates/android/diting-rule-store-core",
+    "crates/android/diting-rule-version-core",
+    "crates/android/diting-schedule-core",
+    "crates/android/diting-subscription-core",
+    "crates/android/diting-vpn-config-core",
+
+    # 桌面服务专用
+    "crates/desktop/diting-desktop-api",
+    "crates/desktop/diting-desktop-app",
+    "crates/desktop/diting-desktop-core",
+    "crates/desktop/diting-desktop-dns",
+    "crates/desktop/diting-desktop-ipc",
+    "crates/desktop/diting-desktop-platform",
+    "crates/desktop/diting-desktop-service",
+    "crates/desktop/diting-desktop-sqlite",
+    "crates/desktop/diting-filter-core",
+    "crates/desktop/diting-rewrite-core",
+    "crates/desktop/diting-stamp-core",
+
+    # 测试、语料与迁移验证
+    "crates/dev/diting-corpus",
+    "crates/dev/diting-mitm-spike",
+    "crates/dev/diting-netstack-spike",
+    "crates/dev/diting-tun-spike",
+]
+resolver = "2"
+
+# The crates are delivered as shared libraries inside the APK, so strip symbols and optimize the
+# bundled artifact for size: one LTO partition (fat LTO) plus `opt-level = "s"`. `strip = "symbols"`
+# keeps the dynamic symbols the JNI/`dart:ffi` entry points need. `panic` deliberately stays
+# `unwind` (the default) because the FFI layer relies on `catch_unwind` to turn a kernel panic into
+# an error return instead of aborting the whole process.
+[profile.release]
+strip = "symbols"
+lto = true
+codegen-units = 1
+opt-level = "s"

@@ -1,0 +1,300 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Needed to enumerate installed apps for the block / exclude / inspection
+         pickers; without it the platform returns only this app's own packages. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
+    <!-- In-app update: hands the downloaded APK to the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- On-demand connection reads the joined Wi-Fi name to match its SSID whitelist.
+         Android 10+ only returns a real SSID to an app holding a location permission, and
+         Android 13+ lets NEARBY_WIFI_DEVICES satisfy that instead of precise location. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="tiramisu" />
+    <!-- Scheduled automation re-arms its alarms after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Without this declaration the battery-optimization dialog is filtered out and the
+         request silently lands on the app info screen instead. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Floating log window shown over other apps while the tunnel runs in the background. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 外部自动化（A5/A9）不再使用签名权限：adb/Tasker 无法持有签名权限，
+         改由应用内的“允许外部自动化控制”开关（默认关闭）统一约束。 -->
+    <!-- 定时自动化需要精确闹钟；显式不加 USE_EXACT_ALARM（商店政策），运行时可退回非精确。 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <application
+        android:label="@string/app_name"
+        android:name="com.haoze.diting.DitingApplication"
+        android:extractNativeLibs="true"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:enableOnBackInvokedCallback="false"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Theme applied while the process starts and the Flutter UI
+                 initialises, then behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <!-- The MAIN/LAUNCHER filter lives on the activity-alias entries below: one per icon
+                 style, with exactly one enabled at a time, so the launcher icon can be switched. -->
+            <!-- Long-pressing the quick settings tile opens this app's tile settings. -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/>
+            </intent-filter>
+            <!-- Subscription deep link, FlClash style: diting://install-config?url=<encoded>.
+                 Dart parses it and opens the add-subscription sheet pre-filled. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="diting" android:host="install-config"/>
+                <data android:scheme="diting" android:host="install-sub"/>
+            </intent-filter>
+        </activity>
+        <!-- Headless automation entry: adb / Tasker send START, STOP or TOGGLE.
+             Exported so external tools can reach it; the activity itself refuses to act
+             unless “允许外部自动化控制” is enabled in-app. -->
+        <activity
+            android:name=".QuickActionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="com.haoze.diting.action.START"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.haoze.diting.action.STOP"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.haoze.diting.action.TOGGLE"/>
+            </intent-filter>
+        </activity>
+        <!-- Launcher icon styles. Android cannot repaint an installed activity's icon at runtime,
+             so each style is an activity-alias pointing at MainActivity and the native
+             `LauncherIconBridge` enables exactly one. `LauncherDefault` is on out of the box;
+             `LauncherAdguard` is the alternative shipped icon. -->
+        <activity-alias
+            android:name=".LauncherDefault"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:enabled="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherAdguard"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:icon="@mipmap/ic_launcher_adguard"
+            android:roundIcon="@mipmap/ic_launcher_adguard_round"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <!-- Required by the Flutter tool to generate GeneratedPluginRegistrant.java. -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <!-- sqflite opens without WAL by default, and Android resets the journal mode on every
+             open: the Flutter connection could switch diting_database back to TRUNCATE, after
+             which each Dart read blocked the native log writers. Keep both sides on WAL. -->
+        <meta-data
+            android:name="com.tekartik.sqflite.wal_enabled"
+            android:value="true" />
+        <!-- In-app update: serves APKs from filesDir/app-update as content:// URIs to
+             the system installer. Paths are declared in res/xml/file_paths.xml. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <!-- Full tunnel: libditing_native.so owns the data plane, MITM and DNS. -->
+        <!-- 数据面统一放在 :dataplane 进程：隧道/接管服务与 Flutter UI、桥接代码、
+             自动化互不拖累。进程名不带连字符（Android 16+ 清单解析限制）。 -->
+        <service
+            android:name=".normal.DitingVpnService"
+            android:exported="false"
+            android:process=":dataplane"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn" />
+        </service>
+        <!-- Express mode: same full-tunnel data plane as normal mode, with its own rule and log
+             dataset. -->
+        <service
+            android:name=".express.ExpressVpnService"
+            android:exported="false"
+            android:process=":dataplane"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="vpn" />
+        </service>
+        <!-- Server mode: supervises the standalone Rust LAN DNS process. -->
+        <service
+            android:name=".server.ServerDnsService"
+            android:exported="false"
+            android:process=":dataplane"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="dns_server" />
+        </service>
+        <!-- 订阅导入固定放在独立进程：Rust 自带的 SQLite 与主进程的 Android SQLite
+             （sqflite 与引擎）在同一进程里不共享锁表，只有跨进程文件锁才能让两者
+             正确协调同一个 WAL 规则库。绑定即用，不常驻。 -->
+        <service
+            android:name=".rule.RuleImportService"
+            android:exported="false"
+            android:process=":ruleimport" />
+        <!-- 主进程到 :dataplane 的实时查询（连接流、经内核解析、下发配置、暂停状态）。
+             只用于少量必须访问引擎实例的操作；状态轮询走 DataPlaneState 文件。 -->
+        <service
+            android:name=".dataplane.DataPlaneQueryService"
+            android:exported="false"
+            android:process=":dataplane" />
+        <!-- 浮窗宿主：第二个 Flutter 引擎放在独立进程，避免拖大/拖死主 UI 进程。
+             只由主进程绑定，不常驻。 -->
+        <service
+            android:name=".overlay.OverlayHostService"
+            android:exported="false"
+            android:process=":overlay" />
+        <!-- Manual runtime-log capture (功能中心 → 故障排查 → 运行日志). Foreground so a
+             backgrounded app keeps collecting; the notification is also the stop affordance.
+             Its own process on purpose: a capture inside the app process dies with it, so the
+             crash the user is trying to record would never be written. -->
+        <service
+            android:name=".log.RuntimeLogService"
+            android:exported="false"
+            android:process=":log"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="diagnostics" />
+        </service>
+        <!-- Home screen widget: protection state, today's blocked count and a one-tap toggle.
+             The provider must be exported for the system's update broadcasts; the toggle receiver
+             is a separate, unexported component so no other app can flip the tunnel. -->
+        <receiver
+            android:name=".widget.DitingWidgetProvider"
+            android:exported="true"
+            android:process=":shortcut"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/diting_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.DitingWidgetToggleReceiver"
+            android:exported="false"
+            android:process=":shortcut" />
+        <!-- Quick settings tile: toggles whichever data plane the current mode uses. -->
+        <service
+            android:name=".tile.DitingTileService"
+            android:exported="true"
+            android:process=":shortcut"
+            android:icon="@drawable/dns_svgrepo_com"
+            android:label="@string/quick_settings_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <!-- 外部自动化入口（A9）：导出供 adb/Tasker 使用，实际是否执行由应用内开关决定。 -->
+        <receiver
+            android:name=".automation.AutomationReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.haoze.diting.automation.START" />
+                <action android:name="com.haoze.diting.automation.STOP" />
+                <action android:name="com.haoze.diting.automation.TOGGLE" />
+                <action android:name="com.haoze.diting.automation.PAUSE" />
+                <action android:name="com.haoze.diting.automation.CANCEL_PAUSE" />
+                <action android:name="com.haoze.diting.automation.RUN_RULES" />
+            </intent-filter>
+        </receiver>
+        <!-- 通知栏暂停/恢复专用：不导出，避免外部应用伪造通知动作。 -->
+        <receiver
+            android:name=".automation.AutomationPauseReceiver"
+            android:exported="false" />
+        <!-- 定时到点，仅应用内 alarm 触发。 -->
+        <receiver
+            android:name=".automation.ScheduleAlarmReceiver"
+            android:exported="false" />
+        <!-- 开机/校时/时区/应用更新后重排定时（exported=false，仅系统可发隐式广播）。 -->
+        <receiver
+            android:name=".automation.ScheduleBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- 开机或应用更新后按用户设置恢复上次使用的数据面；服务器模式使用自己的开关。 -->
+        <receiver
+            android:name=".control.BootAutoStartReceiver"
+            android:exported="false"
+            android:process=":automation">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+    <!-- Package visibility for ACTION_PROCESS_TEXT, which the Flutter engine's
+         ProcessTextPlugin queries. See https://developer.android.com/training/package-visibility -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

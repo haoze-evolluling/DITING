@@ -1,0 +1,19 @@
+{
+  "ruleDatabaseRecovered": [
+    "规则库已损坏，已备份并重建，请重新添加订阅",
+    "The rule database was corrupt; it was backed up and rebuilt. Please add your subscriptions again"
+  ],
+  "subscriptionDeletedDuringUpdate": [
+    "订阅已被删除，已放弃本次导入",
+    "The subscription was deleted; this import was abandoned"
+  ],
+  "subscriptionRuleDbReadFailed": {
+    "zh": "读取规则库失败：{detail}",
+    "en": "The rule database could not be read: {detail}",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  }
+}
