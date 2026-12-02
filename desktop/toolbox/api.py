@@ -61,11 +61,6 @@ class ApiBridge:
                     subprocess.Popen(["explorer.exe", f"/select,{path}"])
                 else:
                     subprocess.Popen(["explorer.exe", path])
-            elif sys.platform == "darwin":
-                if os.path.isfile(path):
-                    subprocess.Popen(["open", "-R", path])
-                else:
-                    subprocess.Popen(["open", path])
             else:
                 target = os.path.dirname(path) if os.path.isfile(path) else path
                 subprocess.Popen(["xdg-open", target])
