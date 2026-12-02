@@ -5,12 +5,12 @@ import { toast } from "sonner";
 
 import { useStatus } from "../../hooks/use-api";
 import { api, describeError } from "../../lib/api";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 
 const anyModeOptions = [
@@ -27,35 +27,6 @@ interface PrivacyDraft {
   blockANY: boolean;
   blockANYMode: string;
   blockUnqualified: boolean;
-}
-
-function SaveFooter({
-  dirty,
-  valid,
-  pending,
-  onSave,
-}: {
-  dirty: boolean;
-  valid: boolean;
-  pending: boolean;
-  onSave: () => void;
-}) {
-  return (
-    <CardFooter>
-      <span className="text-[10.5px] text-text-3">
-        {dirty ? "存在未保存修改" : "配置已同步"}
-      </span>
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!dirty || !valid}
-        loading={pending}
-        onClick={onSave}
-      >
-        保存
-      </Button>
-    </CardFooter>
-  );
 }
 
 export function PrivacyCard() {
@@ -169,6 +140,7 @@ export function PrivacyCard() {
           valid={valid}
           pending={save.isPending}
           onSave={() => save.mutate()}
+          showIcon={false}
         />
       </Card>
 
@@ -228,6 +200,7 @@ export function PrivacyCard() {
           valid={valid}
           pending={save.isPending}
           onSave={() => save.mutate()}
+          showIcon={false}
         />
       </Card>
     </>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DatabaseZap, ListFilter, Save, SlidersHorizontal } from "lucide-react";
+import { DatabaseZap, ListFilter, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCacheConfig } from "../../hooks/use-api";
@@ -8,10 +8,10 @@ import { api, describeError } from "../../lib/api";
 import { joinLines, parseLines } from "../../lib/strings";
 import type { CacheConfig } from "../../lib/types";
 import { LoadingState } from "../ui/loading";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { Field, Textarea } from "../ui/field";
 import { Input } from "../ui/input";
+import { SaveFooter } from "../ui/save-footer";
 import { Select } from "../ui/select";
 import { SwitchRow } from "../ui/switch-row";
 
@@ -19,36 +19,6 @@ const modeOptions = [
   { value: "limit_max_ttl", label: "限制最大 TTL" },
   { value: "fixed_ttl", label: "固定 TTL" },
 ];
-
-function SaveFooter({
-  dirty,
-  valid,
-  pending,
-  onSave,
-}: {
-  dirty: boolean;
-  valid: boolean;
-  pending: boolean;
-  onSave: () => void;
-}) {
-  return (
-    <CardFooter>
-      <span className="text-[10.5px] text-text-3">
-        {dirty ? "存在未保存修改" : "配置已同步"}
-      </span>
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!dirty || !valid}
-        loading={pending}
-        onClick={onSave}
-      >
-        <Save className="h-3.5 w-3.5" />
-        保存
-      </Button>
-    </CardFooter>
-  );
-}
 
 export function CacheConfigCard() {
   const config = useCacheConfig();

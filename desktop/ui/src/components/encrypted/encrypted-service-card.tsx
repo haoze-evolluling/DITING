@@ -12,6 +12,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 
 function Subset(config: EncryptedDNSConfig) {
@@ -251,21 +252,12 @@ export function EncryptedServiceCard() {
             disabled={!draft.enabled}
           />
         </CardContent>
-        <CardFooter>
-          <span className="text-[10.5px] text-text-3">
-            {dirty ? "存在未保存修改" : "配置已同步"}
-          </span>
-          <Button
-            size="sm"
-            variant="primary"
-            disabled={saveDisabled}
-            loading={save.isPending}
-            onClick={() => save.mutate()}
-          >
-            <Save className="h-3.5 w-3.5" />
-            保存
-          </Button>
-        </CardFooter>
+        <SaveFooter
+          dirty={dirty}
+          valid={validPorts}
+          pending={save.isPending}
+          onSave={() => save.mutate()}
+        />
       </Card>
     </>
   );

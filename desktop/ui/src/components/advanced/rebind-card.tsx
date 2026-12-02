@@ -6,10 +6,10 @@ import { toast } from "sonner";
 import { useStatus } from "../../hooks/use-api";
 import { api, describeError } from "../../lib/api";
 import { joinLines, parseLines } from "../../lib/strings";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { Field, Textarea } from "../ui/field";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 
 export function RebindCard() {
@@ -83,20 +83,12 @@ export function RebindCard() {
           </>
         )}
       </CardContent>
-      <CardFooter>
-        <span className="text-[10.5px] text-text-3">
-          {dirty ? "存在未保存修改" : "配置已同步"}
-        </span>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={!dirty}
-          loading={save.isPending}
-          onClick={() => save.mutate()}
-        >
-          保存
-        </Button>
-      </CardFooter>
+      <SaveFooter
+        dirty={dirty}
+        pending={save.isPending}
+        onSave={() => save.mutate()}
+        showIcon={false}
+      />
     </Card>
   );
 }

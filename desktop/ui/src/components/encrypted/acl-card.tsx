@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Route, Save, ShieldAlert } from "lucide-react";
+import { Route, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { useEncryptedStatus } from "../../hooks/use-api";
 import { api, describeError } from "../../lib/api";
 import { joinLines, parseList } from "../../lib/strings";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { Field, Textarea } from "../ui/field";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 
 function isUnrestricted(entries: string[]): boolean {
@@ -139,21 +139,12 @@ export function EncryptedAclCard() {
           </>
         )}
       </CardContent>
-      <CardFooter>
-        <span className="text-[10.5px] text-text-3">
-          {dirty ? "存在未保存修改" : "配置已同步"}
-        </span>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={!dirty || blocked}
-          loading={save.isPending}
-          onClick={() => save.mutate()}
-        >
-          <Save className="h-3.5 w-3.5" />
-          保存
-        </Button>
-      </CardFooter>
+      <SaveFooter
+        dirty={dirty}
+        valid={!blocked}
+        pending={save.isPending}
+        onSave={() => save.mutate()}
+      />
     </Card>
   );
 }

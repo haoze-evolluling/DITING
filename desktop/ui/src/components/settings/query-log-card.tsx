@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Copy, Database, Save, SlidersHorizontal } from "lucide-react";
+import { Copy, Database, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 
 import { useMeta, useQueryLogConfig } from "../../hooks/use-api";
@@ -8,41 +8,11 @@ import { api, describeError } from "../../lib/api";
 import { copyText } from "../../lib/clipboard";
 import { formatNumber } from "../../lib/format";
 import type { QueryLogConfig } from "../../lib/types";
-import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
-
-function SaveFooter({
-  dirty,
-  valid,
-  pending,
-  onSave,
-}: {
-  dirty: boolean;
-  valid: boolean;
-  pending: boolean;
-  onSave: () => void;
-}) {
-  return (
-    <CardFooter>
-      <span className="text-[10.5px] text-text-3">
-        {dirty ? "存在未保存修改" : "配置已同步"}
-      </span>
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!dirty || !valid}
-        loading={pending}
-        onClick={onSave}
-      >
-        <Save className="h-3.5 w-3.5" />
-        保存
-      </Button>
-    </CardFooter>
-  );
-}
 
 export function QueryLogCard() {
   const config = useQueryLogConfig();

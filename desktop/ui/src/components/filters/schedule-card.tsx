@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { CalendarClock, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useFilterSchedule } from "../../hooks/use-api";
@@ -9,7 +9,7 @@ import { cn } from "../../lib/cn";
 import type { BlockingSchedule } from "../../lib/types";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import {
   Dialog,
   DialogBody,
@@ -20,6 +20,7 @@ import {
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { Switch } from "../ui/switch";
 import { SwitchRow } from "../ui/switch-row";
 
@@ -306,21 +307,11 @@ export function ScheduleCard() {
           </>
         )}
       </CardContent>
-      <CardFooter>
-        <span className="text-[10.5px] text-text-3">
-          {dirty ? "存在未保存修改" : "配置已同步"}
-        </span>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={!dirty}
-          loading={save.isPending}
-          onClick={() => save.mutate()}
-        >
-          <Save className="h-3.5 w-3.5" />
-          保存
-        </Button>
-      </CardFooter>
+      <SaveFooter
+        dirty={dirty}
+        pending={save.isPending}
+        onSave={() => save.mutate()}
+      />
 
       <ScheduleDialog
         open={dialogOpen}

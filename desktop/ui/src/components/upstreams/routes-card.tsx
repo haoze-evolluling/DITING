@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Route, Save, Trash2 } from "lucide-react";
+import { Plus, Route, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { api, describeError } from "../../lib/api";
 import type { ProviderConfig } from "../../lib/types";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { EmptyState } from "../ui/empty";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 
 interface RouteRow {
   id: string;
@@ -236,21 +237,13 @@ export function RoutesCard({
           目标地址支持 1.1.1.1:53、tls:// 与 https://（DoH）；匹配按域名后缀生效，越具体越优先。
         </p>
       </CardContent>
-      <CardFooter>
-        <span className="text-[10.5px] text-text-3">
-          {dirty ? "存在未保存的修改" : "配置已与运行服务同步"}
-        </span>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={!dirty || !valid}
-          loading={save.isPending}
-          onClick={() => save.mutate()}
-        >
-          <Save className="h-3.5 w-3.5" />
-          保存
-        </Button>
-      </CardFooter>
+      <SaveFooter
+        dirty={dirty}
+        valid={valid}
+        pending={save.isPending}
+        onSave={() => save.mutate()}
+        variant="upstream"
+      />
     </Card>
   );
 }

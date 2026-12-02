@@ -10,10 +10,11 @@ import { ProviderDialog } from "../components/upstreams/provider-dialog";
 import { ProviderRow, type TestState } from "../components/upstreams/provider-row";
 import { RoutesCard } from "../components/upstreams/routes-card";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../components/ui/card";
+import { Card, CardContent, CardHeader } from "../components/ui/card";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
 import { LoadingState } from "../components/ui/loading";
 import { EmptyState } from "../components/ui/empty";
+import { SaveFooter } from "../components/ui/save-footer";
 import { Segmented } from "../components/ui/segmented";
 import { useUpstreamConfig } from "../hooks/use-api";
 import { api, describeError } from "../lib/api";
@@ -211,21 +212,13 @@ export function UpstreamPage() {
                 </div>
               )}
             </CardContent>
-            <CardFooter>
-              <span className="text-[10.5px] text-text-3">
-                {dirty ? "存在未保存的修改" : "配置已与运行服务同步"}
-              </span>
-              <Button
-                size="sm"
-                variant="primary"
-                disabled={!dirty || providers.length === 0}
-                loading={save.isPending}
-                onClick={() => save.mutate()}
-              >
-                <Save className="h-3.5 w-3.5" />
-                保存
-              </Button>
-            </CardFooter>
+            <SaveFooter
+              dirty={dirty}
+              valid={providers.length > 0}
+              pending={save.isPending}
+              onSave={() => save.mutate()}
+              variant="upstream"
+            />
           </Card>
 
           <BootstrapCard config={config.data?.bootstrap} loading={config.isLoading} />

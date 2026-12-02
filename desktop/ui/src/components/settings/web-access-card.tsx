@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Copy, ExternalLink, Save, ShieldCheck, Wifi } from "lucide-react";
+import { Copy, ExternalLink, ShieldCheck, Wifi } from "lucide-react";
 import { toast } from "sonner";
 
 import { useWebStatus } from "../../hooks/use-api";
@@ -9,10 +9,11 @@ import { copyText } from "../../lib/clipboard";
 import { firewallBackendLabel } from "../../lib/labels";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 
 function isLanListen(address: string): boolean {
@@ -188,21 +189,12 @@ export function WebAccessCard() {
           </>
         )}
       </CardContent>
-      <CardFooter>
-        <span className="text-[10.5px] text-text-3">
-          {dirty ? "存在未保存修改" : "配置已同步"}
-        </span>
-        <Button
-          size="sm"
-          variant="primary"
-          disabled={!dirty || !valid}
-          loading={save.isPending}
-          onClick={() => save.mutate()}
-        >
-          <Save className="h-3.5 w-3.5" />
-          保存
-        </Button>
-      </CardFooter>
+      <SaveFooter
+        dirty={dirty}
+        valid={valid}
+        pending={save.isPending}
+        onSave={() => save.mutate()}
+      />
     </Card>
   );
 }

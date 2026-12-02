@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   FlaskConical,
   Plus,
-  Save,
   SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,12 +12,13 @@ import { api, describeError } from "../../lib/api";
 import { cn } from "../../lib/cn";
 import type { ProviderConfig, ResolverConfig } from "../../lib/types";
 import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Card, CardContent, CardHeader } from "../ui/card";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { EmptyState } from "../ui/empty";
 import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { LoadingState } from "../ui/loading";
+import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 import { ProviderDialog } from "./provider-dialog";
 import { ProviderRow, type TestState } from "./provider-row";
@@ -47,36 +47,6 @@ function canonicalProviders(providers: ProviderConfig[]): string {
 
 function canonicalCodes(codes: number[]): string {
   return JSON.stringify([...codes].sort((left, right) => left - right));
-}
-
-function SaveFooter({
-  dirty,
-  valid,
-  pending,
-  onSave,
-}: {
-  dirty: boolean;
-  valid: boolean;
-  pending: boolean;
-  onSave: () => void;
-}) {
-  return (
-    <CardFooter>
-      <span className="text-[10.5px] text-text-3">
-        {dirty ? "存在未保存的修改" : "配置已与运行服务同步"}
-      </span>
-      <Button
-        size="sm"
-        variant="primary"
-        disabled={!dirty || !valid}
-        loading={pending}
-        onClick={onSave}
-      >
-        <Save className="h-3.5 w-3.5" />
-        保存
-      </Button>
-    </CardFooter>
-  );
 }
 
 export function FallbackCard({
@@ -240,6 +210,7 @@ export function FallbackCard({
     <SaveFooter
       dirty={dirty}
       valid={valid}
+      variant="upstream"
       pending={save.isPending}
       onSave={() => save.mutate()}
     />
