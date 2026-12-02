@@ -6,6 +6,7 @@ mod storage_ops;
 #[cfg(windows)]
 mod windows_host;
 
+use std::path::Path;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -81,6 +82,9 @@ pub(crate) async fn run(
     shutdown: impl std::future::Future<Output = ()>,
 ) -> Result<(), String> {
     let prepared = prepare_storage(cli, true)?;
+    // 单实例保护：旧版登录自启项或手动重复启动时，第二个进程必须在自愈、
+    // 端口绑定之前退出，否则会把第一个实例正在生效的系统 DNS 接管还原掉。
+    let _instance_lock = acquire_instance_lock(&prepared.background_dir)?;
     let config = prepared.config.clone();
     let db = prepared.db.clone();
     let state = prepared_state_store(&prepared);
@@ -188,6 +192,23 @@ pub(crate) async fn run(
     }
     println!("[退出] 谛听 DNS 服务已停止");
     Ok(())
+}
+
+fn acquire_instance_lock(directory: &Path) -> Result<std::fs::File, String> {
+    let path = directory.join("diting.lock");
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .open(&path)
+        .map_err(|error| format!("打开实例锁 {} 失败: {error}", path.display()))?;
+    match file.try_lock() {
+        Ok(()) => Ok(file),
+        Err(std::fs::TryLockError::WouldBlock) => {
+            Err("检测到另一个谛听 DNS 服务实例正在运行，本次启动已退出。".to_string())
+        }
+        Err(std::fs::TryLockError::Error(error)) => Err(format!("获取实例锁失败: {error}")),
+    }
 }
 
 async fn wait_for_shutdown() {
@@ -312,6 +333,24 @@ mod tests {
     use super::*;
     use diting_desktop_api::config::ConfigStore;
     use storage_ops::{db_path, legacy_config_path};
+
+    #[test]
+    fn a_second_instance_is_rejected() {
+        let directory = std::env::temp_dir().join(format!(
+            "diting-instance-lock-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|duration| duration.as_nanos())
+                .unwrap_or(0)
+        ));
+        std::fs::create_dir_all(&directory).unwrap();
+        let first = acquire_instance_lock(&directory).unwrap();
+        assert!(acquire_instance_lock(&directory).is_err());
+        drop(first);
+        assert!(acquire_instance_lock(&directory).is_ok());
+        let _ = std::fs::remove_dir_all(&directory);
+    }
 
     #[test]
     fn service_install_args_forward_cli_overrides() {
