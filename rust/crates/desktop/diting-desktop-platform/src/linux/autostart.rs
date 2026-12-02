@@ -36,10 +36,7 @@ impl AutoStartManager for LinuxAutoStart {
                     PlatformError::message(format!("创建自启目录失败: {error}"))
                 })?;
             }
-            let entry = format!(
-                "[Desktop Entry]\nType=Application\nName=谛听 DNS\nExec={}\nHidden=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n",
-                exec_value(&exe_path.to_string_lossy())
-            );
+            let entry = desktop_entry(&exe_path.to_string_lossy());
             files::write_file_mode(&path, entry.as_bytes(), 0o644).map_err(|error| {
                 PlatformError::message(format!("写入自启桌面条目失败: {error}"))
             })?;
@@ -125,6 +122,14 @@ pub(crate) fn parse_desktop_exec(content: &str) -> String {
     String::new()
 }
 
+/// 必须显式带上 `-run`：服务二进制默认命令是打印版本号，登录后不会常驻。
+fn desktop_entry(exec_path: &str) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nName=谛听 DNS\nExec={} -run\nHidden=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n",
+        exec_value(exec_path)
+    )
+}
+
 fn exec_value(path: &str) -> String {
     let mut quoted = String::from("\"");
     for character in path.chars() {
@@ -156,6 +161,12 @@ mod tests {
             "/usr/bin/diting"
         );
         assert_eq!(parse_desktop_exec("Name=no exec\n"), "");
+    }
+
+    #[test]
+    fn desktop_entry_launches_the_run_command() {
+        let entry = desktop_entry("/opt/my app/diting");
+        assert!(entry.contains("Exec=\"/opt/my app/diting\" -run"));
     }
 
     #[test]
