@@ -123,6 +123,9 @@ pub fn resolve(document: &BackupDocument, current: &Config) -> Result<Config, Ba
     next.web = current.web.clone();
     next.encrypted.cert = current.encrypted.cert.clone();
     next.takeover.state_file_path = current.takeover.state_file_path.clone();
+    // 上次运行状态属于本机运行态，不随备份迁移，避免导入后意外开机自启或接管。
+    next.dns.auto_start = current.dns.auto_start;
+    next.takeover.auto_takeover_on_start = current.takeover.auto_takeover_on_start;
     // 规则与缓存文件均落在本机目录，迁移到其他设备时沿用目标机器的路径。
     next.filter.data_dir = current.filter.data_dir.clone();
     next.cache.persist_path = current.cache.persist_path.clone();
@@ -137,8 +140,12 @@ fn redact(value: &mut Value) {
     // 管理服务地址、管理员凭据与登录背景图片都属于本机专属，不进入备份。
     root.remove("ipc");
     root.remove("web");
+    if let Some(dns) = root.get_mut("dns").and_then(Value::as_object_mut) {
+        dns.remove("autoStart");
+    }
     if let Some(takeover) = root.get_mut("takeover").and_then(Value::as_object_mut) {
         takeover.remove("stateFilePath");
+        takeover.remove("autoTakeoverOnStart");
     }
     if let Some(encrypted) = root.get_mut("encrypted").and_then(Value::as_object_mut) {
         // 证书文件路径、PKCS#12 口令与私钥都存在本机，迁移时需重新导入证书。
@@ -155,6 +162,8 @@ mod tests {
         config.cache.max_ttl_seconds = 1234;
         config.filter.custom_rules = vec!["||ads.example^".to_string()];
         config.dns.enable_ede = false;
+        config.dns.auto_start = true;
+        config.takeover.auto_takeover_on_start = true;
         config.ipc.auth_token = "ipc-token-secret".to_string();
         config.web.username = "operator".to_string();
         config.web.password_hash = "password-hash-secret".to_string();
@@ -179,6 +188,8 @@ mod tests {
         assert!(!text.contains("/tmp/machine-state.json"));
         assert!(!text.contains("\"ipc\""));
         assert!(!text.contains("\"web\""));
+        assert!(!text.contains("\"autoStart\""));
+        assert!(!text.contains("\"autoTakeoverOnStart\""));
     }
 
     #[test]
@@ -193,6 +204,8 @@ mod tests {
         local.web.password_hash = "local-hash".to_string();
         local.encrypted.cert.key_file = "/local/cert.key".to_string();
         local.takeover.state_file_path = "/local/state.json".to_string();
+        local.dns.auto_start = false;
+        local.takeover.auto_takeover_on_start = false;
         local.filter.data_dir = "/local/filters".to_string();
         local.cache.persist_path = "/local/cache.json".to_string();
 
@@ -208,6 +221,8 @@ mod tests {
         assert_eq!(merged.web.password_hash, "local-hash");
         assert_eq!(merged.encrypted.cert.key_file, "/local/cert.key");
         assert_eq!(merged.takeover.state_file_path, "/local/state.json");
+        assert!(!merged.dns.auto_start);
+        assert!(!merged.takeover.auto_takeover_on_start);
         assert_eq!(merged.filter.data_dir, "/local/filters");
         assert_eq!(merged.cache.persist_path, "/local/cache.json");
     }
