@@ -296,9 +296,6 @@ impl AppRuntime {
     }
 
     pub async fn enable_takeover(&self) -> Result<(), ControllerError> {
-        if self.is_openwrt_platform() {
-            return self.start_openwrt_dns_and_takeover().await;
-        }
         let platform = require_platform(self)?;
         if !self.is_dns_running() {
             self.start_dns_checked().await?;
@@ -329,9 +326,6 @@ impl AppRuntime {
     }
 
     pub async fn disable_takeover(&self) -> Result<(), ControllerError> {
-        if self.is_openwrt_platform() {
-            return self.stop_openwrt_dns_and_takeover(true).await;
-        }
         let platform = require_platform(self)?;
         let manager = platform
             .dns_manager
@@ -386,13 +380,6 @@ impl AppRuntime {
     }
 
     pub async fn emergency_restore(&self) -> Result<EmergencyRestoreResponse, ControllerError> {
-        if self.is_openwrt_platform() {
-            self.stop_openwrt_dns_and_takeover(true).await?;
-            return Ok(EmergencyRestoreResponse {
-                healed: true,
-                message: "已还原 OpenWrt dnsmasq 与防火墙配置！".to_string(),
-            });
-        }
         let platform = require_platform(self)?;
         let store = platform
             .state_store
@@ -498,6 +485,19 @@ impl AppRuntime {
         self.platform()
             .map(|platform| platform.platform_name.clone())
             .unwrap_or_else(|| std::env::consts::OS.to_string())
+    }
+
+    pub fn platform_kind(&self) -> String {
+        self.platform()
+            .map(|platform| platform.platform_kind.clone())
+            .filter(|kind| !kind.is_empty())
+            .unwrap_or_else(|| self.platform_name())
+    }
+
+    pub fn distro_name(&self) -> Option<String> {
+        self.platform().and_then(|platform| {
+            (!platform.distro_name.is_empty()).then(|| platform.distro_name.clone())
+        })
     }
 
     pub fn is_elevated(&self) -> bool {

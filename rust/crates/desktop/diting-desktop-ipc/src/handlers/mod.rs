@@ -8,7 +8,6 @@ pub mod diagnostics;
 pub mod encrypted;
 pub mod filter;
 pub mod lan;
-pub mod openwrt;
 pub mod querylog;
 pub mod rewrite;
 pub mod safesearch;

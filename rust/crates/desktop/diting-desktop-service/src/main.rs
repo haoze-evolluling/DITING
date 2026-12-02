@@ -88,25 +88,18 @@ pub(crate) async fn run(
     let config = prepared.config.clone();
     let db = prepared.db.clone();
     let state = prepared_state_store(&prepared);
-    let (manager, openwrt_bridge) = platform_backend::dns_manager(
-        Arc::clone(&state),
-        &config.openwrt,
-        diting_desktop_api::version::VERSION,
-    );
-    let is_openwrt = platform_backend::is_openwrt();
+    let manager =
+        platform_backend::dns_manager(Arc::clone(&state), diting_desktop_api::version::VERSION);
 
-    // 非 OpenWrt 或尚未开启常驻期望状态时，启动前清理上次异常退出的残留接管；
-    // OpenWrt 若用户在管理页已开启常驻（desired_active=true），保留断电前备份并在下方无缝重连。
-    if !is_openwrt || !config.openwrt.desired_active {
-        let restorer = ManagerRestorer(Arc::clone(&manager));
-        match state.check_and_self_heal(Some(&restorer)).await {
-            Ok(true) => println!("[自愈] 已恢复上次残留的 DNS 接管配置"),
-            Ok(false) => {}
-            Err(error) => eprintln!("[自愈检查] 异常: {error}"),
-        }
+    // 启动前清理上次异常退出的残留接管状态。
+    let restorer = ManagerRestorer(Arc::clone(&manager));
+    match state.check_and_self_heal(Some(&restorer)).await {
+        Ok(true) => println!("[自愈] 已恢复上次残留的 DNS 接管配置"),
+        Ok(false) => {}
+        Err(error) => eprintln!("[自愈检查] 异常: {error}"),
     }
 
-    let handles = platform_backend::platform_handles(state, Arc::clone(&manager), openwrt_bridge);
+    let handles = platform_backend::platform_handles(state, Arc::clone(&manager));
     let runtime = Arc::new(AppRuntime::with_stores(
         config.clone(),
         prepared.stores,
@@ -128,17 +121,7 @@ pub(crate) async fn run(
     runtime.set_observer(ipc.query_observer());
     let maintenance = diting_desktop_app::maintenance::Maintenance::spawn(Arc::clone(&runtime));
 
-    if is_openwrt {
-        if config.openwrt.desired_active {
-            match runtime.start_openwrt_dns_and_takeover().await {
-                Ok(()) => println!(
-                    "[OpenWrt] 已恢复路由器常驻 DNS 解析与接管 (mode={})",
-                    config.openwrt.mode
-                ),
-                Err(error) => eprintln!("[OpenWrt] 开机恢复 DNS 接管失败: {error}"),
-            }
-        }
-    } else if config.dns.auto_start || config.takeover.auto_takeover_on_start {
+    if config.dns.auto_start || config.takeover.auto_takeover_on_start {
         match runtime.start_dns_checked().await {
             Ok(()) => {
                 let (udp, tcp) =
@@ -154,7 +137,7 @@ pub(crate) async fn run(
         println!("[IPC] 管理 API 已监听: http://{address}");
     }
 
-    if !is_openwrt && config.takeover.auto_takeover_on_start && runtime.is_dns_running() {
+    if config.takeover.auto_takeover_on_start && runtime.is_dns_running() {
         let scanner = platform_backend::adapter_scanner();
         match scanner.active_physical_adapters().await {
             Ok(adapters) => {
@@ -184,7 +167,7 @@ pub(crate) async fn run(
             eprintln!("[存储] 数据库检查点失败: {error}");
         }
     }
-    // 停止进程时还原系统/dnsmasq DNS（OpenWrt 不清除 desired_active，保障重启后仍自动接管，停机期间不断网）。
+    // 停止进程时还原系统 DNS，避免网卡继续指向已停止的本地解析服务。
     if manager.is_takeover_active() {
         if let Err(error) = manager.restore().await {
             eprintln!("[接管] 还原系统 DNS 失败: {error}");
@@ -229,7 +212,7 @@ async fn wait_for_shutdown() {
 
 async fn run_port_check() -> Result<(), String> {
     println!("[谛听] 正在探测本地 53 端口占用与冲突...");
-    let checker = platform_backend::port_checker(None);
+    let checker = platform_backend::port_checker();
     let result = checker
         .check_port53()
         .await
@@ -262,11 +245,8 @@ async fn run_restore(cli: &Cli) -> Result<(), String> {
     println!("[谛听] 正在执行独立离线 DNS 紧急恢复...");
     let config = load_config_for_restore(cli);
     let store = restore_state_store(cli, &config);
-    let (manager, _) = platform_backend::dns_manager(
-        Arc::clone(&store),
-        &config.openwrt,
-        diting_desktop_api::version::VERSION,
-    );
+    let manager =
+        platform_backend::dns_manager(Arc::clone(&store), diting_desktop_api::version::VERSION);
     let restorer = ManagerRestorer(Arc::clone(&manager));
     match store.check_and_self_heal(Some(&restorer)).await {
         Ok(true) => println!("[成功] 已根据残留状态成功恢复系统 DNS！"),

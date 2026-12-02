@@ -210,13 +210,7 @@ impl Stage for PrivatePtrStage {
                 let suffix = pattern.trim().trim_start_matches('*').trim_matches('.');
                 !suffix.is_empty() && domain_or_suffix(&clean, &normalized_name(suffix))
             });
-            let openwrt_ptr_forwarded = diting_desktop_api::config::paths::is_openwrt()
-                && config.openwrt.is_replace_mode()
-                && config.openwrt.forward_local_domain;
-            (
-                config.dns.block_private_ptr,
-                has_route || openwrt_ptr_forwarded,
-            )
+            (config.dns.block_private_ptr, has_route)
         };
         if !enabled || routed_locally || ctx.question.qtype != TYPE_PTR_QUERY {
             return StageResult::Continue;

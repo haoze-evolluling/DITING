@@ -17,8 +17,8 @@ struct ActiveStore {
 
 /// 支持冷热分离与运行期路径热切换的 SQLite 查询日志存储：
 /// - 当 `config.data_dir` 与主数据库同目录（桌面端默认 `<data_dir>/querylog`）时直接复用主库 `diting.db`；
-/// - 当 `config.data_dir` 指向独立目录（例如 OpenWrt 默认 `/tmp/diting` 或外置磁盘 `/mnt/...`）时，
-///   单独打开 `<data_dir>/querylog.db`，避免高频日志写入磨损主配置所在的路由器闪存。
+/// - 当 `config.data_dir` 指向独立目录（例如内存盘 `/tmp/...` 或外置磁盘 `/mnt/...`）时，
+///   单独打开 `<data_dir>/querylog.db`，避免高频日志写入影响主配置所在磁盘。
 pub struct RoutedSqliteQueryLogStorage {
     primary_db: Arc<SqliteDb>,
     active: RwLock<Option<ActiveStore>>,
@@ -243,7 +243,7 @@ mod tests {
         assert_eq!(storage.current_db_path(), Some(tmp_dir.join("querylog.db")));
         assert!(storage.append(Record {
             timestamp: 1234,
-            domain: "openwrt.org".to_string(),
+            domain: "example.org".to_string(),
             status: "allowed".to_string(),
             ..Record::default()
         }));

@@ -5,7 +5,6 @@ pub mod dns;
 pub mod dns_features;
 pub mod duration;
 pub mod filter;
-pub mod openwrt;
 pub mod paths;
 pub mod querylog;
 pub mod rewrite_zone;
@@ -23,10 +22,6 @@ pub use dns_features::{
 };
 pub use duration::{parse_go_duration, DurationParseError, DurationValue};
 pub use filter::{BlockingSchedule, FilterConfig, FilterList};
-pub use openwrt::{
-    OpenWrtConfig, DEFAULT_DNSMASQ_AUX_PORT, DEFAULT_UPSTREAM_LISTEN_PORT,
-    OPENWRT_MODE_DNSMASQ_UPSTREAM, OPENWRT_MODE_REPLACE_DNSMASQ,
-};
 pub use querylog::QueryLogConfig;
 pub use rewrite_zone::{RewriteConfig, RewriteRecord, RewriteRule, ZoneConfig, ZoneEntry};
 pub use security::{
@@ -61,8 +56,6 @@ pub struct Config {
     #[serde(rename = "querylog", alias = "queryLog")]
     pub query_log: QueryLogConfig,
     pub web: WebConfig,
-    #[serde(default)]
-    pub openwrt: OpenWrtConfig,
 }
 
 impl Config {
@@ -73,7 +66,6 @@ impl Config {
         }
         self.upstream.normalize();
         self.web.normalize();
-        self.openwrt.normalize();
         self.cache.normalize();
         self.filter.normalize();
         self.rewrite.normalize();

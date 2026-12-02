@@ -9,24 +9,12 @@ pub const FILTER_DIR: &str = api_paths::DEFAULT_FILTER_DIR_NAME;
 pub const QUERYLOG_DIR: &str = api_paths::DEFAULT_QUERY_LOG_DIR_NAME;
 pub const CERT_DIR: &str = api_paths::DEFAULT_CERT_DIR_NAME;
 
-pub fn is_openwrt() -> bool {
-    api_paths::is_openwrt()
-}
-
-pub fn openwrt_distro_name() -> Option<String> {
-    api_paths::openwrt_distro_name()
-}
-
 pub fn default_data_dir() -> PathBuf {
     api_paths::default_data_dir()
 }
 
 pub fn default_config_dir() -> PathBuf {
     api_paths::default_config_dir()
-}
-
-pub fn default_volatile_dir() -> PathBuf {
-    api_paths::default_volatile_dir()
 }
 
 pub fn default_config_path() -> PathBuf {

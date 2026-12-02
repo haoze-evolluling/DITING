@@ -7,7 +7,6 @@ use crate::config::serde_util::nullable_vec;
 pub const AUTO_START_MECHANISM_SERVICE: &str = "service";
 pub const AUTO_START_MECHANISM_LOGIN_ITEM: &str = "login_item";
 pub const AUTO_START_MECHANISM_SYSTEMD: &str = "systemd";
-pub const AUTO_START_MECHANISM_PROCD: &str = "procd";
 pub const AUTO_START_MECHANISM_XDG: &str = "xdg";
 pub const AUTO_START_MECHANISM_NONE: &str = "none";
 

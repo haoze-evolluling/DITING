@@ -40,18 +40,13 @@ pub struct DNSConfig {
 
 impl Default for DNSConfig {
     fn default() -> Self {
-        let openwrt = super::paths::is_openwrt();
-        let addrs = if openwrt {
-            vec!["0.0.0.0:53".to_string(), "[::]:53".to_string()]
-        } else {
-            vec!["127.0.0.1:53".to_string(), "[::1]:53".to_string()]
-        };
+        let addrs = vec!["127.0.0.1:53".to_string(), "[::1]:53".to_string()];
         Self {
             udp_addresses: addrs.clone(),
             tcp_addresses: addrs,
             read_timeout: DurationValue::from_secs(5),
             write_timeout: DurationValue::from_secs(5),
-            allow_lan: openwrt,
+            allow_lan: false,
             enable_ede: true,
             block_unqualified: false,
             block_private_ptr: true,
@@ -116,13 +111,8 @@ pub struct IPCConfig {
 
 impl Default for IPCConfig {
     fn default() -> Self {
-        let listen_address = if super::paths::is_openwrt() {
-            "0.0.0.0:15353".to_string()
-        } else {
-            "127.0.0.1:15353".to_string()
-        };
         Self {
-            listen_address,
+            listen_address: "127.0.0.1:15353".to_string(),
             auth_token: String::new(),
         }
     }
