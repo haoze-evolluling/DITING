@@ -1,6 +1,5 @@
-package com.haoze.diting
+package com.haoze.diting.platform
 
-import com.haoze.diting.platform.ChannelResults
 import android.app.Activity
 import android.content.ComponentName
 import android.content.pm.PackageManager

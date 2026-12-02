@@ -1,8 +1,6 @@
-package com.haoze.diting
+package com.haoze.diting.dataplane
 
 import android.content.Context
-import com.haoze.diting.dataplane.DataPlaneClient
-import com.haoze.diting.dataplane.DataPlaneQueryService
 import com.haoze.diting.platform.singleThreadExecutor
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall

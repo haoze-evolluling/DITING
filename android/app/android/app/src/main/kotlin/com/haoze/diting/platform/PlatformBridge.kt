@@ -25,10 +25,6 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
 
         private const val REQUEST_IGNORE_BATTERY = 0x5706
 
-        private const val FONT_DIR = "fonts"
-
-        private const val MIN_FONT_BYTES = 1024
-
         private const val EXPORT_DIR = "exports"
 
         private const val HIDE_FROM_RECENTS_KEY = "hide_from_recents_enabled"
@@ -46,6 +42,8 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
     private val ruleCache = RuleFileCache(activity)
 
     private val wifi = WifiSsidReader(activity)
+
+    private val fontStore = FontFileStore(activity)
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
@@ -70,7 +68,11 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
             "clearCrashLogs" -> result.success(storage.clearCrashLogs())
             "exportText" -> exportText(call, result)
             "memoryInfo" -> workers.execute {
-                ChannelResults.ship(result, runCatching { memoryInfo() }, "memory_info_failed")
+                ChannelResults.ship(
+                    result,
+                    runCatching { MemoryReporter.snapshot(context) },
+                    "memory_info_failed",
+                )
             }
             "currentSsid" -> result.success(wifi.currentSsid())
             "clearUpdateCache" -> result.success(storage.clearUpdateCache(call.argument<Boolean>("includeTemp") ?: true))
@@ -304,18 +306,7 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
         ) { uri ->
             val bytes = activity.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                 ?: error("无法读取该文件")
-            require(bytes.size >= MIN_FONT_BYTES) { "这不是有效的字体文件" }
-            val magic = bytes.copyOfRange(0, 4)
-            val sfnt = (magic[0].toInt() == 0 && magic[1].toInt() == 1) ||
-                (magic[0] == 'O'.code.toByte() && magic[1] == 'T'.code.toByte()) ||
-                (magic[0] == 't'.code.toByte() && magic[1] == 'r'.code.toByte()) ||
-                (magic[0] == 't'.code.toByte() && magic[1] == 't'.code.toByte() &&
-                    magic[2] == 'c'.code.toByte())
-            require(sfnt) { "只支持 TTF / OTF 字体文件" }
-            val dir = File(context.filesDir, FONT_DIR).apply { mkdirs() }
-            val digest = sha1Hex(bytes).take(20)
-            val file = File(dir, "$digest.ttf")
-            file.writeBytes(bytes)
+            val file = fontStore.save(bytes)
             mapOf(
                 "path" to file.absolutePath,
                 "name" to (displayNameOf(uri) ?: uri.lastPathSegment ?: "字体"),
@@ -325,16 +316,7 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
         }
 
     private fun deleteFontFile(call: MethodCall, result: MethodChannel.Result) {
-        val path = call.argument<String>("path")
-        if (!path.isNullOrBlank()) {
-            runCatching {
-                val dir = File(context.filesDir, FONT_DIR)
-                val target = File(path)
-                if (target.parentFile?.canonicalPath == dir.canonicalPath) {
-                    target.delete()
-                }
-            }
-        }
+        call.argument<String>("path")?.takeIf { it.isNotBlank() }?.let(fontStore::delete)
         result.success(null)
     }
 
@@ -440,28 +422,6 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
         pendingBatteryResult = null
         BatteryOptimizationProbe.awaitSettled(activity) { pending.success(it) }
         return true
-    }
-
-    private fun memoryInfo(): Map<String, Any> {
-        val self = android.os.Debug.MemoryInfo()
-        val hasSelf = runCatching { android.os.Debug.getMemoryInfo(self) }.isSuccess
-        val totalPss = if (hasSelf) self.totalPss else 0
-        val runtime = Runtime.getRuntime()
-        val javaHeap = runtime.totalMemory() - runtime.freeMemory()
-        val nativeHeap = android.os.Debug.getNativeHeapAllocatedSize()
-        val system = ActivityManager.MemoryInfo()
-        val hasSystem = runCatching {
-            val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            manager.getMemoryInfo(system)
-        }.isSuccess
-        return mapOf(
-            "available" to (hasSelf && totalPss > 0),
-            "totalPss" to totalPss,
-            "javaHeap" to javaHeap / 1024,
-            "nativeHeap" to nativeHeap / 1024,
-            "systemTotal" to if (hasSystem) system.totalMem / 1024 else 0L,
-            "systemAvail" to if (hasSystem) system.availMem / 1024 else 0L,
-        )
     }
 
     private fun exportText(call: MethodCall, result: MethodChannel.Result) {

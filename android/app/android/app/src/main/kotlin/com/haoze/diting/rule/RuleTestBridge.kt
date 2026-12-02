@@ -1,4 +1,4 @@
-package com.haoze.diting
+package com.haoze.diting.rule
 
 import com.haoze.diting.platform.ChannelResults
 import android.content.Context

@@ -1,9 +1,8 @@
-package com.haoze.diting
+package com.haoze.diting.control
 
 import android.content.Context
 import com.haoze.diting.automation.AutomationContract
 import com.haoze.diting.automation.StateBroadcaster
-import com.haoze.diting.control.BlockPauseLink
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel

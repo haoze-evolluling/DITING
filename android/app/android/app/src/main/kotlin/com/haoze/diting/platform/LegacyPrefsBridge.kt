@@ -1,8 +1,7 @@
-package com.haoze.diting
+package com.haoze.diting.platform
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.haoze.diting.platform.ChannelResults
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel

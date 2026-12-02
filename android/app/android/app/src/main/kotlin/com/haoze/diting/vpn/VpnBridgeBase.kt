@@ -1,4 +1,4 @@
-package com.haoze.diting
+package com.haoze.diting.vpn
 
 import android.app.Activity
 import android.content.Intent
@@ -7,10 +7,6 @@ import androidx.core.content.ContextCompat
 import com.haoze.diting.dataplane.DataPlaneState
 import com.haoze.diting.platform.reason
 import com.haoze.diting.platform.singleThreadExecutor
-import com.haoze.diting.vpn.TunnelStartArgs
-import com.haoze.diting.vpn.VpnModeProfile
-import com.haoze.diting.vpn.VpnPlanNative
-import com.haoze.diting.vpn.VpnServiceApi
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel

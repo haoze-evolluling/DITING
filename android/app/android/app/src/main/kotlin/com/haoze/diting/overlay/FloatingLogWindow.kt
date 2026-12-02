@@ -18,7 +18,7 @@ import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
-import com.haoze.diting.LegacyPrefsBridge
+import com.haoze.diting.platform.LegacyPrefsBridge
 import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView

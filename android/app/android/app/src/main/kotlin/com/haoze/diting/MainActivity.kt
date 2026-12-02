@@ -5,14 +5,20 @@ import android.os.Bundle
 import com.haoze.diting.apps.AppsBridge
 import com.haoze.diting.automation.AutomationBridge
 import com.haoze.diting.cert.CaInspectionBridge
+import com.haoze.diting.control.BlockPauseBridge
+import com.haoze.diting.dataplane.FlowViewBridge
 import com.haoze.diting.deeplink.DeepLinkBridge
+import com.haoze.diting.express.ExpressVpnBridge
 import com.haoze.diting.net.DiagnosticsBridge
 import com.haoze.diting.net.DnsLatencyBridge
+import com.haoze.diting.net.NetworkProfileBridge
 import com.haoze.diting.overlay.FloatingLogOverlay
 import com.haoze.diting.platform.AutoBackupBridge
 import com.haoze.diting.platform.BackgroundBridge
 import com.haoze.diting.platform.CrashGuard
 import com.haoze.diting.platform.DbHealthBridge
+import com.haoze.diting.platform.LauncherIconBridge
+import com.haoze.diting.platform.LegacyPrefsBridge
 import com.haoze.diting.platform.NotificationBridge
 import com.haoze.diting.platform.PermissionsBridge
 import com.haoze.diting.platform.PlatformBridge
@@ -22,6 +28,11 @@ import com.haoze.diting.platform.RuntimeLogBridge
 import com.haoze.diting.platform.TroubleshootingLogBridge
 import com.haoze.diting.platform.UpdateBridge
 import com.haoze.diting.proxy.OutboundProxyBridge
+import com.haoze.diting.rule.RuleIndexBridge
+import com.haoze.diting.rule.RuleTestBridge
+import com.haoze.diting.server.ServerBridge
+import com.haoze.diting.tile.TileBridge
+import com.haoze.diting.vpn.VpnBridge
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 

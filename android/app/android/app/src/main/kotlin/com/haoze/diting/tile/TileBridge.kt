@@ -1,7 +1,8 @@
-package com.haoze.diting
+package com.haoze.diting.tile
 
 import android.app.Activity
 import android.content.Intent
+import com.haoze.diting.MainActivity
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel

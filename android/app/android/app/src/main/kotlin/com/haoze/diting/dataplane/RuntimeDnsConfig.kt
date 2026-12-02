@@ -1,9 +1,6 @@
-package com.haoze.diting
+package com.haoze.diting.dataplane
 
 import android.content.Context
-import com.haoze.diting.dataplane.DataPlaneClient
-import com.haoze.diting.dataplane.DataPlaneQueryService
-import com.haoze.diting.dataplane.DataPlaneState
 import org.json.JSONObject
 
 /**

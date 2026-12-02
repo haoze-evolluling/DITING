@@ -1,7 +1,6 @@
-package com.haoze.diting
+package com.haoze.diting.net
 
 import android.content.Context
-import com.haoze.diting.net.NetworkContextProbe
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 

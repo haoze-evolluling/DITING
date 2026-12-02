@@ -1,6 +1,8 @@
-package com.haoze.diting
+package com.haoze.diting.express
 
 import android.app.Activity
+import com.haoze.diting.dataplane.RuntimeDnsConfig
+import com.haoze.diting.vpn.VpnBridgeBase
 import com.haoze.diting.vpn.VpnModeProfile
 import io.flutter.plugin.common.BinaryMessenger
 

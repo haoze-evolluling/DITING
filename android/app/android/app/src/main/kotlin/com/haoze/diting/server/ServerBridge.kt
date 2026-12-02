@@ -1,4 +1,4 @@
-package com.haoze.diting
+package com.haoze.diting.server
 
 import android.content.Context
 import com.haoze.diting.dataplane.DataPlaneClient
@@ -6,9 +6,6 @@ import com.haoze.diting.dataplane.DataPlaneQueryService
 import com.haoze.diting.dataplane.DataPlaneState
 import com.haoze.diting.platform.ChannelResults
 import com.haoze.diting.platform.mainThreadHandler
-import com.haoze.diting.server.ServerDnsService
-import com.haoze.diting.server.ServerPreference
-import com.haoze.diting.server.ServerRoot
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall

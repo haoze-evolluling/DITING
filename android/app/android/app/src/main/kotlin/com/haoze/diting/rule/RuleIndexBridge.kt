@@ -1,4 +1,4 @@
-package com.haoze.diting
+package com.haoze.diting.rule
 
 import android.content.Context
 import android.os.Bundle
@@ -9,7 +9,6 @@ import com.haoze.diting.platform.ServiceReply
 import com.haoze.diting.platform.mainThreadHandler
 import com.haoze.diting.platform.queryService
 import com.haoze.diting.platform.singleThreadExecutor
-import com.haoze.diting.rule.RuleImportService
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
