@@ -18,8 +18,7 @@ window.DNSModule = {
     const form = this.readForm();
     if (!form) return;
 
-    App.setBusy(true, '正在发送 DNS 查询...');
-    try {
+    await App.runRequest('正在发送 DNS 查询...', 'DNS 查询', async () => {
       const res = await window.pywebview.api.dns_query(
         form.domain, form.server, form.port, form.qtype, form.tcp,
       );
@@ -29,36 +28,22 @@ window.DNSModule = {
         App.log('error', `DNS 查询失败: ${message}`);
         App.toast(`DNS 查询失败: ${message}`, 'error');
       }
-    } catch (e) {
-      App.log('error', `DNS 查询异常: ${e}`);
-      App.toast(`DNS 查询异常: ${e}`, 'error');
-    } finally {
-      App.setBusy(false);
-    }
+    });
   },
 
   async benchmark() {
     const form = this.readForm();
     if (!form) return;
 
-    App.setBusy(true, '正在进行批量 DNS 压测...');
     document.getElementById('dns-result-container').style.display = 'block';
     document.getElementById('dns-answers-card').style.display = 'none';
     document.getElementById('dns-error-note').style.display = 'none';
 
-    try {
-      const res = await window.pywebview.api.dns_benchmark(
+    await App.startTask('正在进行批量 DNS 压测...', 'DNS 压测', '压测未能启动', () =>
+      window.pywebview.api.dns_benchmark(
         form.domain, form.server, form.port, form.qtype, 5, form.tcp,
-      );
-      if (!res.started) {
-        App.setBusy(false);
-        App.toast(res.message || '压测未能启动', 'warn');
-      }
-    } catch (e) {
-      App.setBusy(false);
-      App.log('error', `DNS 压测异常: ${e}`);
-      App.toast(`DNS 压测异常: ${e}`, 'error');
-    }
+      ),
+    );
   },
 
   setPreset(server) {
@@ -155,20 +140,11 @@ window.ScannerModule = {
     const showAll = document.getElementById('scan-all').checked;
     const ignoreGenerated = !document.getElementById('scan-generated').checked;
 
-    App.setBusy(true, '正在扫描项目源文件规模...');
-    try {
-      const res = await window.pywebview.api.scan_files(
+    await App.startTask('正在扫描项目源文件规模...', '代码扫描', '扫描未能启动', () =>
+      window.pywebview.api.scan_files(
         dir, exts, threshold, showAll, 'lines', ignoreGenerated,
-      );
-      if (!res.started) {
-        App.setBusy(false);
-        App.toast(res.message || '扫描未能启动', 'warn');
-      }
-    } catch (e) {
-      App.setBusy(false);
-      App.log('error', `代码扫描异常: ${e}`);
-      App.toast(`代码扫描异常: ${e}`, 'error');
-    }
+      ),
+    );
   },
 
   setFilter(mode) {
@@ -258,18 +234,9 @@ window.LogoModule = {
   },
 
   async exportAssets() {
-    App.setBusy(true, '正在生成各尺寸 PNG 与 ICO 图标...');
-    try {
-      const res = await window.pywebview.api.logo_export();
-      if (!res.started) {
-        App.setBusy(false);
-        App.toast(res.message || '导出未能启动', 'warn');
-      }
-    } catch (e) {
-      App.setBusy(false);
-      App.log('error', `Logo 导出异常: ${e}`);
-      App.toast(`Logo 导出异常: ${e}`, 'error');
-    }
+    await App.startTask('正在生成各尺寸 PNG 与 ICO 图标...', 'Logo 导出', '导出未能启动', () =>
+      window.pywebview.api.logo_export(),
+    );
   },
 
   onExportDone(payload) {
@@ -379,18 +346,9 @@ window.VersionModule = {
     const dryRun = document.getElementById('android-dry-run').checked;
     const commit = document.getElementById('android-commit').checked;
 
-    App.setBusy(true, `正在同步 Android 版本至 v${ver}...`);
-    try {
-      const res = await window.pywebview.api.version_sync(ver, dryRun, false, commit, VERSION_ANDROID_GROUPS);
-      if (!res.started) {
-        App.setBusy(false);
-        App.toast(res.message || '版本同步未能启动', 'warn');
-      }
-    } catch (e) {
-      App.setBusy(false);
-      App.log('error', `Android 版本同步异常: ${e}`);
-      App.toast(`Android 版本同步异常: ${e}`, 'error');
-    }
+    await App.startTask(`正在同步 Android 版本至 v${ver}...`, 'Android 版本同步', '版本同步未能启动', () =>
+      window.pywebview.api.version_sync(ver, dryRun, false, commit, VERSION_ANDROID_GROUPS),
+    );
   },
 
   onSyncDone(payload) {
