@@ -9,7 +9,8 @@ void main() {
   final storageKt = _kotlinFile('core/rule/StorageContract.kt')
       .readAsStringSync();
   final datasetKt = _kotlinFile('core/rule/RuleDataset.kt').readAsStringSync();
-  final prefsBridgeKt = _kotlinFile('LegacyPrefsBridge.kt').readAsStringSync();
+  final prefsBridgeKt = _kotlinFile('platform/LegacyPrefsBridge.kt')
+      .readAsStringSync();
 
   test('库名常量与 Kotlin StorageContract 一致', () {
     final kotlin = _constants(storageKt);
