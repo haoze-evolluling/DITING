@@ -122,6 +122,40 @@ class LiquidGlassStyle {
   factory LiquidGlassStyle.alert(ColorScheme colorScheme) =>
       LiquidGlassStyle.menu(colorScheme).copyWith(blur: 16);
 
+  factory LiquidGlassStyle.editMenu(ColorScheme colorScheme) {
+    return colorScheme.brightness == Brightness.dark
+        ? const LiquidGlassStyle(
+            tint: Color(0x85454545),
+            contrast: -0.33,
+            blur: 0,
+            haze: 0.71,
+            hazeBlur: 15.6,
+            saturation: 1.8,
+            brightness: 1.55,
+            rim: 0.28,
+            rimWidth: 1.2,
+            rimTail: 0.17,
+            rimFocus: 1,
+            rimAdded: 0.38,
+            hairlineSide: 0.75,
+          )
+        : const LiquidGlassStyle(
+            tint: Color(0x85FFFFFF),
+            blur: 0,
+            haze: 0.71,
+            hazeBlur: 15.6,
+            saturation: 1.97,
+            brightness: 0.98,
+            rim: 0.28,
+            rimWidth: 1.2,
+            rimTail: 0.17,
+            rimFocus: 1,
+            rimAdded: 0.38,
+            hairline: 0.25,
+            hairlineSide: 0.75,
+          );
+  }
+
   factory LiquidGlassStyle.tinted(ColorScheme colorScheme, Color color) {
     final dark = colorScheme.brightness == Brightness.dark;
     return LiquidGlassStyle(

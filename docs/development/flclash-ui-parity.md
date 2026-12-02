@@ -34,6 +34,7 @@
 | `FloatingFootBar` / foot presence | 页面底部浮动胶囊：dock 样式或液态玻璃、阴影，随页面推入抬起并在缩放时留在原位 |
 | `ListRow` / `ListTextScope` | iOS 27 式列表行布局与常规/紧凑两档文字；宽尾值优先占位，标题自动省略 |
 | `BarItemPresence` / `BarItemGlyph` | 栏位 presence 的 item/held/title/foot 四种形态：推入时就地抬起、缩放时淡出、同槽位互换字形 |
+| `EditMenuRoute` / `TextSelectionMenu` | iOS 27 式编辑菜单：选区旁胶囊标签，放不下时展开为卡片，随选区变化更新 |
 
 接入位置：
 
@@ -47,12 +48,12 @@
 - 分组 `ListItem` 的行布局改用 `ListRow`；列表标题、副标题、表头与行高统一读取 `ListTextScope`，IP 质量页的源列表使用紧凑档位。
 - 底栏改用 `BarItemPresence.foot`，删除原先私有的 foot presence 副本；标题、返回键与栏按钮分别使用 `title`、`item` 形态，栏图标包在 `BarItemGlyph` 中以便互换。
 - 浮动导航栏使用 `BarItemPresence.held`，页面缩放覆盖时收起内容只留玻璃；`LiquidGlassGroup` 支持共享分组，避免两页栏位叠加玻璃层级。
+- 规则批量编辑页的文本框通过 `contextMenuBuilder` 使用 `TextSelectionMenu`，以 `EditMenuRoute` 取代系统选择工具栏；剪切、复制、粘贴、全选沿用系统本地化标签。
 
 ## 尚未复刻
 
 | 组件 | 原因 / 建议 |
 | --- | --- |
-| `EditMenuRoute`、`TextSelectionMenu` | 面向代码编辑器与自定义文本选择；DITING 目前使用系统文本选择 |
 | `NavigatorResizable` | 桌面窗口缩放专用，Android 客户端不需要 |
 | `Tooltip`、`Divider` | Material 等价物已在使用，且与 `material_ui` 导出同名，直接移植会引入命名冲突 |
 | Glyph 图标系统 | DITING 统一使用 Tabler Icons，不复刻 prism_ui 自带字形 |
@@ -60,6 +61,5 @@
 | `TableLayout` | FlClash 页面未使用，暂不移植 |
 | `common_button`、`hct`、`theme_data` | DITING 依赖 `material_ui`、`material_color_utilities` 与自有主题，不重复实现 |
 
-后续若继续补全，优先级建议为：`EditMenuRoute`（若加入内置编辑页）→
-`Tooltip`/`Divider` 的定制外观（需与 `material_ui` 的同名导出协调）→
-其余页面级动效（随具体页面需要再评估）。
+后续若继续补全，优先级建议为：`Tooltip`/`Divider` 的定制外观（需与 `material_ui`
+的同名导出协调）→ 其余页面级动效（随具体页面需要再评估）。

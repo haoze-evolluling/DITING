@@ -123,6 +123,7 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
               borderRadius: AppRadius.standard,
               child: TextField(
                 controller: _controller,
+                contextMenuBuilder: TextSelectionMenu.editableText,
                 expands: true,
                 maxLines: null,
                 minLines: null,
