@@ -15,6 +15,8 @@ use tokio_rustls::TlsConnector;
 
 use crate::resolver::dial::Dialer;
 
+const DOT_RETRY_LIMIT: u32 = 1;
+
 #[derive(Default)]
 struct Pooled {
     streams: HashMap<u64, TlsStream<TcpStream>>,
@@ -57,8 +59,26 @@ impl DotClient {
             }
         }
 
-        let stream = self.dial(dialer, host, port).await?;
-        self.exchange_within(&key, stream, query).await
+        // DoT 服务器或中间网络偶发在握手后直接关闭连接，重试一次即可恢复；
+        // 证书校验、DNS 报文错误等确定性失败不重试。
+        let mut last_error = String::new();
+        for attempt in 0..=DOT_RETRY_LIMIT {
+            let outcome = match self.dial(dialer, host, port).await {
+                Ok(stream) => self.exchange_within(&key, stream, query).await,
+                Err(error) => Err(error),
+            };
+            match outcome {
+                Ok(response) => return Ok(response),
+                Err(error) => {
+                    let retry = attempt < DOT_RETRY_LIMIT && retryable_transport(&error);
+                    last_error = error;
+                    if !retry {
+                        break;
+                    }
+                }
+            }
+        }
+        Err(last_error)
     }
 
     async fn dial(
@@ -153,6 +173,24 @@ impl DotClient {
     }
 }
 
+/// DoT 服务器或中间网络偶发在握手后直接关闭连接时的可重试错误。
+fn retryable_transport(error: &str) -> bool {
+    let error = error.to_ascii_lowercase();
+    [
+        "early eof",
+        "unexpected end of file",
+        "connection reset",
+        "connection aborted",
+        "broken pipe",
+        "os error 10053",
+        "os error 10054",
+        "os error 104",
+        "os error 32",
+    ]
+    .iter()
+    .any(|marker| error.contains(marker))
+}
+
 async fn exchange(stream: &mut TlsStream<TcpStream>, query: &[u8]) -> Result<Vec<u8>, String> {
     let framed = encode_length_prefixed(query);
     stream
@@ -176,5 +214,30 @@ async fn exchange(stream: &mut TlsStream<TcpStream>, query: &[u8]) -> Result<Vec
         }
         Some(DotLength::Invalid(length)) => Err(format!("DoT invalid response length: {length}")),
         None => Err("DoT read length: unreadable header".to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn transient_transport_failures_are_retryable() {
+        assert!(retryable_transport("DoT read length: early eof"));
+        assert!(retryable_transport(
+            "DoT read response: Connection reset by peer (os error 104)"
+        ));
+        assert!(retryable_transport(
+            "DoT write: An existing connection was forcibly closed by the remote host. (os error 10054)"
+        ));
+    }
+
+    #[test]
+    fn deterministic_failures_are_not_retried() {
+        assert!(!retryable_transport(
+            "DoT TLS handshake: invalid peer certificate: UnknownIssuer"
+        ));
+        assert!(!retryable_transport("DoT read response: timed out"));
+        assert!(!retryable_transport("DoT invalid response length: 3"));
     }
 }
