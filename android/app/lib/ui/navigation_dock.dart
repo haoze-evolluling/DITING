@@ -14,6 +14,7 @@ import 'package:material_color_utilities/material_color_utilities.dart'
     show Hct;
 import 'package:material_ui/material_ui.dart';
 
+import 'bar_item_presence.dart';
 import 'liquid_glass.dart';
 part 'navigation_dock_a.dart';
 part 'navigation_dock_b.dart';

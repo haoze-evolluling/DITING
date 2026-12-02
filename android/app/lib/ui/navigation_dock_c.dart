@@ -267,7 +267,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
             onExit: _handleExit,
             child: Padding(
               padding: const EdgeInsets.all(_barPadding),
-              child: RepaintBoundary(
+              child: _FilledBoundary(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final layout = _dockLayout(
@@ -371,6 +371,33 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
         child: child,
       ),
       child: bar,
+    );
+  }
+}
+
+/// Leaves the bar's bare glass while a page zooms over it, as iOS does.
+class _FilledBoundary extends StatelessWidget {
+  const _FilledBoundary({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final filled = BarItemPresence.filledOf(context);
+    final boundary = RepaintBoundary(child: child);
+    if (filled == null) {
+      return boundary;
+    }
+    return ValueListenableBuilder(
+      valueListenable: filled,
+      builder: (_, filled, child) => Visibility(
+        visible: filled,
+        maintainState: true,
+        maintainAnimation: true,
+        maintainSize: true,
+        child: child!,
+      ),
+      child: boundary,
     );
   }
 }

@@ -102,17 +102,19 @@ class _Dock extends StatelessWidget {
         onSelected: onSelected,
       );
     } else {
-      bar = NavigationDock(
-        destinations: [
-          for (final destination in destinations)
-            NavigationDockDestination(
-              icon: destination.icon,
-              filledIcon: destination.filledIcon,
-              label: destination.label(context.l10n),
-            ),
-        ],
-        selectedIndex: selectedIndex,
-        onSelected: onSelected,
+      bar = BarItemPresence.held(
+        child: NavigationDock(
+          destinations: [
+            for (final destination in destinations)
+              NavigationDockDestination(
+                icon: destination.icon,
+                filledIcon: destination.filledIcon,
+                label: destination.label(context.l10n),
+              ),
+          ],
+          selectedIndex: selectedIndex,
+          onSelected: onSelected,
+        ),
       );
     }
     return AnimatedSwitcher(

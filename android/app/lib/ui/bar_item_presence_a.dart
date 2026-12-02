@@ -1,5 +1,5 @@
 // Portions derived from FlClash (https://github.com/chen08209/FlClash), Copyright (c) the FlClash authors, GPL-3.0-or-later.
-part of 'foot_bar.dart';
+part of 'bar_item_presence.dart';
 
 class _SlotProbe extends SingleChildRenderObjectWidget {
   const _SlotProbe({required this.onLayout, super.child});

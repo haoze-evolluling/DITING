@@ -22,6 +22,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import 'bar_item_presence.dart';
 import 'builder.dart';
 import 'button.dart';
 import 'chip.dart';

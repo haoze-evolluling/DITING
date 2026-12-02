@@ -148,7 +148,7 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
             child: AnimatedOpacity(
               opacity: hidden ? 0 : 1,
               duration: context.motionDuration(kThemeAnimationDuration),
-              child: ElasticPress(child: button),
+              child: BarItemPresence(child: ElasticPress(child: button)),
             ),
           ),
         ),
@@ -185,19 +185,22 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
   }
 
   Widget _buildTitle({required bool compact}) {
-    return widget.titleWidget ??
-        (widget.titleMenuItems.isEmpty
-            ? Text(widget.title!)
-            : CommonPopupBox(
-                placement: PopupPlacement.overAnchorStart,
-                targetBuilder: (open) => _TitleMenuButton(
-                  title: widget.title!,
-                  compact: compact,
-                  onPressed: open,
-                ),
-                popupBuilder: (_) =>
-                    CommonPopupMenu(items: widget.titleMenuItems),
-              ));
+    return BarItemPresence.title(
+      child:
+          widget.titleWidget ??
+          (widget.titleMenuItems.isEmpty
+              ? Text(widget.title!)
+              : CommonPopupBox(
+                  placement: PopupPlacement.overAnchorStart,
+                  targetBuilder: (open) => _TitleMenuButton(
+                    title: widget.title!,
+                    compact: compact,
+                    onPressed: open,
+                  ),
+                  popupBuilder: (_) =>
+                      CommonPopupMenu(items: widget.titleMenuItems),
+                )),
+    );
   }
 
   List<Widget> _buildActions(

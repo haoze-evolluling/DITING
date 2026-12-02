@@ -11,6 +11,7 @@ export 'caret_popup.dart';
 export 'checkbox.dart';
 export 'chip.dart';
 export 'collapsible_section.dart';
+export 'bar_item_presence.dart';
 export 'color.dart';
 export 'context.dart';
 export 'context_menu.dart';

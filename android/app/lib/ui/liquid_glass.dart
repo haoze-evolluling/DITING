@@ -81,10 +81,15 @@ class LiquidGlassScope extends InheritedWidget {
 }
 
 class LiquidGlassGroup extends InheritedWidget {
-  const LiquidGlassGroup({super.key, required super.child});
+  const LiquidGlassGroup({super.key, this.shared, required super.child});
 
-  static Object? _of(BuildContext context) =>
-      context.getElementForInheritedWidgetOfExactType<LiquidGlassGroup>();
+  final Object? shared;
+
+  static Object? _of(BuildContext context) {
+    final element = context
+        .getElementForInheritedWidgetOfExactType<LiquidGlassGroup>();
+    return (element?.widget as LiquidGlassGroup?)?.shared ?? element;
+  }
 
   @override
   bool updateShouldNotify(LiquidGlassGroup oldWidget) => false;

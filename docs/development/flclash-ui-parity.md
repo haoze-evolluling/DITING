@@ -33,6 +33,7 @@
 | `ActivateBox` | 延迟到页面进入后再激活子树，避免提前响应 |
 | `FloatingFootBar` / foot presence | 页面底部浮动胶囊：dock 样式或液态玻璃、阴影，随页面推入抬起并在缩放时留在原位 |
 | `ListRow` / `ListTextScope` | iOS 27 式列表行布局与常规/紧凑两档文字；宽尾值优先占位，标题自动省略 |
+| `BarItemPresence` / `BarItemGlyph` | 栏位 presence 的 item/held/title/foot 四种形态：推入时就地抬起、缩放时淡出、同槽位互换字形 |
 
 接入位置：
 
@@ -44,6 +45,8 @@
 - 订阅批量更新与卡片内进度条改用 `CommonLinearProgress`。
 - 应用选择页由列表内保存按钮改为 `FloatingFootBar`，底栏常驻显示已选数量与保存操作，并让列表滚动避开底栏。
 - 分组 `ListItem` 的行布局改用 `ListRow`；列表标题、副标题、表头与行高统一读取 `ListTextScope`，IP 质量页的源列表使用紧凑档位。
+- 底栏改用 `BarItemPresence.foot`，删除原先私有的 foot presence 副本；标题、返回键与栏按钮分别使用 `title`、`item` 形态，栏图标包在 `BarItemGlyph` 中以便互换。
+- 浮动导航栏使用 `BarItemPresence.held`，页面缩放覆盖时收起内容只留玻璃；`LiquidGlassGroup` 支持共享分组，避免两页栏位叠加玻璃层级。
 
 ## 尚未复刻
 
@@ -57,6 +60,6 @@
 | `TableLayout` | FlClash 页面未使用，暂不移植 |
 | `common_button`、`hct`、`theme_data` | DITING 依赖 `material_ui`、`material_color_utilities` 与自有主题，不重复实现 |
 
-后续若继续补全，优先级建议为：`BarItemPresence` 的 item/held/title 形态（供 tab 栏共享）→
-`EditMenuRoute`（若加入内置编辑页）→
-`Tooltip`/`Divider` 的定制外观（需与 `material_ui` 的同名导出协调）。
+后续若继续补全，优先级建议为：`EditMenuRoute`（若加入内置编辑页）→
+`Tooltip`/`Divider` 的定制外观（需与 `material_ui` 的同名导出协调）→
+其余页面级动效（随具体页面需要再评估）。

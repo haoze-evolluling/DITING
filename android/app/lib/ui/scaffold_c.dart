@@ -82,7 +82,7 @@ class _OverflowMenuButton extends StatelessWidget {
       targetBuilder: (open) => IconButton(
         tooltip: UiLocalizations.of(context).more,
         onPressed: open,
-        icon: const Icon(TablerIcons.dots),
+        icon: const BarItemGlyph(child: Icon(TablerIcons.dots)),
       ),
       popupBuilder: (_) => CommonPopupMenu(items: items),
     );
@@ -113,7 +113,7 @@ class AppBarActionButton extends StatelessWidget {
       onPressed: data.isLoading ? null : data.onPressed,
       icon: data.isLoading
           ? CommonCircleLoading(size: TonalButtonSize.bar.icon)
-          : icon ?? Icon(data.glyph),
+          : BarItemGlyph(child: icon ?? Icon(data.glyph)),
     );
   }
 }
@@ -223,6 +223,9 @@ double _tapPaddingOf(BuildContext context) =>
     Theme.of(context).materialTapTargetSize == MaterialTapTargetSize.padded
     ? _iconButtonTapPadding
     : 0;
+
+Widget _presentAction(Widget action, {required bool gap}) =>
+    gap ? action : BarItemPresence(child: action);
 
 List<Widget> genActions(
   List<Widget> actions, {

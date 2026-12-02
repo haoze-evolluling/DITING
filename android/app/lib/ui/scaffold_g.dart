@@ -124,14 +124,17 @@ extension CommonScaffoldStateAppBar on CommonScaffoldState {
                       widget.primaryAction,
                       form,
                     ))
-                      FadeTransition(
-                        opacity: uncovered,
-                        child: underSearch(
-                          action,
-                          action.key == _searchButtonKey
-                              ? _leadUnderSearch
-                              : _actionsUnderSearch,
+                      _presentAction(
+                        FadeTransition(
+                          opacity: uncovered,
+                          child: underSearch(
+                            action,
+                            action.key == _searchButtonKey
+                                ? _leadUnderSearch
+                                : _actionsUnderSearch,
+                          ),
                         ),
+                        gap: action is SizedBox || action is _ActionEdgeGap,
                       ),
                 ],
               );
