@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TrySendError};
+use std::sync::mpsc::{channel, sync_channel, Receiver, Sender, SyncSender, TrySendError};
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
@@ -29,9 +29,19 @@ struct WriterConfig {
     max_entries: i32,
 }
 
+/// 写入线程命令：记录、刷盘屏障与清空。
+/// 控制命令走同一队列，保证「清空」之前的待写记录被丢弃而不是稍后回灌。
+/// `Record` 是高频日志数据，刻意不装箱以避免每条记录多一次堆分配。
+#[allow(clippy::large_enum_variant)]
+enum Command {
+    Record(Record),
+    Flush(Sender<()>),
+    Clear(Sender<io::Result<()>>),
+}
+
 pub struct SqliteQueryLogStorage {
     db: Arc<SqliteDb>,
-    sender: Mutex<Option<SyncSender<Record>>>,
+    sender: Mutex<Option<SyncSender<Command>>>,
     handle: Mutex<Option<JoinHandle<()>>>,
     config: Arc<RwLock<WriterConfig>>,
     closed: AtomicBool,
@@ -80,7 +90,7 @@ impl QueryLogStorage for SqliteQueryLogStorage {
             .lock()
             .unwrap_or_else(|error| error.into_inner());
         match sender.as_ref() {
-            Some(sender) => match sender.try_send(record) {
+            Some(sender) => match sender.try_send(Command::Record(record)) {
                 Ok(()) => true,
                 Err(TrySendError::Full(_)) | Err(TrySendError::Disconnected(_)) => false,
             },
@@ -154,12 +164,41 @@ impl QueryLogStorage for SqliteQueryLogStorage {
         current.max_entries = config.max_entries;
     }
 
+    fn flush(&self) {
+        let sender = self
+            .sender
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .clone();
+        let Some(sender) = sender else {
+            return;
+        };
+        let (ack_tx, ack_rx) = channel();
+        if sender.send(Command::Flush(ack_tx)).is_ok() {
+            let _ = ack_rx.recv_timeout(Duration::from_secs(5));
+        }
+    }
+
     fn clear(&self) -> io::Result<()> {
-        self.db
-            .write(|connection| connection.execute("DELETE FROM query_log", []))
+        let sender = self
+            .sender
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .clone();
+        let Some(sender) = sender else {
+            return delete_all(&self.db);
+        };
+        let (ack_tx, ack_rx) = channel();
+        sender
+            .send(Command::Clear(ack_tx))
             .map_err(io::Error::other)?;
-        let _ = self.db.incremental_vacuum();
-        Ok(())
+        match ack_rx.recv_timeout(Duration::from_secs(5)) {
+            Ok(result) => result,
+            Err(_) => Err(io::Error::new(
+                io::ErrorKind::TimedOut,
+                "查询日志写入线程未响应清空请求",
+            )),
+        }
     }
 
     fn close(&self) -> io::Result<()> {
@@ -184,7 +223,8 @@ impl QueryLogStorage for SqliteQueryLogStorage {
     }
 
     fn is_persistent(&self) -> bool {
-        true
+        // 关闭落盘时写入线程会丢弃记录，检索必须回退到内存环。
+        self.config().enabled
     }
 }
 
@@ -194,18 +234,32 @@ impl Drop for SqliteQueryLogStorage {
     }
 }
 
-fn run_writer(db: Arc<SqliteDb>, receiver: Receiver<Record>, config: Arc<RwLock<WriterConfig>>) {
+fn run_writer(db: Arc<SqliteDb>, receiver: Receiver<Command>, config: Arc<RwLock<WriterConfig>>) {
     let mut pending: VecDeque<Record> = VecDeque::new();
     let mut last_flush = Instant::now();
     let mut last_cleanup = Instant::now() - CLEANUP_INTERVAL;
     loop {
         match receiver.recv_timeout(Duration::from_millis(200)) {
-            Ok(record) => {
+            Ok(Command::Record(record)) => {
                 pending.push_back(record);
-                if pending.len() >= FLUSH_LINES {
+                // 持续有记录到达时也要按时间刷盘，避免队列长期不落库。
+                if pending.len() >= FLUSH_LINES
+                    || (!pending.is_empty() && last_flush.elapsed() >= FLUSH_INTERVAL)
+                {
                     flush(&db, &mut pending);
                     last_flush = Instant::now();
                 }
+            }
+            Ok(Command::Flush(ack)) => {
+                flush(&db, &mut pending);
+                last_flush = Instant::now();
+                let _ = ack.send(());
+            }
+            Ok(Command::Clear(ack)) => {
+                pending.clear();
+                let result = delete_all(&db);
+                last_flush = Instant::now();
+                let _ = ack.send(result);
             }
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
                 if !pending.is_empty() && last_flush.elapsed() >= FLUSH_INTERVAL {
@@ -228,6 +282,13 @@ fn run_writer(db: Arc<SqliteDb>, receiver: Receiver<Record>, config: Arc<RwLock<
             last_cleanup = Instant::now();
         }
     }
+}
+
+fn delete_all(db: &SqliteDb) -> io::Result<()> {
+    db.write(|connection| connection.execute("DELETE FROM query_log", []))
+        .map_err(io::Error::other)?;
+    let _ = db.incremental_vacuum();
+    Ok(())
 }
 
 fn flush(db: &SqliteDb, pending: &mut VecDeque<Record>) {
@@ -418,6 +479,70 @@ mod tests {
         assert_eq!(store.recent(0, 10).len(), 2);
         store.clear().unwrap();
         assert_eq!(store.recent(0, 10).len(), 0);
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn flush_makes_pending_records_searchable() {
+        let path = temp_db("flush");
+        let db = SqliteDb::open(&path).unwrap();
+        let config = QueryConfig {
+            file_enabled: true,
+            ..QueryConfig::default()
+        };
+        let store = SqliteQueryLogStorage::new(Arc::clone(&db), &config);
+        assert!(store.append(record(1000, "flush.com", "allowed")));
+        store.flush();
+        let result = store
+            .search(&SearchQuery {
+                domain: "flush.com".into(),
+                limit: 10,
+                ..SearchQuery::default()
+            })
+            .unwrap();
+        assert_eq!(result.total, 1);
+        store.close().unwrap();
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn clear_discards_pending_records_before_delete() {
+        let path = temp_db("clear-pending");
+        let db = SqliteDb::open(&path).unwrap();
+        let config = QueryConfig {
+            file_enabled: true,
+            ..QueryConfig::default()
+        };
+        let store = SqliteQueryLogStorage::new(Arc::clone(&db), &config);
+        for index in 0..10 {
+            assert!(store.append(record(2000 + index, "burst.com", "allowed")));
+        }
+        store.clear().unwrap();
+        // 给后台线程留出再次刷盘的时间，确认旧队列不会在清空后回灌。
+        std::thread::sleep(Duration::from_millis(1300));
+        let result = store
+            .search(&SearchQuery {
+                limit: 10,
+                ..SearchQuery::default()
+            })
+            .unwrap();
+        assert_eq!(result.total, 0);
+        store.close().unwrap();
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn persistence_flag_follows_file_enabled() {
+        let path = temp_db("flag");
+        let db = SqliteDb::open(&path).unwrap();
+        let config = QueryConfig {
+            file_enabled: false,
+            ..QueryConfig::default()
+        };
+        let store = SqliteQueryLogStorage::new(Arc::clone(&db), &config);
+        assert!(!store.is_persistent());
+        assert!(!store.append(record(1000, "off.com", "allowed")));
+        store.close().unwrap();
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 }

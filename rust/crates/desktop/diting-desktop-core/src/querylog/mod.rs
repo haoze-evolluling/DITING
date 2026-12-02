@@ -130,10 +130,21 @@ impl QueryLog {
         if !query.include_file {
             return ring_result(memory, mem_total, &query);
         }
-        if let Some(result) = storage.search(&query) {
-            return result;
+        if !storage.is_persistent() {
+            // 未启用落盘（或后端不可写）时，内存环就是唯一数据源。
+            return ring_result(memory, mem_total, &query);
         }
-        if !storage.is_persistent() || query.offset + query.limit < mem_total {
+        // SQLite 后端由后台线程异步落库，检索前先刷入已入队记录，
+        // 否则刚发生的查询会在日志页短暂甚至长期不可见。
+        storage.flush();
+        if let Some(result) = storage.search(&query) {
+            if result.total > 0 || mem_total == 0 {
+                return result;
+            }
+            // 存储为空但内存有记录（写入失败或队列被丢弃），退回内存结果。
+            return ring_result(memory, mem_total, &query);
+        }
+        if query.offset + query.limit < mem_total {
             return ring_result(memory, mem_total, &query);
         }
 
@@ -211,11 +222,13 @@ impl QueryLog {
                 Arc::clone(&inner.storage),
             )
         };
+        if remove_files {
+            // 先清后端再清内存：后端清空会丢弃待写队列，避免旧记录在清空后
+            // 又被后台线程写回；失败时保留内存数据并返回错误。
+            storage.clear()?;
+        }
         ring.clear();
         collector.clear();
-        if remove_files {
-            return storage.clear();
-        }
         Ok(())
     }
 
@@ -542,5 +555,61 @@ mod tests {
         });
         assert!(result.entries.is_empty());
         assert_eq!(result.total, 0);
+    }
+
+    /// 模拟 SQLite 后端关闭落盘时的情况：append 不写入，search 返回空结果。
+    struct EmptyStorage;
+
+    impl QueryLogStorage for EmptyStorage {
+        fn append(&self, _record: Record) -> bool {
+            false
+        }
+
+        fn search(&self, _query: &SearchQuery) -> Option<SearchResult> {
+            Some(SearchResult {
+                total: 0,
+                entries: Vec::new(),
+            })
+        }
+
+        fn search_older(
+            &self,
+            _query: &SearchQuery,
+            _mem_total: i64,
+            _mem_oldest: i64,
+        ) -> (Vec<Record>, i64) {
+            (Vec::new(), 0)
+        }
+
+        fn recent(&self, _since_ms: i64, _limit: usize) -> Vec<Record> {
+            Vec::new()
+        }
+
+        fn configure(&self, _config: &Config) {}
+
+        fn clear(&self) -> io::Result<()> {
+            Ok(())
+        }
+
+        fn close(&self) -> io::Result<()> {
+            Ok(())
+        }
+
+        fn is_persistent(&self) -> bool {
+            false
+        }
+    }
+
+    #[test]
+    fn search_falls_back_to_ring_when_storage_not_persistent() {
+        let q = QueryLog::with_storage(memory_config(), Some(Arc::new(EmptyStorage)));
+        q.record(record("mem.com", STATUS_ALLOWED));
+        let result = q.search(SearchQuery {
+            limit: 10,
+            include_file: true,
+            ..SearchQuery::default()
+        });
+        assert_eq!(result.total, 1);
+        assert_eq!(result.entries[0].domain, "mem.com");
     }
 }

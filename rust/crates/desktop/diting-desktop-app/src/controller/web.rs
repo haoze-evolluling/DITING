@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use diting_desktop_api::config::Config;
+
 use crate::controller::{effective_listen_addresses, ControllerError};
 use crate::AppRuntime;
 
@@ -99,6 +101,9 @@ impl AppRuntime {
     }
 
     pub async fn configure_lan(&self, request: ConfigureLANRequest) -> Result<(), ControllerError> {
+        // 快照当前配置与运行状态：监听重启失败时必须完整回滚，否则会出现
+        // 「配置已写成 0.0.0.0:53、监听却已停止」的半生效状态。
+        let previous = self.config();
         let was_running = self.is_dns_running();
         self.update_config(|config| {
             config.dns.allow_lan = request.allow_lan;
@@ -123,13 +128,72 @@ impl AppRuntime {
                 .and_then(|platform| platform.dns_manager.clone())
                 .map(|manager| manager.is_takeover_active())
                 .unwrap_or(false);
-            self.stop_dns_checked().await?;
-            self.start_dns_checked().await?;
-            if takeover {
-                let _ = self.enable_takeover().await;
-            }
+            self.restart_dns_after_lan_change(&previous, takeover, request.configure_firewall)
+                .await?;
         }
         Ok(())
+    }
+
+    async fn restart_dns_after_lan_change(
+        &self,
+        previous: &Config,
+        takeover: bool,
+        configure_firewall: bool,
+    ) -> Result<(), ControllerError> {
+        if let Err(error) = self.stop_dns_checked().await {
+            self.restore_lan_config(previous, takeover, configure_firewall)
+                .await;
+            return Err(error);
+        }
+        match self.start_dns_checked().await {
+            Ok(()) => {
+                if takeover {
+                    let _ = self.enable_takeover().await;
+                }
+                Ok(())
+            }
+            Err(mut error) => {
+                if let Some(note) = self
+                    .restore_lan_config(previous, takeover, configure_firewall)
+                    .await
+                {
+                    error.message = format!("{}；{}", error.message, note);
+                }
+                Err(error)
+            }
+        }
+    }
+
+    /// 回滚局域网配置并尽力恢复原监听；返回需要附加到错误信息中的说明。
+    async fn restore_lan_config(
+        &self,
+        previous: &Config,
+        takeover: bool,
+        configure_firewall: bool,
+    ) -> Option<String> {
+        if let Err(error) = self.update_config(|config| *config = previous.clone()) {
+            return Some(format!("回滚局域网配置失败: {error}"));
+        }
+        if configure_firewall && firewall_backend(self) != "none" {
+            if let Some(firewall) = self
+                .platform()
+                .and_then(|platform| platform.firewall.clone())
+            {
+                let _ = firewall.configure_port53(previous.dns.allow_lan).await;
+            }
+        }
+        if let Err(error) = self.start_dns_checked().await {
+            return Some(format!("按原配置恢复 DNS 监听失败: {error}"));
+        }
+        // start/stop 会改写自动恢复标记，这里恢复为快照值。
+        self.persist_auto_start(previous.dns.auto_start);
+        if takeover {
+            if let Err(error) = self.enable_takeover().await {
+                return Some(format!("恢复系统 DNS 接管失败: {error}"));
+            }
+        }
+        self.persist_auto_takeover(previous.takeover.auto_takeover_on_start);
+        None
     }
 
     pub async fn configure_firewall(&self, enable: bool) -> Result<(), ControllerError> {

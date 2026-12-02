@@ -25,6 +25,9 @@ pub trait QueryLogStorage: Send + Sync {
     fn recent(&self, since_ms: i64, limit: usize) -> Vec<Record>;
 
     fn configure(&self, config: &Config);
+    /// 把已入队但尚未落库的记录刷入持久化后端（异步写入后端使用）。
+    /// 同步后端无需实现；默认空操作。
+    fn flush(&self) {}
     fn clear(&self) -> io::Result<()>;
     fn close(&self) -> io::Result<()>;
     fn is_persistent(&self) -> bool;
