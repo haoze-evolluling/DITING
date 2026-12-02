@@ -1,4 +1,6 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
+import 'package:diting_android/ui/list_text.dart';
+import 'package:diting_android/ui/metrics.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,6 +84,27 @@ class Measure {
   double get listTitleHeight => textHeight(AppTextRole.rowTitle);
 
   double get listSubtitleHeight => textHeight(AppTextRole.supportingText);
+
+  double listTitleHeightOf(ListTextScale scale) => textHeight(scale.title);
+
+  double listSubtitleHeightOf(ListTextScale scale) =>
+      textHeight(scale.subtitle);
+
+  double listRowHeight([ListTextScale scale = ListTextScale.regular]) =>
+      listRowExtent(titleHeight: listTitleHeightOf(scale));
+
+  double listTwoLineRowHeight([ListTextScale scale = ListTextScale.regular]) =>
+      listRowExtent(
+        titleHeight: listTitleHeightOf(scale),
+        subtitleHeight: listSubtitleHeightOf(scale),
+      );
+}
+
+extension ListRowHeightContext on BuildContext {
+  /// The least a row stands, so one that drops its padding still stands as
+  /// tall as a padded line of its title.
+  double get listRowHeight =>
+      MeasureScope.of(this).listRowHeight(ListTextScope.of(this));
 }
 
 class MeasureScope extends InheritedWidget {

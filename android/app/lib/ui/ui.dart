@@ -38,6 +38,8 @@ export 'l10n.dart';
 export 'line_chart.dart';
 export 'linear_progress.dart';
 export 'liquid_glass.dart';
+export 'list_text.dart';
+export 'list_row.dart';
 export 'list.dart';
 export 'loading.dart';
 export 'measure.dart';

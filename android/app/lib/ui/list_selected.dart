@@ -72,32 +72,21 @@ class _DecorationListItemState extends State<DecorationListItem> {
         statesController: _states,
         inert: sorting,
         onPressed: proxyDecorator ? null : widget.onPressed,
-        child: LayoutBuilder(
-          builder: (_, constraints) {
-            final tile = ListTile(
-              leading: widget.leading == null
-                  ? null
-                  : IgnorePointer(ignoring: sorting, child: widget.leading),
-              contentPadding:
-                  widget.contentPadding ??
-                  const EdgeInsets.only(right: 16, left: 16),
-              title: _ListRowSeparatorStart(child: widget.title),
-              subtitle: widget.subtitle,
-              titleTextStyle: AppTextRole.rowTitle.of(context),
-              subtitleTextStyle: AppTextRole.supportingText.of(context),
-              minVerticalPadding:
-                  widget.minVerticalPadding ?? listRowVerticalPadding,
-              minTileHeight: listRowMinHeight,
-              horizontalTitleGap: widget.horizontalTitleGap,
-              trailing: sortable == null
-                  ? widget.trailing
-                  : SortableTrailing(item: sortable, child: widget.trailing),
-            );
-            if (constraints.maxHeight >= double.infinity) {
-              return tile;
-            }
-            return SizedBox(height: constraints.maxHeight, child: tile);
-          },
+        child: ListRow(
+          leading: widget.leading == null
+              ? null
+              : IgnorePointer(ignoring: sorting, child: widget.leading),
+          title: _ListRowSeparatorStart(child: widget.title),
+          subtitle: widget.subtitle,
+          trailing: sortable == null
+              ? widget.trailing
+              : SortableTrailing(item: sortable, child: widget.trailing),
+          padding:
+              widget.contentPadding ??
+              const EdgeInsets.only(right: 16, left: 16),
+          minVerticalPadding: widget.minVerticalPadding,
+          minHeight: context.listRowHeight,
+          horizontalTitleGap: widget.horizontalTitleGap,
         ),
       ),
     );

@@ -161,8 +161,8 @@ class ListItem<T> extends StatelessWidget {
     return ListTile(
       key: key,
       tileColor: color,
-      titleTextStyle: AppTextRole.rowTitle.of(context),
-      subtitleTextStyle: AppTextRole.supportingText.of(context),
+      titleTextStyle: context.listRowTitleStyle,
+      subtitleTextStyle: context.listRowSubtitleStyle,
       leading: leading ?? this.leading,
       horizontalTitleGap: horizontalTitleGap,
       title: title,
@@ -176,8 +176,7 @@ class ListItem<T> extends StatelessWidget {
     );
   }
 
-  Widget get _pageTrailing =>
-      trailing ?? const Icon(TablerIcons.chevron_right);
+  Widget get _pageTrailing => trailing ?? const Icon(TablerIcons.chevron_right);
 
   @override
   Widget build(BuildContext context) {
@@ -299,10 +298,7 @@ BorderRadius _rowRadiusOf(ItemPosition? position) {
     ItemPosition.start,
     ItemPosition.startAndEnd,
   ].contains(position);
-  final isEnd = [
-    ItemPosition.end,
-    ItemPosition.startAndEnd,
-  ].contains(position);
+  final isEnd = [ItemPosition.end, ItemPosition.startAndEnd].contains(position);
   return AppRadius.vertical(
     top: isStart ? AppCorner.standard : AppCorner.none,
     bottom: isEnd ? AppCorner.standard : AppCorner.none,
@@ -389,8 +385,8 @@ class ListHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padding = this.padding ?? listHeaderPaddingOf(context);
-    final lineHeight = MeasureScope.of(context)
-        .textHeight(AppTextRole.sectionLabel);
+    final header = ListTextScope.of(context).header;
+    final lineHeight = MeasureScope.of(context).textHeight(header);
     final overhang = (_actionSize.button - lineHeight) / 2;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -409,7 +405,7 @@ class ListHeader extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextRole.sectionLabel.of(context),
+                style: header.of(context),
               ),
             ),
             ?trailing,

@@ -111,15 +111,18 @@ class _IpQualityPageState extends ConsumerState<IpQualityPage> {
           onPressed: () => ref.read(ipQualityProvider.notifier).detect(),
         ),
       ],
-      body: PageBody(
-        children: [
-          IpQualitySheet(
-            report: state.report,
-            stage: state.stage,
-            error: state.error,
-            onRetry: () => ref.read(ipQualityProvider.notifier).detect(),
-          ),
-        ],
+      body: ListTextScope(
+        scale: ListTextScale.compact,
+        child: PageBody(
+          children: [
+            IpQualitySheet(
+              report: state.report,
+              stage: state.stage,
+              error: state.error,
+              onRetry: () => ref.read(ipQualityProvider.notifier).detect(),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -290,7 +293,9 @@ class _EmptyReport extends StatelessWidget {
                   const CommonCircleLoading()
                 else
                   Icon(
-                    failed ? TablerIcons.alert_circle : TablerIcons.cloud_network,
+                    failed
+                        ? TablerIcons.alert_circle
+                        : TablerIcons.cloud_network,
                     size: 22,
                     color: failed
                         ? colorScheme.error
