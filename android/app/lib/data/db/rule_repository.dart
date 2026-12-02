@@ -1,7 +1,7 @@
 library;
 
-import 'package:diting_android/data/db/rust_rule_store_core.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/rust/rust_rule_store_core.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/ui/scroll_activity.dart';
 import 'package:sqflite/sqflite.dart';
 

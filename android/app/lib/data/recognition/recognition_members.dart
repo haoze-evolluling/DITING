@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/db/rust_recognition_core.dart';
+import 'package:diting_android/data/rust/rust_recognition_core.dart';
 
 enum RecognitionAvatarFrame {
   rainbow;

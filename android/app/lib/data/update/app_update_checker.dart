@@ -5,7 +5,7 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:diting_android/data/db/rust_app_update_core.dart';
+import 'package:diting_android/data/rust/rust_app_update_core.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/data/http/request_user_agent.dart';
 import 'package:diting_android/data/subscriptions/subscription_url.dart';

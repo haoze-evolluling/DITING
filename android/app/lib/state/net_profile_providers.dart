@@ -2,7 +2,7 @@ library;
 
 import 'package:diting_android/data/db/automation_models.dart';
 import 'package:diting_android/data/db/automation_repository.dart';
-import 'package:diting_android/data/db/rust_netprofile_core.dart';
+import 'package:diting_android/data/rust/rust_netprofile_core.dart';
 import 'package:diting_android/data/native/network_context_bridge.dart';
 import 'package:diting_android/state/automation_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

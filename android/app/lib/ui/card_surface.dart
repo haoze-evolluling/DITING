@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:diting_android/ui/press_sparkle.dart';
 
-part 'card_surface_a.dart';
+part 'card_surface_render.dart';
 
 /// How a surface shows that it is held down.
 enum PressLook {

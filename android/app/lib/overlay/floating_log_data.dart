@@ -4,7 +4,7 @@ import 'package:diting_android/data/db/dns_query_repository.dart';
 import 'package:diting_android/data/db/http_request_repository.dart';
 import 'package:diting_android/data/db/app_database.dart';
 import 'package:diting_android/state/observability_providers.dart';
-import 'package:diting_android/data/errors.dart';
+import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 

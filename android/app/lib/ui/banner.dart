@@ -13,7 +13,7 @@ import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'banner_a.dart';
+part 'banner_view.dart';
 
 // iOS 27's notification banner as the simulator showed it in the foreground.
 const _actionMinDuration = Duration(seconds: 6);

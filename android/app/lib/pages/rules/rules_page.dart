@@ -1,6 +1,6 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/router.dart';
 import 'package:diting_android/state/rules_providers.dart';
 import 'package:diting_android/ui/ui.dart';

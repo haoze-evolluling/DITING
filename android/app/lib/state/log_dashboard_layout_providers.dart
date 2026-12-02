@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/log_dashboard_widgets.dart';
+import 'package:diting_android/data/logs/log_dashboard_widgets.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/state/hub_settings_providers.dart';
 import 'package:diting_android/state/settings_providers.dart';

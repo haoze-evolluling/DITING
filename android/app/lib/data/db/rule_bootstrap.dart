@@ -5,7 +5,7 @@ import 'package:diting_android/data/db/app_database.dart';
 import 'package:diting_android/data/db/preset_whitelist.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
 import 'package:diting_android/data/db/subscription_repository.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/native/runtime_events.dart';
 import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:flutter/foundation.dart';

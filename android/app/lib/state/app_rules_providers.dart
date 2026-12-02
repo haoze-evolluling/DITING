@@ -6,7 +6,7 @@ import 'package:diting_android/data/db/rule_dataset_providers.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AppScopedRules {

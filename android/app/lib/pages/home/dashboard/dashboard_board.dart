@@ -1,5 +1,5 @@
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/dashboard_models.dart';
+import 'package:diting_android/data/dashboard/dashboard_models.dart';
 import 'package:diting_android/pages/home/dashboard/cards/intranet_ip_card.dart';
 import 'package:diting_android/pages/home/dashboard/cards/memory_card.dart';
 import 'package:diting_android/pages/home/dashboard/cards/network_speed_card.dart';

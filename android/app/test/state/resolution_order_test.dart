@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:diting_android/pages/hub/resolution_mode_page.dart';
+import 'package:diting_android/pages/hub/rules/resolution_mode_page.dart';
 import 'package:diting_android/state/provider_catalog_providers.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';

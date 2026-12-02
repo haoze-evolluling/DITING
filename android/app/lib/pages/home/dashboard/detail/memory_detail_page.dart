@@ -1,5 +1,5 @@
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/dashboard_models.dart';
+import 'package:diting_android/data/dashboard/dashboard_models.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_format.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/pages/home/dashboard/detail/dashboard_detail_chart.dart';

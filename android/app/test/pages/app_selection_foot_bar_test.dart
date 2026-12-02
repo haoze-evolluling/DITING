@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:diting_android/data/native/apps_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/pages/hub/app_selection_pages.dart';
+import 'package:diting_android/pages/hub/rules/app_selection_pages.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

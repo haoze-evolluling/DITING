@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/global_search_index.dart';
+import 'package:diting_android/data/search/global_search_index.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/state/feature_hub_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';

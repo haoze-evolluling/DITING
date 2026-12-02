@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:diting_android/data/db/rust_captive_core.dart';
-import 'package:diting_android/data/db/rust_leak_core.dart';
+import 'package:diting_android/data/rust/rust_captive_core.dart';
+import 'package:diting_android/data/rust/rust_leak_core.dart';
 import 'package:diting_android/data/native/diagnostics_bridge.dart';
 import 'package:diting_android/state/network_diagnostics_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

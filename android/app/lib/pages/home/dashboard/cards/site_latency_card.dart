@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/native/diagnostics_bridge.dart';
-import 'package:diting_android/data/site_latency_targets.dart';
+import 'package:diting_android/data/dashboard/site_latency_targets.dart';
 import 'package:diting_android/pages/home/dashboard/cards/site_latency_sheet.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_card.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_density.dart';

@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 import 'package:diting_android/state/log_dashboard_providers.dart';
 import 'package:diting_android/state/log_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

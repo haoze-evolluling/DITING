@@ -14,7 +14,7 @@ import 'package:diting_android/ui/typography.dart';
 import 'package:material_new_shapes/material_new_shapes.dart';
 import 'package:material_ui/material_ui.dart'
     hide CornerRounding, MaterialShapes, RoundedPolygon;
-part 'null_status_a.dart';
+part 'null_status_illustration.dart';
 
 enum NullStatusIllustration {
   data,

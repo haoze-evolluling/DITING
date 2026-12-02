@@ -1,6 +1,6 @@
 import 'package:diting_android/data/db/dns_cache_repository.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/pages/logs/logs_cache_page.dart';
 import 'package:diting_android/pages/rules/rules_page.dart';
 import 'package:diting_android/state/log_dashboard_providers.dart';

@@ -1,7 +1,7 @@
 library;
 
 import 'package:diting_android/data/errors/native_error.dart';
-import 'package:diting_android/data/errors.dart';
+import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:flutter/services.dart';
 
 const autoBackupChannelName = 'com.haoze.diting/auto_backup';

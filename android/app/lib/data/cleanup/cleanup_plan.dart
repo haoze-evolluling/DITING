@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/db/rust_cleanup_core.dart';
+import 'package:diting_android/data/rust/rust_cleanup_core.dart';
 
 typedef CleanupRulePair = ({String table, String sourceTable});
 typedef CleanupPrefEntry = ({String container, String key});

@@ -2,7 +2,7 @@ library;
 
 import 'dart:convert';
 
-import 'package:diting_android/data/mock_config_resources.dart';
+import 'package:diting_android/data/mock/mock_config_resources.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:flutter/foundation.dart';
 

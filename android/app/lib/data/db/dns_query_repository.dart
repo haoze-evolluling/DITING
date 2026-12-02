@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'package:diting_android/data/db/http_request_repository.dart'
     show RequestStatus;
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 
 class DnsLogRow {
   DnsLogRow({

@@ -1,5 +1,5 @@
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/log_dashboard_widgets.dart';
+import 'package:diting_android/data/logs/log_dashboard_widgets.dart';
 import 'package:diting_android/pages/home/dashboard/cards/log_list_cards.dart';
 import 'package:diting_android/pages/home/dashboard/cards/traffic_monitor_card.dart';
 import 'package:diting_android/pages/home/dashboard/cards/traffic_structure_card.dart';

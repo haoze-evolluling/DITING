@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'focus.dart';
-part 'sortable_a.dart';
+part 'sortable_trailing.dart';
 
 class SortModeScope extends InheritedWidget {
   const SortModeScope({super.key, required this.sorting, required super.child});

@@ -14,8 +14,8 @@ import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-part 'dialog_a.dart';
-part 'dialog_b.dart';
+part 'dialog_common.dart';
+part 'dialog_actions.dart';
 
 const double _actionGap = 8;
 const double _actionInset = 16;

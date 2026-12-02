@@ -1,7 +1,7 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/state/provider_catalog_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

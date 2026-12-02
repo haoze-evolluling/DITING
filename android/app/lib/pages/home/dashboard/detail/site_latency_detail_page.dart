@@ -1,7 +1,7 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/native/diagnostics_bridge.dart';
-import 'package:diting_android/data/site_latency_categories.dart';
-import 'package:diting_android/data/site_latency_targets.dart';
+import 'package:diting_android/data/dashboard/site_latency_categories.dart';
+import 'package:diting_android/data/dashboard/site_latency_targets.dart';
 import 'package:diting_android/pages/home/dashboard/detail/dashboard_detail_parts.dart';
 import 'package:diting_android/pages/home/dashboard/detail/site_latency_category_section.dart';
 import 'package:diting_android/routes/home_detail_routes.dart';

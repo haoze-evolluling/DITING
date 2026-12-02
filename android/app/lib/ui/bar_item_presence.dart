@@ -10,8 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'bar_item_presence_a.dart';
-part 'bar_item_presence_b.dart';
+part 'bar_item_presence_layout.dart';
+part 'bar_item_presence_spring.dart';
 
 /// SwiftUI's glass toolbar springs an item in from 1.2 and a blur of 10 a
 /// frame after its page first moves, which is when a ticker started then

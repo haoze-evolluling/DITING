@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:diting_android/data/db/rust_recognition_core.dart';
+import 'package:diting_android/data/rust/rust_recognition_core.dart';
 import 'package:diting_android/data/recognition/recognition_members.dart';
 import 'package:diting_android/data/recognition/recognition_plan.dart';
 import 'package:diting_android/data/recognition/recognition_repository.dart';

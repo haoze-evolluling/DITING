@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:diting_android/data/mock_data.dart';
-import 'package:diting_android/pages/hub/provider_management_page.dart';
-import 'package:diting_android/pages/hub/provider_visibility_page.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
+import 'package:diting_android/pages/hub/provider/provider_management_page.dart';
+import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
 import 'package:diting_android/state/provider_catalog_providers.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';

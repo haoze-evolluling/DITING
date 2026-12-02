@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'liquid_glass.dart';
 import 'navigation_dock.dart';
 
-part 'goo_a.dart';
+part 'goo_geometry.dart';
 
 const double _restBlend = 8;
 const double _pressBlend = 8;

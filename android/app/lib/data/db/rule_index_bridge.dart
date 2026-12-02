@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/errors.dart';
+import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:flutter/services.dart';
 
 const ruleIndexChannelName = 'com.haoze.diting/rule_index';

@@ -1,17 +1,17 @@
 import 'dart:convert';
 
 import 'package:diting_android/app/theme/layout.dart';
-import 'package:diting_android/data/dashboard_models.dart';
+import 'package:diting_android/data/dashboard/dashboard_models.dart';
 import 'package:diting_android/data/http/request_user_agent.dart';
-import 'package:diting_android/data/log_dashboard_widgets.dart';
-import 'package:diting_android/data/mock_config_resources.dart';
+import 'package:diting_android/data/logs/log_dashboard_widgets.dart';
+import 'package:diting_android/data/mock/mock_config_resources.dart';
 import 'package:diting_android/data/prefs/config_resource_store.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/data/site_latency_categories.dart';
-import 'package:diting_android/data/site_latency_targets.dart';
+import 'package:diting_android/data/dashboard/site_latency_categories.dart';
+import 'package:diting_android/data/dashboard/site_latency_targets.dart';
 import 'package:diting_android/pages/config/on_demand_capabilities.dart';
-import 'package:diting_android/pages/hub/provider_visibility_page.dart';
+import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
 import 'package:diting_android/state/appearance_extra_providers.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/config_providers_resources.dart';

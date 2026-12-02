@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/dashboard_models.dart';
+import 'package:diting_android/data/dashboard/dashboard_models.dart';
 import 'package:diting_android/data/vpn/vpn_bridge.dart';
 import 'package:diting_android/state/dashboard_layout_providers.dart';
 import 'package:diting_android/state/polling_notifier.dart';

@@ -3,8 +3,8 @@ library;
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:diting_android/data/db/rust_rule_import_core.dart';
-import 'package:diting_android/data/db/rust_rule_store_core.dart';
+import 'package:diting_android/data/rust/rust_rule_import_core.dart';
+import 'package:diting_android/data/rust/rust_rule_store_core.dart';
 import 'package:diting_android/data/db/subscription_models.dart';
 import 'package:diting_android/data/rules/rule_import_client.dart';
 import 'package:diting_android/data/rules/rule_import_exception.dart';

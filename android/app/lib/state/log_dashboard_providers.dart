@@ -2,7 +2,7 @@ library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/db/bootstrap_log_repository.dart';
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/state/subscription_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

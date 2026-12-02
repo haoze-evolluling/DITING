@@ -2,7 +2,7 @@ library;
 
 import 'package:diting_android/data/db/dns_query_repository.dart';
 import 'package:diting_android/data/db/http_request_repository.dart';
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

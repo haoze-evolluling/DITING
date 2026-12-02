@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:diting_android/data/db/rust_recognition_core.dart';
+import 'package:diting_android/data/rust/rust_recognition_core.dart';
 import 'package:diting_android/data/http/request_user_agent.dart';
 import 'package:diting_android/data/native/recognition_avatar_bridge.dart';
 import 'package:diting_android/data/recognition/recognition_members.dart';

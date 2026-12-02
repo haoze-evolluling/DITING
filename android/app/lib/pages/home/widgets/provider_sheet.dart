@@ -1,5 +1,5 @@
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/routes/routes.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/provider_catalog_providers.dart';

@@ -1,7 +1,7 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/errors.dart';
+import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:diting_android/data/errors/native_error.dart';
 import 'package:diting_android/data/native/process_memory.dart';
 import 'package:flutter/services.dart';

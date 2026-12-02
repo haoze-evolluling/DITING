@@ -3,11 +3,11 @@ library;
 import 'package:diting_android/data/db/dns_cache_repository.dart';
 import 'package:diting_android/data/db/dns_log_repository.dart';
 import 'package:diting_android/data/db/http_request_repository.dart';
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/state/traffic_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
-import 'package:diting_android/data/errors.dart';
+import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 

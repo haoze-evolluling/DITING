@@ -8,7 +8,7 @@ import 'package:diting_android/app/l10n/ui_strings.dart';
 import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/datasets.dart';
-import 'package:diting_android/data/errors.dart';
+import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:diting_android/data/fonts/font_repository.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings.dart';

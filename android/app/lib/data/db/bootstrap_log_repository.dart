@@ -2,7 +2,7 @@ library;
 
 import 'package:sqflite/sqflite.dart';
 
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 
 class BootstrapIpStat {
   const BootstrapIpStat({

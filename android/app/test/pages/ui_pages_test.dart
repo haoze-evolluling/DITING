@@ -3,7 +3,7 @@ import 'package:diting_android/data/db/dns_query_repository.dart';
 import 'package:diting_android/data/db/http_request_repository.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
 import 'package:diting_android/data/db/dns_cache_repository.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/pages/logs/logs_cache_detail.dart';
 import 'package:diting_android/pages/observability/requests_page.dart';
 import 'package:diting_android/pages/traffic/traffic_page.dart';

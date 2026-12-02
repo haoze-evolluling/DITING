@@ -5,7 +5,7 @@ import 'package:diting_android/data/db/preset_whitelist.dart';
 import 'package:diting_android/data/db/rule_bootstrap.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:diting_android/state/app_rules_providers.dart';

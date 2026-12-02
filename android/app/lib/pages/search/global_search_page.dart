@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/global_search_index.dart';
+import 'package:diting_android/data/search/global_search_index.dart';
 import 'package:diting_android/router.dart';
 import 'package:diting_android/routes/standalone_routes.dart';
 import 'package:diting_android/state/global_search_providers.dart';

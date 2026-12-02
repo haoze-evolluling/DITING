@@ -6,7 +6,7 @@ import 'dart:async';
 
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/data/errors/native_error.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/notifications/notification_status_text.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/vpn/dns_config_builder.dart';

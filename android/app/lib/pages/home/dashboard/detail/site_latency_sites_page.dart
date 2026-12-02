@@ -1,8 +1,8 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/site_latency_categories.dart';
-import 'package:diting_android/data/site_latency_targets.dart';
+import 'package:diting_android/data/dashboard/site_latency_categories.dart';
+import 'package:diting_android/data/dashboard/site_latency_targets.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/state/site_latency_providers.dart';
 import 'package:diting_android/ui/ui.dart';

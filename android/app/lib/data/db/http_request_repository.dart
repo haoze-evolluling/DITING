@@ -2,7 +2,7 @@ library;
 
 import 'package:sqflite/sqflite.dart';
 
-import 'package:diting_android/data/db/rust_log_query_core.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 
 enum RequestStatus {
   all('全部', '显示所有请求记录'),

@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/db/rust_outbound_proxy_core.dart';
+import 'package:diting_android/data/rust/rust_outbound_proxy_core.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 

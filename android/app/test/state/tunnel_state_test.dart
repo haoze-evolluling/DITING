@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:diting_android/data/db/rule_providers.dart';
-import 'package:diting_android/data/mock_config_resources.dart';
+import 'package:diting_android/data/mock/mock_config_resources.dart';
 import 'package:diting_android/data/prefs/ipv6_mode.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';

@@ -1,7 +1,7 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/mock_system.dart';
+import 'package:diting_android/data/mock/mock_system.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/notice.dart';
 import 'package:diting_android/widgets/stat_strip.dart';

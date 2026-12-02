@@ -1,6 +1,6 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/app/app.dart';
-import 'package:diting_android/data/mock_data.dart';
+import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/vpn/vpn_bridge.dart';
 import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/home/dashboard/cards/network_speed_card.dart';
@@ -8,7 +8,7 @@ import 'package:diting_android/pages/home/dashboard/cards/traffic_monitor_card.d
 import 'package:diting_android/pages/home/dashboard/dashboard_board.dart';
 import 'package:diting_android/pages/home/dashboard/detail/network_speed_detail_page.dart';
 import 'package:diting_android/pages/home/widgets/home_power_button.dart';
-import 'package:diting_android/pages/hub/feature_hub_page.dart';
+import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:diting_android/pages/system/unknown_route_page.dart';
 import 'package:diting_android/pages/tools/tools_page.dart';

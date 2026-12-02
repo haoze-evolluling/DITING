@@ -3,7 +3,7 @@ import 'package:diting_android/data/agent/agent_analysis_target.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_card.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_density.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
-import 'package:diting_android/pages/hub/agent_analysis_sheet.dart';
+import 'package:diting_android/pages/hub/agent/agent_analysis_sheet.dart';
 import 'package:diting_android/state/agent_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/data/dashboard_models.dart';
+import 'package:diting_android/data/dashboard/dashboard_models.dart';
 import 'package:diting_android/pages/home/dashboard/detail/intranet_ip_detail_page.dart';
 import 'package:diting_android/pages/home/dashboard/detail/memory_detail_page.dart';
 import 'package:diting_android/pages/home/dashboard/detail/network_speed_detail_page.dart';

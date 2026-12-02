@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:diting_android/data/native/apps_bridge.dart';
-import 'package:diting_android/pages/hub/app_rules_page.dart';
+import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
