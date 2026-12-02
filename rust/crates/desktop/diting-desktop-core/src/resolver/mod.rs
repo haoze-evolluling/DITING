@@ -27,9 +27,13 @@ impl BootstrapSink for SilentBootstrap {
     fn bootstrap(&self, _event: &BootstrapEvent) {}
 }
 
+/// 加密上游全部失败后，用 Bootstrap 明文服务器再查一次；Bootstrap 通常就近且可达。
+const BOOTSTRAP_FALLBACK_TIMEOUT: Duration = Duration::from_secs(2);
+
 pub struct ResolverSet {
     primary: Resolver,
     fallback: Option<Resolver>,
+    bootstrap_fallback: Option<Resolver>,
     routes: Vec<(String, Resolver)>,
     groups: HashMap<String, Resolver>,
     fallback_timeout: Option<Duration>,
@@ -62,7 +66,7 @@ impl ResolverSet {
         group: &str,
     ) -> (Result<Vec<u8>, String>, Option<String>) {
         let resolver = self.select(query, group);
-        let (outcome, provider) = match self.fallback_timeout {
+        let (mut outcome, mut provider) = match self.fallback_timeout {
             Some(timeout) => match tokio::time::timeout(timeout, resolver.resolve(query)).await {
                 Ok((result, event)) => (result, event_provider(event)),
                 Err(_) => (
@@ -86,7 +90,28 @@ impl ResolverSet {
         if should_fallback {
             if let Some(fallback) = &self.fallback {
                 let (result, event) = fallback.resolve(query).await;
-                return (result, event_provider(event).or(provider));
+                if result.is_ok() {
+                    return (result, event_provider(event).or(provider));
+                }
+                outcome = result;
+                provider = event_provider(event).or(provider);
+            }
+        }
+
+        // 所有加密上游（含备用上游）都失败时，退回到 Bootstrap 明文 DNS，
+        // 避免网络封锁 853/443 时整机解析直接返回 SERVFAIL。
+        if outcome.is_err() {
+            if let Some(fallback) = &self.bootstrap_fallback {
+                if let Ok((result, event)) =
+                    tokio::time::timeout(BOOTSTRAP_FALLBACK_TIMEOUT, fallback.resolve(query)).await
+                {
+                    if result.is_ok() {
+                        return (
+                            result,
+                            event_provider(event).or_else(|| Some("Bootstrap DNS".to_string())),
+                        );
+                    }
+                }
             }
         }
         (outcome, provider)
@@ -126,6 +151,9 @@ impl ResolverSet {
         if let Some(fallback) = &self.fallback {
             fallback.shutdown();
         }
+        if let Some(fallback) = &self.bootstrap_fallback {
+            fallback.shutdown();
+        }
         for (_, resolver) in &self.routes {
             resolver.shutdown();
         }
@@ -163,6 +191,7 @@ impl DesktopResolver {
                     system_dns: Default::default(),
                 }),
                 fallback: None,
+                bootstrap_fallback: None,
                 routes: Vec::new(),
                 groups: HashMap::new(),
                 fallback_timeout: None,
@@ -229,6 +258,11 @@ impl DesktopResolver {
             let config = dns_config(settings, &settings.fallback_providers);
             Resolver::configured(&config, self.deps(&trust))
         });
+        let bootstrap_fallback = if settings.bootstrap_fallback {
+            bootstrap_fallback_resolver(settings, self.deps(&trust))
+        } else {
+            None
+        };
 
         let mut routes: Vec<(String, Resolver)> = settings
             .conditional_routes
@@ -277,6 +311,7 @@ impl DesktopResolver {
             fallback_on_error: settings.fallback_on_error(),
             primary,
             fallback,
+            bootstrap_fallback,
             routes,
             groups: group_resolvers,
         });
@@ -329,6 +364,54 @@ impl Drop for DesktopResolver {
     fn drop(&mut self) {
         self.current().shutdown();
     }
+}
+
+/// 把 Bootstrap 服务器转成一个纯明文的后备 Resolver；IP 字面量无需再次引导解析。
+fn bootstrap_fallback_resolver(
+    settings: &ResolverSettings,
+    deps: ResolverDeps,
+) -> Option<Resolver> {
+    let providers = bootstrap_plain_providers(&settings.bootstrap);
+    if providers.is_empty() {
+        return None;
+    }
+    let fallback_settings = ResolverSettings {
+        mode: "primary_backup".to_string(),
+        providers,
+        bootstrap: settings.bootstrap.clone(),
+        ..ResolverSettings::default()
+    };
+    let config = dns_config(&fallback_settings, &fallback_settings.providers);
+    Some(Resolver::configured(&config, deps))
+}
+
+fn bootstrap_plain_providers(bootstrap: &BootstrapSettings) -> Vec<ProviderSettings> {
+    if !bootstrap.enabled {
+        return Vec::new();
+    }
+    bootstrap
+        .servers
+        .iter()
+        .filter_map(|server| {
+            let address = server.address.trim();
+            if address.is_empty() {
+                return None;
+            }
+            let name = server.name.trim();
+            let label = if name.is_empty() {
+                format!("Bootstrap {address}")
+            } else {
+                format!("{name} (Bootstrap)")
+            };
+            Some(ProviderSettings {
+                id: label,
+                protocol: "PLAIN".to_string(),
+                server: address.to_string(),
+                weight: 1,
+                ..ProviderSettings::default()
+            })
+        })
+        .collect()
 }
 
 fn dns_config(settings: &ResolverSettings, providers: &[ProviderSettings]) -> DnsConfig {
@@ -509,4 +592,90 @@ fn event_provider(event: Option<diting_engine_core::logs::RaceEvent>) -> Option<
         };
         (!id.is_empty()).then_some(id)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bootstrap(enabled: bool, servers: &[(&str, &str)]) -> BootstrapSettings {
+        BootstrapSettings {
+            enabled,
+            servers: servers
+                .iter()
+                .map(|(name, address)| BootstrapServerSettings {
+                    id: (*name).to_string(),
+                    name: (*name).to_string(),
+                    address: (*address).to_string(),
+                    weight: 1.0,
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn bootstrap_servers_become_plain_providers() {
+        let providers = bootstrap_plain_providers(&bootstrap(
+            true,
+            &[("AliDNS", "223.5.5.5:53"), ("DNSPod", "119.29.29.29:53")],
+        ));
+        assert_eq!(providers.len(), 2);
+        assert_eq!(providers[0].protocol, "PLAIN");
+        assert_eq!(providers[0].server, "223.5.5.5:53");
+        assert_eq!(providers[0].id, "AliDNS (Bootstrap)");
+    }
+
+    #[test]
+    fn a_disabled_or_empty_bootstrap_has_no_fallback() {
+        assert!(
+            bootstrap_plain_providers(&bootstrap(false, &[("AliDNS", "223.5.5.5:53")])).is_empty()
+        );
+        assert!(bootstrap_plain_providers(&bootstrap(true, &[])).is_empty());
+        assert!(bootstrap_plain_providers(&bootstrap(true, &[("blank", "  ")])).is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_failed_encrypted_upstream_falls_back_to_bootstrap_plain_dns() {
+        let socket = tokio::net::UdpSocket::bind("127.0.0.1:0")
+            .await
+            .expect("bind responder");
+        let responder_address = socket.local_addr().expect("responder address");
+        let responder = tokio::spawn(async move {
+            let mut buffer = [0u8; 512];
+            let (read, peer) = socket.recv_from(&mut buffer).await.expect("receive query");
+            let mut response = buffer[..read].to_vec();
+            response[2] = 0x81;
+            response[3] = 0x80;
+            response[6] = 0;
+            response[7] = 1;
+            response.extend_from_slice(&[
+                0xc0, 0x0c, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x3c, 0x00, 0x04, 93, 184,
+                216, 34,
+            ]);
+            let _ = socket.send_to(&response, peer).await;
+        });
+
+        let address = responder_address.to_string();
+        let settings = ResolverSettings {
+            mode: "single".to_string(),
+            providers: vec![ProviderSettings {
+                id: "dead-dot".to_string(),
+                protocol: "DOT".to_string(),
+                server: "127.0.0.1:1".to_string(),
+                ..ProviderSettings::default()
+            }],
+            bootstrap: bootstrap(true, &[("Local", address.as_str())]),
+            bootstrap_fallback: true,
+            ..ResolverSettings::default()
+        };
+        let resolver = DesktopResolver::new();
+        resolver.configure(&settings, &[]);
+        let query = diting_engine_core::resolver::build_query("example.org", 1);
+        let result = resolver
+            .resolve(&query, "")
+            .await
+            .expect("bootstrap plain fallback");
+        assert!(result.len() > query.len());
+        responder.abort();
+    }
 }

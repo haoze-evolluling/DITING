@@ -28,7 +28,9 @@ pub use security::{
     CertConfig, EncryptedDNSConfig, ReverseProxyConfig, SafeBrowsingConfig, SafeSearchConfig,
 };
 pub use store::{default_config_path, load_config, save_config, ConfigStore, FileConfigStore};
-pub use upstream::{BootstrapConfig, BootstrapServer, ProviderConfig, ResolverConfig};
+pub use upstream::{
+    default_bootstrap_servers, BootstrapConfig, BootstrapServer, ProviderConfig, ResolverConfig,
+};
 
 use serde::{Deserialize, Serialize};
 

@@ -46,6 +46,8 @@ pub struct ResolverSettings {
     pub fallback_on_rcode: Option<Vec<i32>>,
     pub fallback_on_error: Option<bool>,
     pub race_max_parallel: i64,
+    /// 加密上游全部失败后是否用 Bootstrap 明文 DNS 兜底；连通性测试等诊断场景应关闭。
+    pub bootstrap_fallback: bool,
 }
 
 pub const DEFAULT_FALLBACK_TIMEOUT_MS: i64 = 2000;

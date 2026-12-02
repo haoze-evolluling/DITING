@@ -38,6 +38,7 @@ pub fn resolver_settings(config: &ResolverConfig) -> ResolverSettings {
         fallback_on_rcode: config.fallback_on_rcode.clone(),
         fallback_on_error: config.fallback_on_error,
         race_max_parallel: 0,
+        bootstrap_fallback: true,
     }
 }
 

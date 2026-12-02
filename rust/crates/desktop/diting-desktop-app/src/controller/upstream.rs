@@ -3,8 +3,12 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-use diting_desktop_api::config::{BootstrapConfig, ProviderConfig, ResolverConfig};
-use diting_desktop_core::resolver::{DesktopResolver, ProviderSettings, ResolverSettings};
+use diting_desktop_api::config::{
+    default_bootstrap_servers, BootstrapConfig, ProviderConfig, ResolverConfig,
+};
+use diting_desktop_core::resolver::{
+    BootstrapServerSettings, BootstrapSettings, DesktopResolver, ProviderSettings, ResolverSettings,
+};
 
 use crate::controller::ControllerError;
 use crate::AppRuntime;
@@ -261,11 +265,15 @@ impl AppRuntime {
             Err(error) => return failed(error, 0.0),
         };
 
+        // 连通性测试不能依赖系统 DNS：桌面端接管后系统 DNS 指向本机自身，
+        // 未配置 Bootstrap 时探测 DoT/DoH 会陷入解析死锁（os error 11001）。
+        let bootstrap = self.with_config(|config| probe_bootstrap(&config.upstream.bootstrap));
         let resolver = DesktopResolver::new();
         resolver.configure(
             &ResolverSettings {
                 mode: "single".to_string(),
                 providers: vec![provider],
+                bootstrap,
                 ..ResolverSettings::default()
             },
             &[],
@@ -294,6 +302,27 @@ impl AppRuntime {
             Ok(Err(error)) => failed(error, latency),
             Err(_) => failed("请求超时".to_string(), latency),
         }
+    }
+}
+
+/// 探测用的 Bootstrap 始终启用：优先使用当前配置，未配置时回退到内置服务器。
+fn probe_bootstrap(config: &BootstrapConfig) -> BootstrapSettings {
+    let servers = if config.enabled && !config.servers.is_empty() {
+        config.servers.clone()
+    } else {
+        default_bootstrap_servers()
+    };
+    BootstrapSettings {
+        enabled: true,
+        servers: servers
+            .into_iter()
+            .map(|server| BootstrapServerSettings {
+                id: server.id,
+                name: server.name,
+                address: server.address,
+                weight: server.weight,
+            })
+            .collect(),
     }
 }
 
@@ -429,6 +458,34 @@ mod tests {
         assert_eq!(dot.server, "dns.alidns.com:853");
         assert_eq!(with_default_port("1.1.1.1:5353", 53), "1.1.1.1:5353");
         assert_eq!(with_default_port("::1", 53), "[::1]:53");
+    }
+
+    #[test]
+    fn probes_use_the_configured_bootstrap_servers() {
+        let config = BootstrapConfig {
+            enabled: true,
+            servers: vec![diting_desktop_api::config::BootstrapServer {
+                id: "custom".to_string(),
+                name: "Custom".to_string(),
+                address: "192.0.2.53:53".to_string(),
+                weight: 1.0,
+            }],
+        };
+        let bootstrap = probe_bootstrap(&config);
+        assert!(bootstrap.enabled);
+        assert_eq!(bootstrap.servers.len(), 1);
+        assert_eq!(bootstrap.servers[0].address, "192.0.2.53:53");
+    }
+
+    #[test]
+    fn probes_fall_back_to_the_built_in_bootstrap() {
+        let disabled = BootstrapConfig {
+            enabled: false,
+            servers: Vec::new(),
+        };
+        let bootstrap = probe_bootstrap(&disabled);
+        assert!(bootstrap.enabled);
+        assert_eq!(bootstrap.servers.len(), default_bootstrap_servers().len());
     }
 
     #[test]
