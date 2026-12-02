@@ -87,6 +87,7 @@ Future<T?> _showBottomSheet<T>(
       builder: (sheetContext, _) => builder(sheetContext),
       detents: props.detents,
       fitsContent: true,
+      backgroundColor: props.backgroundColor,
       sheetBarrierColor: context.colorScheme.modalScrim,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     ),

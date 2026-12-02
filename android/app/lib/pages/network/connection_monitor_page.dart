@@ -22,13 +22,17 @@ class ConnectionMonitorPage extends ConsumerStatefulWidget {
       _ConnectionMonitorPageState();
 }
 
-class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage> {
+class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage>
+    with SingleTickerProviderStateMixin {
   Timer? _timer;
-  var _tab = ConnectionMonitorTab.live;
+  late final _tabs = CommonTabController(length: 2, vsync: this);
+
+  ConnectionMonitorTab get _tab => ConnectionMonitorTab.values[_tabs.index];
 
   @override
   void initState() {
     super.initState();
+    _tabs.addListener(_syncTab);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _refresh(full: true);
@@ -39,7 +43,16 @@ class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    _tabs
+      ..removeListener(_syncTab)
+      ..dispose();
     super.dispose();
+  }
+
+  void _syncTab() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _refresh({bool full = false}) {
@@ -61,27 +74,62 @@ class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage> {
     return CommonScaffold(
       title: l10n.flowTitle,
       actions: actions,
-      body: PageBody(
+      body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            padding: EdgeInsets.fromLTRB(16, context.appBarInset + 14, 16, 4),
             child: SegmentedControl<ConnectionMonitorTab>(
               segments: [
                 (ConnectionMonitorTab.live, l10n.flowLiveTab),
                 (ConnectionMonitorTab.insights, l10n.appInsightsTitle),
               ],
               value: _tab,
-              onChanged: (value) => setState(() => _tab = value),
+              onChanged: (value) => _tabs.index = value.index,
             ),
           ),
-          if (_tab == ConnectionMonitorTab.live)
-            FlowConnectionsView(rows: rows)
-          else
-            AppInsightsView(
-              reports: ref.watch(appReportsProvider),
-              map: ref.watch(connectionMapProvider),
+          Expanded(
+            child: CommonTabBarView(
+              controller: _tabs,
+              children: [
+                _TabBody(
+                  children: [FlowConnectionsView(rows: rows)],
+                ),
+                _TabBody(
+                  children: [
+                    AppInsightsView(
+                      reports: ref.watch(appReportsProvider),
+                      map: ref.watch(connectionMapProvider),
+                    ),
+                  ],
+                ),
+              ],
             ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _TabBody extends StatelessWidget {
+  const _TabBody({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return MediaQuery.removePadding(
+      context: context,
+      removeTop: true,
+      child: FloatingBarScope(
+        inset: 0,
+        child: RouteArrivalScope(
+          builder: (_, cacheExtent) => ListView(
+            scrollCacheExtent: cacheExtent,
+            padding: const EdgeInsets.only(top: 8),
+            children: [...children, const DockSpacer()],
+          ),
+        ),
       ),
     );
   }

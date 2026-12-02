@@ -58,10 +58,12 @@ class SnapSheetRoute<T> extends PopupRoute<T> with SheetCoverRouteMixin<T> {
     this.detents = snapSheetDetents,
     this.fitsContent = false,
     this.initialScrollOffset = 0,
+    this.backgroundColor,
   });
 
   final SnapSheetBuilder builder;
   final Color sheetBarrierColor;
+  final Color? backgroundColor;
   final List<double> detents;
 
   final bool fitsContent;

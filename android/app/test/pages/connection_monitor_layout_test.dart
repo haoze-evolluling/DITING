@@ -63,7 +63,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
 
 Future<void> _openInsights(WidgetTester tester) async {
   await tester.tap(find.text('应用洞察'));
-  await tester.pump();
+  await tester.pumpAndSettle();
 }
 
 Future<void> _unmount(WidgetTester tester) async {

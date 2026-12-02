@@ -185,18 +185,27 @@ class ListItem<T> extends StatelessWidget {
     switch (_action) {
       case final _NextAction nextDelegate:
         final child = nextDelegate.widget;
-
+        if (context.isMobileView && !isSheetPage(context)) {
+          return CommonOpenContainer(
+            closedRadius: _rowRadiusOf(position),
+            closedColor: position == null
+                ? Colors.transparent
+                : SurfaceLevel.card.colorOf(context.colorScheme),
+            closedBuilder: (context, open) => _buildListTile(
+              context,
+              position: position,
+              trailing: _pageTrailing,
+              onTap: open,
+            ),
+            openBuilder: (context, _) => child,
+          );
+        }
         return _buildListTile(
           context,
           position: position,
           trailing: _pageTrailing,
           onTap: () {
-            showExtend(
-              context,
-              builder: (_) {
-                return child;
-              },
-            );
+            showNestedExtend(context, builder: (_) => child);
           },
         );
       case final _OptionsAction options:
@@ -280,6 +289,24 @@ class ListItem<T> extends StatelessWidget {
         return _buildListTile(context, position: position, onTap: onTap);
     }
   }
+}
+
+BorderRadius _rowRadiusOf(ItemPosition? position) {
+  if (position == null) {
+    return BorderRadius.zero;
+  }
+  final isStart = [
+    ItemPosition.start,
+    ItemPosition.startAndEnd,
+  ].contains(position);
+  final isEnd = [
+    ItemPosition.end,
+    ItemPosition.startAndEnd,
+  ].contains(position);
+  return AppRadius.vertical(
+    top: isStart ? AppCorner.standard : AppCorner.none,
+    bottom: isEnd ? AppCorner.standard : AppCorner.none,
+  );
 }
 
 const _optionsValueMaxWidth = 160.0;
