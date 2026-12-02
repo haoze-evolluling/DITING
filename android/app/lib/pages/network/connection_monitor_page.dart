@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:diting_android/pages/network/app_insights_view.dart';
 import 'package:diting_android/pages/network/flow_connections_view.dart';
-import 'package:diting_android/state/app_insights_providers.dart';
 import 'package:diting_android/state/flow_providers.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';

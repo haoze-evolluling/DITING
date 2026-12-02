@@ -1,7 +1,7 @@
 import 'package:diting_android/app/app.dart';
 import 'package:diting_android/data/vpn/dns_config_builder.dart';
 import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
-import 'package:diting_android/routes/connection_rate_limit_routes.dart';
+import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/widgets/rate_limit_stepper_row.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';

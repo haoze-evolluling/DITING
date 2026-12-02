@@ -1,7 +1,7 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/data/mock/mock_data.dart';
-import 'package:diting_android/routes/dns64_routes.dart';
+import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';

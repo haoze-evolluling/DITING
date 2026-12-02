@@ -1,7 +1,7 @@
 import 'package:diting_android/app/app.dart';
 import 'package:diting_android/data/native/runtime_event.dart';
 import 'package:diting_android/routes/hub_routes.dart';
-import 'package:diting_android/state/runtime_event_providers.dart';
+import 'package:diting_android/state/runtime_log_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/state/dns64_providers.dart';
+import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';

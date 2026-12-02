@@ -1,6 +1,5 @@
 import 'package:diting_android/router.dart';
 import 'package:diting_android/routes/routes.dart';
-import 'package:diting_android/routes/server_routes.dart';
 
 final Map<String, String> topLevelRoutes = {
   '首页': DashboardPaths.dashboard,

@@ -15,8 +15,6 @@ import 'package:diting_android/routes/branches.dart';
 import 'package:diting_android/shell/branch_transition_shell.dart';
 import 'package:diting_android/routes/routes.dart';
 import 'package:diting_android/routes/standalone_routes.dart';
-import 'package:diting_android/routes/tools_routes.dart';
-import 'package:diting_android/routes/server_routes.dart';
 import 'package:diting_android/shell/dock_shell.dart';
 import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';

@@ -334,3 +334,20 @@ object RuleSnapshotStore {
 
     private fun stampValue(fingerprint: String) = "$STAMP_VERSION:$fingerprint"
 }
+
+object StorageContract {
+    const val NORMAL_RULES = "diting_normal_rules_v2"
+    const val NORMAL_LOGS = "diting_normal_logs_v2"
+    const val EXPRESS_RULES = "diting_express_rules_v2"
+    const val EXPRESS_LOGS = "diting_express_logs_v2"
+    const val SERVER_RULES = "diting_server_rules_v2"
+    const val SERVER_LOGS = "diting_server_logs_v2"
+    const val GLOBAL = "diting_global_v2"
+}
+
+internal enum class IndexOutcome(val tag: Int) {
+    NOT_INDEXED(0),
+    LOADED(1),
+    COMPILED(2),
+    FAILED(3),
+}

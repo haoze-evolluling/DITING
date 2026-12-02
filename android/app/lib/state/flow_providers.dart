@@ -2,6 +2,7 @@ library;
 
 import 'package:diting_android/data/native/flow_bridge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:diting_android/data/network/app_insights.dart';
 
 final flowBridgeProvider = Provider<FlowBridge>((ref) => const FlowBridge());
 
@@ -57,4 +58,12 @@ class FlowViewNotifier extends Notifier<FlowViewState> {
 
 final flowViewProvider = NotifierProvider<FlowViewNotifier, FlowViewState>(
   FlowViewNotifier.new,
+);
+
+final appReportsProvider = Provider<List<AppReport>>(
+  (ref) => buildAppReports(ref.watch(flowViewProvider).rows),
+);
+
+final connectionMapProvider = Provider<List<AppConnectionGroup>>(
+  (ref) => buildConnectionMap(ref.watch(flowViewProvider).rows),
 );

@@ -5,7 +5,7 @@ import 'dart:ui' show ImageFilter, lerpDouble;
 import 'package:diting_android/ui/support/iterable.dart';
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/icons/icons.dart';
-import 'package:diting_android/ui/keyboard.dart';
+import 'package:diting_android/ui/focus.dart';
 import 'package:diting_android/ui/l10n.dart';
 import 'package:diting_android/ui/metrics.dart';
 import 'package:diting_android/ui/models.dart';

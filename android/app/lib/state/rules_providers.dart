@@ -6,6 +6,7 @@ import 'package:diting_android/data/db/preset_whitelist.dart';
 import 'package:diting_android/data/db/rule_dataset_providers.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
+import 'package:diting_android/data/native/rule_test_bridge.dart';
 import 'package:diting_android/data/rules/rule_search_index.dart';
 import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:flutter/foundation.dart';
@@ -450,3 +451,7 @@ RuleLineParseResult parseRuleLines(
     rejected: rejected,
   );
 }
+
+final ruleTestBridgeProvider = Provider<RuleTestBridge>(
+  (ref) => RuleTestBridge(),
+);

@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/icons/icons.dart';
-import 'package:diting_android/ui/item_position.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
 import 'package:diting_android/ui/typography.dart';

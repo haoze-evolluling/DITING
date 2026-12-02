@@ -2,7 +2,7 @@ library;
 
 import 'package:diting_android/data/native/diagnostics_bridge.dart';
 import 'package:diting_android/data/native/dns_latency_bridge.dart';
-import 'package:diting_android/routes/tools_paths.dart';
+import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/state/diagnostics_providers.dart';
 import 'package:diting_android/state/network_tools_providers.dart';
 import 'package:diting_android/widgets/page_intro.dart';

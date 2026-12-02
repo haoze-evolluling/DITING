@@ -282,3 +282,8 @@ internal data class ProbeOptionals(
     val maxMs: Double?,
     val jitterMs: Double?,
 )
+
+internal object NetHost {
+
+    fun sanitize(input: String): String = ProbeNative.sanitizeHost(input)
+}

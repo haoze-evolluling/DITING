@@ -23,7 +23,7 @@ import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/server/server_legacy_migration.dart';
 import 'package:diting_android/overlay/floating_log_main.dart';
-import 'package:diting_android/state/app_version_provider.dart';
+import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/state/diagnostics_providers.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';

@@ -1,5 +1,6 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:diting_android/ui/context.dart';
@@ -116,4 +117,9 @@ class _RemoteScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_RemoteScope oldWidget) =>
       enabled != oldWidget.enabled;
+}
+
+SingleActivator controlSingleActivator(LogicalKeyboardKey trigger) {
+  final control = Platform.isMacOS ? false : true;
+  return SingleActivator(trigger, control: control, meta: !control);
 }

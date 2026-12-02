@@ -26,3 +26,10 @@ internal object CrashLogWriter {
         }.onFailure { Log.w(TAG, "crash log write failed", it) }
     }
 }
+
+internal object CrashTail {
+    fun select(lines: List<String>, packageName: String): List<String> {
+        if (lines.isEmpty()) return emptyList()
+        return LogNative.crashSelect(packageName, lines)
+    }
+}

@@ -7,7 +7,6 @@ import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_codes_v
 import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_issues_view.dart';
 import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_logs_view.dart';
 import 'package:diting_android/state/db_health_providers.dart';
-import 'package:diting_android/state/runtime_event_providers.dart';
 import 'package:diting_android/state/runtime_log_providers.dart';
 import 'package:diting_android/state/troubleshooting_log_providers.dart';
 import 'package:diting_android/ui/ui.dart';

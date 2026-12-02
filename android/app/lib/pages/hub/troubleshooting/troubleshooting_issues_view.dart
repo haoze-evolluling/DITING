@@ -6,7 +6,7 @@ import 'package:diting_android/data/errors/error_code.dart';
 import 'package:diting_android/data/errors/error_journal.dart';
 import 'package:diting_android/data/native/runtime_event.dart';
 import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_status_cards.dart';
-import 'package:diting_android/state/runtime_event_providers.dart';
+import 'package:diting_android/state/runtime_log_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/widgets/chip_row.dart';

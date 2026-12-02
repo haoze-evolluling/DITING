@@ -5,7 +5,7 @@ import 'package:diting_android/data/db/rule_bootstrap.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
 import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/state/app_version_provider.dart';
+import 'package:diting_android/state/system_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final startupRuleRepositoryProvider = Provider<RuleRepository?>((ref) => null);

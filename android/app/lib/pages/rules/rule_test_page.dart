@@ -1,7 +1,7 @@
 library;
 
 import 'package:diting_android/data/native/rule_test_bridge.dart';
-import 'package:diting_android/state/rule_test_providers.dart';
+import 'package:diting_android/state/rules_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';

@@ -77,3 +77,7 @@ List<String> appFontFamilyFallback({
     ...?_hanFamilies[platform]?[_hanVariantOf(locales)],
   ];
 }
+
+extension TextStyleExtension on TextStyle {
+  TextStyle get toTabular => copyWith(fontFeatures: appTabularFigures);
+}

@@ -1,7 +1,7 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/state/app_version_provider.dart';
+import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/state/error_code_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_snack.dart';

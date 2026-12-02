@@ -2,7 +2,6 @@
 import 'dart:async';
 
 import 'package:diting_android/ui/context.dart';
-import 'package:diting_android/ui/item_position.dart';
 import 'package:diting_android/ui/metrics.dart';
 import 'package:material_ui/material_ui.dart';
 

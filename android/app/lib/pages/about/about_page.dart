@@ -5,7 +5,6 @@ import 'package:diting_android/pages/system/app_info.dart';
 import 'package:diting_android/pages/system/disclaimer_page.dart';
 import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/routes/system_routes.dart';
-import 'package:diting_android/state/app_version_provider.dart';
 import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/ui/ui.dart';

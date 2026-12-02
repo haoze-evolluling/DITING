@@ -7,7 +7,7 @@ import 'package:diting_android/data/db/app_database.dart';
 import 'package:diting_android/data/db/rule_index_bridge.dart';
 import 'package:diting_android/data/native/platform_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/state/app_version_provider.dart';
+import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/state/automation_providers.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/state/log_providers.dart';

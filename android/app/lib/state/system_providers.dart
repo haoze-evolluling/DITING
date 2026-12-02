@@ -6,11 +6,11 @@ import 'dart:async';
 
 import 'package:diting_android/data/backup/dav_client.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
+import 'package:diting_android/data/native/app_version.dart';
 import 'package:diting_android/data/native/update_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/tools/ip_quality_checker.dart';
 import 'package:diting_android/data/update/app_update_checker.dart';
-import 'package:diting_android/state/app_version_provider.dart';
 import 'package:diting_android/state/config_providers_resources.dart';
 import 'package:diting_android/state/global_mirror_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -418,4 +418,8 @@ final ipQualityCheckerProvider = Provider<IpQualityChecker>(
 
 final ipQualityProvider = NotifierProvider<IpQualityNotifier, IpQualityState>(
   IpQualityNotifier.new,
+);
+
+final appVersionProvider = Provider<AppVersion>(
+  (ref) => AppVersion.fromPubspec() ?? AppVersion.unknown,
 );

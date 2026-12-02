@@ -5,7 +5,7 @@ import 'package:diting_android/data/server/server_runtime_models.dart';
 import 'package:diting_android/pages/server/server_common.dart';
 import 'package:diting_android/pages/server/server_home_style.dart';
 import 'package:diting_android/routes/hub_routes.dart';
-import 'package:diting_android/routes/server_routes.dart';
+import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
 import 'package:diting_android/widgets/status_pill.dart';
 import 'package:diting_android/app/l10n/l10n.dart';

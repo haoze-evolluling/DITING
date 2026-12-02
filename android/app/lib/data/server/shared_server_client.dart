@@ -16,7 +16,7 @@ import 'package:diting_android/data/server/server_models.dart';
 import 'package:diting_android/data/server/server_runtime_models.dart';
 import 'package:diting_android/data/server/server_settings_bridge.dart';
 import 'package:diting_android/data/vpn/dns_config_builder.dart';
-import 'package:diting_android/state/rule_test_providers.dart';
+import 'package:diting_android/state/rules_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';

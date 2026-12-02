@@ -2,7 +2,6 @@ library;
 
 import 'package:diting_android/data/errors/diagnostic_report.dart';
 import 'package:diting_android/data/errors/error_journal.dart';
-import 'package:diting_android/state/runtime_event_providers.dart';
 import 'package:diting_android/state/runtime_log_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

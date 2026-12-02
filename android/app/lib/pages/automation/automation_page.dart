@@ -2,7 +2,7 @@ library;
 
 import 'package:diting_android/data/db/automation_models.dart';
 import 'package:diting_android/routes/automation_routes.dart';
-import 'package:diting_android/routes/network_profile_routes.dart';
+import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/state/automation_providers.dart';
 import 'package:diting_android/state/config_providers_resources.dart';
 import 'package:diting_android/widgets/app_error.dart';
