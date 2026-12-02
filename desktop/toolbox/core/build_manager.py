@@ -307,34 +307,32 @@ def build_pipeline(
         built_artifacts.append(installer_path)
 
     if need_deb:
-        deb_arch = "amd64" if arch == "both" else arch
-        if deb_arch not in ("amd64", "arm64", "arm"):
-            return {"success": False, "message": f"不支持的 Linux 架构: {deb_arch}"}
-        on_log("info", f">>> 正在打包 Linux 发行包 (.deb, linux/{deb_arch})...")
-        if sys.platform == "win32":
-            wsl_dir = server_dir.replace("\\", "/")
-            cmd_pkg = ["wsl.exe", "-e", "bash", "-c", f"cd \"$(wslpath '{wsl_dir}')\" && exec bash ./build_linux.sh --package -a {deb_arch} -v {version} -b {build_type} --skip-ui"]
-            ok = run_cmd_live(cmd_pkg, cwd=server_dir, on_log=on_log, is_cancelled=is_cancelled)
-        else:
-            cmd_pkg = ["bash", "./build_linux.sh", "--package", "-a", deb_arch, "-v", version, "-b", build_type, "--skip-ui"]
-            ok = run_cmd_live(cmd_pkg, cwd=server_dir, on_log=on_log, is_cancelled=is_cancelled)
+        deb_arches = ["amd64", "arm64"] if arch == "both" else [arch]
+        wsl_dir = server_dir.replace("\\", "/")
+        for deb_arch in deb_arches:
+            if deb_arch not in ("amd64", "arm64", "arm"):
+                return {"success": False, "message": f"不支持的 Linux 架构: {deb_arch}"}
+            on_log("info", f">>> 正在打包 Linux 发行包 (.deb, linux/{deb_arch})...")
+            if sys.platform == "win32":
+                cmd_pkg = ["wsl.exe", "-e", "bash", "-c", f"cd \"$(wslpath '{wsl_dir}')\" && exec bash ./build_linux.sh --package -a {deb_arch} -v {version} -b {build_type} --skip-ui"]
+            else:
+                cmd_pkg = ["bash", "./build_linux.sh", "--package", "-a", deb_arch, "-v", version, "-b", build_type, "--skip-ui"]
+            if not run_cmd_live(cmd_pkg, cwd=server_dir, on_log=on_log, is_cancelled=is_cancelled):
+                return _fail("Linux 发行包打包失败")
 
-        if not ok:
-            return _fail("Linux 发行包打包失败")
+            deb_name = f"diting_{version}_linux_{deb_arch}.deb"
+            deb_file = os.path.join(bin_dir, deb_name)
+            if not os.path.exists(deb_file):
+                return _fail("未找到生成的 DEB 安装包产物")
 
-        deb_name = f"diting_{version}_linux_{deb_arch}.deb"
-        deb_file = os.path.join(bin_dir, deb_name)
-        if not os.path.exists(deb_file):
-            return _fail("未找到生成的 DEB 安装包产物")
+            raw_linux_bin = os.path.join(bin_dir, "diting-service")
+            leftover_dir = os.path.join(bin_dir, f"diting_{version}_linux_{deb_arch}")
+            _remove_path(raw_linux_bin)
+            _remove_path(leftover_dir)
 
-        raw_linux_bin = os.path.join(bin_dir, "diting-service")
-        leftover_dir = os.path.join(bin_dir, f"diting_{version}_linux_{deb_arch}")
-        _remove_path(raw_linux_bin)
-        _remove_path(leftover_dir)
-
-        sz = os.path.getsize(deb_file)
-        on_log("info", f"[OK] Debian 安装包生成成功 (仅输出安装包): {deb_file} ({format_size(sz)})")
-        built_artifacts.append(deb_file)
+            sz = os.path.getsize(deb_file)
+            on_log("info", f"[OK] Debian 安装包生成成功 (仅输出安装包): {deb_file} ({format_size(sz)})")
+            built_artifacts.append(deb_file)
 
     on_log("info", f"=== 全部构建完成，共保留 {len(built_artifacts)} 个纯净安装包 ===")
     for art in built_artifacts:

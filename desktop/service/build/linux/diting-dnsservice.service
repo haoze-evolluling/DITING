@@ -6,7 +6,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# 可选：在 /etc/default/diting 中覆盖运行参数（如 DITING_DATA_DIR、DITING_PORT）
+# 可选：在 /etc/default/diting 中覆盖数据目录（DITING_DATA_DIR）；端口由安装脚本写入 ExecStart
 EnvironmentFile=-/etc/default/diting
 EnvironmentFile=-/etc/sysconfig/diting
 ExecStart=/usr/local/bin/diting-service -run

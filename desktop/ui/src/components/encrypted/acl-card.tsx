@@ -53,9 +53,10 @@ export function EncryptedAclCard() {
     return (
       enabled !== proxy.enabled ||
       header !== proxy.clientIpHeader ||
-      JSON.stringify(sourceList) !== JSON.stringify(proxy.trustedSources)
+      JSON.stringify(sourceList) !== JSON.stringify(proxy.trustedSources) ||
+      confirm !== Boolean(status.data?.unrestrictedTrust)
     );
-  }, [status.data, enabled, header, sourceList]);
+  }, [status.data, enabled, header, sourceList, confirm]);
 
   const save = useMutation({
     mutationFn: () =>

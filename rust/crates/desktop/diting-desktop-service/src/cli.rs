@@ -45,6 +45,7 @@ pub struct Cli {
     pub command: Command,
     pub config_path: String,
     pub dns_port: u16,
+    pub web_port: u16,
     pub ipc_addr: String,
     pub token: String,
 }
@@ -105,6 +106,14 @@ where
                     .parse::<u16>()
                     .map_err(|_| format!("无效的 -port 取值: {value}"))?;
             }
+            "-web-port" | "--web-port" => {
+                let value = args
+                    .next()
+                    .ok_or_else(|| "缺少 -web-port 的取值".to_string())?;
+                cli.web_port = value
+                    .parse::<u16>()
+                    .map_err(|_| format!("无效的 -web-port 取值: {value}"))?;
+            }
             "-ipc-addr" | "--ipc-addr" => {
                 cli.ipc_addr = args
                     .next()
@@ -138,6 +147,8 @@ mod tests {
             "-run",
             "-port",
             "5353",
+            "-web-port",
+            "15355",
             "-ipc-addr",
             "127.0.0.1:15354",
             "-config",
@@ -148,6 +159,7 @@ mod tests {
         .unwrap();
         assert_eq!(cli.command, Command::Run);
         assert_eq!(cli.dns_port, 5353);
+        assert_eq!(cli.web_port, 15355);
         assert_eq!(cli.ipc_addr, "127.0.0.1:15354");
         assert_eq!(cli.config_path, "C:/tmp/config.json");
         assert_eq!(cli.token, "secret");

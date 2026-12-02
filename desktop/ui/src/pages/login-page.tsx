@@ -37,9 +37,10 @@ export function LoginPage() {
   const [resetMode, setResetMode] = useState(false);
   const [resetPassword, setResetPassword] = useState("");
   const [resetConfirm, setResetConfirm] = useState("");
+  const [setupDone, setSetupDone] = useState(false);
 
   const initialized = authStatus.data?.initialized ?? false;
-  const setupMode = authStatus.data ? !initialized : false;
+  const setupMode = authStatus.data ? !initialized && !setupDone : false;
   const locked = authStatus.data?.locked ?? false;
   const serviceAddress = window.location.origin;
   const localHost = ["127.0.0.1", "localhost", "::1", "[::1]"].includes(
@@ -72,6 +73,7 @@ export function LoginPage() {
     try {
       if (setupMode) {
         await api.setup(username.trim(), password);
+        setSetupDone(true);
         toast.success("管理员账户已创建");
       }
       const session = await api.login(username.trim(), password);

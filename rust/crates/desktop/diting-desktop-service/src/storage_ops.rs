@@ -52,12 +52,24 @@ pub(crate) fn legacy_config_path(cli: &Cli) -> PathBuf {
     }
 }
 
+fn with_port(address: &str, port: u16) -> String {
+    match address.rsplit_once(':') {
+        Some((host, _)) if !host.is_empty() => format!("{host}:{port}"),
+        _ => format!("127.0.0.1:{port}"),
+    }
+}
+
 pub(crate) fn apply_cli_overrides(config: &mut Config, cli: &Cli) {
     if cli.dns_port > 0 {
         let v4 = format!("127.0.0.1:{}", cli.dns_port);
         let v6 = format!("[::1]:{}", cli.dns_port);
         config.dns.udp_addresses = vec![v4.clone(), v6.clone()];
         config.dns.tcp_addresses = vec![v4, v6];
+    }
+    if cli.web_port > 0 {
+        // 只改端口，保留已持久化的监听网段（如启用局域网访问后的 0.0.0.0）。
+        config.web.listen_port = i32::from(cli.web_port);
+        config.ipc.listen_address = with_port(&config.ipc.listen_address, cli.web_port);
     }
     if !cli.ipc_addr.is_empty() {
         config.ipc.listen_address = cli.ipc_addr.clone();

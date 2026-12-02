@@ -29,6 +29,7 @@ export function WebAccessCard() {
   const [enabled, setEnabled] = useState(false);
   const [port, setPort] = useState(15353);
   const [configureFirewall, setConfigureFirewall] = useState(true);
+  const [savedFirewall, setSavedFirewall] = useState(true);
   const data = web.data;
   const lanEnabled = data ? isLanListen(data.listenAddress) : false;
   const configKey = JSON.stringify(
@@ -44,13 +45,18 @@ export function WebAccessCard() {
   }, [configKey]);
 
   const dirty = useMemo(
-    () => Boolean(data) && (enabled !== lanEnabled || port !== data?.port),
-    [data, enabled, lanEnabled, port],
+    () =>
+      Boolean(data) &&
+      (enabled !== lanEnabled ||
+        port !== data?.port ||
+        configureFirewall !== savedFirewall),
+    [data, enabled, lanEnabled, port, configureFirewall, savedFirewall],
   );
 
   const save = useMutation({
     mutationFn: () => api.configureWeb({ enabled, port, configureFirewall }),
     onSuccess: () => {
+      setSavedFirewall(configureFirewall);
       toast.success("Web 远程管理配置已保存并生效");
       void queryClient.invalidateQueries({ queryKey: ["web-status"] });
       void queryClient.invalidateQueries({ queryKey: ["status"] });

@@ -6,7 +6,7 @@
 #   创建数据目录与默认配置，并注册开机自启。需以 root 身份运行。
 #
 #   用法:
-#     sudo ./install.sh [--bin /path/to/diting-service] [--port 53] [--no-start]
+#     sudo ./install.sh [--bin /path/to/diting-service] [--port 53] [--web-port 15353] [--no-start]
 # ============================================================================
 
 set -euo pipefail
@@ -42,6 +42,8 @@ if [ "$(id -u)" != "0" ]; then
     echo "[错误] 请以 root 身份运行：sudo $0" >&2
     exit 1
 fi
+
+EXEC_START="${INSTALL_BIN} -run -port ${DNS_PORT} -web-port ${WEB_PORT}"
 
 if ! command -v systemctl >/dev/null 2>&1; then
     echo "[错误] 未检测到 systemd，本脚本仅支持 systemd 发行版。" >&2
@@ -99,7 +101,7 @@ Wants=network-online.target
 Type=simple
 EnvironmentFile=-/etc/default/diting
 EnvironmentFile=-/etc/sysconfig/diting
-ExecStart=${INSTALL_BIN} -run
+ExecStart=${EXEC_START}
 Restart=always
 RestartSec=10
 LimitNOFILE=65536
@@ -111,11 +113,13 @@ WantedBy=multi-user.target
 EOF
 fi
 
+# 模板单元使用固定 ExecStart，这里统一写入安装时选定的端口。
+sed -i "s|^ExecStart=.*|ExecStart=${EXEC_START}|" "$UNIT_PATH"
+
 echo "[4/6] 写入环境文件 /etc/default/diting"
 cat > /etc/default/diting <<EOF
 # 谛听 (DITING) 运行环境（可选覆盖）
 # DITING_DATA_DIR=/var/lib/diting
-# DITING_PORT=${DNS_PORT}
 EOF
 chmod 0644 /etc/default/diting
 

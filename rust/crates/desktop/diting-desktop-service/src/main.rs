@@ -275,6 +275,10 @@ fn service_install_args(cli: &Cli) -> Vec<String> {
         args.push("-port".to_string());
         args.push(cli.dns_port.to_string());
     }
+    if cli.web_port > 0 {
+        args.push("-web-port".to_string());
+        args.push(cli.web_port.to_string());
+    }
     if !cli.ipc_addr.is_empty() {
         args.push("-ipc-addr".to_string());
         args.push(cli.ipc_addr.clone());
@@ -338,6 +342,7 @@ mod tests {
             command: Command::Service(ServiceAction::Install),
             config_path: "config.json".to_string(),
             dns_port: 5353,
+            web_port: 15355,
             ipc_addr: "127.0.0.1:15354".to_string(),
             token: "secret".to_string(),
         };
@@ -350,6 +355,8 @@ mod tests {
             [
                 "-port",
                 "5353",
+                "-web-port",
+                "15355",
                 "-ipc-addr",
                 "127.0.0.1:15354",
                 "-token",

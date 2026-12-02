@@ -203,7 +203,7 @@ export function ZoneCard() {
           <Button
             size="sm"
             variant="secondary"
-            disabled={zones.length >= (config.data?.maxZones ?? 64)}
+            disabled={zones.length >= (config.data?.maxZones ?? 32)}
             onClick={() => {
               setEditing(null);
               setDialogOpen(true);
