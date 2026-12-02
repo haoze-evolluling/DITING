@@ -22,6 +22,7 @@ import 'package:diting_android/state/on_demand_runner.dart';
 import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/background_layer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -71,6 +72,26 @@ class _DitingAppState extends ConsumerState<DitingApp> {
 
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
+  /// 启动期的提示先走顶部横幅；横幅不可用时退回底部 SnackBar。
+  void _showNotice(
+    String text, {
+    BannerLevel level = BannerLevel.info,
+    Duration? duration,
+  }) {
+    final context = rootNavigatorKey.currentContext;
+    if (context != null &&
+        showAppBanner(context, text, level: level, duration: duration)) {
+      return;
+    }
+    _messengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(text),
+        behavior: SnackBarBehavior.floating,
+        duration: duration ?? const Duration(seconds: 4),
+      ),
+    );
+  }
+
   bool _dbHealthReported = false;
 
   bool _ruleRecoveryReported = false;
@@ -118,12 +139,10 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     final notices = ref.read(ruleDatabaseRecoveryProvider);
     if (notices.isEmpty) return;
     _ruleRecoveryReported = true;
-    _messengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text(currentL10n.ruleDatabaseRecovered),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 8),
-      ),
+    _showNotice(
+      currentL10n.ruleDatabaseRecovered,
+      level: BannerLevel.warning,
+      duration: const Duration(seconds: 8),
     );
   }
 
@@ -166,11 +185,9 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     if (!mounted) return;
     final url = parseSubscriptionDeepLink(link);
     if (url == null) {
-      _messengerKey.currentState?.showSnackBar(
-        SnackBar(
-          content: Text(currentL10n.deepLinkImportInvalid),
-          behavior: SnackBarBehavior.floating,
-        ),
+      _showNotice(
+        currentL10n.deepLinkImportInvalid,
+        level: BannerLevel.error,
       );
       return;
     }
@@ -191,13 +208,9 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     _dbHealthReported = true;
     final health = await ref.read(dbWriteHealthProvider.notifier).refresh();
     if (!mounted || health.healthy) return;
-    _messengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text(
-          currentL10n.dbWriteUnhealthy(health.droppedRows, health.openFailures),
-        ),
-        behavior: SnackBarBehavior.floating,
-      ),
+    _showNotice(
+      currentL10n.dbWriteUnhealthy(health.droppedRows, health.openFailures),
+      level: BannerLevel.warning,
     );
   }
 
@@ -221,12 +234,10 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         .consumeCrashRecoveryNotice();
     if (!mounted || notice == null) return;
     _crashRecoveryReported = true;
-    _messengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text(currentL10n.crashRecoveryExported(notice.path)),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 10),
-      ),
+    _showNotice(
+      currentL10n.crashRecoveryExported(notice.path),
+      level: BannerLevel.warning,
+      duration: const Duration(seconds: 10),
     );
   }
 
@@ -379,8 +390,12 @@ class _DitingAppState extends ConsumerState<DitingApp> {
       builder: (context, child) {
         setCurrentL10n(AppL10n.of(context));
         final glass = ref.watch(liquidGlassModeProvider);
-        final content = ScrollActivityScope(
-          child: child ?? const SizedBox.shrink(),
+        final content = BannerHost(
+          stacked: false,
+          topInset: 0,
+          child: ScrollActivityScope(
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
         return ThemeCrossFade(
           child: AppSystemUi(

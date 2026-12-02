@@ -53,6 +53,29 @@ class LiquidGlassStyle {
           );
   }
 
+  factory LiquidGlassStyle.banner(ColorScheme colorScheme, {Color? fill}) {
+    final dark = colorScheme.brightness == Brightness.dark;
+    final regular = LiquidGlassStyle.regular(colorScheme);
+    return LiquidGlassStyle(
+      tint:
+          fill?.withValues(alpha: 0.92) ??
+          (dark
+              ? colorScheme.surfaceContainer.withValues(alpha: 0.42)
+              : const Color(0x86F9F9F9)),
+      blur: 0,
+      haze: 0.72,
+      hazeBlur: 15.6,
+      saturation: dark ? 1.925 : 2.1,
+      rim: regular.rim,
+      rimWidth: regular.rimWidth,
+      rimTail: regular.rimTail,
+      rimFocus: regular.rimFocus,
+      rimAdded: regular.rimAdded,
+      hairline: regular.hairline,
+      hairlineSide: regular.hairlineSide,
+    );
+  }
+
   factory LiquidGlassStyle.pill(ColorScheme colorScheme) {
     final dark = colorScheme.brightness == Brightness.dark;
     return dark
