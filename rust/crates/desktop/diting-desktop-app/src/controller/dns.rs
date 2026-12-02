@@ -22,14 +22,20 @@ impl AppRuntime {
     /// 配置写入失败不影响已经完成的启停操作。
     pub(crate) fn persist_auto_start(&self, enabled: bool) {
         if self.config().dns.auto_start != enabled {
-            let _ = self.update_config(|config| config.dns.auto_start = enabled);
+            if let Err(error) = self.update_config(|config| config.dns.auto_start = enabled) {
+                eprintln!("[配置] 保存解析自动恢复状态失败: {error}");
+            }
         }
     }
 
     /// 记录「服务重启后是否自动接管系统 DNS」。
     pub(crate) fn persist_auto_takeover(&self, enabled: bool) {
         if self.config().takeover.auto_takeover_on_start != enabled {
-            let _ = self.update_config(|config| config.takeover.auto_takeover_on_start = enabled);
+            if let Err(error) =
+                self.update_config(|config| config.takeover.auto_takeover_on_start = enabled)
+            {
+                eprintln!("[配置] 保存系统 DNS 接管自动恢复状态失败: {error}");
+            }
         }
     }
 
