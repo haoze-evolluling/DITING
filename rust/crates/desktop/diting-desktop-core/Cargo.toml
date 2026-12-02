@@ -34,6 +34,9 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 rustls-native-certs = "0.8"
 rustls-pemfile = "2"
+# Windows 系统根证书库常缺少 GlobalSign ECC R5 等 DoT 服务器使用的根证书，
+# 以内置 Mozilla 根证书集兜底，避免阿里云/腾讯云 DoT 解析时报 UnknownIssuer。
+webpki-roots = "1"
 p12-keystore = "0.4"
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
 x509-cert = { version = "0.3", features = ["std", "builder", "hazmat"] }
