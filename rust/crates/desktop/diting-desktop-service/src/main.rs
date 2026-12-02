@@ -181,6 +181,8 @@ fn acquire_instance_lock(directory: &Path) -> Result<std::fs::File, String> {
     let path = directory.join("diting.lock");
     let file = std::fs::OpenOptions::new()
         .create(true)
+        // 实例锁只用于文件锁，不需要截断已有内容。
+        .truncate(false)
         .read(true)
         .write(true)
         .open(&path)
