@@ -187,6 +187,7 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
 
   Widget _body(RequestFeed feed, String filterLabel) {
     final items = feed.items;
+    final entries = _requestEntries(items);
     final failed = items
         .where((request) => request.status == RequestStatus.error)
         .length;
@@ -216,13 +217,13 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
         },
         child: PrismListView(
           padding: EdgeInsets.only(top: context.contentTopPadding, bottom: 16),
-          itemCount: items.length + 2,
+          itemCount: entries.length + 2,
           estimatedItemExtent: 92,
           itemBuilder: (context, index) {
             if (index == 0) {
               return ListHeader(title: context.l10n.obsRecordsHeader);
             }
-            if (index == items.length + 1) {
+            if (index == entries.length + 1) {
               return _FeedFooter(
                 label: context.l10n.obsFooterCount(
                   items.length,
@@ -237,21 +238,28 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
                 loading: feed.loadingMore,
               );
             }
-            final request = items[index - 1];
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: ItemPositionProvider(
-                position: ItemPosition.get(index - 1, items.length),
-                child: MemoBuilder(
-                  key: ObjectKey(request),
-                  inputs: [request],
-                  builder: (_) => RequestRow(
-                    request: request,
-                    onTap: () => _openDetail(request),
+            final entry = entries[index - 1];
+            return switch (entry) {
+              _MinuteEntry() => _MinuteHeader(
+                minute: entry.minute,
+                total: entry.total,
+                failed: entry.failed,
+              ),
+              _RequestEntry() => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ItemPositionProvider(
+                  position: entry.position,
+                  child: MemoBuilder(
+                    key: ObjectKey(entry.request),
+                    inputs: [entry.request],
+                    builder: (_) => RequestRow(
+                      request: entry.request,
+                      onTap: () => _openDetail(entry.request),
+                    ),
                   ),
                 ),
               ),
-            );
+            };
           },
         ),
       ),

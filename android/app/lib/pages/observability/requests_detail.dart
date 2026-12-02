@@ -62,6 +62,10 @@ class RequestDetailSheet extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final host = requestHostOf(request);
     final parsed = DnsLogMessage.parse(request.message);
+    final elapsed = request.elapsedMs;
+    final startedAt = elapsed == null
+        ? request.timestamp
+        : request.timestamp - elapsed;
     final (statusColor, statusGlyph) = requestStatusStyle(
       context,
       request.status,
@@ -89,6 +93,38 @@ class RequestDetailSheet extends StatelessWidget {
             ],
           ),
           DomainActionRow(host: host),
+          SectionBlock(
+            title: context.l10n.obsTimeline,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: CommonCard(
+              padding: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: _RequestTimeline(
+                  steps: [
+                    (
+                      glyph: TablerIcons.send,
+                      color: colorScheme.primary,
+                      label: context.l10n.obsTime,
+                      value: _stampOf(startedAt),
+                    ),
+                    (
+                      glyph: TablerIcons.filter,
+                      color: colorScheme.onSurfaceVariant,
+                      label: context.l10n.obsRule,
+                      value: requestRuleOf(request, context.l10n),
+                    ),
+                    (
+                      glyph: statusGlyph,
+                      color: statusColor,
+                      label: context.l10n.obsHandling,
+                      value: requestHandlingOf(request, context.l10n),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           SectionBlock(
             title: context.l10n.obsBasicInfo,
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -204,6 +240,107 @@ class RequestDetailSheet extends StatelessWidget {
                 : context.l10n.obsRulesHint,
           ),
           const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+typedef _TimelineStep = ({
+  IconData glyph,
+  Color color,
+  String label,
+  String value,
+});
+
+class _RequestTimeline extends StatelessWidget {
+  const _RequestTimeline({required this.steps});
+
+  final List<_TimelineStep> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var index = 0; index < steps.length; index++)
+          _TimelineRow(
+            step: steps[index],
+            last: index == steps.length - 1,
+          ),
+      ],
+    );
+  }
+}
+
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({required this.step, required this.last});
+
+  final _TimelineStep step;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 24,
+            child: Column(
+              children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: step.color.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(step.glyph, size: 13, color: step.color),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 3),
+                      decoration: BoxDecoration(
+                        color: colorScheme.outlineVariant,
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: 1, bottom: last ? 0 : 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      step.label,
+                      style: AppTextRole.supportingText.of(context),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      step.value,
+                      textAlign: TextAlign.end,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextRole.numeric
+                          .of(context)
+                          .copyWith(color: colorScheme.onSurface),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

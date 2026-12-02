@@ -1816,6 +1816,12 @@ class AppL10nZh extends AppL10n {
   String get subscriptionThisLink => '该订阅链接';
 
   @override
+  String get subsQrCode => '订阅二维码';
+
+  @override
+  String get subsQrCodeHint => '用另一台设备扫描二维码即可导入该订阅';
+
+  @override
   String get subscriptionLocalRuleFile => '本地规则文件';
 
   @override
@@ -3577,6 +3583,9 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get obsBasicInfo => '基础信息';
+
+  @override
+  String get obsTimeline => '处理时间线';
 
   @override
   String get obsTime => '时间';

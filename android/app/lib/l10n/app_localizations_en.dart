@@ -1907,6 +1907,13 @@ class AppL10nEn extends AppL10n {
   String get subscriptionThisLink => 'This subscription link';
 
   @override
+  String get subsQrCode => 'Subscription QR code';
+
+  @override
+  String get subsQrCodeHint =>
+      'Scan the code on another device to import this subscription';
+
+  @override
   String get subscriptionLocalRuleFile => 'Local rule file';
 
   @override
@@ -3772,6 +3779,9 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get obsBasicInfo => 'Basics';
+
+  @override
+  String get obsTimeline => 'Handling timeline';
 
   @override
   String get obsTime => 'Time';

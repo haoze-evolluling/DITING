@@ -249,6 +249,20 @@ class _SubscriptionCard extends StatelessWidget {
                           glyph: TablerIcons.pencil,
                           onPressed: onEdit,
                         ),
+                        if (entry.isRemote)
+                          CommonPopupMenuItem(
+                            label: context.l10n.subsQrCode,
+                            glyph: TablerIcons.qrcode,
+                            onPressed: busy
+                                ? null
+                                : () => showSheet<void>(
+                                    context: context,
+                                    builder: (_) => _SubscriptionQrSheet(
+                                      name: entry.name,
+                                      url: entry.url,
+                                    ),
+                                  ),
+                          ),
                         CommonPopupMenuItem(
                           label: context.l10n.subsDeleteTitle,
                           glyph: TablerIcons.trash,
@@ -378,4 +392,63 @@ String _formatTimestamp(int epochMs) {
   String two(int value) => value.toString().padLeft(2, '0');
   return '${two(time.month)}-${two(time.day)} '
       '${two(time.hour)}:${two(time.minute)}';
+}
+
+class _SubscriptionQrSheet extends StatelessWidget {
+  const _SubscriptionQrSheet({required this.name, required this.url});
+
+  final String name;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return CommonScaffold(
+      title: context.l10n.subsQrCode,
+      body: PageBody(
+        children: [
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  style: AppTextRole.sectionTitle.of(context),
+                ),
+                const SizedBox(height: 18),
+                Center(child: QrCodeView(data: url, size: 260)),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.subsQrCodeHint,
+                  textAlign: TextAlign.center,
+                  style: AppTextRole.supportingText.of(context),
+                ),
+                const SizedBox(height: 10),
+                SelectableText(
+                  url,
+                  textAlign: TextAlign.center,
+                  style: AppTextRole.numeric.of(context),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: url));
+                      if (context.mounted) {
+                        showAppSnack(context, context.l10n.commonCopied(url));
+                      }
+                    },
+                    icon: const Icon(TablerIcons.copy, size: 18),
+                    label: Text(context.l10n.commonCopy),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

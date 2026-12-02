@@ -1172,6 +1172,10 @@ abstract class AppL10n {
 
   String get subscriptionThisLink;
 
+  String get subsQrCode;
+
+  String get subsQrCodeHint;
+
   String get subscriptionLocalRuleFile;
 
   String get webdavEmptyCredentials;
@@ -2249,6 +2253,8 @@ abstract class AppL10n {
   String get obsCachedChip;
 
   String get obsBasicInfo;
+
+  String get obsTimeline;
 
   String get obsTime;
 
