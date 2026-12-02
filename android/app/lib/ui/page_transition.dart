@@ -130,6 +130,10 @@ mixin CardRouteMixin<T> on ModalRoute<T> {
     tracking: null,
   ));
 
+  /// Where a bar item of this page rests as the page moves, for a widget that
+  /// lifts it above the routes.
+  ValueListenable<BarItemsMotion> get barItems => _barItems;
+
   CardRouteMixin<dynamic>? _next;
 
   final _coveringOverdrag = ValueNotifier(0.0);

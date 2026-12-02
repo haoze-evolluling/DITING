@@ -243,70 +243,106 @@ class _AppSelectionScaffoldState extends ConsumerState<_AppSelectionScaffold> {
           onClear: () => setState(() => _selected = <String>{}),
           onInvert: () => _invert(visible),
         ),
-        body: AppListScrollView(
-          slivers: installedAppsSlivers(
-            snapshot: snapshot,
-            apps: apps,
-            visible: visible,
-            title: '${widget.selectionTitle}（${_selected.length}）',
-            emptyLabel: context.l10n.appSelectionNoAppsAvailable,
-            noMatchLabel: context.l10n.appSelectionNoMatch,
-            header: widget.showToggle && widget.enableToggleTitle != null
-                ? generateSection(
-                    title: context.l10n.appSelectionSwitch,
-                    items: [
-                      ListItem.toggle(
-                        leading: const LeadingSlot(
-                          child: Icon(TablerIcons.wifi_off),
-                        ),
-                        title: Text(widget.enableToggleTitle!),
-                        subtitle: Text(
-                          _selected.isEmpty
-                              ? (widget.enableToggleEmptyHint ??
-                                    context.l10n.appSelectionNoAppsYet)
-                              : context.l10n.appSelectionCount(
-                                  '${_selected.length}',
-                                ),
-                        ),
-                        value: _enabled,
-                        onChanged: (value) => setState(() => _enabled = value),
-                      ),
-                    ],
-                  )
-                : null,
-            search: DebouncedSearchField(
-              onChanged: (value) => setState(() => _query = value),
-            ),
-            itemBuilder: (context, index) {
-              final app = visible[index];
-              return InstalledAppRow(
-                app: app,
-                trailing: CommonCheckBox(
-                  value: _selected.contains(app.packageName),
-                  isCircle: true,
-                  onChanged: (_) => _toggle(app.packageName),
+        body: FloatingFootBar(
+          bar: _buildFootBar(context, dirty: dirty, noApps: apps.isEmpty),
+          body: DockInsetScope(
+            inset:
+                DockInsetScope.of(context) + BottomInsetScope.dockedSearchInset,
+            child: AppListScrollView(
+              slivers: installedAppsSlivers(
+                snapshot: snapshot,
+                apps: apps,
+                visible: visible,
+                title: widget.selectionTitle,
+                emptyLabel: context.l10n.appSelectionNoAppsAvailable,
+                noMatchLabel: context.l10n.appSelectionNoMatch,
+                header: widget.showToggle && widget.enableToggleTitle != null
+                    ? generateSection(
+                        title: context.l10n.appSelectionSwitch,
+                        items: [
+                          ListItem.toggle(
+                            leading: const LeadingSlot(
+                              child: Icon(TablerIcons.wifi_off),
+                            ),
+                            title: Text(widget.enableToggleTitle!),
+                            subtitle: Text(
+                              _selected.isEmpty
+                                  ? (widget.enableToggleEmptyHint ??
+                                        context.l10n.appSelectionNoAppsYet)
+                                  : context.l10n.appSelectionCount(
+                                      '${_selected.length}',
+                                    ),
+                            ),
+                            value: _enabled,
+                            onChanged: (value) =>
+                                setState(() => _enabled = value),
+                          ),
+                        ],
+                      )
+                    : null,
+                search: DebouncedSearchField(
+                  onChanged: (value) => setState(() => _query = value),
                 ),
-                onTap: () => _toggle(app.packageName),
-              );
-            },
-            footer: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: TonalButton(
-                    label: context.l10n.appSelectionSave,
-                    onPressed: dirty ? _save : null,
-                  ),
-                ),
-                ListFooter(
+                itemBuilder: (context, index) {
+                  final app = visible[index];
+                  return InstalledAppRow(
+                    app: app,
+                    trailing: CommonCheckBox(
+                      value: _selected.contains(app.packageName),
+                      isCircle: true,
+                      onChanged: (_) => _toggle(app.packageName),
+                    ),
+                    onTap: () => _toggle(app.packageName),
+                  );
+                },
+                footer: ListFooter(
                   text: apps.isEmpty
                       ? context.l10n.appSelectionNothingRead
                       : context.l10n.appSelectionExclusiveNote,
                 ),
-              ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFootBar(
+    BuildContext context, {
+    required bool dirty,
+    required bool noApps,
+  }) {
+    final selected = _selected.length;
+    final label = noApps && selected == 0
+        ? context.l10n.appSelectionNoAppsAvailable
+        : selected == 0
+        ? context.l10n.appSelectionNoAppsYet
+        : context.l10n.appSelectionCount('$selected');
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 6),
+      child: Row(
+        spacing: 12,
+        children: [
+          Icon(
+            TablerIcons.info_circle,
+            size: 20,
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextRole.supportingText.of(context),
+            ),
+          ),
+          TonalButton(
+            size: TonalButtonSize.compact,
+            label: context.l10n.appSelectionSave,
+            onPressed: dirty ? _save : null,
+          ),
+        ],
       ),
     );
   }

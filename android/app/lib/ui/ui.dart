@@ -20,6 +20,7 @@ export 'disabled_mask.dart';
 export 'drag_back.dart';
 export 'effect.dart';
 export 'fade_box.dart';
+export 'foot_bar.dart';
 export 'focus.dart';
 export 'font.dart';
 export 'form_sheet.dart';
