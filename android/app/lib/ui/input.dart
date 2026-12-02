@@ -1,4 +1,5 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
+import 'package:diting_android/ui/checkbox.dart';
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/dialog.dart';
 import 'package:diting_android/ui/icons/icons.dart';
@@ -23,12 +24,10 @@ class CommonCheckBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Checkbox(
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      visualDensity: VisualDensity.standard,
-      shape: isCircle ? AppShape.standard : null,
+    return AppCheckbox(
       value: value,
       onChanged: onChanged,
+      isCircle: isCircle,
     );
   }
 }

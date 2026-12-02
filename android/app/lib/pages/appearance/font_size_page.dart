@@ -67,7 +67,7 @@ class FontSizePage extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  Slider(
+                  CommonSlider(
                     value: scale,
                     min: minTextScale,
                     max: maxTextScale,

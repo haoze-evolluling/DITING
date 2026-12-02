@@ -151,7 +151,7 @@ class _ScaleEditor extends StatelessWidget {
             ),
           ],
         ),
-        Slider(
+        CommonSlider(
           value: scalePercent.toDouble(),
           min: DnsCachePolicy.minScalePercent.toDouble(),
           max: DnsCachePolicy.maxScalePercent.toDouble(),

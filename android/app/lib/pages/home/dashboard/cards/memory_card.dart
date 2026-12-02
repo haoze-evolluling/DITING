@@ -104,12 +104,13 @@ class _MemoryFigures extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
         SizedBox(height: 10 * scale),
-        _CompositionBar(
+        ProportionBar(
+          height: 9 * scale,
           segments: [
-            (bytes: memory.javaHeap, color: colorScheme.primary),
-            (bytes: memory.nativeHeap, color: colors.series2),
+            (value: memory.javaHeap, color: colorScheme.primary),
+            (value: memory.nativeHeap, color: colors.series2),
             (
-              bytes: (memory.totalPss - memory.javaHeap - memory.nativeHeap)
+              value: (memory.totalPss - memory.javaHeap - memory.nativeHeap)
                   .clamp(0, memory.totalPss),
               color: colors.track,
             ),
@@ -188,38 +189,6 @@ class _Legend extends StatelessWidget {
         Text(label, style: DashboardText.label(context)),
         Text(text, maxLines: 1, style: AppTextRole.numeric.of(context)),
       ],
-    );
-  }
-}
-
-class _CompositionBar extends StatelessWidget {
-  const _CompositionBar({required this.segments});
-
-  final List<({int bytes, Color color})> segments;
-
-  @override
-  Widget build(BuildContext context) {
-    final scale = DashboardDensityScope.scaleOf(context);
-    final total = segments.fold<int>(0, (sum, segment) => sum + segment.bytes);
-    final height = 9.0 * scale;
-    return ClipRSuperellipse(
-      borderRadius: AppRadius.standard,
-      child: SizedBox(
-        height: height,
-        child: total <= 0
-            ? ColoredBox(color: DashboardColors.of(context).track)
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final segment in segments)
-                    if (segment.bytes > 0)
-                      Expanded(
-                        flex: (segment.bytes * 1000 ~/ total).clamp(1, 1000),
-                        child: ColoredBox(color: segment.color),
-                      ),
-                ],
-              ),
-      ),
     );
   }
 }

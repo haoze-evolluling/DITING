@@ -87,7 +87,7 @@ class AgentParamsPage extends ConsumerWidget {
                 ),
               ),
               ListItem(
-                title: Slider(
+                title: CommonSlider(
                   value: state.temperature.clamp(0, 2),
                   min: 0,
                   max: 2,

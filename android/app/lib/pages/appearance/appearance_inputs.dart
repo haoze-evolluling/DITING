@@ -120,7 +120,7 @@ class SliderCardRow extends StatelessWidget {
               ),
             ],
           ),
-          Slider(
+          CommonSlider(
             value: value,
             min: min,
             max: max,

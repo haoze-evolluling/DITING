@@ -104,19 +104,11 @@ class _UptimePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
     return SizedBox(
       height: AppTextRole.metricMedium.leadingOf(context) * scale,
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Container(
-          width: 44 * scale,
-          height: 5 * scale,
-          decoration: BoxDecoration(
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.22),
-            borderRadius: AppRadius.standard,
-          ),
-        ),
+        child: SkeletonPill(width: 44 * scale, height: 5 * scale),
       ),
     );
   }
