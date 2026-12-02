@@ -59,6 +59,9 @@ void _unsavedChanges() {
     expect(find.text('保存更改？'), findsOneWidget);
     await tester.tap(inDialog(button));
     await tester.pumpAndSettle();
+    // 保存提示横幅会短暂覆盖顶部返回键，等它自动收起后再继续。
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   }
 
   testWidgets('勾选后返回会先询问，只给「不保存」「保存」两个动作', (tester) async {
