@@ -13,7 +13,7 @@ import 'package:diting_android/state/troubleshooting_log_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/confirm_dialog.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:diting_android/widgets/section_slivers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +46,7 @@ class _TroubleshootingPageState extends ConsumerState<TroubleshootingPage> {
 
   List<CommonPopupMenuItem> _menuItems(
     AppL10n l10n,
-    List<RuntimeEvent> events,
+    bool hasEvents,
     bool hasLogs,
   ) {
     switch (_tab) {
@@ -60,9 +60,7 @@ class _TroubleshootingPageState extends ConsumerState<TroubleshootingPage> {
           CommonPopupMenuItem(
             label: l10n.troubleshootEventsExport,
             glyph: TablerIcons.send,
-            onPressed: events.isEmpty || _busy
-                ? null
-                : () => _exportEvents(events),
+            onPressed: hasEvents && !_busy ? _exportEvents : null,
           ),
           CommonPopupMenuItem(
             label: l10n.errorReportExport,
@@ -116,8 +114,10 @@ class _TroubleshootingPageState extends ConsumerState<TroubleshootingPage> {
   Future<void> _refreshLogs() =>
       ref.read(troubleshootingLogsProvider.notifier).refresh();
 
-  Future<void> _exportEvents(List<RuntimeEvent> events) async {
+  Future<void> _exportEvents() async {
     if (_busy) return;
+    final events =
+        ref.read(runtimeEventsProvider).value ?? const <RuntimeEvent>[];
     final filtered = filterIssueEvents(events, level: _level, module: _module);
     if (filtered.isEmpty) return;
     setState(() => _busy = true);
@@ -194,25 +194,33 @@ class _TroubleshootingPageState extends ConsumerState<TroubleshootingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final events =
-        ref.watch(runtimeEventsProvider).value ?? const <RuntimeEvent>[];
-    final hasLogs =
-        ref.watch(troubleshootingLogsProvider).value?.isNotEmpty ?? false;
+    final hasEvents = ref.watch(
+      runtimeEventsProvider.select(
+        (events) => events.value?.isNotEmpty ?? false,
+      ),
+    );
+    final hasLogs = ref.watch(
+      troubleshootingLogsProvider.select(
+        (logs) => logs.value?.isNotEmpty ?? false,
+      ),
+    );
     return CommonScaffold(
       title: l10n.troubleshootTitle,
-      menuItems: _menuItems(l10n, events, hasLogs),
-      body: PageBody(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-            child: SegmentedControl<TroubleshootingTab>(
-              segments: [
-                (TroubleshootingTab.issues, l10n.troubleshootEventsTitle),
-                (TroubleshootingTab.codes, l10n.errorCodesTitle),
-                (TroubleshootingTab.logs, l10n.troubleshootLogsTitle),
-              ],
-              value: _tab,
-              onChanged: (value) => setState(() => _tab = value),
+      menuItems: _menuItems(l10n, hasEvents, hasLogs),
+      body: SliverPageBody(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: SegmentedControl<TroubleshootingTab>(
+                segments: [
+                  (TroubleshootingTab.issues, l10n.troubleshootEventsTitle),
+                  (TroubleshootingTab.codes, l10n.errorCodesTitle),
+                  (TroubleshootingTab.logs, l10n.troubleshootLogsTitle),
+                ],
+                value: _tab,
+                onChanged: (value) => setState(() => _tab = value),
+              ),
             ),
           ),
           switch (_tab) {
@@ -222,8 +230,12 @@ class _TroubleshootingPageState extends ConsumerState<TroubleshootingPage> {
               onLevelChanged: (value) => setState(() => _level = value),
               onModuleChanged: (value) => setState(() => _module = value),
             ),
-            TroubleshootingTab.codes => const TroubleshootingCodesView(),
-            TroubleshootingTab.logs => const TroubleshootingLogsView(),
+            TroubleshootingTab.codes => const SliverToBoxAdapter(
+              child: TroubleshootingCodesView(),
+            ),
+            TroubleshootingTab.logs => const SliverToBoxAdapter(
+              child: TroubleshootingLogsView(),
+            ),
           },
         ],
       ),

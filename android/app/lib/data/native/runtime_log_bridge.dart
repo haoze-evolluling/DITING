@@ -59,6 +59,27 @@ class RuntimeLogStatus {
       eventBytes: (raw['eventBytes'] as num?)?.toInt() ?? 0,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RuntimeLogStatus &&
+          other.capturing == capturing &&
+          other.fileCount == fileCount &&
+          other.sizeBytes == sizeBytes &&
+          other.detailed == detailed &&
+          other.eventFiles == eventFiles &&
+          other.eventBytes == eventBytes;
+
+  @override
+  int get hashCode => Object.hash(
+    capturing,
+    fileCount,
+    sizeBytes,
+    detailed,
+    eventFiles,
+    eventBytes,
+  );
 }
 
 class RuntimeLogBridge {

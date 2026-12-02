@@ -47,4 +47,35 @@ void main() {
     expect(find.text('INFO · startup'), findsNothing);
     expect(find.text('WARN · dns'), findsNothing);
   });
+
+  testWidgets('运行事件页只构建可见行', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final events = [
+      for (var i = 0; i < 500; i++)
+        RuntimeEvent.parse(
+          '2026-11-13 22:00:00.000 INFO module event.code$i ms=$i '
+          'detail=row $i',
+        )!,
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...appTestOverrides(),
+          runtimeEventsProvider.overrideWith((ref) async => events),
+        ],
+        child: const DitingApp(initialLocation: HubPaths.troubleshootingEvents),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('500'), findsOneWidget);
+    // 列表倒序展示，第一条为最后一条事件；远处的事件行不应被构建。
+    expect(find.textContaining('event.code499'), findsOneWidget);
+    expect(find.textContaining('event.code100'), findsNothing);
+  });
 }
