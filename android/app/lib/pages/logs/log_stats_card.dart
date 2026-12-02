@@ -1,5 +1,6 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_card.dart';
+import 'package:diting_android/widgets/dashboard/dashboard_format.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/state/log_stats_providers.dart';
 import 'package:diting_android/state/traffic_providers.dart';

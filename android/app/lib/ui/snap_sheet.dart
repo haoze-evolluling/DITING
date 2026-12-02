@@ -17,10 +17,10 @@ import 'package:material_ui/material_ui.dart';
 import 'inherited.dart';
 import 'sheet.dart';
 import 'sheet_navigator.dart';
-part 'snap_sheet_a.dart';
-part 'snap_sheet_b.dart';
-part 'snap_sheet_c.dart';
-part 'snap_sheet_d.dart';
+part 'snap_sheet_model.dart';
+part 'snap_sheet_view.dart';
+part 'snap_sheet_scroll.dart';
+part 'snap_sheet_spring.dart';
 
 typedef SnapSheetBuilder = Widget Function(
   BuildContext context,

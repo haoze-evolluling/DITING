@@ -111,30 +111,3 @@ EdgeInsets dashboardCardPadding(DashboardDensity density) => switch (density) {
 };
 
 const double dashboardCardGap = 16;
-
-String dashboardTraffic(num bytes) {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  var value = bytes.toDouble();
-  var unit = 0;
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= 1000;
-    unit++;
-  }
-  final text = unit == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
-  return '$text ${units[unit]}';
-}
-
-String dashboardCount(int count) {
-  if (count >= 100000) {
-    return '${(count / 1000).toStringAsFixed(0)}k';
-  }
-  final digits = count.abs().toString();
-  final buffer = StringBuffer(count < 0 ? '-' : '');
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) {
-      buffer.write(',');
-    }
-    buffer.write(digits[i]);
-  }
-  return buffer.toString();
-}

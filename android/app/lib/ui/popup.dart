@@ -24,15 +24,13 @@ import 'goo.dart';
 import 'liquid_glass.dart';
 import 'navigation_dock.dart' show ElasticPress, ElasticPressHandle;
 import 'text.dart';
-part 'popup_a.dart';
-part 'popup_b.dart';
-part 'popup_i.dart';
-part 'popup_c.dart';
-part 'popup_d.dart';
-part 'popup_e.dart';
-part 'popup_f.dart';
-part 'popup_g.dart';
-part 'popup_ext.dart';
+part 'popup_route.dart';
+part 'popup_morph.dart';
+part 'popup_anchor.dart';
+part 'popup_box.dart';
+part 'popup_menu.dart';
+part 'popup_menu_state.dart';
+part 'popup_menu_card.dart';
 
 typedef PopupAnchorResolver = Rect? Function();
 

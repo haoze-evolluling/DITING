@@ -17,12 +17,12 @@ import 'package:material_ui/material_ui.dart';
 import 'bar_item_presence.dart';
 import 'liquid_glass.dart';
 import 'tooltip.dart';
-part 'navigation_dock_a.dart';
-part 'navigation_dock_b.dart';
-part 'navigation_dock_c.dart';
-part 'navigation_dock_d.dart';
-part 'navigation_dock_e.dart';
-part 'navigation_dock_f.dart';
+part 'navigation_dock_core.dart';
+part 'navigation_dock_press.dart';
+part 'navigation_dock_bar.dart';
+part 'navigation_dock_lens.dart';
+part 'navigation_dock_lens_paint.dart';
+part 'navigation_dock_pointer.dart';
 
 const double _barHeight = 62;
 const double _barPadding = 4;

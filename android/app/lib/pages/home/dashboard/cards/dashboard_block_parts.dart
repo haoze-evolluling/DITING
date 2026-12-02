@@ -1,50 +1,12 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_card.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_density.dart';
+import 'package:diting_android/widgets/dashboard/dashboard_format.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef DonutSegment = ({int value, Color color});
-
-String dashboardPercent(double ratio) {
-  final rounded = (ratio.clamp(0.0, 1.0) * 1000).round() / 10;
-  return rounded % 1 == 0 ? '${rounded.toInt()}%' : '$rounded%';
-}
-
-String dashboardLatency(double milliseconds) => '${milliseconds.round()} ms';
-
-String dashboardDuration(int seconds, AppL10n l10n) {
-  if (seconds >= 3600) return l10n.durationHours(seconds ~/ 3600);
-  if (seconds >= 60) return l10n.durationMinutes(seconds ~/ 60);
-  return l10n.durationSeconds(seconds);
-}
-
-String dashboardBinaryBytes(num bytes) {
-  const k = 1024.0;
-  final value = bytes.toDouble();
-  if (value >= k * k * k * k) {
-    return '${(value / (k * k * k * k)).toStringAsFixed(2)} TB';
-  }
-  if (value >= k * k * k) {
-    return '${(value / (k * k * k)).toStringAsFixed(2)} GB';
-  }
-  if (value >= k * k) {
-    return '${(value / (k * k)).toStringAsFixed(2)} MB';
-  }
-  if (value >= k) {
-    return '${(value / k).toStringAsFixed(1)} KB';
-  }
-  return '${value.round()} B';
-}
-
-String dashboardBinarySpeed(num bytesPerSecond) {
-  const k = 1024.0;
-  final value = bytesPerSecond.toDouble();
-  if (value >= k * k) return '${(value / (k * k)).toStringAsFixed(2)} MB/s';
-  if (value >= k) return '${(value / k).toStringAsFixed(0)} KB/s';
-  return '${value.round()} B/s';
-}
 
 class DashboardResultDonut extends StatelessWidget {
   const DashboardResultDonut({

@@ -3,7 +3,7 @@ import 'package:diting_android/data/log_dashboard_models.dart';
 import 'package:diting_android/pages/home/dashboard/cards/dashboard_block_parts.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_card.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_density.dart';
-import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
+import 'package:diting_android/widgets/dashboard/dashboard_format.dart';
 import 'package:diting_android/state/log_dashboard_overview_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

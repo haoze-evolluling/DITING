@@ -38,13 +38,14 @@ import 'sheet.dart';
 import 'sheet_header.dart';
 import 'sheet_navigator.dart';
 import 'sortable.dart';
-part 'scaffold_a.dart';
-part 'scaffold_b.dart';
-part 'scaffold_c.dart';
-part 'scaffold_d.dart';
-part 'scaffold_e.dart';
-part 'scaffold_f.dart';
-part 'scaffold_g.dart';
+part 'scaffold_state.dart';
+part 'scaffold_layout.dart';
+part 'scaffold_actions.dart';
+part 'scaffold_sheet.dart';
+part 'scaffold_build.dart';
+part 'scaffold_search.dart';
+part 'scaffold_search_motion.dart';
+part 'scaffold_app_bar.dart';
 
 typedef OnKeywordsUpdateCallback = void Function(List<String> keywords);
 

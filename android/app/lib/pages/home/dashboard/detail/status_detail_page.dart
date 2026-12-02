@@ -1,7 +1,7 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/dashboard_models.dart';
 import 'package:diting_android/data/mock_data.dart';
-import 'package:diting_android/pages/home/dashboard/cards/dashboard_block_parts.dart';
+import 'package:diting_android/widgets/dashboard/dashboard_format.dart';
 import 'package:diting_android/pages/home/dashboard/detail/dashboard_detail_chart.dart';
 import 'package:diting_android/pages/home/dashboard/detail/dashboard_detail_parts.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';

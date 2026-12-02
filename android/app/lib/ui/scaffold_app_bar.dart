@@ -2,7 +2,6 @@
 
 part of 'scaffold.dart';
 
-
 extension CommonScaffoldStateAppBar on CommonScaffoldState {
   Widget _buildAppBarWrap(Widget appBar, {required bool barSearch}) {
     return TonalButtonTheme(
@@ -154,6 +153,90 @@ extension CommonScaffoldStateAppBar on CommonScaffoldState {
           ),
         ],
       ),
+    );
+  }
+}
+
+class AppBarInsetScope extends StatelessWidget {
+  const AppBarInsetScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final compact = _isCompactBar(context, ViewScope.isMobileOf(context));
+    return Theme(
+      data: theme.copyWith(
+        appBarTheme: theme.appBarTheme.copyWith(
+          leadingWidth: appBarLeadingWidth(compact),
+          toolbarHeight: pageToolbarHeight,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _TitleMenuButton extends StatelessWidget {
+  const _TitleMenuButton({
+    required this.title,
+    required this.compact,
+    required this.onPressed,
+  });
+
+  final String title;
+  final bool compact;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressRegion(
+      onTap: onPressed,
+      shape: AppShape.all(8),
+      overlay: PressRegion.focusOverlay,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: compact ? 2 : 4,
+        children: [
+          Flexible(child: Text(title)),
+          Icon(
+            TablerIcons.chevron_down,
+            size: compact ? 16 : 20,
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WindowControlsClearance extends StatelessWidget {
+  const _WindowControlsClearance({required this.child});
+
+  final Widget child;
+
+  static bool _fillsWindow(BuildContext context) {
+    final route = ModalRoute.of(context);
+    return route != null &&
+        route.opaque &&
+        !route.isFirst &&
+        route.navigator == Navigator.maybeOf(context, rootNavigator: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controls = ViewScope.windowControlsOf(context);
+    if (controls.isEmpty || !_fillsWindow(context)) {
+      return child;
+    }
+    final mediaQuery = MediaQuery.of(context);
+    final padding = mediaQuery.padding;
+    return MediaQuery(
+      data: mediaQuery.copyWith(
+        padding: padding.copyWith(left: math.max(padding.left, controls.width)),
+      ),
+      child: child,
     );
   }
 }

@@ -64,3 +64,36 @@ class _Span extends Animatable<double> {
   @override
   double transform(double t) => ((t - begin) / (end - begin)).clamp(0.0, 1.0);
 }
+
+class CommonPopupMenuItem {
+  const CommonPopupMenuItem({
+    required this.label,
+    this.subtitle,
+    this.glyph,
+    this.onPressed,
+    this.danger = false,
+    this.checked,
+    this.section,
+    this.subItems = const [],
+  });
+
+  final String label;
+  final String? subtitle;
+  final IconData? glyph;
+  final VoidCallback? onPressed;
+  final bool danger;
+  final bool? checked;
+
+  final CommonPopupMenuSection? section;
+  final List<CommonPopupMenuItem> subItems;
+}
+
+class CommonPopupMenuSection {
+  const CommonPopupMenuSection({this.title});
+
+  final String? title;
+}
+
+const _menuMinWidth = 160.0;
+const _menuMaxWidth = 280.0;
+const _defaultMaxVisibleItems = 7;

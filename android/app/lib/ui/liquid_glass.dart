@@ -9,13 +9,13 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'liquid_glass_capture.dart';
-part 'liquid_glass_capture_b.dart';
-part 'liquid_glass_capture_c.dart';
-part 'liquid_glass_b.dart';
-part 'liquid_glass_c.dart';
-part 'liquid_glass_d.dart';
-part 'liquid_glass_capture_d.dart';
-part 'liquid_glass_e.dart';
+part 'liquid_glass_capture_host.dart';
+part 'liquid_glass_capture_replay.dart';
+part 'liquid_glass_style.dart';
+part 'liquid_glass_pane.dart';
+part 'liquid_glass_layer.dart';
+part 'liquid_glass_capture_behind.dart';
+part 'liquid_glass_rim.dart';
 
 const _shaderAsset = 'shaders/liquid_glass.frag';
 const _glowIn = Duration(milliseconds: 120);

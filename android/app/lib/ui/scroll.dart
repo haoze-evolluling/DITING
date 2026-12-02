@@ -15,8 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'inherited.dart';
-part 'scroll_a.dart';
-part 'scroll_b.dart';
+part 'scroll_bar.dart';
+part 'scroll_support.dart';
 
 const _restThickness = 6.0;
 const _activeThickness = 10.0;
