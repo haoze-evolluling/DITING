@@ -136,50 +136,42 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return payload.data as T;
 }
 
+type WriteOptions = Omit<RequestOptions, "method" | "body">;
+
+/** POST 简写：请求体可省略，认证与查询参数按需透传。 */
+function post<T>(path: string, body?: unknown, options: WriteOptions = {}): Promise<T> {
+  return request<T>(path, { ...options, method: "POST", body });
+}
+
+function del<T>(path: string, query?: RequestOptions["query"]): Promise<T> {
+  return request<T>(path, { method: "DELETE", query });
+}
+
 export const api = {
   health: () => request<string>("/api/v1/health", { auth: false }),
   meta: () => request<MetaInfo>("/api/v1/meta", { auth: false }),
   authStatus: () => request<AuthStatus>("/api/v1/auth/status", { auth: false }),
 
   setup: (username: string, password: string) =>
-    request<void>("/api/v1/auth/setup", {
-      method: "POST",
-      body: { username, password },
-      auth: false,
-    }),
+    post<void>("/api/v1/auth/setup", { username, password }, { auth: false }),
 
   login: (username: string, password: string) =>
-    request<LoginResult>("/api/v1/auth/login", {
-      method: "POST",
-      body: { username, password },
-      auth: false,
-    }),
+    post<LoginResult>("/api/v1/auth/login", { username, password }, { auth: false }),
 
   resetPassword: (newPassword: string) =>
-    request<LoginResult>("/api/v1/auth/reset-password", {
-      method: "POST",
-      body: { newPassword },
-      auth: false,
-    }),
+    post<LoginResult>("/api/v1/auth/reset-password", { newPassword }, { auth: false }),
 
-  logout: () => request<void>("/api/v1/auth/logout", { method: "POST" }),
+  logout: () => post<void>("/api/v1/auth/logout"),
 
   changePassword: (username: string, oldPassword: string, newPassword: string) =>
-    request<void>("/api/v1/auth/password", {
-      method: "POST",
-      body: { username, oldPassword, newPassword },
-    }),
+    post<void>("/api/v1/auth/password", { username, oldPassword, newPassword }),
 
   // 登录页背景：GET 供登录页在未认证时读取，写入需有效会话
   loginBackground: () =>
     request<LoginBackground>("/api/v1/auth/background", { auth: false }),
   setLoginBackground: (input: LoginBackgroundInput) =>
-    request<LoginBackground>("/api/v1/auth/background", {
-      method: "POST",
-      body: input,
-    }),
-  resetLoginBackground: () =>
-    request<LoginBackground>("/api/v1/auth/background", { method: "DELETE" }),
+    post<LoginBackground>("/api/v1/auth/background", input),
+  resetLoginBackground: () => del<LoginBackground>("/api/v1/auth/background"),
 
   status: () => request<StatusResponse>("/api/v1/status"),
   serviceStatus: () => request<ServiceStatus>("/api/v1/service/status"),
@@ -189,54 +181,39 @@ export const api = {
   exportConfig: () =>
     downloadFile("/api/v1/config/export", "DITING-config.json"),
   importConfig: (content: string) =>
-    request<ConfigImportResult>("/api/v1/config/import", {
-      method: "POST",
-      body: { content },
-    }),
+    post<ConfigImportResult>("/api/v1/config/import", { content }),
 
-  startDns: () => request<void>("/api/v1/dns/start", { method: "POST" }),
-  stopDns: () => request<void>("/api/v1/dns/stop", { method: "POST" }),
-  enableTakeover: () =>
-    request<void>("/api/v1/takeover/enable", { method: "POST" }),
-  disableTakeover: () =>
-    request<void>("/api/v1/takeover/disable", { method: "POST" }),
+  startDns: () => post<void>("/api/v1/dns/start"),
+  stopDns: () => post<void>("/api/v1/dns/stop"),
+  enableTakeover: () => post<void>("/api/v1/takeover/enable"),
+  disableTakeover: () => post<void>("/api/v1/takeover/disable"),
   setAdapterTakeover: (adapterId: string, enable: boolean) =>
-    request<void>("/api/v1/takeover/adapter", {
-      method: "POST",
-      body: { adapterId, enable },
-    }),
+    post<void>("/api/v1/takeover/adapter", { adapterId, enable }),
   emergencyRestore: () =>
-    request<EmergencyRestoreResult>("/api/v1/takeover/emergency-restore", {
-      method: "POST",
-    }),
+    post<EmergencyRestoreResult>("/api/v1/takeover/emergency-restore"),
 
   portCheck: () => request<PortCheckResult>("/api/v1/portcheck"),
   portAutofix: (startDns: boolean) =>
-    request<PortCheckResult>("/api/v1/portcheck/autofix", {
-      method: "POST",
-      body: { startDNS: startDns },
-    }),
+    post<PortCheckResult>("/api/v1/portcheck/autofix", { startDNS: startDns }),
 
   // 网络诊断
   diagnoseQuery: (domain: string, qtype: string) =>
-    request<DiagnosticQueryResult>("/api/v1/diagnostics/query", {
-      method: "POST",
-      body: { domain, qtype },
-    }),
+    post<DiagnosticQueryResult>("/api/v1/diagnostics/query", { domain, qtype }),
   diagnoseUpstreams: (domain: string, attempts: number) =>
-    request<DiagnosticUpstreamResult[]>("/api/v1/diagnostics/upstreams", {
-      method: "POST",
-      body: { domain, attempts },
+    post<DiagnosticUpstreamResult[]>("/api/v1/diagnostics/upstreams", {
+      domain,
+      attempts,
     }),
   diagnosePing: (target: string, count: number, timeoutSeconds: number) =>
-    request<DiagnosticPingResult>("/api/v1/diagnostics/ping", {
-      method: "POST",
-      body: { target, count, timeoutSeconds },
+    post<DiagnosticPingResult>("/api/v1/diagnostics/ping", {
+      target,
+      count,
+      timeoutSeconds,
     }),
   diagnoseTrace: (target: string, maxHops: number) =>
-    request<DiagnosticTraceResult>("/api/v1/diagnostics/traceroute", {
-      method: "POST",
-      body: { target, maxHops },
+    post<DiagnosticTraceResult>("/api/v1/diagnostics/traceroute", {
+      target,
+      maxHops,
     }),
 
   queryStats: () => request<QueryLogStats>("/api/v1/querylog/stats"),
@@ -246,9 +223,8 @@ export const api = {
     }),
   queryConfig: () => request<QueryLogConfig>("/api/v1/querylog/config"),
   updateQueryConfig: (patch: Partial<QueryLogConfig>) =>
-    request<void>("/api/v1/querylog/config", { method: "POST", body: patch }),
-  clearQueryLog: () =>
-    request<void>("/api/v1/querylog/clear", { method: "POST" }),
+    post<void>("/api/v1/querylog/config", patch),
+  clearQueryLog: () => post<void>("/api/v1/querylog/clear"),
   exportQueryLog: (params: QuerySearchParams, format: "csv" | "json") =>
     downloadFile(
       buildUrl("/api/v1/querylog/export", { ...params, format }),
@@ -263,98 +239,69 @@ export const api = {
     }),
   cacheTop: (limit = 10) =>
     request<CacheDomainStat[]>("/api/v1/cache/top", { query: { limit } }),
-  clearCache: () => request<void>("/api/v1/cache/clear", { method: "POST" }),
+  clearCache: () => post<void>("/api/v1/cache/clear"),
   cacheConfig: () => request<CacheConfig>("/api/v1/cache/config"),
   updateCacheConfig: (patch: Partial<CacheConfig>) =>
-    request<void>("/api/v1/cache/config", { method: "POST", body: patch }),
+    post<void>("/api/v1/cache/config", patch),
   cachePersistStatus: () =>
     request<CachePersistStatus>("/api/v1/cache/persist"),
-  dumpCache: () =>
-    request<CachePersistStatus>("/api/v1/cache/dump", { method: "POST" }),
-  loadCache: () =>
-    request<CachePersistStatus>("/api/v1/cache/load", { method: "POST" }),
+  dumpCache: () => post<CachePersistStatus>("/api/v1/cache/dump"),
+  loadCache: () => post<CachePersistStatus>("/api/v1/cache/load"),
 
   // 上游解析
   upstreamConfig: () => request<ResolverConfig>("/api/v1/upstream"),
   configureUpstream: (patch: Partial<ResolverConfig>) =>
-    request<void>("/api/v1/upstream/configure", { method: "POST", body: patch }),
+    post<void>("/api/v1/upstream/configure", patch),
   testUpstream: (provider: Pick<ProviderConfig, "protocol" | "server" | "url">) =>
-    request<UpstreamTestResult>("/api/v1/upstream/test", {
-      method: "POST",
-      body: provider,
-    }),
+    post<UpstreamTestResult>("/api/v1/upstream/test", provider),
   configureBootstrap: (patch: {
     enabled?: boolean;
     servers: { id: string; name: string; address: string; weight?: number }[];
-  }) =>
-    request<void>("/api/v1/bootstrap/configure", { method: "POST", body: patch }),
+  }) => post<void>("/api/v1/bootstrap/configure", patch),
   parseStamp: (stamp: string) =>
-    request<StampParseResult>("/api/v1/upstream/stamp", {
-      method: "POST",
-      body: { stamp },
-    }),
+    post<StampParseResult>("/api/v1/upstream/stamp", { stamp }),
 
   // 规则与拦截
   filterStats: () => request<FilterStats>("/api/v1/filter/stats"),
   filterConfig: () => request<FilterConfig>("/api/v1/filter/config"),
   updateFilterConfig: (patch: Partial<FilterConfig>) =>
-    request<void>("/api/v1/filter/config", { method: "POST", body: patch }),
+    post<void>("/api/v1/filter/config", patch),
   filterLists: () => request<FilterListsResponse>("/api/v1/filter/lists"),
   addFilterList: (list: Partial<FilterList>) =>
-    request<void>("/api/v1/filter/lists/add", { method: "POST", body: list }),
+    post<void>("/api/v1/filter/lists/add", list),
   updateFilterList: (list: FilterList) =>
-    request<void>("/api/v1/filter/lists/update", { method: "POST", body: list }),
+    post<void>("/api/v1/filter/lists/update", list),
   deleteFilterList: (id: string) =>
-    request<void>("/api/v1/filter/lists/delete", { method: "POST", body: { id } }),
+    post<void>("/api/v1/filter/lists/delete", { id }),
   refreshFilterLists: (id?: string) =>
-    request<void>("/api/v1/filter/lists/refresh", {
-      method: "POST",
-      body: id ? { id } : {},
-    }),
+    post<void>("/api/v1/filter/lists/refresh", id ? { id } : {}),
   customRules: () => request<FilterRulesResponse>("/api/v1/filter/rules"),
   saveCustomRules: (rules: string[]) =>
-    request<void>("/api/v1/filter/rules", { method: "POST", body: { rules } }),
+    post<void>("/api/v1/filter/rules", { rules }),
   checkDomain: (domain: string, qtype = "A") =>
-    request<CheckHostResult>("/api/v1/filter/check", {
-      method: "POST",
-      body: { domain, qtype },
-    }),
+    post<CheckHostResult>("/api/v1/filter/check", { domain, qtype }),
   filterSchedule: () =>
     request<ScheduleConfigResponse>("/api/v1/filter/schedule"),
   configureSchedule: (patch: {
     enabled?: boolean;
     schedules?: BlockingSchedule[];
-  }) =>
-    request<void>("/api/v1/filter/schedule", { method: "POST", body: patch }),
+  }) => post<void>("/api/v1/filter/schedule", patch),
   filterPause: () => request<FilterPauseResponse>("/api/v1/filter/pause"),
   setFilterPause: (paused: boolean, durationSec = 0) =>
-    request<void>("/api/v1/filter/pause", {
-      method: "POST",
-      body: { paused, durationSec },
-    }),
+    post<void>("/api/v1/filter/pause", { paused, durationSec }),
   blockedServices: () =>
     request<BlockedServicesResponse>("/api/v1/filter/services"),
   configureBlockedServices: (patch: {
     ids?: string[];
     groups?: string[];
     schedules?: Record<string, BlockingSchedule[]>;
-  }) =>
-    request<BlockedServicesResponse>("/api/v1/filter/services", {
-      method: "POST",
-      body: patch,
-    }),
+  }) => post<BlockedServicesResponse>("/api/v1/filter/services", patch),
 
   // DNS 高级与隐私
   configureDns64: (patch: { enabled: boolean; prefixes: string[] }) =>
-    request<void>("/api/v1/dns/dns64/configure", {
-      method: "POST",
-      body: patch,
-    }),
+    post<void>("/api/v1/dns/dns64/configure", patch),
   configureUnqualified: (blockUnqualified: boolean) =>
-    request<void>("/api/v1/dns/unqualified/configure", {
-      method: "POST",
-      body: { blockUnqualified },
-    }),
+    post<void>("/api/v1/dns/unqualified/configure", { blockUnqualified }),
   configurePrivacy: (patch: {
     enableEDE?: boolean;
     blockPrivatePTR?: boolean;
@@ -363,61 +310,34 @@ export const api = {
     ednsPadding?: number;
     blockANY?: boolean;
     blockANYMode?: string;
-  }) =>
-    request<void>("/api/v1/dns/privacy/configure", {
-      method: "POST",
-      body: patch,
-    }),
+  }) => post<void>("/api/v1/dns/privacy/configure", patch),
   configureRebind: (patch: { enabled?: boolean; allowedDomains?: string[] }) =>
-    request<void>("/api/v1/dns/rebind/configure", {
-      method: "POST",
-      body: patch,
-    }),
+    post<void>("/api/v1/dns/rebind/configure", patch),
   configureHosts: (patch: Partial<HostsConfig>) =>
-    request<void>("/api/v1/dns/hosts/configure", {
-      method: "POST",
-      body: patch,
-    }),
+    post<void>("/api/v1/dns/hosts/configure", patch),
   configureEcs: (patch: Partial<ECSConfig>) =>
-    request<void>("/api/v1/dns/ecs/configure", {
-      method: "POST",
-      body: patch,
-    }),
+    post<void>("/api/v1/dns/ecs/configure", patch),
 
   // 域名重写与区文件
   rewriteRules: () => request<RewriteRule[]>("/api/v1/dns/rewrite/rules"),
   addRewriteRule: (rule: RewriteRule) =>
-    request<void>("/api/v1/dns/rewrite/rules", { method: "POST", body: rule }),
+    post<void>("/api/v1/dns/rewrite/rules", rule),
   deleteRewriteRule: (domain: string) =>
-    request<void>("/api/v1/dns/rewrite/rules", {
-      method: "DELETE",
-      query: { domain },
-    }),
+    del<void>("/api/v1/dns/rewrite/rules", { domain }),
   configureRewrite: (patch: {
     enabled?: boolean;
     ttl?: number;
     rules?: RewriteRule[];
-  }) =>
-    request<void>("/api/v1/dns/rewrite/configure", {
-      method: "POST",
-      body: patch,
-    }),
+  }) => post<void>("/api/v1/dns/rewrite/configure", patch),
   zoneConfig: () =>
     request<ZoneConfigResponse>("/api/v1/dns/zone/config"),
   configureZone: (patch: {
     enabled?: boolean;
     ttl?: number;
     zones?: { id: string; origin: string; content: string; enabled: boolean }[];
-  }) =>
-    request<ZoneConfigResponse>("/api/v1/dns/zone/config", {
-      method: "POST",
-      body: patch,
-    }),
+  }) => post<ZoneConfigResponse>("/api/v1/dns/zone/config", patch),
   testZone: (origin: string, content: string, ttl: number) =>
-    request<ZoneTestResponse>("/api/v1/dns/zone/test", {
-      method: "POST",
-      body: { origin, content, ttl },
-    }),
+    post<ZoneTestResponse>("/api/v1/dns/zone/test", { origin, content, ttl }),
 
   // 安全搜索与安全浏览
   safeSearchConfig: () =>
@@ -426,8 +346,7 @@ export const api = {
     enabled?: boolean;
     disabled?: string[];
     ttl?: number;
-  }) =>
-    request<void>("/api/v1/safesearch/config", { method: "POST", body: patch }),
+  }) => post<void>("/api/v1/safesearch/config", patch),
   safeBrowsingStatus: () =>
     request<SafeBrowsingResponse>("/api/v1/filter/safebrowsing"),
   configureSafeBrowsing: (patch: {
@@ -437,28 +356,18 @@ export const api = {
     cacheSize?: number;
     // 服务端请求结构体按 camelCase 推导为 cacheTtlSeconds。
     cacheTtlSeconds?: number;
-  }) =>
-    request<SafeBrowsingResponse>("/api/v1/filter/safebrowsing", {
-      method: "POST",
-      body: patch,
-    }),
+  }) => post<SafeBrowsingResponse>("/api/v1/filter/safebrowsing", patch),
 
   // 局域网与客户端
   lanStatus: () => request<LanStatus>("/api/v1/dns/lan"),
   configureLan: (allowLAN: boolean, configureFirewall: boolean) =>
-    request<void>("/api/v1/dns/lan/configure", {
-      method: "POST",
-      body: { allowLAN, configureFirewall },
-    }),
+    post<void>("/api/v1/dns/lan/configure", { allowLAN, configureFirewall }),
   configureLanFirewall: (enable: boolean) =>
-    request<void>("/api/v1/dns/lan/firewall", {
-      method: "POST",
-      body: { enable },
-    }),
+    post<void>("/api/v1/dns/lan/firewall", { enable }),
   configureAccess: (allowedClients: string[], blockedClients: string[]) =>
-    request<void>("/api/v1/dns/access/configure", {
-      method: "POST",
-      body: { allowedClients, blockedClients },
+    post<void>("/api/v1/dns/access/configure", {
+      allowedClients,
+      blockedClients,
     }),
   configureRateLimit: (patch: {
     enabled: boolean;
@@ -468,30 +377,23 @@ export const api = {
     ipv6Prefix: number;
     exemptIPs: string[];
   }) =>
-    request<void>("/api/v1/dns/ratelimit/configure", {
-      method: "POST",
+    post<void>("/api/v1/dns/ratelimit/configure", {
+      enabled: patch.enabled,
+      rate: patch.rate,
+      burst: patch.burst,
+      ipv4Prefix: patch.ipv4Prefix,
+      ipv6Prefix: patch.ipv6Prefix,
       // 状态接口返回 exemptIPs，但请求结构体按 camelCase 推导为 exemptIps。
-      body: {
-        enabled: patch.enabled,
-        rate: patch.rate,
-        burst: patch.burst,
-        ipv4Prefix: patch.ipv4Prefix,
-        ipv6Prefix: patch.ipv6Prefix,
-        exemptIps: patch.exemptIPs,
-      },
+      exemptIps: patch.exemptIPs,
     }),
   setClientAlias: (ip: string, name: string) =>
-    request<void>("/api/v1/clients/alias", {
-      method: "POST",
-      body: { ip, name },
-    }),
+    post<void>("/api/v1/clients/alias", { ip, name }),
   clientGroups: () =>
     request<ClientGroupConfigResponse>("/api/v1/clients/groups"),
   configureClientGroups: (patch: {
     enabled?: boolean;
     groups?: ClientGroup[];
-  }) =>
-    request<void>("/api/v1/clients/groups", { method: "POST", body: patch }),
+  }) => post<void>("/api/v1/clients/groups", patch),
 
   // Web 远程管理
   webStatus: () => request<WebStatus>("/api/v1/web/status"),
@@ -499,19 +401,15 @@ export const api = {
     enabled: boolean;
     port: number;
     configureFirewall: boolean;
-  }) =>
-    request<void>("/api/v1/web/configure", { method: "POST", body: patch }),
+  }) => post<void>("/api/v1/web/configure", patch),
   configureWebFirewall: (enable: boolean) =>
-    request<void>("/api/v1/web/firewall", { method: "POST", body: { enable } }),
+    post<void>("/api/v1/web/firewall", { enable }),
 
   // 加密 DNS
   encryptedStatus: () =>
     request<EncryptedDNSStatus>("/api/v1/encrypted/dns/status"),
   configureEncryptedDns: (patch: Record<string, unknown>) =>
-    request<EncryptedDNSStatus>("/api/v1/encrypted/dns/configure", {
-      method: "POST",
-      body: patch,
-    }),
+    post<EncryptedDNSStatus>("/api/v1/encrypted/dns/configure", patch),
   generateEncryptedCert: (patch: {
     keyType: string;
     commonName: string;
@@ -520,10 +418,7 @@ export const api = {
     validDays: number;
     force: boolean;
   }) =>
-    request<EncryptedDNSStatus>("/api/v1/encrypted/dns/cert/generate", {
-      method: "POST",
-      body: patch,
-    }),
+    post<EncryptedDNSStatus>("/api/v1/encrypted/dns/cert/generate", patch),
   importEncryptedCert: (patch: {
     mode: "pem" | "pkcs12";
     certPem?: string;
@@ -531,20 +426,13 @@ export const api = {
     data?: string;
     password?: string;
   }) =>
-    request<EncryptedDNSStatus>("/api/v1/encrypted/dns/cert/import", {
-      method: "POST",
-      body: patch,
-    }),
+    post<EncryptedDNSStatus>("/api/v1/encrypted/dns/cert/import", patch),
   configureEncryptedAcl: (patch: {
     enabled?: boolean;
     trustedSources?: string[];
     clientIpHeader?: string;
     confirmUnrestricted?: boolean;
-  }) =>
-    request<EncryptedDNSStatus>("/api/v1/encrypted/dns/acl", {
-      method: "POST",
-      body: patch,
-    }),
+  }) => post<EncryptedDNSStatus>("/api/v1/encrypted/dns/acl", patch),
 
   downloadMobileConfig: (protocol: "https" | "tls") =>
     downloadFile(
