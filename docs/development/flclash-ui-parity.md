@@ -30,7 +30,6 @@
 | `PressSparkles` | Android 上的 Material InkSparkle 闪点，使用 `shaders/ink_sparkle.frag` |
 | `PressRegion` | 轻量可按压区域，仅处理点击、悬停、焦点和键盘激活 |
 | `CommonLinearProgress` | FlClash 的胶囊进度条，支持确定值与双线不确定态 |
-| `ActivateBox` | 延迟到页面进入后再激活子树，避免提前响应 |
 | `FloatingFootBar` / foot presence | 页面底部浮动胶囊：dock 样式或液态玻璃、阴影，随页面推入抬起并在缩放时留在原位 |
 | `ListRow` / `ListTextScope` | iOS 27 式列表行布局与常规/紧凑两档文字；宽尾值优先占位，标题自动省略 |
 | `BarItemPresence` / `BarItemGlyph` | 栏位 presence 的 item/held/title/foot 四种形态：推入时就地抬起、缩放时淡出、同槽位互换字形 |
