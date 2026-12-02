@@ -1,6 +1,7 @@
 import {
   keepPreviousData,
   useQuery,
+  type UseQueryOptions,
   type UseQueryResult,
 } from "@tanstack/react-query";
 
@@ -39,6 +40,27 @@ import type {
 } from "../lib/types";
 import { useAuthStore } from "../stores/auth";
 
+type AuthedQueryOptions<T> = Omit<UseQueryOptions<T>, "queryKey" | "queryFn" | "enabled"> & {
+  enabled?: boolean;
+};
+
+/** 管理 API 查询：未登录时不请求，失败只重试一次。 */
+function useAuthedQuery<T>(
+  queryKey: readonly unknown[],
+  queryFn: () => Promise<T>,
+  options: AuthedQueryOptions<T> = {},
+): UseQueryResult<T> {
+  const token = useAuthStore((state) => state.token);
+  const { enabled = true, ...rest } = options;
+  return useQuery({
+    queryKey,
+    queryFn,
+    enabled: Boolean(token) && enabled,
+    retry: 1,
+    ...rest,
+  });
+}
+
 export function useAuthStatus(): UseQueryResult<AuthStatus> {
   return useQuery({
     queryKey: ["auth-status"],
@@ -67,289 +89,153 @@ export function useMeta(): UseQueryResult<MetaInfo> {
 }
 
 export function useStatus(): UseQueryResult<StatusResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["status"],
-    queryFn: api.status,
-    enabled: Boolean(token),
-    refetchInterval: 5_000,
-    retry: 1,
-  });
+  return useAuthedQuery(["status"], api.status, { refetchInterval: 5_000 });
 }
 
 export function useServiceStatus(): UseQueryResult<ServiceStatus> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["service-status"],
-    queryFn: api.serviceStatus,
-    enabled: Boolean(token),
+  return useAuthedQuery(["service-status"], api.serviceStatus, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useAdapters(enabled = true): UseQueryResult<AdapterInfo[]> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["adapters"],
-    queryFn: api.adapters,
-    enabled: Boolean(token) && enabled,
+  return useAuthedQuery(["adapters"], api.adapters, {
+    enabled,
     refetchInterval: 20_000,
-    retry: 1,
   });
 }
 
 export function useQueryStats(): UseQueryResult<QueryLogStats> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["query-stats"],
-    queryFn: api.queryStats,
-    enabled: Boolean(token),
+  return useAuthedQuery(["query-stats"], api.queryStats, {
     refetchInterval: 15_000,
-    retry: 1,
   });
 }
 
 export function useQueryLogConfig(): UseQueryResult<QueryLogConfig> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["query-config"],
-    queryFn: api.queryConfig,
-    enabled: Boolean(token),
-    retry: 1,
-  });
+  return useAuthedQuery(["query-config"], api.queryConfig);
 }
 
 export function useQueryLogSearch(
   params: QuerySearchParams,
   enabled = true,
 ): UseQueryResult<QuerySearchResult> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["query-search", params],
-    queryFn: () => api.querySearch(params),
-    enabled: Boolean(token) && enabled,
+  return useAuthedQuery(["query-search", params], () => api.querySearch(params), {
+    enabled,
     placeholderData: keepPreviousData,
-    retry: 1,
     refetchOnWindowFocus: false,
   });
 }
 
 export function useUpstreamConfig(): UseQueryResult<ResolverConfig> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["upstream-config"],
-    queryFn: api.upstreamConfig,
-    enabled: Boolean(token),
+  return useAuthedQuery(["upstream-config"], api.upstreamConfig, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useFilterConfig(): UseQueryResult<FilterConfig> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["filter-config"],
-    queryFn: api.filterConfig,
-    enabled: Boolean(token),
-    retry: 1,
-  });
+  return useAuthedQuery(["filter-config"], api.filterConfig);
 }
 
 export function useFilterLists(): UseQueryResult<FilterListsResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["filter-lists"],
-    queryFn: api.filterLists,
-    enabled: Boolean(token),
+  return useAuthedQuery(["filter-lists"], api.filterLists, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useCustomRules(): UseQueryResult<FilterRulesResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["filter-rules"],
-    queryFn: api.customRules,
-    enabled: Boolean(token),
-    retry: 1,
-  });
+  return useAuthedQuery(["filter-rules"], api.customRules);
 }
 
 export function useFilterSchedule(): UseQueryResult<ScheduleConfigResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["filter-schedule"],
-    queryFn: api.filterSchedule,
-    enabled: Boolean(token),
+  return useAuthedQuery(["filter-schedule"], api.filterSchedule, {
     refetchInterval: 60_000,
-    retry: 1,
   });
 }
 
 export function useFilterPause(): UseQueryResult<FilterPauseResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["filter-pause"],
-    queryFn: api.filterPause,
-    enabled: Boolean(token),
+  return useAuthedQuery(["filter-pause"], api.filterPause, {
     refetchInterval: 15_000,
-    retry: 1,
   });
 }
 
 export function useBlockedServices(): UseQueryResult<BlockedServicesResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["blocked-services"],
-    queryFn: api.blockedServices,
-    enabled: Boolean(token),
-    retry: 1,
-  });
+  return useAuthedQuery(["blocked-services"], api.blockedServices);
 }
 
 export function useLanStatus(): UseQueryResult<LanStatus> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["lan-status"],
-    queryFn: api.lanStatus,
-    enabled: Boolean(token),
+  return useAuthedQuery(["lan-status"], api.lanStatus, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useEncryptedStatus(): UseQueryResult<EncryptedDNSStatus> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["encrypted-status"],
-    queryFn: api.encryptedStatus,
-    enabled: Boolean(token),
+  return useAuthedQuery(["encrypted-status"], api.encryptedStatus, {
     refetchInterval: 60_000,
-    retry: 1,
   });
 }
 
 export function useCacheStats(): UseQueryResult<CacheStats> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["cache-stats"],
-    queryFn: api.cacheStats,
-    enabled: Boolean(token),
+  return useAuthedQuery(["cache-stats"], api.cacheStats, {
     refetchInterval: 10_000,
-    retry: 1,
   });
 }
 
 export function useCacheConfig(): UseQueryResult<CacheConfig> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["cache-config"],
-    queryFn: api.cacheConfig,
-    enabled: Boolean(token),
-    retry: 1,
-  });
+  return useAuthedQuery(["cache-config"], api.cacheConfig);
 }
 
 export function useCacheEntries(
   query: string,
   limit: number,
 ): UseQueryResult<CacheEntriesResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["cache-entries", query, limit],
-    queryFn: () => api.cacheEntries(query, limit),
-    enabled: Boolean(token),
+  return useAuthedQuery(["cache-entries", query, limit], () => api.cacheEntries(query, limit), {
     placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
-    retry: 1,
   });
 }
 
 export function useCacheTop(limit = 10): UseQueryResult<CacheDomainStat[]> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["cache-top", limit],
-    queryFn: () => api.cacheTop(limit),
-    enabled: Boolean(token),
+  return useAuthedQuery(["cache-top", limit], () => api.cacheTop(limit), {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useCachePersistStatus(): UseQueryResult<CachePersistStatus> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["cache-persist"],
-    queryFn: api.cachePersistStatus,
-    enabled: Boolean(token),
+  return useAuthedQuery(["cache-persist"], api.cachePersistStatus, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useRewriteRules(): UseQueryResult<RewriteRule[]> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["rewrite-rules"],
-    queryFn: api.rewriteRules,
-    enabled: Boolean(token),
+  return useAuthedQuery(["rewrite-rules"], api.rewriteRules, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useZoneConfig(): UseQueryResult<ZoneConfigResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["zone-config"],
-    queryFn: api.zoneConfig,
-    enabled: Boolean(token),
+  return useAuthedQuery(["zone-config"], api.zoneConfig, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useSafeSearchConfig(): UseQueryResult<SafeSearchConfig> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["safesearch-config"],
-    queryFn: api.safeSearchConfig,
-    enabled: Boolean(token),
-    retry: 1,
-  });
+  return useAuthedQuery(["safesearch-config"], api.safeSearchConfig);
 }
 
 export function useSafeBrowsing(): UseQueryResult<SafeBrowsingResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["safebrowsing"],
-    queryFn: api.safeBrowsingStatus,
-    enabled: Boolean(token),
+  return useAuthedQuery(["safebrowsing"], api.safeBrowsingStatus, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }
 
 export function useClientGroups(): UseQueryResult<ClientGroupConfigResponse> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["client-groups"],
-    queryFn: api.clientGroups,
-    enabled: Boolean(token),
+  return useAuthedQuery(["client-groups"], api.clientGroups, {
     refetchInterval: 60_000,
-    retry: 1,
   });
 }
 
 export function useWebStatus(): UseQueryResult<WebStatus> {
-  const token = useAuthStore((state) => state.token);
-  return useQuery({
-    queryKey: ["web-status"],
-    queryFn: api.webStatus,
-    enabled: Boolean(token),
+  return useAuthedQuery(["web-status"], api.webStatus, {
     refetchInterval: 30_000,
-    retry: 1,
   });
 }

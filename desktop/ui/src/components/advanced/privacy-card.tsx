@@ -63,40 +63,30 @@ export function PrivacyCard() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<PrivacyDraft | null>(null);
   const dns = status.data?.dns;
-  const configKey = JSON.stringify(
-    dns
-      ? {
-          enableEDE: dns.enableEDE,
-          blockPrivatePTR: dns.blockPrivatePTR,
-          blockIPv6: dns.blockIPv6,
-          blockECH: dns.blockECH,
-          ednsPadding: dns.ednsPadding,
-          blockANY: dns.blockANY,
-          blockANYMode: dns.blockANYMode,
-          blockUnqualified: dns.blockUnqualified,
-        }
-      : null,
-  );
+  const serverDraft: PrivacyDraft | null = dns
+    ? {
+        enableEDE: dns.enableEDE,
+        blockPrivatePTR: dns.blockPrivatePTR,
+        blockIPv6: dns.blockIPv6,
+        blockECH: dns.blockECH,
+        ednsPadding: dns.ednsPadding,
+        blockANY: dns.blockANY,
+        blockANYMode: dns.blockANYMode,
+        blockUnqualified: dns.blockUnqualified,
+      }
+    : null;
+  const configKey = JSON.stringify(serverDraft);
 
   useEffect(() => {
-    if (!dns) return;
-    setDraft({
-      enableEDE: dns.enableEDE,
-      blockPrivatePTR: dns.blockPrivatePTR,
-      blockIPv6: dns.blockIPv6,
-      blockECH: dns.blockECH,
-      ednsPadding: dns.ednsPadding,
-      blockANY: dns.blockANY,
-      blockANYMode: dns.blockANYMode,
-      blockUnqualified: dns.blockUnqualified,
-    });
+    if (!serverDraft) return;
+    setDraft(serverDraft);
     // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 
   const dirty = useMemo(() => {
     if (!dns || !draft) return false;
-    return JSON.stringify(draft) !== JSON.stringify(JSON.parse(configKey) as PrivacyDraft);
+    return JSON.stringify(draft) !== configKey;
   }, [dns, draft, configKey]);
 
   const save = useMutation({

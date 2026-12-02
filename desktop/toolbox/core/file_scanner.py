@@ -173,15 +173,9 @@ def format_table(
     threshold: int,
     root_dir: str,
     stats: Dict,
-    sort_by: str = "lines",
     show_all: bool = False,
     ignore_generated: bool = True,
 ) -> str:
-    if sort_by == "lines":
-        matched_files.sort(key=lambda x: x["line_count"], reverse=True)
-    elif sort_by == "path":
-        matched_files.sort(key=lambda x: x["rel_path"].lower())
-
     col_idx_w = 6
     col_lines_w = 12
     col_type_w = 12
@@ -275,7 +269,6 @@ def run_scan_analysis(
         threshold,
         scan_root,
         stats,
-        sort_by=sort_by,
         show_all=show_all,
         ignore_generated=ignore_generated,
     )

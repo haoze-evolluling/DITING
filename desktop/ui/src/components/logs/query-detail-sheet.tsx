@@ -1,7 +1,7 @@
 import { Copy } from "lucide-react";
 import type { ReactNode } from "react";
-import { toast } from "sonner";
 
+import { copyText } from "../../lib/clipboard";
 import { displayDomain, formatDateTime, formatLatency } from "../../lib/format";
 import { cacheHitLabel } from "../../lib/labels";
 import type { QueryRecord } from "../../lib/types";
@@ -29,14 +29,8 @@ export function QueryDetailSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const copyDomain = async () => {
-    if (!record) return;
-    try {
-      await navigator.clipboard.writeText(record.domain);
-      toast.success("域名已复制");
-    } catch {
-      toast.error("无法访问剪贴板");
-    }
+  const copyDomain = () => {
+    if (record) copyText(record.domain, "域名");
   };
 
   return (
@@ -47,7 +41,7 @@ export function QueryDetailSheet({
       description={record ? formatDateTime(record.ts) : undefined}
       footer={
         <div className="flex justify-end gap-2">
-          <Button size="sm" variant="ghost" onClick={() => void copyDomain()}>
+          <Button size="sm" variant="ghost" onClick={copyDomain}>
             <Copy className="h-3.5 w-3.5" />
             复制域名
           </Button>

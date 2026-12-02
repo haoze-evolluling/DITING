@@ -136,11 +136,6 @@ def parse_version_text(content: str) -> Tuple[str, Optional[int]]:
     return "", None
 
 
-def parse_pubspec_version(content: str) -> Tuple[str, Optional[int]]:
-    """从 pubspec 文本里取出 (版本名, 构建号)。"""
-    return parse_version_text(content)
-
-
 def get_version(path: str) -> Tuple[str, Optional[int]]:
     if not os.path.exists(path):
         return "", None

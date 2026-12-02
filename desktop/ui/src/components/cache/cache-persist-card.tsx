@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { useCachePersistStatus } from "../../hooks/use-api";
 import { api, describeError } from "../../lib/api";
+import { copyText } from "../../lib/clipboard";
 import { formatNumber } from "../../lib/format";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -48,11 +49,7 @@ export function CachePersistCard() {
   });
 
   const copyPath = () => {
-    if (!data?.path) return;
-    navigator.clipboard
-      .writeText(data.path)
-      .then(() => toast.success("数据库路径已复制"))
-      .catch(() => toast.error("无法访问剪贴板"));
+    if (data?.path) copyText(data.path, "数据库路径");
   };
 
   return (

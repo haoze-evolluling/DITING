@@ -85,6 +85,12 @@ export function formatUnixSeconds(seconds: number): string {
   return formatDateTime(seconds * 1000);
 }
 
+/** 把图片地址包装为 CSS url()，并移除会截断或破坏 CSS 字符串的字符。 */
+export function cssImageUrl(url: string): string {
+  const safe = url.replace(/["\\\n\r]/g, "").trim();
+  return `url("${safe}")`;
+}
+
 export function hourRangeLabel(points: { hourMs: number }[]): string {
   if (points.length === 0) return "过去 24 小时";
   const first = new Date(points[0].hourMs);

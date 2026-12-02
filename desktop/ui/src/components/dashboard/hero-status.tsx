@@ -242,9 +242,7 @@ export function HeroStatus({
           { label: "活跃上游", value: `${activeUpstreams}/${upstreams.length}` },
           {
             label: "累计查询",
-            value: formatNumber(
-              displayTotalQueries !== undefined ? Math.round(displayTotalQueries) : undefined,
-            ),
+            value: formatNumber(displayTotalQueries),
           },
         ].map((item) => (
           <div key={item.label} className="min-w-0 px-4 py-2.5">

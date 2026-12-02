@@ -124,14 +124,18 @@ def render_icon(palette: Dict[str, str], size: int, supersample: int = 4) -> Ima
     return image.copy()
 
 
-def squircle_svg(palette: Dict[str, str]) -> str:
-    """生成与位图完全等价的 SVG（供网页 / Linux pixmaps 使用）。"""
-    shapes, (vx, vy, vw, vh) = load_shapes(palette)
-    body = "\n  ".join(
+def _svg_body(shapes: Sequence) -> str:
+    return "\n  ".join(
         f'<path fill="{shape.color}" transform="matrix({",".join(f"{v:g}" for v in shape.matrix)})" '
         f'd="{shape.path_data}" />'
         for shape in shapes
     )
+
+
+def squircle_svg(palette: Dict[str, str]) -> str:
+    """生成与位图完全等价的 SVG（供网页 / Linux pixmaps 使用）。"""
+    shapes, (vx, vy, vw, vh) = load_shapes(palette)
+    body = _svg_body(shapes)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:g} {vy:g} {vw:g} {vh:g}" '
         f'width="{int(vw)}" height="{int(vh)}">\n'
@@ -348,11 +352,7 @@ def generate_squircle_svg(
     """兼容旧调用：返回单色 SVG。品牌规范已统一为纯色，渐变参数被忽略。"""
     palette = {"background": bg_color, "foreground": totem_color}
     shapes, (vx, vy, vw, vh) = load_shapes(palette, xml_path)
-    body = "\n  ".join(
-        f'<path fill="{shape.color}" transform="matrix({",".join(f"{v:g}" for v in shape.matrix)})" '
-        f'd="{shape.path_data}" />'
-        for shape in shapes
-    )
+    body = _svg_body(shapes)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:g} {vy:g} {vw:g} {vh:g}" '
         f'width="{int(vw)}" height="{int(vh)}">\n  {body}\n</svg>\n'

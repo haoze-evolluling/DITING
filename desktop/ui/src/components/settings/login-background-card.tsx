@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { useLoginBackground } from "../../hooks/use-api";
 import { api, describeError } from "../../lib/api";
+import { cssImageUrl } from "../../lib/format";
 import type { LoginBackgroundType } from "../../lib/types";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -27,11 +28,6 @@ const sourceOptions: { value: LoginBackgroundType; label: string }[] = [
   { value: "custom", label: "本地图片" },
   { value: "url", label: "网络链接" },
 ];
-
-function cssImageUrl(url: string): string {
-  const safe = url.replace(/["\\\n\r]/g, "").trim();
-  return `url("${safe}")`;
-}
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

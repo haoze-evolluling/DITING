@@ -101,6 +101,17 @@ def format_size(bytes_num: int) -> str:
     return f"{bytes_num} B"
 
 
+def _remove_path(path: str) -> None:
+    """删除构建残留的文件或目录；清理失败不应中断构建。"""
+    try:
+        if os.path.isdir(path):
+            shutil.rmtree(path, ignore_errors=True)
+        elif os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        pass
+
+
 def run_cmd_live(cmd: list, cwd: str, on_log: Callable[[str, str], None], is_cancelled: Callable[[], bool], env: Optional[dict] = None) -> bool:
     return stream_process_output(cmd=cmd, cwd=cwd, on_log=on_log, is_cancelled=is_cancelled, env=env) == 0
 
@@ -289,13 +300,7 @@ def build_pipeline(
             return _fail("未生成预期的 EXE 安装包产物")
 
         for temp_path in (service_bin, fallback_installer):
-            if os.path.isdir(temp_path):
-                shutil.rmtree(temp_path, ignore_errors=True)
-            elif os.path.exists(temp_path):
-                try:
-                    os.remove(temp_path)
-                except Exception:
-                    pass
+            _remove_path(temp_path)
 
         sz = os.path.getsize(installer_path)
         on_log("info", f"[OK] Windows 安装包生成成功 (仅输出安装包): {installer_path} ({format_size(sz)})")
@@ -324,16 +329,8 @@ def build_pipeline(
 
         raw_linux_bin = os.path.join(bin_dir, "diting-service")
         leftover_dir = os.path.join(bin_dir, f"diting_{version}_linux_{deb_arch}")
-        if os.path.exists(raw_linux_bin):
-            try:
-                os.remove(raw_linux_bin)
-            except Exception:
-                pass
-        if os.path.isdir(leftover_dir):
-            try:
-                shutil.rmtree(leftover_dir, ignore_errors=True)
-            except Exception:
-                pass
+        _remove_path(raw_linux_bin)
+        _remove_path(leftover_dir)
 
         sz = os.path.getsize(deb_file)
         on_log("info", f"[OK] Debian 安装包生成成功 (仅输出安装包): {deb_file} ({format_size(sz)})")

@@ -92,6 +92,7 @@ export function useMotion() {
 
   const effective: MotionLevel = preferred ?? (systemReduced ? "off" : "standard");
   const isSystemDefault = preferred === null;
+  const allowStandard = effective === "standard" || effective === "rich";
   const pageTiming =
     effective === "rich" ? MOTION_PAGE_TIMING.rich : MOTION_PAGE_TIMING.standard;
 
@@ -105,12 +106,12 @@ export function useMotion() {
       enabled: effective !== "off",
       isOff: effective === "off",
       isMinimal: effective === "minimal",
-      isStandardOrAbove: effective === "standard" || effective === "rich",
+      isStandardOrAbove: allowStandard,
       isRich: effective === "rich",
-      allowLayout: effective === "standard" || effective === "rich",
-      allowPageEnter: effective === "standard" || effective === "rich",
+      allowLayout: allowStandard,
+      allowPageEnter: allowStandard,
       allowStagger: effective === "rich",
-      allowChart: effective === "standard" || effective === "rich",
+      allowChart: allowStandard,
       allowNumbers: effective === "rich",
       allowLiveRow: effective === "rich",
       allowAmbient: effective === "rich",

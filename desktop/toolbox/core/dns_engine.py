@@ -43,6 +43,11 @@ class DNSType(IntEnum):
             raise ValueError(f"未知 DNS 记录类型: {name}")
 
 
+def dns_type_name(code: int) -> str:
+    """返回记录类型的可读名称，未知类型回退为 TYPE<code>。"""
+    return DNSType(code).name if code in DNSType._value2member_map_ else f"TYPE{code}"
+
+
 class DNSRcode(IntEnum):
     NOERROR = 0
     FORMERR = 1
@@ -138,17 +143,15 @@ class DNSRecord:
         self.raw_rdata = raw_rdata
 
     def to_dict(self) -> dict:
-        type_str = DNSType(self.rtype).name if self.rtype in DNSType._value2member_map_ else f"TYPE{self.rtype}"
         return {
             "name": self.name,
-            "type": type_str,
+            "type": dns_type_name(self.rtype),
             "ttl": self.ttl,
             "value": str(self.rdata),
         }
 
     def __str__(self) -> str:
-        type_str = DNSType(self.rtype).name if self.rtype in DNSType._value2member_map_ else f"TYPE{self.rtype}"
-        return f"{self.name}.\t{self.ttl}\tIN\t{type_str}\t{self.rdata}"
+        return f"{self.name}.\t{self.ttl}\tIN\t{dns_type_name(self.rtype)}\t{self.rdata}"
 
 
 class DNSMessage:
@@ -327,8 +330,7 @@ def format_response(domain: str, qtype: str, server: str, port: int, proto: str,
     if msg.questions:
         lines.append("\n;; QUESTION SECTION:")
         for q in msg.questions:
-            q_name = DNSType(q.qtype).name if q.qtype in DNSType._value2member_map_ else f"TYPE{q.qtype}"
-            lines.append(f";{q.name}.\t\tIN\t{q_name}")
+            lines.append(f";{q.name}.\t\tIN\t{dns_type_name(q.qtype)}")
     if msg.answers:
         lines.append("\n;; ANSWER SECTION:")
         for rr in msg.answers:

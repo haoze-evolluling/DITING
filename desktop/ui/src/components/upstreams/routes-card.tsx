@@ -54,6 +54,16 @@ function normalizeRecord(input: Record<string, string>): Record<string, string> 
   return out;
 }
 
+function recordToRows(record: Record<string, string>): RouteRow[] {
+  return Object.entries(record)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([domain, upstream], index) => ({
+      id: `route-${index}`,
+      domain: normalizeRouteDomain(domain),
+      upstream,
+    }));
+}
+
 function canonical(record: Record<string, string>): string {
   return JSON.stringify(Object.entries(record).sort(([left], [right]) => left.localeCompare(right)));
 }
@@ -83,15 +93,7 @@ export function RoutesCard({
 
   useEffect(() => {
     if (!routes) return;
-    setRows(
-      Object.entries(routes)
-        .sort(([left], [right]) => left.localeCompare(right))
-        .map(([domain, upstream], index) => ({
-          id: `route-${index}`,
-          domain: normalizeRouteDomain(domain),
-          upstream,
-        })),
-    );
+    setRows(recordToRows(routes));
     // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
@@ -140,15 +142,7 @@ export function RoutesCard({
   const save = useMutation({
     mutationFn: () => api.configureUpstream({ conditionalRoutes: record }),
     onSuccess: () => {
-      setRows(
-        Object.entries(record)
-          .sort(([left], [right]) => left.localeCompare(right))
-          .map(([domain, upstream], index) => ({
-            id: `route-${index}`,
-            domain,
-            upstream,
-          })),
-      );
+      setRows(recordToRows(record));
       toast.success("条件分流路由已更新");
       void queryClient.invalidateQueries({ queryKey: ["upstream-config"] });
       void queryClient.invalidateQueries({ queryKey: ["status"] });

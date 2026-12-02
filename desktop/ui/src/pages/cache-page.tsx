@@ -83,7 +83,7 @@ export function CachePage() {
         <div className="card-grid-4">
           <StatTile
             label="缓存条目"
-            value={formatNumber(entryCount !== undefined ? Math.round(entryCount) : undefined)}
+            value={formatNumber(entryCount)}
             hint={`容量 ${formatNumber(data?.maxEntries)} • ${
               data?.enabled ? "缓存已启用" : "缓存已关闭"
             }`}
@@ -101,7 +101,7 @@ export function CachePage() {
           />
           <StatTile
             label="特殊命中"
-            value={formatNumber(specialHits !== undefined ? Math.round(specialHits) : undefined)}
+            value={formatNumber(specialHits)}
             hint={`过期 ${formatNumber(data?.staleHits)} · 否定 ${formatNumber(
               data?.negativeHits,
             )}`}
@@ -111,7 +111,7 @@ export function CachePage() {
           />
           <StatTile
             label="淘汰与预取"
-            value={formatNumber(evictionCount !== undefined ? Math.round(evictionCount) : undefined)}
+            value={formatNumber(evictionCount)}
             hint={`预取 ${formatNumber(data?.prefetchCount)} 次`}
             icon={Recycle}
             tone="neutral"

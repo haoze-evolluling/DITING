@@ -33,7 +33,7 @@ export function StatGrid({
     <div className="card-grid-4">
       <StatTile
         label="查询总量"
-        value={formatNumber(totalQueries !== undefined ? Math.round(totalQueries) : undefined)}
+        value={formatNumber(totalQueries)}
         hint={`当前 ${(effective?.qps ?? 0).toFixed(1)} QPS`}
         icon={Activity}
         tone="accent"

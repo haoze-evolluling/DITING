@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { useWebStatus } from "../../hooks/use-api";
 import { api, describeError } from "../../lib/api";
+import { copyText } from "../../lib/clipboard";
 import { firewallBackendLabel } from "../../lib/labels";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -66,12 +67,7 @@ export function WebAccessCard() {
     onError: (error) => toast.error(describeError(error)),
   });
 
-  const copy = (value: string) => {
-    navigator.clipboard
-      .writeText(value)
-      .then(() => toast.success("访问地址已复制"))
-      .catch(() => toast.error("无法访问剪贴板"));
-  };
+  const copy = (value: string) => copyText(value, "访问地址");
 
   const valid = port >= 1 && port <= 65535;
 

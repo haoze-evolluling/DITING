@@ -107,10 +107,8 @@ class TaskRunner:
 
     def __init__(self):
         self._lock = threading.Lock()
-        self._current_process: Optional[subprocess.Popen] = None
         self._is_running = False
         self._cancel_requested = False
-        self._active_thread: Optional[threading.Thread] = None
 
     @property
     def is_running(self) -> bool:
@@ -118,12 +116,9 @@ class TaskRunner:
             return self._is_running
 
     def cancel(self):
-        """取消当前正在运行的任务"""
+        """请求取消当前任务；子进程由任务内轮询 is_cancelled 后自行终止。"""
         with self._lock:
             self._cancel_requested = True
-            current = self._current_process
-        if current and current.poll() is None:
-            _terminate_process(current)
 
     def run_async(
         self,
@@ -154,7 +149,6 @@ class TaskRunner:
                 result["elapsed"] = round(elapsed, 2)
                 with self._lock:
                     self._is_running = False
-                    self._current_process = None
                 if on_complete:
                     try:
                         on_complete(result)
@@ -170,32 +164,4 @@ class TaskRunner:
             on_log("error", f"无法启动后台任务: {e}")
             return False
 
-        self._active_thread = thread
         return True
-
-    def run_command_stream(
-        self,
-        cmd: list,
-        cwd: str,
-        on_log: Callable[[str, str], None],
-        is_cancelled: Callable[[], bool],
-        env: Optional[dict] = None,
-    ) -> int:
-        """流式执行子进程并逐行回调输出"""
-
-        def _on_started(proc):
-            with self._lock:
-                self._current_process = proc
-
-        try:
-            return stream_process_output(
-                cmd=cmd,
-                cwd=cwd,
-                on_log=on_log,
-                is_cancelled=is_cancelled,
-                env=env,
-                on_proc_started=_on_started,
-            )
-        finally:
-            with self._lock:
-                self._current_process = None
