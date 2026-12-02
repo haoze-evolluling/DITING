@@ -115,6 +115,12 @@ where
                     .next()
                     .ok_or_else(|| "缺少 -token 的取值".to_string())?;
             }
+            // 旧版自启注册表项遗留参数：等价于后台启动。
+            "-minimized" | "--minimized" => {
+                if cli.command == Command::Version {
+                    cli.command = Command::Run;
+                }
+            }
             other => return Err(format!("未知参数: {other}")),
         }
     }
@@ -145,6 +151,15 @@ mod tests {
         assert_eq!(cli.ipc_addr, "127.0.0.1:15354");
         assert_eq!(cli.config_path, "C:/tmp/config.json");
         assert_eq!(cli.token, "secret");
+    }
+
+    #[test]
+    fn minimized_is_a_legacy_run_alias() {
+        assert_eq!(parse(["svc", "--minimized"]).unwrap().command, Command::Run);
+        assert_eq!(
+            parse(["svc", "-run", "--minimized"]).unwrap().command,
+            Command::Run
+        );
     }
 
     #[test]

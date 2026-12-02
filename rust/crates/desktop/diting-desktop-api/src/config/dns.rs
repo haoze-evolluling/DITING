@@ -33,6 +33,9 @@ pub struct DNSConfig {
     pub block_any: bool,
     #[serde(rename = "blockANYMode")]
     pub block_any_mode: String,
+    /// 服务重启（含开机自启）时是否自动恢复上次的解析状态。
+    /// 由管理端启动/停止解析时自动维护，不面向用户展示。
+    pub auto_start: bool,
 }
 
 impl Default for DNSConfig {
@@ -57,6 +60,7 @@ impl Default for DNSConfig {
             edns_padding: 128,
             block_any: false,
             block_any_mode: ANY_MODE_NOTIMP.to_string(),
+            auto_start: false,
         }
     }
 }

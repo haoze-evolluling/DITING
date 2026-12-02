@@ -323,7 +323,9 @@ impl AppRuntime {
         manager
             .takeover(&adapters)
             .await
-            .map_err(|error| ControllerError::new(error.to_string()))
+            .map_err(|error| ControllerError::new(error.to_string()))?;
+        self.persist_auto_takeover(true);
+        Ok(())
     }
 
     pub async fn disable_takeover(&self) -> Result<(), ControllerError> {
@@ -338,7 +340,9 @@ impl AppRuntime {
         manager
             .restore()
             .await
-            .map_err(|error| ControllerError::new(error.to_string()))
+            .map_err(|error| ControllerError::new(error.to_string()))?;
+        self.persist_auto_takeover(false);
+        Ok(())
     }
 
     pub async fn set_adapter_takeover(

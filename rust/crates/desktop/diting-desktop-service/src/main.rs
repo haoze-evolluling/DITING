@@ -134,7 +134,7 @@ pub(crate) async fn run(
                 Err(error) => eprintln!("[OpenWrt] 开机恢复 DNS 接管失败: {error}"),
             }
         }
-    } else if config.takeover.auto_takeover_on_start {
+    } else if config.dns.auto_start || config.takeover.auto_takeover_on_start {
         match runtime.start_dns_checked().await {
             Ok(()) => {
                 let (udp, tcp) =
