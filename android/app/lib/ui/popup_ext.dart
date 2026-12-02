@@ -189,7 +189,8 @@ extension _CommonPopupMenuStateBuild on _CommonPopupMenuState {
     final items = [
       for (var index = 0; index < level.items.length; index++) ...[
         if (level.items[index].section case final section?) ...[
-          if (index > 0) const Divider(height: _dividerHeight, thickness: 1),
+          if (index > 0)
+            const CommonDivider(height: _dividerHeight, thickness: 1),
           if (section.title case final title?)
             _buildSectionTitle(context, title),
         ],
@@ -227,7 +228,7 @@ extension _CommonPopupMenuStateBuild on _CommonPopupMenuState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Divider(height: _dividerHeight, thickness: 1),
+                const CommonDivider(height: _dividerHeight, thickness: 1),
                 ...items,
               ],
             ),

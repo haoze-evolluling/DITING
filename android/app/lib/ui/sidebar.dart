@@ -4,11 +4,13 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:diting_android/ui/context.dart';
+import 'package:diting_android/ui/divider.dart';
 import 'package:diting_android/ui/icons/icons.dart';
 import 'package:diting_android/ui/l10n.dart';
 import 'package:diting_android/ui/scroll_behavior.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
+import 'package:diting_android/ui/tooltip.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -149,7 +151,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
           decoration: BoxDecoration(
             color: context.colorScheme.chromeSurface,
             border: BorderDirectional(
-              end: Divider.createBorderSide(context, width: 1),
+              end: CommonDivider.createBorderSide(context),
             ),
           ),
           child: TweenAnimationBuilder<double>(
@@ -222,7 +224,7 @@ class _SidebarOverlay extends StatelessWidget {
                 child: Material(
                   color: colorScheme.chromeSurface,
                   shape: BorderDirectional(
-                    end: Divider.createBorderSide(context),
+                    end: CommonDivider.createBorderSide(context),
                   ),
                   elevation: 8,
                   shadowColor: colorScheme.shadow,
@@ -422,7 +424,7 @@ class _SidebarButton extends StatelessWidget {
               mouseCursor: SystemMouseCursors.basic,
               splashFactory: NoSplash.splashFactory,
               overlayColor: colors.overlay,
-              child: Tooltip(
+              child: CommonTooltip(
                 message: tooltip,
                 excludeFromSemantics: !tooltipIsLabel,
                 child: IconTheme.merge(

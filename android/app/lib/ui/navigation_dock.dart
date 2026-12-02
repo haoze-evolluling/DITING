@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bar_item_presence.dart';
 import 'liquid_glass.dart';
+import 'tooltip.dart';
 part 'navigation_dock_a.dart';
 part 'navigation_dock_b.dart';
 part 'navigation_dock_c.dart';

@@ -17,8 +17,7 @@ class _ListRowSeparator extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  Color _color(BuildContext context) =>
-      DividerTheme.of(context).color ?? context.colorScheme.outlineVariant;
+  Color _color(BuildContext context) => CommonDivider.colorOf(context);
 
   @override
   _RenderListRowSeparator createRenderObject(BuildContext context) =>

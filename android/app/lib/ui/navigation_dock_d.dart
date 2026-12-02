@@ -320,7 +320,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
             ),
           ),
           child: widget.labelOverflows
-              ? Tooltip(message: widget.destination.label, child: content)
+              ? CommonTooltip(message: widget.destination.label, child: content)
               : content,
         ),
       ),
