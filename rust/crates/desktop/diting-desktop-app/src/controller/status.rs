@@ -355,10 +355,15 @@ impl AppRuntime {
             .clone()
             .ok_or_else(|| ControllerError::new("DNS 接管管理器未初始化"))?;
         if !request.enable {
-            return manager
+            manager
                 .restore_single(&request.adapter_id)
                 .await
-                .map_err(|error| ControllerError::new(error.to_string()));
+                .map_err(|error| ControllerError::new(error.to_string()))?;
+            // 仍有其他网卡被接管时保持开机恢复，全部还原后才关闭。
+            if !manager.is_takeover_active() {
+                self.persist_auto_takeover(false);
+            }
+            return Ok(());
         }
         let scanner = platform
             .adapters
@@ -375,7 +380,9 @@ impl AppRuntime {
         manager
             .takeover_single(&target)
             .await
-            .map_err(|error| ControllerError::new(error.to_string()))
+            .map_err(|error| ControllerError::new(error.to_string()))?;
+        self.persist_auto_takeover(true);
+        Ok(())
     }
 
     pub async fn emergency_restore(&self) -> Result<EmergencyRestoreResponse, ControllerError> {
@@ -408,6 +415,8 @@ impl AppRuntime {
             .flush_dns_cache()
             .await
             .map_err(|error| ControllerError::new(error.to_string()))?;
+        // 紧急恢复是用户的明确意图，重启后不再自动重新接管。
+        self.persist_auto_takeover(false);
         Ok(if healed {
             EmergencyRestoreResponse {
                 healed: true,
