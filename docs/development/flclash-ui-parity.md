@@ -1,0 +1,59 @@
+# FlClash 界面复刻对照
+
+参考副本：`LearningObjects/FlClash-0.9.5`，设计系统来自其 `plugins/prism_ui`。
+本文记录 Android 端（`android/app/lib/ui`）与参考项目的组件对照，以及本轮的补全项。
+
+## 已复刻
+
+| FlClash / prism_ui | DITING |
+| --- | --- |
+| BannerHost | `ui/banner.dart` |
+| SnapSheet、PagedSheet、FormSheetRoute | `ui/snap_sheet.dart`、`ui/paged_sheet.dart`、`ui/form_sheet.dart` |
+| SheetHeader、SideSheet、SheetNavigator | `ui/sheet_header.dart`、`ui/side_sheet.dart`、`ui/sheet_navigator.dart` |
+| OpenContainer / 共享元素展开 | `ui/open_container.dart` |
+| NavigationDock、FloatingNavigationBar、Sidebar | `ui/navigation_dock*.dart`、`ui/sidebar.dart` |
+| Scaffold、搜索栏、标题菜单、批量操作 | `ui/scaffold*.dart` |
+| Popup、ContextMenu、CaretPopup | `ui/popup*.dart`、`ui/context_menu.dart`、`ui/caret_popup.dart` |
+| ListItem、CollapsibleSection、Sortable | `ui/list*.dart`、`ui/collapsible_section.dart`、`ui/sortable*.dart` |
+| Slider、Switch、Checkbox、SegmentedControl | `ui/slider.dart`、`ui/switch.dart`、`ui/checkbox.dart`、`ui/segmented_control.dart` |
+| Skeleton、ProportionBar、TabView、QR Code | `ui/skeleton.dart`、`ui/proportion_bar.dart`、`ui/tab_view.dart`、`ui/qr_code.dart` |
+| LiquidGlass（标准 / ultra） | `ui/liquid_glass*.dart` |
+| DragBack、PageTransition、DeferredPush | `ui/drag_back.dart`、`ui/page_transition.dart`、`ui/deferred_push.dart` |
+| Focus / FocusRing / 远程焦点 | `ui/focus*.dart`、`ui/surface.dart` |
+
+## 本轮补全（2026-12-02）
+
+| 组件 | 说明 |
+| --- | --- |
+| `PressSurface` / `PressLook` | iOS 27 式按压表面：ink / tint / none 三种反馈、焦点环、悬停、最小点击区 |
+| `CardSurface` / `RenderCardSurface` | 按压表面的渲染层，负责填充过渡、裁剪、点击与语义 |
+| `PressSparkles` | Android 上的 Material InkSparkle 闪点，使用 `shaders/ink_sparkle.frag` |
+| `PressRegion` | 轻量可按压区域，仅处理点击、悬停、焦点和键盘激活 |
+| `CommonLinearProgress` | FlClash 的胶囊进度条，支持确定值与双线不确定态 |
+| `ActivateBox` | 延迟到页面进入后再激活子树，避免提前响应 |
+
+接入位置：
+
+- `CommonCard` 由 `FilledButton` 改为 `PressSurface`，保留 Material 祖先、选中语义、
+  高度/点击区与右方向键进入操作区。
+- `DashboardCard` 由 `InkWell` 改为 `PressSurface`，仪表盘卡片使用统一按压反馈。
+- `TonalChip` 由 `InkWell` 改为 `PressSurface`。
+- 标题菜单由透明 `InkWell` 改为 `PressRegion`（无墨水，聚焦时才显示状态层）。
+- 订阅批量更新与卡片内进度条改用 `CommonLinearProgress`。
+
+## 尚未复刻
+
+| 组件 | 原因 / 建议 |
+| --- | --- |
+| `FloatingFootBar`、`BarItemPresence` | 依赖导航栏的 presence 动画体系，DITING 的 dock 实现已独立演进；接入前需先统一 presence 抽象 |
+| `ListRow`、`ListTextScope` | DITING 的行布局在 `list_selected.dart` / `list_a.dart`，并已有自己的测量路径，需整体迁移 |
+| `EditMenuRoute`、`TextSelectionMenu` | 面向代码编辑器与自定义文本选择；DITING 目前使用系统文本选择 |
+| `NavigatorResizable` | 桌面窗口缩放专用，Android 客户端不需要 |
+| `Tooltip`、`Divider` | Material 等价物已在使用，且与 `material_ui` 导出同名，直接移植会引入命名冲突 |
+| Glyph 图标系统 | DITING 统一使用 Tabler Icons，不复刻 prism_ui 自带字形 |
+| `ConnectedButton` | DITING 已有 `widgets/dashboard/dashboard_connected_buttons.dart` 等价实现 |
+| `TableLayout` | FlClash 页面未使用，暂不移植 |
+| `common_button`、`hct`、`theme_data` | DITING 依赖 `material_ui`、`material_color_utilities` 与自有主题，不重复实现 |
+
+后续若继续补全，优先级建议为：`FloatingFootBar`（选择页/多选页）→
+`ListRow` 与紧凑文本档位 → `EditMenuRoute`（若加入内置编辑页）。

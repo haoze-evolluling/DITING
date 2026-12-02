@@ -61,13 +61,13 @@ class DashboardCard extends StatelessWidget {
           type: MaterialType.transparency,
           child: onTap == null || editBar != null
               ? scoped
-              : FocusRing(
+              : PressSurface(
+                  fill: Colors.transparent,
                   shape: shape,
-                  child: InkWell(
-                    customBorder: shape,
-                    onTap: onTap,
-                    child: scoped,
-                  ),
+                  onPressed: onTap,
+                  childFills: true,
+                  clipsChild: clipBehavior != Clip.none,
+                  child: scoped,
                 ),
         ),
       ),

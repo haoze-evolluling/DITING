@@ -1,7 +1,7 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 
 import 'package:diting_android/ui/context.dart';
-import 'package:diting_android/ui/focus.dart';
+import 'package:diting_android/ui/press_surface.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,17 +51,25 @@ class CommonCard extends StatelessWidget {
   final OutlinedBorder? shape;
   final WidgetStatesController? statesController;
 
-  BorderSide _buildBorderSide(
-    BuildContext context,
-    Set<WidgetState> states, {
-    required bool ringed,
-  }) {
-    if (!ringed || !states.contains(WidgetState.focused)) {
-      return shape?.side ?? BorderSide.none;
+  static const _minimumTapTarget = 48.0;
+
+  /// The smallest a card draws, which a compact visual density shrinks.
+  static BoxConstraints _minimumOf(BuildContext context) =>
+      Theme.of(context).visualDensity.effectiveConstraints(
+        const BoxConstraints(minWidth: 64, minHeight: 40),
+      );
+
+  /// The least a card takes up, whatever it draws.
+  static Size _tapTargetOf(BuildContext context) {
+    final theme = Theme.of(context);
+    if (theme.materialTapTargetSize != MaterialTapTargetSize.padded) {
+      return Size.zero;
     }
-    final colorScheme = context.colorScheme;
-    final side = focusRingSide(colorScheme);
-    return isError ? side.copyWith(color: colorScheme.error) : side;
+    final adjustment = theme.visualDensity.baseSizeAdjustment;
+    return Size(
+      _minimumTapTarget + adjustment.dx,
+      _minimumTapTarget + adjustment.dy,
+    );
   }
 
   bool get _filled => isSelected && fillsSelection;
@@ -77,104 +85,91 @@ class CommonCard extends StatelessWidget {
     return level.colorOf(colorScheme);
   }
 
-  Color _buildForegroundColor(BuildContext context) {
+  ({Color text, Color icon}) _contentColorsOf(BuildContext context) {
     final colorScheme = context.colorScheme;
+    if (onPressed == null && !inert) {
+      final disabled = colorScheme.onSurface.withValues(alpha: 0.38);
+      return (text: disabled, icon: disabled);
+    }
     if (isError) {
-      return colorScheme.onErrorContainer;
+      return (
+        text: colorScheme.onErrorContainer,
+        icon: colorScheme.onErrorContainer,
+      );
     }
     if (_filled) {
-      return colorScheme.onPrimary;
+      return (text: colorScheme.onPrimary, icon: colorScheme.onPrimary);
     }
-    return colorScheme.onSurfaceVariant;
-  }
-
-  Color _buildIconColor(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    if (isError) {
-      return colorScheme.onErrorContainer;
-    }
-    if (_filled) {
-      return colorScheme.onPrimary;
-    }
-    return colorScheme.primary;
+    return (text: colorScheme.onSurfaceVariant, icon: colorScheme.primary);
   }
 
   Widget _buildButton(BuildContext context, SurfaceLevel level) {
-    final iconColor = _buildIconColor(context);
-    final foregroundColor = _buildForegroundColor(context);
-    final remote = RemoteFocusAdapter.isEnabledOf(context);
-    return ValueListenableBuilder(
-      valueListenable: FocusMovedByKey.instance,
-      builder: (context, movedByKey, content) => FilledButton(
-        statesController: statesController,
-        clipBehavior: Clip.antiAlias,
-        style:
-            FilledButton.styleFrom(
-              padding: padding ?? EdgeInsets.zero,
-              shape: shape ?? AppShape.all(radius ?? AppCorner.standard),
-              iconSize: commonCardIconSize,
-              iconColor: iconColor,
-              foregroundColor: foregroundColor,
-              disabledIconColor: inert ? iconColor : null,
-              disabledForegroundColor: inert ? foregroundColor : null,
-              elevation: 0,
-            ).copyWith(
-              backgroundColor: WidgetStatePropertyAll(
-                _buildBackgroundColor(context, level),
-              ),
-              side: WidgetStateProperty.resolveWith(
-                (states) => _buildBorderSide(
-                  context,
-                  states,
-                  ringed: remote || movedByKey,
-                ),
-              ),
-            ),
+    final colorScheme = context.colorScheme;
+    final content = _contentColorsOf(context);
+    final theme = Theme.of(context);
+    final textStyle = (theme.textTheme.labelLarge ?? const TextStyle())
+        .copyWith(color: content.text);
+    return Material(
+      type: MaterialType.transparency,
+      child: PressSurface(
+        fill: _buildBackgroundColor(context, level),
+        shape: shape ?? AppShape.all(radius ?? AppCorner.standard),
+        ringColor: isError ? colorScheme.error : null,
+        padding: padding ?? EdgeInsets.zero,
+        minimum: _minimumOf(context),
+        tapTarget: _tapTargetOf(context),
         onPressed: inert ? null : onPressed,
-        child: content,
-      ),
-      child: Semantics(
-        selected: isSelected ? true : null,
-        child: SurfaceScope(level: level, child: child),
+        inert: inert,
+        selected: isSelected,
+        statesController: statesController,
+        onKeyEvent: enterActionsOnRight ? _enterActionOnRight : null,
+        clipsChild: true,
+        child: DefaultTextStyle(
+          style: textStyle,
+          child: IconTheme.merge(
+            data: IconThemeData(color: content.icon, size: commonCardIconSize),
+            child: Semantics(
+              selected: isSelected ? true : null,
+              child: SurfaceScope(level: level, child: child),
+            ),
+          ),
+        ),
       ),
     );
   }
 
+  static KeyEventResult _enterActionOnRight(
+    FocusNode _,
+    KeyEvent event,
+  ) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.arrowRight) {
+      return KeyEventResult.ignored;
+    }
+    final focusNode = FocusManager.instance.primaryFocus;
+    final context = focusNode?.context;
+    if (focusNode == null || context == null) {
+      return KeyEventResult.ignored;
+    }
+    final action = focusNode.descendants
+        .where((node) => node.skipTraversal && node.canRequestFocus)
+        .firstOrNull;
+    if (action != null) {
+      action.requestFocus();
+      return KeyEventResult.handled;
+    }
+    if (focusNode.skipTraversal ||
+        context.findAncestorWidgetOfExactType<IconButton>() != null) {
+      return KeyEventResult.ignored;
+    }
+    return focusNode.nextFocus()
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final button = _buildButton(context, context.raisedSurfaceLevel);
-    final card = !enterActionsOnRight
-        ? button
-        : Focus(
-            canRequestFocus: false,
-            onKeyEvent: (_, event) {
-              if (event is! KeyDownEvent ||
-                  event.logicalKey != LogicalKeyboardKey.arrowRight) {
-                return KeyEventResult.ignored;
-              }
-              final focusNode = FocusManager.instance.primaryFocus;
-              final context = focusNode?.context;
-              if (focusNode == null || context == null) {
-                return KeyEventResult.ignored;
-              }
-              final action = focusNode.descendants
-                  .where((node) => node.skipTraversal && node.canRequestFocus)
-                  .firstOrNull;
-              if (action != null) {
-                action.requestFocus();
-                return KeyEventResult.handled;
-              }
-              if (focusNode.skipTraversal ||
-                  context.findAncestorWidgetOfExactType<IconButton>() != null) {
-                return KeyEventResult.ignored;
-              }
-              return focusNode.nextFocus()
-                  ? KeyEventResult.handled
-                  : KeyEventResult.ignored;
-            },
-            child: button,
-          );
-
+    final card = _buildButton(context, context.raisedSurfaceLevel);
     return switch (enterAnimated) {
       true => FadeScaleEnterBox(child: card),
       false => card,

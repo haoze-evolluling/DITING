@@ -8,6 +8,8 @@ abstract final class AppCorner {
   static const double standard = 24;
 
   static const double none = 0;
+
+  static const double full = 1000;
 }
 
 abstract final class AppRadius {
@@ -16,6 +18,10 @@ abstract final class AppRadius {
   );
 
   static const BorderRadius none = BorderRadius.zero;
+
+  static const BorderRadius full = BorderRadius.all(
+    Radius.circular(AppCorner.full),
+  );
 
   static BorderRadius all(double corner) => BorderRadius.circular(corner);
 

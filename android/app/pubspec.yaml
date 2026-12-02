@@ -75,3 +75,4 @@ flutter:
     - assets/pay/
   shaders:
     - shaders/liquid_glass.frag
+    - shaders/ink_sparkle.frag

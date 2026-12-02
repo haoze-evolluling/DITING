@@ -96,10 +96,9 @@ class _UpdateProgressBarState extends State<_UpdateProgressBar>
               tween: Tween<double>(begin: 0, end: widget.progress),
               duration: stepDuration,
               curve: Curves.easeOutCubic,
-              builder: (context, value, _) => LinearProgressIndicator(
+              builder: (context, value, _) => CommonLinearProgress(
                 value: value,
                 minHeight: 4,
-                borderRadius: AppRadius.standard,
               ),
             ),
           ],

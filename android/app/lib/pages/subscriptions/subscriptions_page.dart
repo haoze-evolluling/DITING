@@ -226,7 +226,7 @@ class _SubscriptionsPageState extends ConsumerState<SubscriptionsPage> {
                     !updatingAll)
                   const Padding(
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: LinearProgressIndicator(minHeight: 3),
+                    child: CommonLinearProgress(minHeight: 3),
                   ),
                 const _SubscriptionUpdateBanner(),
                 Padding(

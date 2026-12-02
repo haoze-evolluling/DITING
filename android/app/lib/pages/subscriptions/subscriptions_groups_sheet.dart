@@ -73,7 +73,7 @@ class _GroupManageSheet extends ConsumerWidget {
           if (groups == null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-              child: LinearProgressIndicator(minHeight: 3),
+              child: CommonLinearProgress(minHeight: 3),
             )
           else
             generateSection(

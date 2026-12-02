@@ -11,6 +11,7 @@ import 'package:diting_android/state/dashboard_providers.dart';
 import 'package:diting_android/state/observability_providers.dart';
 import 'package:diting_android/state/rules_providers.dart';
 import 'package:diting_android/state/traffic_providers.dart';
+import 'package:diting_android/ui/card.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -392,7 +393,7 @@ void _observabilityPages() {
           find.ancestor(of: title, matching: find.byType(ListTile)),
         ),
         tester.getRect(
-          find.ancestor(of: title, matching: find.byType(FilledButton)),
+          find.ancestor(of: title, matching: find.byType(CommonCard)),
         ),
       );
     });

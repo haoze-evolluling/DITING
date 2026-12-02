@@ -4,6 +4,7 @@ import 'package:diting_android/ui/card.dart';
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/icons/icons.dart';
 import 'package:diting_android/ui/measure.dart';
+import 'package:diting_android/ui/press_surface.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
 import 'package:diting_android/ui/typography.dart';
@@ -90,13 +91,19 @@ class TonalChip extends StatelessWidget {
         ),
       ),
     );
-    return Material(
-      color: color,
+    if (onPressed == null) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(color: color, shape: AppShape.standard),
+        child: content,
+      );
+    }
+    return PressSurface(
+      fill: color,
       shape: AppShape.standard,
-      clipBehavior: Clip.antiAlias,
-      child: onPressed == null
-          ? content
-          : InkWell(onTap: onPressed, child: content),
+      inkColor: foregroundColor,
+      childFills: true,
+      onPressed: onPressed,
+      child: content,
     );
   }
 }

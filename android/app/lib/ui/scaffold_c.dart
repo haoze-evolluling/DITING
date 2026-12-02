@@ -281,12 +281,10 @@ class _TitleMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return PressRegion(
       onTap: onPressed,
-      customBorder: AppShape.standard,
-      hoverColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      splashFactory: NoSplash.splashFactory,
+      shape: AppShape.all(8),
+      overlay: PressRegion.focusOverlay,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         spacing: compact ? 2 : 4,
