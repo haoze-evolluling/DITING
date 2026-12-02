@@ -132,16 +132,29 @@ def _svg_body(shapes: Sequence) -> str:
     )
 
 
-def squircle_svg(palette: Dict[str, str]) -> str:
-    """生成与位图完全等价的 SVG（供网页 / Linux pixmaps 使用）。"""
-    shapes, (vx, vy, vw, vh) = load_shapes(palette)
+def _svg_document(
+    palette: Dict[str, str],
+    xml_path: Optional[str] = None,
+    with_comment: bool = True,
+) -> str:
+    shapes, (vx, vy, vw, vh) = load_shapes(palette, xml_path)
     body = _svg_body(shapes)
+    comment = (
+        f"  <!-- 谛听 DITING 品牌图标：{palette['background']} / {palette['foreground']} -->\n"
+        if with_comment
+        else ""
+    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:g} {vy:g} {vw:g} {vh:g}" '
         f'width="{int(vw)}" height="{int(vh)}">\n'
-        f"  <!-- 谛听 DITING 品牌图标：{palette['background']} / {palette['foreground']} -->\n"
+        f"{comment}"
         f"  {body}\n</svg>\n"
     )
+
+
+def squircle_svg(palette: Dict[str, str], xml_path: Optional[str] = None) -> str:
+    """生成与位图完全等价的 SVG（供网页 / Linux pixmaps 使用）。"""
+    return _svg_document(palette, xml_path)
 
 
 def brand_svgs() -> Dict[str, Dict[str, str]]:
@@ -351,12 +364,7 @@ def generate_squircle_svg(
 ) -> str:
     """兼容旧调用：返回单色 SVG。品牌规范已统一为纯色，渐变参数被忽略。"""
     palette = {"background": bg_color, "foreground": totem_color}
-    shapes, (vx, vy, vw, vh) = load_shapes(palette, xml_path)
-    body = _svg_body(shapes)
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:g} {vy:g} {vw:g} {vh:g}" '
-        f'width="{int(vw)}" height="{int(vh)}">\n  {body}\n</svg>\n'
-    )
+    return _svg_document(palette, xml_path, with_comment=False)
 
 
 def export_logo_assets(
@@ -376,14 +384,17 @@ def export_logo_assets(
     files = list(result["files"])  # type: ignore[arg-type]
 
     if output_dir and os.path.isdir(output_dir):
+        palette = {
+            "background": bg_color or LIGHT["background"],
+            "foreground": totem_color or LIGHT["foreground"],
+        }
         custom_svg = os.path.join(output_dir, "diting_logo.svg")
-        shake = {"background": bg_color or LIGHT["background"], "foreground": totem_color or LIGHT["foreground"]}
         with open(custom_svg, "w", encoding="utf-8") as handle:
-            handle.write(squircle_svg(shake))
+            handle.write(squircle_svg(palette))
         files.append(custom_svg)
         files.append(
             _save_png(
-                render_icon({"background": bg_color or LIGHT["background"], "foreground": totem_color or LIGHT["foreground"]}, 1024),
+                render_icon(palette, 1024),
                 os.path.join(output_dir, "diting_logo_1024.png"),
                 log,
             )

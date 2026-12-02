@@ -30,24 +30,18 @@ from PIL import Image, ImageDraw
 
 try:
     from . import vector_raster as vr
+    from .logo_generator import ANDROID_DENSITIES
     from .paths import ANDROID_RES_DIR, APP_ASSETS_DIR, BRAND_DIR
 except ImportError:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from core import vector_raster as vr  # type: ignore[no-redef]
+    from core.logo_generator import ANDROID_DENSITIES  # type: ignore[no-redef]
     from core.paths import ANDROID_RES_DIR, APP_ASSETS_DIR, BRAND_DIR
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 SVG_PATH = os.path.join(BRAND_DIR, "adguard_logo.svg")
-
-ANDROID_DENSITIES = (
-    ("mdpi", 48),
-    ("hdpi", 72),
-    ("xhdpi", 96),
-    ("xxhdpi", 144),
-    ("xxxhdpi", 192),
-)
 
 VIEW_BOX = (0.0, 0.0, 64.0, 64.0)
 
