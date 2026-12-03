@@ -6,8 +6,7 @@ import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final storageKt = _kotlinFile('core/rule/StorageContract.kt')
-      .readAsStringSync();
+  final storageKt = _kotlinObjectSource('StorageContract');
   final datasetKt = _kotlinFile('core/rule/RuleDataset.kt').readAsStringSync();
   final prefsBridgeKt = _kotlinFile('platform/LegacyPrefsBridge.kt')
       .readAsStringSync();
@@ -49,6 +48,45 @@ void main() {
     };
     expect(allowed, containsAll(required));
   });
+}
+
+/// 按对象名在所有 Kotlin 源文件中定位，返回该对象的正文。
+///
+/// `StorageContract` 曾被合并进 `RuleSnapshotStore.kt`，因此不能依赖固定文件路径。
+String _kotlinObjectSource(String objectName) {
+  var directory = Directory.current;
+  for (var depth = 0; depth < 6; depth++) {
+    for (final prefix in const [
+      'android/app/src',
+      'android/app/android/app/src',
+    ]) {
+      final root = Directory(
+        '${directory.path}/$prefix/main/kotlin/com/haoze/diting',
+      );
+      if (!root.existsSync()) continue;
+      for (final file in root.listSync(recursive: true).whereType<File>()) {
+        if (!file.path.endsWith('.kt')) continue;
+        final source = file.readAsStringSync();
+        if (RegExp('(^|\\n)\\s*object $objectName\\b').hasMatch(source)) {
+          return _objectBlock(source, objectName);
+        }
+      }
+    }
+    directory = directory.parent;
+  }
+  throw StateError(
+    'cannot locate object $objectName from ${Directory.current.path}',
+  );
+}
+
+String _objectBlock(String source, String objectName) {
+  final block = RegExp('object $objectName\\b[^{]*\\{([\\s\\S]*?)\\n\\}')
+      .firstMatch(source)
+      ?.group(1);
+  if (block == null) {
+    throw StateError('cannot parse object $objectName');
+  }
+  return block;
 }
 
 File _kotlinFile(String relative) {
