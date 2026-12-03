@@ -68,7 +68,7 @@ class VersionTest(unittest.TestCase):
         derived = [item for item in desktop if item["kind"] == "derived"]
         self.assertEqual(len(sources), 1, "桌面端只应有一份版本字面量")
         self.assertEqual("desktop/service/VERSION", sources[0]["rel_path"])
-        self.assertGreaterEqual(len(derived), 3, "服务端 / NSIS / deb 都应列为派生位置")
+        self.assertGreaterEqual(len(derived), 3, "服务端 / Inno Setup / deb 都应列为派生位置")
         self.assertTrue(all(item["exists"] for item in desktop))
         self.assertEqual(get_current_version(), sources[0]["version"])
 

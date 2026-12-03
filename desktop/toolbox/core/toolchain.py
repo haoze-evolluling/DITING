@@ -4,7 +4,7 @@
 """谛听 (DITING) 构建工具链探测。
 
 与 `desktop/build_exe.bat` / `desktop/build_deb.bat` 的预检保持同一口径：特权服务由纯 Rust 实现，
-打 EXE 需要 cargo、NSIS 与 MSVC 链接器，打 DEB 则依赖 WSL。
+打 EXE 需要 cargo、Inno Setup 7（ISCC）与 MSVC 链接器，打 DEB 则依赖 WSL。
 结果带短时缓存，避免每次切换页面都重复探测。
 """
 
@@ -14,22 +14,15 @@ import shutil
 import subprocess
 import sys
 import time
-from typing import Dict, List, Optional
+from typing import Dict, List
+
+try:
+    from .inno_setup import find_iscc
+except ImportError:  # 兼容以脚本方式单独运行
+    from inno_setup import find_iscc
 
 _CACHE_TTL = 60.0
 _cache: Dict[str, object] = {"timestamp": 0.0, "data": None}
-
-
-def find_tool(name: str, extra_paths: Optional[List[str]] = None) -> Optional[str]:
-    cmd = shutil.which(name)
-    if cmd:
-        return cmd
-    if extra_paths:
-        for base in extra_paths:
-            candidate = os.path.join(base, f"{name}.exe" if sys.platform == "win32" else name)
-            if os.path.exists(candidate):
-                return candidate
-    return None
 
 
 def _probe_version(cmd: str, args: List[str], prefix: str = "") -> str:
@@ -111,10 +104,9 @@ def check_toolchain(force: bool = False) -> Dict[str, dict]:
     if not force and cached is not None and now - float(_cache.get("timestamp", 0.0)) < _CACHE_TTL:
         return copy.deepcopy(cached)  # type: ignore[return-value]
 
-    nsis_extra = ["C:\\Program Files (x86)\\NSIS", "C:\\Program Files\\NSIS"]
     tools: Dict[str, dict] = {
         "git": {"found": False, "version": "", "cmd": shutil.which("git")},
-        "nsis": {"found": False, "version": "", "cmd": find_tool("makensis", nsis_extra)},
+        "inno": {"found": False, "version": "", "cmd": find_iscc()},
         "cargo": {"found": False, "version": "", "cmd": shutil.which("cargo")},
     }
     if sys.platform == "win32":
@@ -131,12 +123,12 @@ def check_toolchain(force: bool = False) -> Dict[str, dict]:
         if version:
             tools["cargo"].update(found=True, version=version)
 
-    if tools["nsis"]["cmd"]:
-        version = _probe_version(tools["nsis"]["cmd"], ["/VERSION"])
+    if tools["inno"]["cmd"]:
+        version = _probe_version(tools["inno"]["cmd"], ["--version"])
         if version:
-            tools["nsis"].update(found=True, version=version if version.lower().startswith("v") else f"v{version}")
+            tools["inno"].update(found=True, version=version if version.lower().startswith("v") else f"v{version}")
         else:
-            tools["nsis"].update(found=True, version="已安装")
+            tools["inno"].update(found=True, version="已安装")
 
     _cache["timestamp"] = now
     _cache["data"] = copy.deepcopy(tools)

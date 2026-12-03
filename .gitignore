@@ -43,6 +43,9 @@ app.*.map.json
 desktop/service/build/bin/
 node_modules/
 
+# 构建期自动下载的本地工具（Inno Setup 等），不入库。
+desktop/.tools/
+
 # 桌面管理端：Vite 构建产物不入库（服务编译时嵌入为 Web 管理页）。
 desktop/ui/dist/
 

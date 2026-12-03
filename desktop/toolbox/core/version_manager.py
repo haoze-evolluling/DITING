@@ -6,7 +6,7 @@
 `desktop/service/VERSION` 是桌面端唯一的版本字面量，其余位置一律在构建期从它派生：
 
   * `diting-service.exe` / Linux 二进制：`rust/crates/desktop/diting-desktop-api/build.rs` 在 cargo 构建期读取它
-  * Windows 安装包：`makensis -DINFO_PRODUCTVERSION=<VERSION 版本名>`
+  * Windows 安装包：`ISCC --define=AppVersion=<VERSION 版本名>`
   * Linux `.deb`：`build_linux.sh` 自己从 VERSION 读
 
 所以日常升级版本号只改这一行（或通过 `python -m toolbox.core.version_manager` 写入），
@@ -74,7 +74,7 @@ def source_targets() -> List[Dict[str, str]]:
             "name": "桌面端（唯一真源）",
             "path": DESKTOP_VERSION_FILE,
             "format": "plain",
-            "note": "cargo build / NSIS / deb 全部从这里派生",
+            "note": "cargo build / Inno Setup / deb 全部从这里派生",
         },
         {
             "group": GROUP_ANDROID,
@@ -97,9 +97,9 @@ def derived_targets() -> List[Dict[str, str]]:
         },
         {
             "name": "Windows 安装包",
-            "path": os.path.join(INSTALLER_DIR, "project.nsi"),
-            "type": "nsi",
-            "via": "makensis -DINFO_PRODUCTVERSION",
+            "path": os.path.join(INSTALLER_DIR, "project.iss"),
+            "type": "iss",
+            "via": "ISCC --define=AppVersion（版本号由 build_manager.py 从 VERSION 注入）",
         },
         {
             "name": "Linux 安装包",
@@ -182,8 +182,8 @@ def _derived_literal(item: Dict[str, str]) -> Optional[str]:
     ftype = item["type"]
     if ftype == "rs":
         return None if "version_file" in content else "build.rs 里的版本字面量"
-    if ftype == "nsi":
-        m = re.search(r'(?m)^\s*!define INFO_PRODUCTVERSION\s+"([^"]*)"', content)
+    if ftype == "iss":
+        m = re.search(r'(?m)^\s*#define\s+AppVersion\s+"([^"]*)"', content)
         return m.group(1) if m else None
     if ftype == "sh":
         return None if "VERSION_FILE" in content else "构建脚本里的版本字面量"
@@ -309,7 +309,7 @@ def sync_version(
         _log("warn", f"{drift['name']} 仍硬编码 {drift['literal']}，应改为构建期注入: {drift['rel_path']}")
 
     if verify and not drifts:
-        _log("info", "派生位置校验通过：服务端 / NSIS / deb 均不再硬编码版本号。")
+        _log("info", "派生位置校验通过：服务端 / Inno Setup / deb 均不再硬编码版本号。")
     if verify and drifts:
         return {
             "success": False,

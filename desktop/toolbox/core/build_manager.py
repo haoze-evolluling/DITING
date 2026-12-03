@@ -3,7 +3,7 @@
 
 """
 谛听 (DITING) Windows 端构建与安装包打包引擎
-纯 Python 驱动，负责纯 Rust 特权服务与 NSIS / deb 安装包流水线编译及环境预检。
+纯 Python 驱动，负责纯 Rust 特权服务与 Inno Setup / deb 安装包流水线编译及环境预检。
 """
 
 import argparse
@@ -37,6 +37,7 @@ _DESKTOP_DIR = os.path.dirname(_TOOLBOX_DIR)
 if _DESKTOP_DIR not in sys.path:
     sys.path.insert(0, _DESKTOP_DIR)
 
+from toolbox.core.inno_setup import ensure_iscc
 from toolbox.core.paths import BUILD_BIN_DIR, INSTALLER_DIR, ROOT_DIR, SERVICE_DIR
 from toolbox.core.runner import stream_process_output
 from toolbox.core.toolchain import check_toolchain
@@ -147,6 +148,37 @@ def build_windows_service(
     return True
 
 
+def _version_info(version: str) -> str:
+    """把版本号规范成 Inno Setup 的 VersionInfoVersion（四段数字）。"""
+    parts = re.findall(r"\d+", version)[:4]
+    while len(parts) < 4:
+        parts.append("0")
+    return ".".join(str(min(int(part), 65535)) for part in parts)
+
+
+def ensure_installer_assets(
+    on_log: Callable[[str, str], None],
+    is_cancelled: Callable[[], bool],
+) -> bool:
+    """准备 Inno Setup 向导侧栏图；图片已入库时直接复用，缺失时现场生成。"""
+    if sys.platform != "win32":
+        return True
+    assets_dir = os.path.join(INSTALLER_DIR, "assets")
+    required = [
+        os.path.join(assets_dir, name)
+        for name in ("wizard-light.png", "wizard.png", "wizard-small.png")
+    ]
+    if all(os.path.exists(path) for path in required):
+        return True
+    generator = os.path.join(INSTALLER_DIR, "generate-assets.ps1")
+    if not os.path.exists(generator):
+        on_log("warn", f"未找到安装器资源生成脚本，将使用 Inno Setup 默认向导外观: {generator}")
+        return True
+    on_log("info", ">>> 正在生成 Inno Setup 品牌向导图...")
+    cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", generator]
+    return run_cmd_live(cmd, cwd=INSTALLER_DIR, on_log=on_log, is_cancelled=is_cancelled)
+
+
 def build_desktop_ui(
     root: str,
     on_log: Callable[[str, str], None],
@@ -225,11 +257,12 @@ def build_pipeline(
     need_win = tgt in ("exe", "both", "all")
     need_deb = tgt in ("deb", "both", "all")
 
+    if need_win and sys.platform != "win32":
+        on_log("error", "Windows EXE 安装包只能在 Windows 上构建（需要 MSVC 与 Inno Setup 7）。")
+        return {"success": False, "message": "EXE 安装包仅支持 Windows 构建"}
+
     if not skip_check:
         if need_win:
-            if not tools["nsis"]["found"]:
-                on_log("error", "未找到 makensis，无法打包 NSIS 安装包。")
-                return {"success": False, "message": "缺少 NSIS"}
             if not tools["cargo"]["found"]:
                 on_log("error", "未找到 Rust 工具链（cargo），纯 Rust 特权服务需要 cargo 编译。")
                 return {"success": False, "message": "缺少 Rust 工具链"}
@@ -248,6 +281,14 @@ def build_pipeline(
         on_log("warn", "构建已在启动前取消。")
         return {"success": False, "message": "构建已取消", "cancelled": True}
 
+    iscc = None
+    if need_win:
+        iscc = ensure_iscc(on_log=on_log, is_cancelled=is_cancelled)
+        if not iscc:
+            on_log("error", "未找到 Inno Setup 7 编译器（ISCC），自动下载安装也未能完成。")
+            return {"success": False, "message": "缺少 Inno Setup 7"}
+        on_log("info", f"使用 Inno Setup 编译器: {iscc}")
+
     if clean and os.path.exists(bin_dir):
         on_log("info", f"清理旧构建产物: {bin_dir}")
         shutil.rmtree(bin_dir, ignore_errors=True)
@@ -263,44 +304,36 @@ def build_pipeline(
         if not build_windows_service(root, service_bin, build_type, on_log, is_cancelled):
             return _fail("特权服务编译失败")
 
-        on_log("info", ">>> [2/2] 正在打包 NSIS 独立安装包...")
-        installer_dir = INSTALLER_DIR
-        nsi_script = os.path.join(installer_dir, "project.nsi")
-        if not os.path.exists(nsi_script):
-            on_log("error", f"未找到 NSIS 安装脚本: {nsi_script}")
-            return {"success": False, "message": "缺少 project.nsi"}
+        on_log("info", ">>> [2/2] 正在打包 Inno Setup 安装包...")
+        iss_script = os.path.join(INSTALLER_DIR, "project.iss")
+        if not os.path.exists(iss_script):
+            on_log("error", f"未找到 Inno Setup 安装脚本: {iss_script}")
+            return {"success": False, "message": "缺少 project.iss"}
+        if not ensure_installer_assets(on_log, is_cancelled):
+            return _fail("安装器品牌资源生成失败")
 
-        nsis_exe = tools["nsis"]["cmd"] or "makensis"
-        installer_name = f"DITING-{build_type.lower()}-v{version}.exe"
-        installer_path = os.path.join(bin_dir, installer_name)
-        fallback_installer = os.path.join(bin_dir, "diting-desktop-installer.exe")
-
-        cmd_nsis = [
-            nsis_exe,
-            "/INPUTCHARSET",
-            "UTF8",
-            f"-DARG_SERVICE_BINARY={service_bin}",
-            f"-DPRODUCT_VERSION={version}",
-            f"-DINFO_PRODUCTVERSION={version}",
-            f"-DOUTPUT_FILENAME={installer_path}",
-            nsi_script,
+        installer_stem = f"DITING-{build_type.lower()}-v{version}"
+        installer_path = os.path.join(bin_dir, installer_stem + ".exe")
+        # ISCC 与 Inno 脚本都接受正斜杠路径；统一转换可避免反斜杠被预处理器吞掉。
+        cmd_inno = [
+            iscc,
+            "--quiet-progress",
+            f"--output-dir={bin_dir.replace(os.sep, '/')}",
+            f"--output-filename={installer_stem}",
+            f"--define=AppVersion={version}",
+            f"--define=AppVersion4={_version_info(version)}",
+            f"--define=ServiceBinary={service_bin.replace(os.sep, '/')}",
+            iss_script,
         ]
-        ok = run_cmd_live(cmd_nsis, cwd=server_dir, on_log=on_log, is_cancelled=is_cancelled)
+        ok = run_cmd_live(cmd_inno, cwd=server_dir, on_log=on_log, is_cancelled=is_cancelled)
         if not ok:
-            return _fail("NSIS 安装包打包失败")
-
-        if not os.path.exists(installer_path) and os.path.exists(fallback_installer):
-            try:
-                shutil.move(fallback_installer, installer_path)
-            except Exception:
-                pass
+            return _fail("Inno Setup 安装包打包失败")
 
         if not os.path.exists(installer_path):
             on_log("error", f"未找到生成的安装包文件: {installer_path}")
             return _fail("未生成预期的 EXE 安装包产物")
 
-        for temp_path in (service_bin, fallback_installer):
-            _remove_path(temp_path)
+        _remove_path(service_bin)
 
         sz = os.path.getsize(installer_path)
         on_log("info", f"[OK] Windows 安装包生成成功 (仅输出安装包): {installer_path} ({format_size(sz)})")

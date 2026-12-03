@@ -168,7 +168,7 @@ Rust 工作区按平台归属分为四组，crate 目录位于 `rust/crates/<分
 | Node.js | 20 或更高，用于桌面管理端 Web 界面构建 |
 | Python | 3.10 或更高，用于构建与验证脚本 |
 | Android | JDK 17+、Android SDK、NDK；应用 `minSdk` 为 28，交叉编译使用 API 28 工具链 |
-| Windows 打包 | Visual Studio 的“使用 C++ 的桌面开发”工作负载（提供 Rust MSVC 链接器）；生成 EXE 安装包还需 NSIS |
+| Windows 打包 | Visual Studio 的“使用 C++ 的桌面开发”工作负载（提供 Rust MSVC 链接器）；生成 EXE 安装包使用 Inno Setup 7（缺失时构建脚本自动下载到 `desktop/.tools`） |
 | Linux 打包 | Cargo；在 Windows 上生成 deb 需要 WSL |
 
 Android 的 Gradle、AGP、Kotlin 版本与镜像配置见 `docs/development/android-build-environment.md`。
@@ -230,7 +230,7 @@ desktop\build_exe.bat
 desktop\build_deb.bat
 ```
 
-第一条命令生成 Windows EXE 安装包，第二条生成 Linux deb（经 WSL）。完整流水线为：`desktop/ui` 前端构建 → `diting-service` 编译（嵌入 Web 管理页）→ NSIS / deb 安装包；版本号取自 `desktop/service/VERSION`，产物位于 `desktop\service\build\bin`。构建前端需要 Node.js 与 npm，可用 `--skip-ui` 跳过并生成不带 Web 管理页的服务安装包。Windows 安装完成后会在公共桌面创建“谛听 DNS 管理页”快捷方式，用默认浏览器打开 Web 管理页。
+第一条命令生成 Windows EXE 安装包，第二条生成 Linux deb（经 WSL）。完整流水线为：`desktop/ui` 前端构建 → `diting-service` 编译（嵌入 Web 管理页）→ Inno Setup / deb 安装包；版本号取自 `desktop/service/VERSION`，产物位于 `desktop\service\build\bin`。构建前端需要 Node.js 与 npm，可用 `--skip-ui` 跳过并生成不带 Web 管理页的服务安装包。Windows 安装完成后会在公共桌面创建“谛听 DNS 管理页”快捷方式，用默认浏览器打开 Web 管理页。
 
 Linux 单独构建：
 

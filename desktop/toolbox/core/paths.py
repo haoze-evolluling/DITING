@@ -40,6 +40,9 @@ BRAND_XML = os.path.join(BRAND_DIR, "ic_splash_squircle_logo.xml")
 
 BUILD_BIN_DIR = os.path.join(SERVICE_DIR, "build", "bin")
 INSTALLER_DIR = os.path.join(SERVICE_DIR, "build", "windows", "installer")
+# 本地构建工具目录（Inno Setup 等），与系统目录隔离且不入库。
+TOOLS_DIR = os.path.join(DESKTOP_DIR, ".tools")
+INNO_SETUP_DIR = os.path.join(TOOLS_DIR, "InnoSetup7")
 ANDROID_RES_DIR = os.path.join(ANDROID_APP_DIR, "android", "app", "src", "main", "res")
 
 

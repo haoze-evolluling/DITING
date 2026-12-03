@@ -2,7 +2,7 @@
 setlocal
 title DITING EXE Build
 
-:: Build the DITING Windows EXE installer (NSIS).
+:: Build the DITING Windows EXE installer (Inno Setup 7).
 ::
 :: Usage:
 ::   build_exe.bat                    Release EXE installer (default)
@@ -12,7 +12,7 @@ title DITING EXE Build
 ::
 :: All arguments are forwarded to desktop\toolbox\core\build_manager.py with
 :: target "exe". The pipeline runs:
-::   desktop/ui (Vite/React) -> diting-service.exe (Rust) -> NSIS installer.
+::   desktop/ui (Vite/React) -> diting-service.exe (Rust) -> Inno Setup installer.
 :: Only the final installer is kept, in desktop\service\build\bin.
 ::
 :: Requirements:
@@ -20,7 +20,8 @@ title DITING EXE Build
 ::   - Node.js 20+ and npm on PATH (desktop/ui build; skip with --skip-ui)
 ::   - Rust (cargo) on PATH: diting-service is compiled from rust/crates/desktop/diting-desktop-service
 ::   - MSVC C++ build tools for the default Rust MSVC toolchain
-::   - NSIS (makensis) for the EXE target
+::   - Inno Setup 7 (ISCC) for the EXE target; downloaded automatically into
+::     desktop\.tools when missing, so no manual install is required
 ::
 :: This script only builds; it never installs or launches anything. To run the
 :: desktop service from source instead, use:
@@ -49,14 +50,6 @@ if exist "%VSWHERE%" (
 )
 if not defined HAS_MSVC if defined VSINSTALLDIR set "HAS_MSVC=%VSINSTALLDIR%"
 if not defined HAS_MSVC goto ERR_NO_MSVC
-
-:: NSIS is installed outside PATH by default, so probe the standard locations
-:: here as a preflight; build_manager.py resolves makensis again on its own.
-set "MAKENSIS="
-for /f "delims=" %%I in ('where makensis 2^>nul') do if not defined MAKENSIS set "MAKENSIS=%%I"
-if not defined MAKENSIS if exist "%ProgramFiles(x86)%\NSIS\makensis.exe" set "MAKENSIS=%ProgramFiles(x86)%\NSIS\makensis.exe"
-if not defined MAKENSIS if exist "%ProgramFiles%\NSIS\makensis.exe" set "MAKENSIS=%ProgramFiles%\NSIS\makensis.exe"
-if not defined MAKENSIS goto ERR_NO_NSIS
 
 echo ================================================================
 echo   DITING EXE Build
@@ -100,11 +93,6 @@ echo [ERROR] Visual Studio with "Desktop development with C++" was not found.
 echo         Rust's default toolchain needs the MSVC linker.
 echo         Install it from https://visualstudio.microsoft.com/downloads/
 echo         and select that workload, then retry.
-goto FAIL
-:ERR_NO_NSIS
-echo [ERROR] makensis (NSIS) was not found.
-echo         Install it from https://nsis.sourceforge.io/Download
-echo         (default path: C:\Program Files (x86)\NSIS), then retry.
 goto FAIL
 :ERR_BUILD
 echo [ERROR] The EXE installer build failed. Check the messages above.
