@@ -2113,6 +2113,85 @@
   "transferCloudSection": "Cloud backup",
   "transferWebdav": "WebDAV sync",
   "transferWebdavSubtitle": "Sync the configuration file to your own WebDAV server",
+  "transferEntryIntro": "Choose a backup, restore or migration action.",
+  "transferIoTitle": "Import and export",
+  "transferIoSubtitle": "Export, import or merge a JSON configuration file",
+  "transferAutoDisabled": "Automatic backup is off",
+  "transferAutoBackupSettingsSection": "Backup settings",
+  "transferEntryHistoryCount": "{count} file(s) · latest {time}",
+  "@transferEntryHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAutoBackupRestoreLast": "Restore the last backup",
+  "transferAutoBackupRestoreLastAt": "Restore the backup from {time}",
+  "@transferAutoBackupRestoreLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAutoBackupRestoreNoBackup": "There is no automatic backup to restore",
+  "transferAutoBackupRestoreBusy": "Restoring the last backup…",
+  "transferAutoBackupRestoreConfirmTitle": "Restore the last backup",
+  "transferAutoBackupRestoreConfirmBody": "The automatic backup from {time} will be merged into this device. Entries in the backup are added or updated, and items already present here are skipped.",
+  "@transferAutoBackupRestoreConfirmBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferRestore": "Restore",
+  "transferRestoreResultTitle": "Restore result",
+  "transferRestoreDoneChip": "Restore finished",
+  "transferRestoreFailedChip": "Restore failed",
+  "transferRestoreSummary": "Restore summary: {added} added, {updated} updated, {skipped} skipped",
+  "@transferRestoreSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "transferHistoryTitle": "Backup history",
+  "transferHistorySection": "Local automatic backups",
+  "transferHistoryLoading": "Reading backup records…",
+  "transferHistoryLoadFailed": "Could not read backup records",
+  "transferHistoryEmpty": "No backup records yet",
+  "transferHistoryEmptyHint": "Turn on automatic backup, or tap \"Back up now\" under Automatic backup; records will appear here.",
+  "transferHistoryItemSubtitle": "{size} · Tap to restore this backup",
+  "@transferHistoryItemSubtitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "transferHistoryFooter": "Restoring merges the backup and skips items that already exist here; data added after the backup is kept. Backups past the retention period are removed automatically.",
+  "transferHistoryRestoreTitle": "Restore this backup",
+  "transferHistoryRestoreBody": "The backup from {time} will be merged into this device. Entries in the backup are added or updated, and items already present here are skipped.",
+  "@transferHistoryRestoreBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferHistoryRestoreFailed": "Could not read the backup file",
   "transferBusyExporting": "Building the backup file…",
   "transferBusyPickingImport": "Waiting for a backup file…",
   "transferExportEmpty": "The selected groups have nothing to export",

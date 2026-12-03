@@ -7,6 +7,9 @@ import 'package:diting_android/pages/hub/rules/app_selection_pages.dart';
 import 'package:diting_android/pages/hub/config/bootstrap_settings_page.dart';
 import 'package:diting_android/pages/hub/network/ca_certificate_pages.dart';
 import 'package:diting_android/pages/hub/storage/cache_settings_page.dart';
+import 'package:diting_android/pages/hub/config/auto_backup_page.dart';
+import 'package:diting_android/pages/hub/config/backup_history_page.dart';
+import 'package:diting_android/pages/hub/config/config_transfer_io_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_webdav.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_category_page.dart';
@@ -66,6 +69,9 @@ abstract final class HubPaths {
   static const dataCleanup = '/hub/data-cleanup';
   static const dataCleanupCategory = '$dataCleanup/:categoryId';
   static const configTransfer = '/hub/config-transfer';
+  static const configTransferIo = '/hub/config-transfer/io';
+  static const configTransferAuto = '/hub/config-transfer/auto';
+  static const configTransferHistory = '/hub/config-transfer/history';
   static const configTransferWebdav = '/hub/config-transfer/webdav';
   static const sponsorList = '/hub/sponsor-list';
 
@@ -175,6 +181,9 @@ List<RouteBase> hubRoutes() => [
     ),
   ),
   _route(HubPaths.configTransfer, const ConfigTransferPage()),
+  _route(HubPaths.configTransferIo, const ConfigTransferIoPage()),
+  _route(HubPaths.configTransferAuto, const AutoBackupPage()),
+  _route(HubPaths.configTransferHistory, const BackupHistoryPage()),
   _route(HubPaths.configTransferWebdav, const ConfigTransferWebdavPage()),
   _route(HubPaths.sponsorList, const SponsorListPage()),
 ];

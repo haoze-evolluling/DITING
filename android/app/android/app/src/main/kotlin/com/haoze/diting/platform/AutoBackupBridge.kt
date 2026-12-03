@@ -13,6 +13,8 @@ class AutoBackupBridge(private val context: Context) : MethodChannel.MethodCallH
 
     private val store = AutoBackupStore(context)
 
+    private val workers = singleThreadExecutor("diting-auto-backup")
+
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
     }
@@ -35,6 +37,19 @@ class AutoBackupBridge(private val context: Context) : MethodChannel.MethodCallH
             }
             "purge" -> ChannelResults.ship(result, runCatching { store.purge() }, "purge_failed")
             "info" -> ChannelResults.ship(result, runCatching { store.info() }, "info_failed")
+            "list" -> workers.execute {
+                ChannelResults.ship(result, runCatching { store.list() }, "list_failed")
+            }
+            "read" -> {
+                val name = call.argument<String>("name").orEmpty()
+                workers.execute {
+                    ChannelResults.ship(
+                        result,
+                        runCatching { store.read(name) },
+                        "read_failed",
+                    )
+                }
+            }
             "consumeCrashRecoveryNotice" ->
                 result.success(CrashGuard.consumeNotice(context))
             "markStartupHealthy" -> {

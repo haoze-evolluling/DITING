@@ -2,6 +2,8 @@ library;
 
 import 'dart:async';
 
+import 'package:diting_android/app/l10n/l10n.dart';
+import 'package:diting_android/data/backup/backup_importer.dart';
 import 'package:diting_android/data/backup/backup_models.dart';
 import 'package:diting_android/data/native/auto_backup_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
@@ -119,6 +121,30 @@ class AutoBackupRunner {
     return backupNow();
   }
 
+  /// 把一份自动备份合并恢复回本机。
+  Future<BackupImportResult> restore(AutoBackupEntry entry) async {
+    final read = await _ref.read(autoBackupBridgeProvider).read(entry.name);
+    if (!read.isOk) {
+      return BackupImportResult.failed(
+        read.error ?? currentL10n.transferHistoryRestoreFailed,
+      );
+    }
+    return _ref
+        .read(backupActionsProvider)
+        .importText(read.content!, sourceName: entry.name);
+  }
+
+  /// 恢复最近一次自动备份；没有备份时返回失败结果供页面提示。
+  Future<BackupImportResult> restoreLatest() async {
+    final entries = await _ref.read(autoBackupBridgeProvider).list();
+    if (entries.isEmpty) {
+      return BackupImportResult.failed(
+        currentL10n.transferAutoBackupRestoreNoBackup,
+      );
+    }
+    return restore(entries.first);
+  }
+
   Future<AutoBackupRun> backupNow() async {
     if (_running) return const AutoBackupRun(skip: AutoBackupSkip.busy);
     _running = true;
@@ -157,4 +183,10 @@ final autoBackupBridgeProvider = Provider<AutoBackupBridge>(
 final autoBackupInfoProvider = FutureProvider<AutoBackupInfo>((ref) {
   ref.watch(legacySettingsRevisionProvider);
   return ref.watch(autoBackupBridgeProvider).info();
+});
+
+/// 应用私有目录中的全部自动备份，按时间从新到旧排列。
+final autoBackupHistoryProvider = FutureProvider<List<AutoBackupEntry>>((ref) {
+  ref.watch(legacySettingsRevisionProvider);
+  return ref.watch(autoBackupBridgeProvider).list();
 });

@@ -23,6 +23,7 @@ internal class AutoBackupStore(private val context: Context) {
         private const val MIN_RETENTION_DAYS = 1
         private const val MAX_RETENTION_DAYS = 365
         private const val MAX_STALE_TEMP_MS = 60L * 60 * 1000
+        private const val MAX_READ_BYTES = 16L * 1024 * 1024
     }
 
     private class Session(
@@ -120,6 +121,48 @@ internal class AutoBackupStore(private val context: Context) {
         )
     }.getOrElse {
         mapOf<String, Any?>("count" to 0, "totalBytes" to 0L, "latestMs" to 0L)
+    }
+
+    fun list(): Map<String, Any?> = runCatching {
+        mapOf<String, Any?>(
+            "items" to backupFiles().map { file ->
+                mapOf<String, Any?>(
+                    "name" to file.name,
+                    "sizeBytes" to file.length(),
+                    "modifiedMs" to file.lastModified(),
+                )
+            },
+        )
+    }.getOrElse { error ->
+        Log.w(TAG, "list failed", error)
+        mapOf<String, Any?>(
+            "items" to emptyList<Map<String, Any?>>(),
+            "error" to (error.message ?: "无法读取自动备份列表"),
+        )
+    }
+
+    fun read(rawName: String): Map<String, Any?> = runCatching {
+        val file = backupFiles().firstOrNull { it.name == rawName }
+            ?: return@runCatching mapOf<String, Any?>(
+                "content" to null,
+                "error" to "备份文件不存在",
+            )
+        if (file.length() > MAX_READ_BYTES) {
+            return@runCatching mapOf<String, Any?>(
+                "content" to null,
+                "error" to "备份文件过大，无法恢复",
+            )
+        }
+        mapOf<String, Any?>(
+            "content" to file.readText(Charsets.UTF_8),
+            "error" to null,
+        )
+    }.getOrElse { error ->
+        Log.w(TAG, "read failed", error)
+        mapOf<String, Any?>(
+            "content" to null,
+            "error" to (error.message ?: "无法读取自动备份"),
+        )
     }
 
     fun backupFiles(): List<File> {

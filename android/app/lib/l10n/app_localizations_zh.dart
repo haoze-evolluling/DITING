@@ -6854,6 +6854,104 @@ class AppL10nZh extends AppL10n {
   String get transferWebdavSubtitle => '把配置文件同步到自建 WebDAV 服务器';
 
   @override
+  String get transferEntryIntro => '选择要进行的备份、恢复或迁移操作。';
+
+  @override
+  String get transferIoTitle => '配置导入导出';
+
+  @override
+  String get transferIoSubtitle => '导出、导入或合并 JSON 配置文件';
+
+  @override
+  String get transferAutoDisabled => '未启用自动备份';
+
+  @override
+  String get transferAutoBackupSettingsSection => '备份设置';
+
+  @override
+  String transferEntryHistoryCount(int count, String time) {
+    return '共 $count 份 · 最近 $time';
+  }
+
+  @override
+  String get transferAutoBackupRestoreLast => '立即恢复上次备份';
+
+  @override
+  String transferAutoBackupRestoreLastAt(String time) {
+    return '恢复到 $time 的备份';
+  }
+
+  @override
+  String get transferAutoBackupRestoreNoBackup => '还没有可恢复的自动备份';
+
+  @override
+  String get transferAutoBackupRestoreBusy => '正在恢复上次备份…';
+
+  @override
+  String get transferAutoBackupRestoreConfirmTitle => '恢复上次备份';
+
+  @override
+  String transferAutoBackupRestoreConfirmBody(String time) {
+    return '将把 $time 的自动备份合并恢复到本机。恢复会新增或更新备份中的条目，并跳过本机已存在的项。';
+  }
+
+  @override
+  String get transferRestore => '恢复';
+
+  @override
+  String get transferRestoreResultTitle => '恢复结果';
+
+  @override
+  String get transferRestoreDoneChip => '恢复完成';
+
+  @override
+  String get transferRestoreFailedChip => '恢复失败';
+
+  @override
+  String transferRestoreSummary(int added, int updated, int skipped) {
+    return '恢复汇总：新增 $added 项，更新 $updated 项，跳过 $skipped 项';
+  }
+
+  @override
+  String get transferHistoryTitle => '备份历史';
+
+  @override
+  String get transferHistorySection => '本机自动备份';
+
+  @override
+  String get transferHistoryLoading => '正在读取备份记录…';
+
+  @override
+  String get transferHistoryLoadFailed => '无法读取备份记录';
+
+  @override
+  String get transferHistoryEmpty => '暂无备份记录';
+
+  @override
+  String get transferHistoryEmptyHint =>
+      '开启自动备份，或在「自动备份」中点击「立即备份」后，历史记录会显示在这里。';
+
+  @override
+  String transferHistoryItemSubtitle(String size) {
+    return '$size · 点击恢复此备份';
+  }
+
+  @override
+  String get transferHistoryFooter =>
+      '恢复会合并备份中的配置并自动跳过本机已存在项，不会删除备份之后新增的数据。超过保留时间的备份会被自动清理。';
+
+  @override
+  String get transferHistoryRestoreTitle => '恢复此备份';
+
+  @override
+  String transferHistoryRestoreBody(String time) {
+    return '将把 $time 的备份合并恢复到本机。恢复会新增或更新备份中的条目，并跳过本机已存在的项。';
+  }
+
+  @override
+  String get transferHistoryRestoreFailed => '无法读取备份文件';
+
+  @override
   String get transferBusyExporting => '正在生成备份文件…';
 
   @override

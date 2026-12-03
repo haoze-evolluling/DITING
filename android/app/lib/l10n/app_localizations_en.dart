@@ -7263,6 +7263,107 @@ class AppL10nEn extends AppL10n {
       'Sync the configuration file to your own WebDAV server';
 
   @override
+  String get transferEntryIntro =>
+      'Choose a backup, restore or migration action.';
+
+  @override
+  String get transferIoTitle => 'Import and export';
+
+  @override
+  String get transferIoSubtitle =>
+      'Export, import or merge a JSON configuration file';
+
+  @override
+  String get transferAutoDisabled => 'Automatic backup is off';
+
+  @override
+  String get transferAutoBackupSettingsSection => 'Backup settings';
+
+  @override
+  String transferEntryHistoryCount(int count, String time) {
+    return '$count file(s) · latest $time';
+  }
+
+  @override
+  String get transferAutoBackupRestoreLast => 'Restore the last backup';
+
+  @override
+  String transferAutoBackupRestoreLastAt(String time) {
+    return 'Restore the backup from $time';
+  }
+
+  @override
+  String get transferAutoBackupRestoreNoBackup =>
+      'There is no automatic backup to restore';
+
+  @override
+  String get transferAutoBackupRestoreBusy => 'Restoring the last backup…';
+
+  @override
+  String get transferAutoBackupRestoreConfirmTitle => 'Restore the last backup';
+
+  @override
+  String transferAutoBackupRestoreConfirmBody(String time) {
+    return 'The automatic backup from $time will be merged into this device. Entries in the backup are added or updated, and items already present here are skipped.';
+  }
+
+  @override
+  String get transferRestore => 'Restore';
+
+  @override
+  String get transferRestoreResultTitle => 'Restore result';
+
+  @override
+  String get transferRestoreDoneChip => 'Restore finished';
+
+  @override
+  String get transferRestoreFailedChip => 'Restore failed';
+
+  @override
+  String transferRestoreSummary(int added, int updated, int skipped) {
+    return 'Restore summary: $added added, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String get transferHistoryTitle => 'Backup history';
+
+  @override
+  String get transferHistorySection => 'Local automatic backups';
+
+  @override
+  String get transferHistoryLoading => 'Reading backup records…';
+
+  @override
+  String get transferHistoryLoadFailed => 'Could not read backup records';
+
+  @override
+  String get transferHistoryEmpty => 'No backup records yet';
+
+  @override
+  String get transferHistoryEmptyHint =>
+      'Turn on automatic backup, or tap \"Back up now\" under Automatic backup; records will appear here.';
+
+  @override
+  String transferHistoryItemSubtitle(String size) {
+    return '$size · Tap to restore this backup';
+  }
+
+  @override
+  String get transferHistoryFooter =>
+      'Restoring merges the backup and skips items that already exist here; data added after the backup is kept. Backups past the retention period are removed automatically.';
+
+  @override
+  String get transferHistoryRestoreTitle => 'Restore this backup';
+
+  @override
+  String transferHistoryRestoreBody(String time) {
+    return 'The backup from $time will be merged into this device. Entries in the backup are added or updated, and items already present here are skipped.';
+  }
+
+  @override
+  String get transferHistoryRestoreFailed => 'Could not read the backup file';
+
+  @override
   String get transferBusyExporting => 'Building the backup file…';
 
   @override

@@ -1,11 +1,14 @@
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/state/auto_backup_providers.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('自动备份设置', _settings);
   group('自动备份到期判断', _due);
+  group('自动备份历史桥接', _bridge);
 }
 
 void _settings() {
@@ -47,6 +50,63 @@ void _settings() {
     settings.setAutoBackupRetentionDays(0);
     expect(settings.autoBackupIntervalHours, 720);
     expect(settings.autoBackupRetentionDays, 1);
+  });
+}
+
+void _bridge() {
+  const channel = MethodChannel(autoBackupChannelName);
+
+  void mock(Future<Object?> Function(MethodCall call) handler) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, handler);
+  }
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+  });
+
+  test('list 解析记录并跳过坏行', () async {
+    mock((call) async {
+      expect(call.method, 'list');
+      return {
+        'items': [
+          {
+            'name': 'DITING-backup-auto-1.json',
+            'sizeBytes': 2048,
+            'modifiedMs': 1000,
+          },
+          {'name': '', 'sizeBytes': 1, 'modifiedMs': 0},
+          'bad row',
+        ],
+      };
+    });
+
+    final entries = await AutoBackupBridge().list();
+    expect(entries, hasLength(1));
+    expect(entries.single.name, 'DITING-backup-auto-1.json');
+    expect(entries.single.sizeBytes, 2048);
+    expect(entries.single.modifiedAt.millisecondsSinceEpoch, 1000);
+  });
+
+  test('read 按名称取回正文', () async {
+    mock((call) async {
+      expect(call.method, 'read');
+      expect(call.arguments, {'name': 'DITING-backup-auto-1.json'});
+      return {'content': '{"format":"diting-backup"}', 'error': null};
+    });
+
+    final result = await AutoBackupBridge().read('DITING-backup-auto-1.json');
+    expect(result.isOk, isTrue);
+    expect(result.content, '{"format":"diting-backup"}');
+  });
+
+  test('read 失败时带回原生错误', () async {
+    mock((call) async => {'content': null, 'error': '备份文件不存在'});
+
+    final result = await AutoBackupBridge().read('missing.json');
+    expect(result.isOk, isFalse);
+    expect(result.error, '备份文件不存在');
   });
 }
 

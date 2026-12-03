@@ -4241,6 +4241,62 @@ abstract class AppL10n {
 
   String get transferWebdavSubtitle;
 
+  String get transferEntryIntro;
+
+  String get transferIoTitle;
+
+  String get transferIoSubtitle;
+
+  String get transferAutoDisabled;
+
+  String get transferAutoBackupSettingsSection;
+
+  String transferEntryHistoryCount(int count, String time);
+
+  String get transferAutoBackupRestoreLast;
+
+  String transferAutoBackupRestoreLastAt(String time);
+
+  String get transferAutoBackupRestoreNoBackup;
+
+  String get transferAutoBackupRestoreBusy;
+
+  String get transferAutoBackupRestoreConfirmTitle;
+
+  String transferAutoBackupRestoreConfirmBody(String time);
+
+  String get transferRestore;
+
+  String get transferRestoreResultTitle;
+
+  String get transferRestoreDoneChip;
+
+  String get transferRestoreFailedChip;
+
+  String transferRestoreSummary(int added, int updated, int skipped);
+
+  String get transferHistoryTitle;
+
+  String get transferHistorySection;
+
+  String get transferHistoryLoading;
+
+  String get transferHistoryLoadFailed;
+
+  String get transferHistoryEmpty;
+
+  String get transferHistoryEmptyHint;
+
+  String transferHistoryItemSubtitle(String size);
+
+  String get transferHistoryFooter;
+
+  String get transferHistoryRestoreTitle;
+
+  String transferHistoryRestoreBody(String time);
+
+  String get transferHistoryRestoreFailed;
+
   String get transferBusyExporting;
 
   String get transferBusyPickingImport;

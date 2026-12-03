@@ -3913,6 +3913,85 @@
   "transferCloudSection": "云端备份",
   "transferWebdav": "WebDAV 云同步",
   "transferWebdavSubtitle": "把配置文件同步到自建 WebDAV 服务器",
+  "transferEntryIntro": "选择要进行的备份、恢复或迁移操作。",
+  "transferIoTitle": "配置导入导出",
+  "transferIoSubtitle": "导出、导入或合并 JSON 配置文件",
+  "transferAutoDisabled": "未启用自动备份",
+  "transferAutoBackupSettingsSection": "备份设置",
+  "transferEntryHistoryCount": "共 {count} 份 · 最近 {time}",
+  "@transferEntryHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAutoBackupRestoreLast": "立即恢复上次备份",
+  "transferAutoBackupRestoreLastAt": "恢复到 {time} 的备份",
+  "@transferAutoBackupRestoreLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAutoBackupRestoreNoBackup": "还没有可恢复的自动备份",
+  "transferAutoBackupRestoreBusy": "正在恢复上次备份…",
+  "transferAutoBackupRestoreConfirmTitle": "恢复上次备份",
+  "transferAutoBackupRestoreConfirmBody": "将把 {time} 的自动备份合并恢复到本机。恢复会新增或更新备份中的条目，并跳过本机已存在的项。",
+  "@transferAutoBackupRestoreConfirmBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferRestore": "恢复",
+  "transferRestoreResultTitle": "恢复结果",
+  "transferRestoreDoneChip": "恢复完成",
+  "transferRestoreFailedChip": "恢复失败",
+  "transferRestoreSummary": "恢复汇总：新增 {added} 项，更新 {updated} 项，跳过 {skipped} 项",
+  "@transferRestoreSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "transferHistoryTitle": "备份历史",
+  "transferHistorySection": "本机自动备份",
+  "transferHistoryLoading": "正在读取备份记录…",
+  "transferHistoryLoadFailed": "无法读取备份记录",
+  "transferHistoryEmpty": "暂无备份记录",
+  "transferHistoryEmptyHint": "开启自动备份，或在「自动备份」中点击「立即备份」后，历史记录会显示在这里。",
+  "transferHistoryItemSubtitle": "{size} · 点击恢复此备份",
+  "@transferHistoryItemSubtitle": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "transferHistoryFooter": "恢复会合并备份中的配置并自动跳过本机已存在项，不会删除备份之后新增的数据。超过保留时间的备份会被自动清理。",
+  "transferHistoryRestoreTitle": "恢复此备份",
+  "transferHistoryRestoreBody": "将把 {time} 的备份合并恢复到本机。恢复会新增或更新备份中的条目，并跳过本机已存在的项。",
+  "@transferHistoryRestoreBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transferHistoryRestoreFailed": "无法读取备份文件",
   "transferBusyExporting": "正在生成备份文件…",
   "transferBusyPickingImport": "等待选择备份文件…",
   "transferExportEmpty": "所选分组没有可导出的内容",

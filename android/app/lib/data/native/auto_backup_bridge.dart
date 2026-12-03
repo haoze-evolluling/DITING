@@ -76,6 +76,35 @@ class AutoBackupBridge {
     }
   }
 
+  Future<List<AutoBackupEntry>> list() async {
+    try {
+      final raw = await _channel.invokeMethod<Object?>('list');
+      final items = raw is Map ? raw['items'] : null;
+      if (items is! List) return const [];
+      return items
+          .map(AutoBackupEntry.fromMap)
+          .whereType<AutoBackupEntry>()
+          .toList(growable: false);
+    } on MissingPluginException {
+      return const [];
+    } on PlatformException {
+      return const [];
+    }
+  }
+
+  Future<AutoBackupRead> read(String name) async {
+    try {
+      final raw = await _channel.invokeMethod<Object?>('read', {'name': name});
+      return AutoBackupRead.fromMap(raw);
+    } on MissingPluginException {
+      return const AutoBackupRead(error: 'native auto backup unavailable');
+    } on PlatformException catch (error) {
+      return AutoBackupRead(
+        error: presentNativeError(error, domain: 'CF', source: 'auto_backup'),
+      );
+    }
+  }
+
   Future<AutoBackupInfo> info() async {
     try {
       final raw = await _channel.invokeMethod<Object?>('info');
@@ -168,6 +197,50 @@ class AutoBackupWriteResult {
       saved: map['saved'] == true,
       path: map['path'] as String?,
       name: map['name'] as String?,
+      error: map['error'] as String?,
+    );
+  }
+}
+
+/// 应用私有目录中的一份自动备份。
+class AutoBackupEntry {
+  const AutoBackupEntry({
+    required this.name,
+    required this.sizeBytes,
+    required this.modifiedAt,
+  });
+
+  final String name;
+  final int sizeBytes;
+  final DateTime modifiedAt;
+
+  static AutoBackupEntry? fromMap(Object? raw) {
+    if (raw is! Map) return null;
+    final name = raw['name'];
+    if (name is! String || name.isEmpty) return null;
+    return AutoBackupEntry(
+      name: name,
+      sizeBytes: (raw['sizeBytes'] as num?)?.toInt() ?? 0,
+      modifiedAt: DateTime.fromMillisecondsSinceEpoch(
+        (raw['modifiedMs'] as num?)?.toInt() ?? 0,
+      ),
+    );
+  }
+}
+
+class AutoBackupRead {
+  const AutoBackupRead({this.content, this.error});
+
+  final String? content;
+  final String? error;
+
+  bool get isOk => content != null && error == null;
+
+  static AutoBackupRead fromMap(Object? raw) {
+    final map = raw is Map ? Map<Object?, Object?>.from(raw) : const {};
+    final content = map['content'];
+    return AutoBackupRead(
+      content: content is String ? content : null,
       error: map['error'] as String?,
     );
   }
