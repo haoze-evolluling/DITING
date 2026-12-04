@@ -84,6 +84,8 @@ english.ServiceStartStatus=Starting the {#ProductNameEn} service...
 chinesesimplified.ServiceStartStatus=正在启动{#ProductName}服务...
 english.UninstallDeleteConfigPrompt=Uninstall will stop and remove the {#ProductNameEn} service, then restore the system DNS settings.%n%nDelete the local configuration and runtime data in the DITING folder under ProgramData as well?%n%nChoose Yes to delete them, or No to keep them for a future reinstall.
 chinesesimplified.UninstallDeleteConfigPrompt=卸载将停止并注销{#ProductName}服务，然后还原系统 DNS 设置。%n%n是否同时删除 ProgramData 下 DITING 文件夹中的本地配置与运行数据？%n%n选择“是”将一并删除；选择“否”则保留数据，便于日后重新安装。
+english.UninstallRestoreStatus=Stopping the service and restoring system DNS settings...
+chinesesimplified.UninstallRestoreStatus=正在停止服务并还原系统 DNS 设置...
 english.CleanDataStatus=Removing local configuration and runtime data...
 chinesesimplified.CleanDataStatus=正在清理本地配置与运行数据...
 english.KeepDataStatus=Keeping local configuration and runtime data.
@@ -239,6 +241,9 @@ begin
   if CurUninstallStep <> usUninstall then
     exit;
 
+  if not UninstallSilent then
+    UninstallProgressForm.StatusLabel.Caption := ExpandConstant('{cm:UninstallRestoreStatus}');
+
   Exe := ExpandConstant('{app}\diting-service.exe');
 
   { 停止服务并还原系统网络 DNS 接管状态。 }
@@ -251,7 +256,10 @@ begin
 
   RestoreBat := ExpandConstant('{commonappdata}\DITING\restore-dns.bat');
   if FileExists(RestoreBat) then
-    Exec(ExpandConstant('{sys}\cmd.exe'), '/c ""' + RestoreBat + '""', '',
+    { 应急脚本结尾的 pause（以及非管理员分支里的 pause）会等待按键，
+      而卸载时它以隐藏窗口运行、无人可按键，必须把标准输入重定向到 nul，
+      否则卸载会永久卡在“正在卸载”。 }
+    Exec(ExpandConstant('{sys}\cmd.exe'), '/c ""' + RestoreBat + '"" <nul', '',
       SW_HIDE, ewWaitUntilTerminated, ResultCode);
   if FileExists(Exe) then
     Exec(Exe, '-restore', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
