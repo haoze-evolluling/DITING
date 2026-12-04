@@ -45,7 +45,7 @@ function QpsSparkline({ qps }: { qps: number }) {
 
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex items-center justify-between text-[10px] text-text-3">
+      <div className="flex items-center justify-between text-micro text-text-3">
         <span>最近活动</span>
         <span className="num">峰值 {peakLabel} QPS</span>
       </div>
@@ -83,7 +83,7 @@ function QpsSparkline({ qps }: { qps: number }) {
           />
         </svg>
       ) : (
-        <div className="mt-1 flex h-9 items-center justify-center rounded-md border border-dashed border-border/80 text-[10px] text-text-3">
+        <div className="mt-1 flex h-9 items-center justify-center rounded-chip border border-dashed border-border/80 text-micro text-text-3">
           暂无查询活动
         </div>
       )}
@@ -122,9 +122,9 @@ export function HeroStatus({
   if (loading && !status) {
     return (
       <Card className="card-sheen relative flex min-h-[248px] flex-col overflow-hidden">
-        <div className="relative flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-4">
+        <div className="relative flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-card-x pt-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="text-[12px] font-medium text-text-3">DNS 核心</span>
+            <span className="text-sm font-medium text-text-3">DNS 核心</span>
             <Badge tone="neutral">{resolverModeLabel(undefined)}</Badge>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -149,9 +149,9 @@ export function HeroStatus({
         aria-hidden
         className="motion-glow motion-glow-ambient pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/15 blur-3xl"
       />
-      <div className="relative flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 pt-4">
+      <div className="relative flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-card-x pt-4">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="text-[12px] font-medium text-text-3">DNS 核心</span>
+          <span className="text-sm font-medium text-text-3">DNS 核心</span>
           <Badge tone="neutral">{resolverModeLabel(status?.dns.mode)}</Badge>
           {takeover?.active ? (
             <Badge tone="accent">系统 DNS 已接管</Badge>
@@ -177,7 +177,7 @@ export function HeroStatus({
         </div>
       </div>
 
-      <div className="relative flex flex-1 flex-col justify-between gap-4 px-5 pb-4 pt-3">
+      <div className="relative flex flex-1 flex-col justify-between gap-4 px-card-x pb-4 pt-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2.5">
@@ -191,11 +191,11 @@ export function HeroStatus({
                       : "bg-text-3 text-text-3",
                 )}
               />
-              <span className="text-[32px] font-semibold leading-none tracking-[-0.045em] text-text">
+              <span className="text-6xl font-semibold leading-none tracking-[-0.045em] text-text">
                 {!status ? "状态未知" : running ? "运行中" : "准备开始解析"}
               </span>
             </div>
-            <p className="mt-2 text-[12px] text-text-3">
+            <p className="mt-2 text-sm text-text-3">
               {!status
                 ? "无法读取运行状态，请检查本机管理服务连接。"
                 : running
@@ -210,32 +210,32 @@ export function HeroStatus({
                   addresses.slice(0, 3).map((address) => (
                     <span
                       key={address}
-                      className="mono rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-[10.5px] text-text-2"
+                      className="mono rounded-chip border border-border bg-surface-2 px-1.5 py-0.5 text-2xs text-text-2"
                     >
                       {address}
                     </span>
                   ))
                 ) : (
-                  <span className="text-[11px] text-text-3">未监听任何地址</span>
+                  <span className="text-xs text-text-3">未监听任何地址</span>
                 )
               ) : (
-                <span className="text-[11px] text-text-3">尚未开始监听</span>
+                <span className="text-xs text-text-3">尚未开始监听</span>
               )}
             </div>
           </div>
 
           <div className="shrink-0 text-right">
-            <div className="num text-[28px] font-semibold leading-none tracking-[-0.035em] text-text">
+            <div className="num text-5xl font-semibold leading-none tracking-[-0.035em] text-text">
               {displayQps.toFixed(1)}
             </div>
-            <div className="mt-1 text-[10.5px] text-text-3">当前 QPS</div>
+            <div className="mt-1 text-2xs text-text-3">当前 QPS</div>
           </div>
         </div>
 
         <QpsSparkline qps={qps} />
       </div>
 
-      <div className="relative grid grid-cols-2 divide-x divide-border border-t border-border bg-surface-2/65 sm:grid-cols-4">
+      <div className="relative grid grid-cols-2 divide-x divide-border border-t border-border card-band sm:grid-cols-4">
         {[
           { label: "版本", value: status?.version ? `v${status.version}` : "—" },
           { label: "服务运行", value: formatUptime(uptime) },
@@ -246,8 +246,8 @@ export function HeroStatus({
           },
         ].map((item) => (
           <div key={item.label} className="min-w-0 px-4 py-2.5">
-            <div className="truncate text-[10.5px] text-text-3">{item.label}</div>
-            <div className="num mt-0.5 truncate text-[12.5px] font-medium text-text">
+            <div className="truncate text-2xs text-text-3">{item.label}</div>
+            <div className="num mt-0.5 truncate text-base font-medium text-text">
               {item.value}
             </div>
           </div>

@@ -105,7 +105,7 @@ export function EncryptedServiceCard() {
             onCheckedChange={(enabled) => update({ enabled })}
           />
           <div className="grid gap-3 pt-3 xl:grid-cols-2">
-            <div className="rounded-xl border border-border bg-surface-2 p-3">
+            <div className="rounded-panel border border-border bg-surface-2 p-3">
               <SwitchRow
                 title="DoT（DNS over TLS）"
                 checked={draft.dotEnabled}
@@ -123,11 +123,11 @@ export function EncryptedServiceCard() {
                   onChange={(event) => update({ dotPort: Number(event.target.value) })}
                 />
               </Field>
-              <div className="mono mt-2 truncate text-[10.5px] text-text-3">
+              <div className="mono mt-2 truncate text-2xs text-text-3">
                 {data?.dotListen || "尚未监听"}
               </div>
             </div>
-            <div className="rounded-xl border border-border bg-surface-2 p-3">
+            <div className="rounded-panel border border-border bg-surface-2 p-3">
               <SwitchRow
                 title="DoH（DNS over HTTPS）"
                 checked={draft.dohEnabled}
@@ -155,7 +155,7 @@ export function EncryptedServiceCard() {
                   />
                 </Field>
               </div>
-              <div className="mono mt-2 space-y-0.5 text-[10.5px] text-text-3">
+              <div className="mono mt-2 space-y-0.5 text-2xs text-text-3">
                 {data?.dohUrls?.length ? (
                   data.dohUrls.slice(0, 3).map((url) => (
                     <div key={url} className="truncate" title={url}>
@@ -177,7 +177,7 @@ export function EncryptedServiceCard() {
               DoH {draft.dohEnabled && draft.enabled ? "已启用" : "未启用"}
             </Badge>
             {!validPorts ? (
-              <span className="text-[10.5px] text-danger">端口需在 1 – 65535 之间</span>
+              <span className="text-2xs text-danger">端口需在 1 – 65535 之间</span>
             ) : null}
           </div>
         </CardContent>

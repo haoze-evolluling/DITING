@@ -26,9 +26,9 @@ export function SwitchRow({
       )}
     >
       <div className="min-w-0">
-        <div className="text-[12px] text-text">{title}</div>
+        <div className="text-sm text-text">{title}</div>
         {description ? (
-          <div className="mt-0.5 text-[10.5px] leading-4 text-text-3">{description}</div>
+          <div className="mt-0.5 text-2xs leading-4 text-text-3">{description}</div>
         ) : null}
       </div>
       <Switch

@@ -12,7 +12,7 @@ export function formatMs(value?: number | null): string {
 
 export function ResultError({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-danger/25 bg-danger-soft px-3.5 py-3 text-[12px] leading-5 text-danger">
+    <div className="rounded-panel border border-danger/25 bg-danger-soft px-3.5 py-3 text-sm leading-5 text-danger">
       {message}
     </div>
   );
@@ -31,7 +31,7 @@ export function ResultNotice({
     warn: "border-warn/25 bg-warn-soft text-warn",
   }[tone];
   return (
-    <div className={cn("rounded-xl border px-3.5 py-2.5 text-[11.5px] leading-5", styles)}>
+    <div className={cn("rounded-panel border px-3.5 py-2.5 text-xs leading-5", styles)}>
       {children}
     </div>
   );
@@ -49,7 +49,7 @@ export function StatusLine({
   return (
     <div
       className={cn(
-        "flex items-start gap-2.5 rounded-xl border px-3.5 py-3",
+        "flex items-start gap-2.5 rounded-panel border px-3.5 py-3",
         ok ? "border-good/25 bg-good-soft" : "border-warn/25 bg-warn-soft",
       )}
     >
@@ -59,11 +59,11 @@ export function StatusLine({
         <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
       )}
       <div className="min-w-0">
-        <div className={cn("text-[12.5px] font-medium", ok ? "text-good" : "text-warn")}>
+        <div className={cn("text-base font-medium", ok ? "text-good" : "text-warn")}>
           {title}
         </div>
         {detail ? (
-          <div className="mt-0.5 text-[11.5px] leading-5 text-text-2">{detail}</div>
+          <div className="mt-0.5 text-xs leading-5 text-text-2">{detail}</div>
         ) : null}
       </div>
     </div>
@@ -78,9 +78,9 @@ export function ResultTable({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border">
+    <div className="overflow-hidden rounded-panel border border-border">
       <div
-        className="grid gap-3 bg-surface-2 px-3 py-1.5 text-[10.5px] text-text-3"
+        className="grid gap-3 bg-surface-2 px-3 py-1.5 text-2xs text-text-3"
         style={{ gridTemplateColumns: gridTemplate(columns.length) }}
       >
         {columns.map((column) => (
@@ -107,7 +107,7 @@ function gridTemplate(count: number): string {
 
 export function EmptyHint({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-[96px] items-center justify-center rounded-xl border border-dashed border-border/80 px-4 text-center text-[11.5px] text-text-3">
+    <div className="flex min-h-[96px] items-center justify-center rounded-panel border border-dashed border-border/80 px-4 text-center text-xs text-text-3">
       {children}
     </div>
   );

@@ -46,8 +46,8 @@ export function QueryTable({
     <div className="max-h-[560px] overflow-auto">
       <table className="w-full min-w-[720px] border-collapse">
         <caption className="sr-only">查询日志</caption>
-        <thead className="motion-glass sticky top-0 z-10 bg-surface/95 backdrop-blur">
-          <tr className="text-left text-[10.5px] text-text-3">
+        <thead className="glass-bar sticky top-0 z-10">
+          <tr className="text-left text-2xs text-text-3">
             <th className="w-[122px] px-3 py-2 font-medium">时间</th>
             <th className="px-3 py-2 font-medium">域名</th>
             <th className="hidden w-[76px] px-3 py-2 font-medium sm:table-cell">类型</th>
@@ -69,7 +69,7 @@ export function QueryTable({
                   if (event.key === "Enter") onSelect(record);
                 }}
                 className={cn(
-                  "cursor-pointer border-t border-border/60 text-[11.5px] transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none",
+                  "cursor-pointer border-t border-border/60 text-xs motion-row hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none",
                   index === 0 && flashKey === rowId && "motion-row-flash",
                 )}
               >
@@ -85,7 +85,7 @@ export function QueryTable({
                   </span>
                 </td>
                 <td className="hidden px-3 py-1.5 sm:table-cell">
-                  <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-medium text-text-2">
+                  <span className="rounded bg-surface-3 px-1.5 py-0.5 text-micro font-medium text-text-2">
                     {record.qtype || "—"}
                   </span>
                 </td>

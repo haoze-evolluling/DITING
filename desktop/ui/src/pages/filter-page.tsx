@@ -12,7 +12,7 @@ export function FilterPage() {
         title="规则与拦截"
         description="订阅源、自定义规则、内置服务与时间计划"
       />
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <div className="card-grid-2">
           <FilterOverviewCard />
           <ScheduleCard />

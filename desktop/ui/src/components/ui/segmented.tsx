@@ -29,7 +29,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-lg border border-border bg-surface-2 p-0.5",
+        "inline-flex items-center gap-0.5 rounded-control border border-border bg-surface-2 p-0.5",
         className,
       )}
     >
@@ -44,7 +44,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors",
+              "motion-surface relative inline-flex h-7 items-center gap-1.5 rounded-chip px-2.5 text-sm font-medium",
               active ? "text-text" : "text-text-3 hover:text-text",
             )}
           >
@@ -54,12 +54,12 @@ export function Segmented<T extends string>({
                   layoutId={`segmented-${groupId}`}
                   transition={MOTION_SPRING_SNAPPY}
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-md bg-surface shadow-sm"
+                  className="pointer-events-none absolute inset-0 rounded-chip bg-surface shadow-sm"
                 />
               ) : (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-md bg-surface shadow-sm"
+                  className="pointer-events-none absolute inset-0 rounded-chip bg-surface shadow-sm"
                 />
               )
             ) : null}

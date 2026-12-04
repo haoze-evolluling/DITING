@@ -86,7 +86,7 @@ export function EcsCard() {
                 onChange={(event) => setCustomSubnet(event.target.value)}
               />
             </Field>
-            <p className="text-[10.5px] leading-4 text-text-3">
+            <p className="text-2xs leading-4 text-text-3">
               关闭 ECS 或剥离子网可以提升隐私，但可能降低 CDN 就近调度的准确度。
             </p>
           </>

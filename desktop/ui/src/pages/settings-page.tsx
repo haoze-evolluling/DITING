@@ -34,7 +34,7 @@ function AccountCard() {
         </InfoRow>
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">退出后需要重新输入管理员密码</span>
+        <span className="text-2xs text-text-3">退出后需要重新输入管理员密码</span>
         <Button size="sm" variant="dangerSoft" onClick={() => void logout()}>
           <LogOut className="h-3.5 w-3.5" />
           退出登录
@@ -57,15 +57,15 @@ function AboutCard() {
       />
       <CardContent className="pt-2">
         <div className="flex items-center gap-3">
-          <img src="/icon.webp" alt="" className="h-11 w-11 rounded-xl ring-1 ring-border" />
+          <img src="/icon.webp" alt="" className="h-11 w-11 rounded-panel ring-1 ring-border" />
           <div>
-            <div className="text-[14px] font-semibold text-text">谛听 DITING</div>
-            <div className="text-[10.5px] text-text-3">
+            <div className="text-lg font-semibold text-text">谛听 DITING</div>
+            <div className="text-2xs text-text-3">
               桌面管理端 v{__APP_VERSION__} · 服务 v{status.data?.version ?? "—"}
             </div>
           </div>
         </div>
-        <p className="mt-3 text-[11.5px] leading-5 text-text-3">
+        <p className="mt-3 text-xs leading-5 text-text-3">
           解析、规则、缓存与查询日志均在本机完成。桌面管理端只通过回环地址与本机服务通信，不依赖云端账户。
         </p>
         <div className="mt-3">
@@ -73,7 +73,7 @@ function AboutCard() {
             <button
               type="button"
               onClick={() => copyText("https://github.com/haoze-evolluling/DITING", "地址")}
-              className="inline-flex max-w-full items-center gap-1 break-all text-right hover:text-text"
+              className="motion-surface inline-flex max-w-full items-center gap-1 break-all text-right hover:text-text"
             >
               github.com/haoze-evolluling/DITING
               <Copy className="h-3 w-3" />
@@ -121,11 +121,11 @@ export function SettingsPage() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-2 px-3 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-3"
+                className="group flex items-center justify-between gap-3 rounded-panel border border-border bg-surface-2 px-3 py-2.5 motion-surface hover:border-border-strong hover:bg-surface-3"
               >
                 <span className="min-w-0">
-                  <span className="block text-[12px] font-medium text-text">{item.label}</span>
-                  <span className="mt-0.5 block truncate text-[10.5px] text-text-3">
+                  <span className="block text-sm font-medium text-text">{item.label}</span>
+                  <span className="mt-0.5 block truncate text-2xs text-text-3">
                     {item.hint}
                   </span>
                 </span>

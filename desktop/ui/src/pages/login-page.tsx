@@ -175,25 +175,25 @@ export function LoginPage() {
         </svg>
 
         <div className="relative flex items-center gap-3">
-          <img src="/icon.webp" alt="谛听图标" className="h-10 w-10 rounded-xl ring-1 ring-white/15" />
+          <img src="/icon.webp" alt="谛听图标" className="h-10 w-10 rounded-panel ring-1 ring-white/15" />
           <div>
-            <div className="text-[17px] font-semibold tracking-[-0.02em]">谛听 DITING</div>
-            <div className="text-[10px] tracking-[0.24em] text-white/45">LOCAL DNS CONTROL</div>
+            <div className="text-2xl font-semibold tracking-[-0.02em]">谛听 DITING</div>
+            <div className="text-micro tracking-[0.24em] text-white/45">LOCAL DNS CONTROL</div>
           </div>
         </div>
 
         <div className="relative mt-auto max-w-[430px] pb-10">
-          <h1 className="text-[40px] font-semibold leading-[1.15] tracking-[-0.045em] text-balance">
+          <h1 className="text-7xl font-semibold leading-[1.15] tracking-[-0.045em] text-balance">
             解析在本机，
             <br />
             隐私不必外借。
           </h1>
-          <p className="mt-4 max-w-[360px] text-[13.5px] leading-6 text-white/55">
+          <p className="mt-4 max-w-[360px] text-md leading-6 text-white/55">
             谛听把 DNS 过滤、缓存与查询日志全部留在你的设备上，桌面管理端只与本机服务通信。
           </p>
           <ul className="mt-8 space-y-3">
             {capabilities.map((item) => (
-              <li key={item} className="flex items-center gap-2.5 text-[12.5px] text-white/70">
+              <li key={item} className="flex items-center gap-2.5 text-base text-white/70">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[#7fb3ff]">
                   <ShieldCheck className="h-3 w-3" />
                 </span>
@@ -201,7 +201,7 @@ export function LoginPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex items-center gap-3 text-[10.5px] tracking-[0.14em] text-white/35">
+          <div className="mt-10 flex items-center gap-3 text-2xs tracking-[0.14em] text-white/35">
             <span className="h-px w-8 bg-white/20" />
             本地优先 · 无云端依赖
           </div>
@@ -220,17 +220,17 @@ export function LoginPage() {
           className="w-full max-w-[384px]"
         >
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <img src="/icon.webp" alt="" className="h-9 w-9 rounded-xl ring-1 ring-border" />
+            <img src="/icon.webp" alt="" className="h-9 w-9 rounded-panel ring-1 ring-border" />
             <div>
-              <div className="text-[15px] font-semibold text-text">谛听 DITING</div>
-              <div className="text-[10px] tracking-[0.2em] text-text-3">LOCAL DNS CONTROL</div>
+              <div className="text-xl font-semibold text-text">谛听 DITING</div>
+              <div className="text-micro tracking-[0.2em] text-text-3">LOCAL DNS CONTROL</div>
             </div>
           </div>
 
-          <h2 className="text-[24px] font-semibold tracking-[-0.03em] text-text">
+          <h2 className="text-4xl font-semibold tracking-[-0.03em] text-text">
             {setupMode ? "创建管理员账户" : resetMode ? "重置管理员密码" : "登录管理端"}
           </h2>
-          <p className="mt-1.5 text-[12.5px] leading-5 text-text-3">
+          <p className="mt-1.5 text-base leading-5 text-text-3">
             {setupMode
               ? "首次使用需要设置管理凭据，用于保护 Web 管理页。"
               : resetMode
@@ -244,15 +244,15 @@ export function LoginPage() {
             {authStatus.isLoading ? (
             <LoadingState label="正在连接管理服务…" className="mt-8 min-h-[120px]" />
           ) : authStatus.isError ? (
-            <div className="mt-7 rounded-xl border border-warn/30 bg-warn-soft p-3.5">
-              <div className="flex items-center gap-2 text-[12.5px] font-medium text-warn">
+            <div className="mt-7 rounded-panel border border-warn/30 bg-warn-soft p-3.5">
+              <div className="flex items-center gap-2 text-base font-medium text-warn">
                 <AlertCircle className="h-4 w-4" />
                 无法连接管理服务
               </div>
-              <p className="mt-1.5 text-[11.5px] leading-5 text-warn/85">
+              <p className="mt-1.5 text-xs leading-5 text-warn/85">
                 请确认 diting-service 正在运行。当前管理地址：
               </p>
-              <p className="mono mt-1 break-all text-[11px] text-warn/80">{serviceAddress}</p>
+              <p className="mono mt-1 break-all text-xs text-warn/80">{serviceAddress}</p>
               <Button
                 size="sm"
                 variant="ghost"
@@ -266,7 +266,7 @@ export function LoginPage() {
             </div>
           ) : resetMode ? (
             <form className="mt-7 space-y-4" onSubmit={submitReset}>
-              <div className="rounded-xl border border-border bg-bg-soft px-3.5 py-3 text-[11.5px] leading-5 text-text-3">
+              <div className="rounded-panel border border-border bg-surface-2 px-3.5 py-3 text-xs leading-5 text-text-3">
                 将重置管理员账号{" "}
                 <span className="font-medium text-text-2">
                   {authStatus.data?.username ?? "admin"}
@@ -277,7 +277,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="reset-password"
-                  className="mb-1.5 block text-[12px] font-medium text-text-2"
+                  className="mb-1.5 block text-sm font-medium text-text-2"
                 >
                   新密码
                 </label>
@@ -292,7 +292,7 @@ export function LoginPage() {
                     <button
                       type="button"
                       aria-label={showPassword ? "隐藏密码" : "显示密码"}
-                      className="rounded p-0.5 hover:text-text-2"
+                      className="motion-surface rounded p-0.5 hover:text-text-2"
                       onClick={() => setShowPassword((value) => !value)}
                     >
                       {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -305,7 +305,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="reset-password-confirm"
-                  className="mb-1.5 block text-[12px] font-medium text-text-2"
+                  className="mb-1.5 block text-sm font-medium text-text-2"
                 >
                   确认新密码
                 </label>
@@ -321,7 +321,7 @@ export function LoginPage() {
               </div>
 
               <Collapse show={Boolean(error)}>
-                <p className="flex items-start gap-1.5 rounded-lg bg-danger-soft px-3 py-2 text-[11.5px] leading-5 text-danger">
+                <p className="flex items-start gap-1.5 rounded-control bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   {error}
                 </p>
@@ -332,7 +332,7 @@ export function LoginPage() {
               </Button>
               <button
                 type="button"
-                className="w-full text-center text-[11.5px] text-text-3 hover:text-text"
+                className="motion-surface w-full text-center text-xs text-text-3 hover:text-text"
                 onClick={leaveReset}
               >
                 返回登录
@@ -343,7 +343,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="login-username"
-                  className="mb-1.5 block text-[12px] font-medium text-text-2"
+                  className="mb-1.5 block text-sm font-medium text-text-2"
                 >
                   用户名
                 </label>
@@ -359,13 +359,13 @@ export function LoginPage() {
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="login-password" className="text-[12px] font-medium text-text-2">
+                  <label htmlFor="login-password" className="text-sm font-medium text-text-2">
                     密码
                   </label>
                   {localHost ? (
                     <button
                       type="button"
-                      className="text-[11.5px] font-medium text-accent hover:underline"
+                      className="text-xs font-medium text-accent hover:underline"
                       onClick={enterReset}
                     >
                       忘记密码？
@@ -383,7 +383,7 @@ export function LoginPage() {
                     <button
                       type="button"
                       aria-label={showPassword ? "隐藏密码" : "显示密码"}
-                      className="rounded p-0.5 hover:text-text-2"
+                      className="motion-surface rounded p-0.5 hover:text-text-2"
                       onClick={() => setShowPassword((value) => !value)}
                     >
                       {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -397,7 +397,7 @@ export function LoginPage() {
                 <div>
                   <label
                     htmlFor="login-password-confirm"
-                    className="mb-1.5 block text-[12px] font-medium text-text-2"
+                    className="mb-1.5 block text-sm font-medium text-text-2"
                   >
                     确认密码
                   </label>
@@ -414,13 +414,13 @@ export function LoginPage() {
               ) : null}
 
               <Collapse show={locked}>
-                <p className="rounded-lg bg-danger-soft px-3 py-2 text-[11.5px] text-danger">
+                <p className="rounded-control bg-danger-soft px-3 py-2 text-xs text-danger">
                   尝试次数过多，请在 {authStatus.data?.lockoutRemainingSec ?? 0} 秒后重试。
                 </p>
               </Collapse>
 
               <Collapse show={Boolean(error)}>
-                <p className="flex items-start gap-1.5 rounded-lg bg-danger-soft px-3 py-2 text-[11.5px] leading-5 text-danger">
+                <p className="flex items-start gap-1.5 rounded-control bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   {error}
                 </p>
@@ -440,7 +440,7 @@ export function LoginPage() {
           )}
           </Swap>
 
-          <div className="mt-8 flex items-center justify-between border-t border-border pt-4 text-[10.5px] text-text-3">
+          <div className="mt-8 flex items-center justify-between border-t border-border pt-4 text-2xs text-text-3">
             <span className="truncate">服务地址 {serviceAddress || "同源"}</span>
             <span className="num">v{__APP_VERSION__}</span>
           </div>

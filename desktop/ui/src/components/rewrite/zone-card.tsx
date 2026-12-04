@@ -70,7 +70,7 @@ function ZoneDialog({
           title={initial ? "编辑区文件" : "添加区文件"}
           description="粘贴 BIND 风格的区文本，保存后由内置权威解析器直接应答。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <Field label="区原点" hint="例如 home.lan">
             <Input
               className="mono"
@@ -81,7 +81,7 @@ function ZoneDialog({
           </Field>
           <Field label="区文本" hint="支持 A / AAAA / CNAME / MX / TXT / SRV / PTR 等记录与 $TTL">
             <Textarea
-              className="mono min-h-[220px] text-[11px] leading-5"
+              className="mono min-h-[220px] text-xs leading-5"
               value={content}
               spellCheck={false}
               placeholder={"$TTL 300\n@   IN SOA ns.home.lan. admin.home.lan. (1 3600 600 86400 300)\n@   IN NS  ns.home.lan.\nns  IN A   192.168.1.2\nwww IN A   192.168.1.10"}
@@ -94,11 +94,11 @@ function ZoneDialog({
             onCheckedChange={setEnabled}
           />
           {testError ? (
-            <p className="rounded-lg bg-danger-soft px-3 py-2 text-[11px] leading-5 text-danger">
+            <p className="rounded-control bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
               {testError}
             </p>
           ) : test ? (
-            <div className="rounded-lg bg-good-soft px-3 py-2 text-[11px] leading-5 text-good">
+            <div className="rounded-control bg-good-soft px-3 py-2 text-xs leading-5 text-good">
               解析通过，共 {test.records.length} 条记录
             </div>
           ) : null}
@@ -236,7 +236,7 @@ export function ZoneCard() {
                   onChange={(event) => setTtl(Number(event.target.value))}
                 />
               </Field>
-              <div className="flex items-end pb-1 text-[10.5px] leading-4 text-text-3">
+              <div className="flex items-end pb-1 text-2xs leading-4 text-text-3">
                 已启用 {zones.filter((zone) => zone.enabled).length} / {zones.length} 个区
                 {config.data ? ` · 上限 ${config.data.maxZones} 个区` : ""}
               </div>
@@ -268,12 +268,12 @@ export function ZoneCard() {
                     const state = stateFor(zone);
                     return (
                       <div key={zone.id || `${zone.origin}-${index}`} className="flex items-start gap-3 py-2.5">
-                        <span className="mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-text-3">
+                        <span className="mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-control bg-surface-3 text-text-3">
                           <FileCode2 className="h-3 w-3" />
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="mono truncate text-[12px] text-text">{zone.origin}</span>
+                            <span className="mono truncate text-sm text-text">{zone.origin}</span>
                             <Badge tone={zone.enabled ? "good" : "neutral"}>
                               {zone.enabled ? "启用" : "停用"}
                             </Badge>
@@ -284,7 +284,7 @@ export function ZoneCard() {
                             ) : null}
                           </div>
                           {state?.error ? (
-                            <div className="mt-1 text-[10.5px] text-danger">{state.error}</div>
+                            <div className="mt-1 text-2xs text-danger">{state.error}</div>
                           ) : null}
                         </div>
                         <div className="flex shrink-0 items-center gap-0.5">

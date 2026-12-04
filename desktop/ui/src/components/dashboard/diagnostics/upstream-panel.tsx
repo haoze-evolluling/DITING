@@ -71,8 +71,8 @@ export function UpstreamPanel() {
         <LoadingState label="正在依次测试上游延迟…" className="min-h-[180px]" />
       ) : results ? (
         results.length > 0 ? (
-          <div className="overflow-hidden rounded-xl border border-border">
-            <div className="grid grid-cols-[1.4fr_90px_96px_1fr] gap-3 bg-surface-2 px-3 py-1.5 text-[10.5px] text-text-3">
+          <div className="overflow-hidden rounded-panel border border-border">
+            <div className="grid grid-cols-[1.4fr_90px_96px_1fr] gap-3 bg-surface-2 px-3 py-1.5 text-2xs text-text-3">
               <span>上游</span>
               <span>协议</span>
               <span>平均延迟</span>
@@ -84,13 +84,13 @@ export function UpstreamPanel() {
                 className="grid grid-cols-[1.4fr_90px_96px_1fr] items-center gap-3 border-t border-border/70 px-3 py-2.5"
               >
                 <div className="min-w-0">
-                  <div className="truncate text-[12px] text-text">{result.id}</div>
-                  <div className="mono truncate text-[10.5px] text-text-3">
+                  <div className="truncate text-sm text-text">{result.id}</div>
+                  <div className="mono truncate text-2xs text-text-3">
                     {result.url || result.server}
                   </div>
                 </div>
                 <Badge tone="neutral">{result.protocol}</Badge>
-                <span className="num text-[12px] text-text">
+                <span className="num text-sm text-text">
                   {result.success ? formatMs(result.latencyMs) : "—"}
                 </span>
                 <div className="min-w-0">
@@ -100,7 +100,7 @@ export function UpstreamPanel() {
                       : "不可用"}
                   </Badge>
                   {result.message ? (
-                    <div className="mt-1 truncate text-[10.5px] text-text-3" title={result.message}>
+                    <div className="mt-1 truncate text-2xs text-text-3" title={result.message}>
                       {result.message}
                     </div>
                   ) : null}

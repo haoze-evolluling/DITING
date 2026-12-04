@@ -63,7 +63,7 @@ export function AccessControlCard() {
               hint="每行一个 IP 或网段。填写后仅列表内客户端可解析，留空表示允许全部。"
             >
               <Textarea
-                className="mono min-h-[92px] text-[11.5px]"
+                className="mono min-h-[92px] text-xs"
                 value={allowed}
                 spellCheck={false}
                 placeholder={"192.168.1.0/24\n10.0.0.8"}
@@ -75,7 +75,7 @@ export function AccessControlCard() {
               hint="每行一个 IP 或网段。黑名单优先于白名单，被命中的客户端直接拒绝。"
             >
               <Textarea
-                className="mono min-h-[92px] text-[11.5px]"
+                className="mono min-h-[92px] text-xs"
                 value={blocked}
                 spellCheck={false}
                 placeholder={"203.0.113.5\n198.51.100.0/24"}
@@ -83,15 +83,15 @@ export function AccessControlCard() {
               />
             </Field>
             <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-2 px-2.5 py-1 text-[10.5px] text-text-3">
+              <span className="inline-flex items-center gap-1.5 rounded-control bg-surface-2 px-2.5 py-1 text-2xs text-text-3">
                 <UserCheck className="h-3 w-3" />
                 白名单 {allowedList.length} 条
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-2 px-2.5 py-1 text-[10.5px] text-text-3">
+              <span className="inline-flex items-center gap-1.5 rounded-control bg-surface-2 px-2.5 py-1 text-2xs text-text-3">
                 <UserX className="h-3 w-3" />
                 黑名单 {blockedList.length} 条
               </span>
-              <span className="rounded-lg bg-warn-soft px-2.5 py-1 text-[10.5px] text-warn">
+              <span className="rounded-control bg-warn-soft px-2.5 py-1 text-2xs text-warn">
                 启用白名单时请包含 127.0.0.1，否则本机系统解析会被拒绝
               </span>
             </div>

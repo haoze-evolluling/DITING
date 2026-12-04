@@ -27,7 +27,7 @@ export function SaveFooter({
   const text = labels[variant];
   return (
     <CardFooter>
-      <span className="text-[10.5px] text-text-3">
+      <span className="text-2xs text-text-3">
         {dirty ? text.dirty : text.clean}
       </span>
       <Button

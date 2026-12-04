@@ -33,7 +33,7 @@ export function ConfirmDialog({
       <DialogContent className="w-[min(440px,calc(100vw-40px))]">
         <DialogHeader title={title} />
         <DialogBody>
-          <div className="text-[12.5px] leading-6 text-text-2">{description}</div>
+          <div className="text-base leading-6 text-text-2">{description}</div>
         </DialogBody>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={loading}>

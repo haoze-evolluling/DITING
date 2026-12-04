@@ -19,7 +19,7 @@ function ConnectionBanner() {
 
   return (
     <Collapse show={Boolean(status.error)}>
-      <div className="flex flex-wrap items-center gap-2 border-b border-warn/25 bg-warn-soft px-5 py-2 text-[12px] text-warn">
+      <div className="flex flex-wrap items-center gap-2 border-b border-warn/25 bg-warn-soft px-5 py-2 text-sm text-warn">
         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
         <span className="min-w-0 flex-1">{describeError(status.error)}</span>
         <Button
@@ -74,14 +74,16 @@ export function AppShell() {
   }, [location.pathname, allowPageEnter]);
 
   return (
-    <div className="flex h-full bg-bg">
+    <div className="relative isolate flex h-full bg-bg">
+      {/* 环境光铺在外壳最底层：不随内容滚动，玻璃卡片透出的底色始终一致 */}
+      <div aria-hidden className="ambient-backdrop" />
       <RouteProgress />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />
         <ConnectionBanner />
         <main ref={mainRef} className="app-canvas min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1480px] px-5 py-5 lg:px-7 lg:py-6">
+          <div className="relative mx-auto w-full max-w-[1480px] px-5 py-5 lg:px-7 lg:py-6">
             {allowPageEnter ? (
               <AnimatePresence mode="wait" initial={false} onExitComplete={scrollToTop}>
                 <m.div

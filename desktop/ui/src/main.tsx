@@ -15,7 +15,7 @@ function AppToaster() {
       position="bottom-right"
       theme={dark ? "dark" : "light"}
       closeButton
-      toastOptions={{ className: "text-[12.5px]" }}
+      toastOptions={{ className: "text-base" }}
     />
   );
 }

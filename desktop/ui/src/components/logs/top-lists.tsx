@@ -32,21 +32,21 @@ function Rows({ items, tone }: { items: NameCount[]; tone: Tab }) {
   const content = items.slice(0, 10).map((item, index) => (
     <div
       key={`${item.name}-${index}`}
-      className="relative flex items-center gap-2 overflow-hidden rounded-md px-2 py-1.5"
+      className="relative flex items-center gap-2 overflow-hidden rounded-chip px-2 py-1.5"
     >
       <span
         aria-hidden
-        className={cn("motion-bar absolute inset-y-0 left-0 rounded-md", toneClass[tone])}
+        className={cn("motion-bar absolute inset-y-0 left-0 rounded-chip", toneClass[tone])}
         style={{ width: `${Math.max((item.count / max) * 100, 3)}%` }}
       />
-      <span className="num relative w-4 shrink-0 text-[10px] text-text-3">{index + 1}</span>
+      <span className="num relative w-4 shrink-0 text-micro text-text-3">{index + 1}</span>
       <span
-        className="mono relative min-w-0 flex-1 truncate text-[11.5px] text-text"
+        className="mono relative min-w-0 flex-1 truncate text-xs text-text"
         title={item.name}
       >
         {displayDomain(item.name)}
       </span>
-      <span className="num relative text-[11px] text-text-2">{formatNumber(item.count)}</span>
+      <span className="num relative text-xs text-text-2">{formatNumber(item.count)}</span>
     </div>
   ));
 

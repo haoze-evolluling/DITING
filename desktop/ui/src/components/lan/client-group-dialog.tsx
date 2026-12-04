@@ -94,7 +94,7 @@ export function ClientGroupDialog({
           title={initial ? "编辑客户端分组" : "添加客户端分组"}
           description="为指定客户端覆盖订阅源、上游与拦截方式，实现按人群的差异化策略。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="分组名称">
               <Input
@@ -118,7 +118,7 @@ export function ClientGroupDialog({
             hint="每行一个 IP 或 CIDR 网段，成员不能重复出现在其他分组。"
           >
             <Textarea
-              className="mono min-h-[92px] text-[11.5px]"
+              className="mono min-h-[92px] text-xs"
               value={clients}
               spellCheck={false}
               placeholder={"192.168.1.20\n192.168.1.100/32"}
@@ -128,10 +128,10 @@ export function ClientGroupDialog({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <span className="text-[12px] text-text">规则订阅</span>
-              <div className="mt-1.5 flex min-h-[64px] flex-wrap gap-1.5 rounded-lg border border-border bg-surface-2 p-2">
+              <span className="text-sm text-text">规则订阅</span>
+              <div className="mt-1.5 flex min-h-[64px] flex-wrap gap-1.5 rounded-control border border-border bg-surface-2 p-2">
                 {ruleLists.length === 0 ? (
-                  <span className="self-center text-[10.5px] text-text-3">暂无订阅源</span>
+                  <span className="self-center text-2xs text-text-3">暂无订阅源</span>
                 ) : (
                   ruleLists.map((list) => {
                     const active = ruleListIds.has(list.id);
@@ -142,7 +142,7 @@ export function ClientGroupDialog({
                         aria-pressed={active}
                         onClick={() => setRuleListIds((current) => toggle(current, list.id))}
                         className={cn(
-                          "rounded-lg border px-2 py-1 text-[11px] transition-colors",
+                          "rounded-control border px-2 py-1 text-xs motion-surface motion-press",
                           active
                             ? "border-accent/25 bg-accent-soft text-accent"
                             : "border-border bg-surface text-text-2 hover:bg-surface-3",
@@ -154,16 +154,16 @@ export function ClientGroupDialog({
                   })
                 )}
               </div>
-              <span className="mt-1 block text-[10.5px] text-text-3">
+              <span className="mt-1 block text-2xs text-text-3">
                 未选择时沿用全局订阅源
               </span>
             </div>
 
             <div>
-              <span className="text-[12px] text-text">上游服务器</span>
-              <div className="mt-1.5 flex min-h-[64px] flex-wrap gap-1.5 rounded-lg border border-border bg-surface-2 p-2">
+              <span className="text-sm text-text">上游服务器</span>
+              <div className="mt-1.5 flex min-h-[64px] flex-wrap gap-1.5 rounded-control border border-border bg-surface-2 p-2">
                 {upstreams.length === 0 ? (
-                  <span className="self-center text-[10.5px] text-text-3">暂无上游</span>
+                  <span className="self-center text-2xs text-text-3">暂无上游</span>
                 ) : (
                   upstreams.map((upstream) => {
                     const active = upstreamIds.has(upstream.id);
@@ -175,7 +175,7 @@ export function ClientGroupDialog({
                         aria-pressed={active}
                         onClick={() => setUpstreamIds((current) => toggle(current, upstream.id))}
                         className={cn(
-                          "rounded-lg border px-2 py-1 text-[11px] transition-colors",
+                          "rounded-control border px-2 py-1 text-xs motion-surface motion-press",
                           active
                             ? "border-accent/25 bg-accent-soft text-accent"
                             : "border-border bg-surface text-text-2 hover:bg-surface-3",
@@ -187,7 +187,7 @@ export function ClientGroupDialog({
                   })
                 )}
               </div>
-              <span className="mt-1 block text-[10.5px] text-text-3">
+              <span className="mt-1 block text-2xs text-text-3">
                 未选择时沿用全局上游
               </span>
             </div>
@@ -206,7 +206,7 @@ export function ClientGroupDialog({
             onCheckedChange={setAllowlistOnly}
           />
           {initial?.schedules && initial.schedules.length > 0 ? (
-            <p className="rounded-lg bg-surface-2 px-3 py-2 text-[10.5px] text-text-3">
+            <p className="rounded-control bg-surface-2 px-3 py-2 text-2xs text-text-3">
               该分组已有 {initial.schedules.length} 个时间计划，保存时会保留原有计划。
             </p>
           ) : null}

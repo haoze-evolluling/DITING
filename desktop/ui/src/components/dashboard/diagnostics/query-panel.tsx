@@ -111,7 +111,7 @@ export function QueryPanel() {
               {result.answers.map((answer, index) => (
                 <div
                   key={`${answer.name}-${answer.recordType}-${index}`}
-                  className="grid items-center gap-3 border-t border-border/70 px-3 py-2 text-[11.5px]"
+                  className="grid items-center gap-3 border-t border-border/70 px-3 py-2 text-xs"
                   style={{ gridTemplateColumns: "1.2fr 70px 60px 1.6fr" }}
                 >
                   <span className="mono truncate text-text-2">{answer.name}</span>

@@ -100,7 +100,7 @@ export function RewriteRuleDialog({
           title={initial ? "编辑重写规则" : "添加重写规则"}
           description="同一域名可同时配置地址、CNAME、TXT 与自定义记录；规则按域名唯一。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
             <Field label="域名" hint="填写后自动去除末尾的点">
               <Input
@@ -123,7 +123,7 @@ export function RewriteRuleDialog({
 
           <Field label="IP 地址" hint="每行一个 IPv4 或 IPv6 地址">
             <Textarea
-              className="mono min-h-[72px] text-[11.5px]"
+              className="mono min-h-[72px] text-xs"
               value={ips}
               spellCheck={false}
               placeholder={"192.168.1.10\nfe80::1"}
@@ -152,7 +152,7 @@ export function RewriteRuleDialog({
 
           <Field label="TXT 记录" hint="每行一条 TXT 内容">
             <Textarea
-              className="mono min-h-[64px] text-[11.5px]"
+              className="mono min-h-[64px] text-xs"
               value={txt}
               spellCheck={false}
               placeholder="v=spf1 -all"
@@ -162,7 +162,7 @@ export function RewriteRuleDialog({
 
           <Field label="自定义记录" hint="每行 `TYPE VALUE`，例如 `MX 10 mail.example.com`">
             <Textarea
-              className="mono min-h-[64px] text-[11.5px]"
+              className="mono min-h-[64px] text-xs"
               value={records}
               spellCheck={false}
               placeholder={"MX 10 mail.example.com\nSRV 0 5 443 target.example.com"}

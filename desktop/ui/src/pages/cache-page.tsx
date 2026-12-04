@@ -79,7 +79,7 @@ export function CachePage() {
         }
       />
 
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <div className="card-grid-4">
           <StatTile
             label="缓存条目"

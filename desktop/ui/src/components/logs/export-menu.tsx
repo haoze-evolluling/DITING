@@ -4,9 +4,9 @@ import { ChevronDown, Download, FileJson, FileSpreadsheet } from "lucide-react";
 import { Button } from "../ui/button";
 
 const menuClass =
-  "motion-popover z-[70] min-w-[176px] rounded-xl border border-border bg-surface p-1 shadow-[var(--shadow-pop)]";
+  "motion-popover z-[70] min-w-[176px] rounded-panel border border-border bg-surface p-1 shadow-[var(--shadow-pop)]";
 const itemClass =
-  "flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-text outline-none data-[highlighted]:bg-surface-3";
+  "flex cursor-pointer select-none items-center gap-2 rounded-control px-2.5 py-1.5 text-base text-text outline-none data-[highlighted]:bg-surface-3";
 
 export function ExportMenu({
   onExport,

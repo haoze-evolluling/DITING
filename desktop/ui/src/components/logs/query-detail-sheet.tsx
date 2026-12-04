@@ -12,8 +12,8 @@ import { StatusBadge } from "../ui/status-badge";
 function Row({ label, children, mono = false }: { label: string; children: ReactNode; mono?: boolean }) {
   return (
     <div className="grid grid-cols-[92px_1fr] gap-3 border-b border-border/60 py-2 last:border-b-0">
-      <span className="text-[11.5px] text-text-3">{label}</span>
-      <span className={mono ? "mono break-all text-[11.5px] text-text-2" : "text-[12px] text-text"}>
+      <span className="text-xs text-text-3">{label}</span>
+      <span className={mono ? "mono break-all text-xs text-text-2" : "text-sm text-text"}>
         {children}
       </span>
     </div>
@@ -55,7 +55,7 @@ export function QueryDetailSheet({
         <div>
           <div className="mb-4 flex items-center gap-2">
             <StatusBadge status={record.status} />
-            <span className="text-[11.5px] text-text-3">{record.qtype || "未知类型"}</span>
+            <span className="text-xs text-text-3">{record.qtype || "未知类型"}</span>
           </div>
           <Row label="域名" mono>
             {displayDomain(record.domain)}
@@ -75,24 +75,24 @@ export function QueryDetailSheet({
           <Row label="上游">{record.upstreamProvider || "—"}</Row>
           {record.filterRule ? (
             <div className="mt-3">
-              <div className="mb-1.5 text-[11.5px] text-text-3">匹配规则</div>
-              <pre className="mono overflow-x-auto rounded-lg border border-border bg-surface-2 px-3 py-2 text-[11px] text-text-2">
+              <div className="mb-1.5 text-xs text-text-3">匹配规则</div>
+              <pre className="mono overflow-x-auto rounded-control border border-border bg-surface-2 px-3 py-2 text-xs text-text-2">
                 {record.filterRule}
               </pre>
             </div>
           ) : null}
           {record.filterReason ? (
             <div className="mt-3">
-              <div className="mb-1.5 text-[11.5px] text-text-3">拦截原因</div>
-              <p className="rounded-lg bg-danger-soft px-3 py-2 text-[11.5px] leading-5 text-danger">
+              <div className="mb-1.5 text-xs text-text-3">拦截原因</div>
+              <p className="rounded-control bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
                 {record.filterReason}
               </p>
             </div>
           ) : null}
           {record.error ? (
             <div className="mt-3">
-              <div className="mb-1.5 text-[11.5px] text-text-3">错误信息</div>
-              <p className="rounded-lg bg-danger-soft px-3 py-2 text-[11.5px] leading-5 text-danger">
+              <div className="mb-1.5 text-xs text-text-3">错误信息</div>
+              <p className="rounded-control bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
                 {record.error}
               </p>
             </div>

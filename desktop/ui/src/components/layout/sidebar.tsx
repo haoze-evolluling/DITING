@@ -74,7 +74,7 @@ function NavItem({
       onFocus={() => prefetchRoute(to)}
       className={({ isActive }) =>
         cn(
-          "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors",
+          "motion-surface group relative flex items-center gap-2.5 rounded-control px-3 py-2 text-md",
           isActive
             ? "font-medium text-accent"
             : "text-text-2 hover:bg-surface-2 hover:text-text",
@@ -90,7 +90,7 @@ function NavItem({
                   layoutId="sidebar-nav-bg"
                   transition={MOTION_SPRING_SNAPPY}
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-lg bg-accent-soft"
+                  className="pointer-events-none absolute inset-0 rounded-control bg-accent-soft"
                 />
                 <m.span
                   layoutId="sidebar-nav-bar"
@@ -103,7 +103,7 @@ function NavItem({
               <>
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-lg bg-accent-soft"
+                  className="pointer-events-none absolute inset-0 rounded-control bg-accent-soft"
                 />
                 <span
                   aria-hidden
@@ -112,7 +112,7 @@ function NavItem({
               </>
             )
           ) : null}
-          <Icon className="relative z-[1] h-4 w-4 shrink-0" />
+          <Icon className="relative z-[1] h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105" />
           <span className="relative z-[1]">{label}</span>
         </>
       )}
@@ -130,23 +130,23 @@ export function Sidebar() {
   const qps = metrics?.qps ?? status.data?.metrics.qps ?? 0;
 
   return (
-    <aside className="hidden h-full w-[232px] shrink-0 flex-col border-r border-border bg-surface md:flex">
-      <div className="flex items-center gap-2.5 px-5 pb-4 pt-5">
+    <aside className="glass-bar hidden h-full w-[232px] shrink-0 flex-col border-r border-border md:flex">
+      <div className="flex items-center gap-2.5 px-card-x pb-4 pt-5">
         <img
           src="/icon.webp"
           alt="谛听图标"
-          className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-border"
+          className="h-9 w-9 rounded-panel object-cover shadow-sm ring-1 ring-border"
         />
         <div className="min-w-0">
-          <div className="text-[15px] font-semibold tracking-[-0.02em] text-text">谛听</div>
-          <div className="text-[9.5px] font-medium tracking-[0.22em] text-text-3">DITING DNS</div>
+          <div className="text-xl font-semibold tracking-[-0.02em] text-text">谛听</div>
+          <div className="text-micro font-medium tracking-[0.22em] text-text-3">DITING DNS</div>
         </div>
       </div>
 
       <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2">
         {navGroups.map((group) => (
           <div key={group.label}>
-            <p className="px-3 pb-1.5 text-[10.5px] font-medium text-text-3">{group.label}</p>
+            <p className="px-3 pb-1.5 text-2xs font-medium text-text-3">{group.label}</p>
             <div className="space-y-0.5">
               {group.items.map((item) => (
                 <NavItem key={item.to} {...item} allowLayout={allowLayout} />
@@ -157,8 +157,8 @@ export function Sidebar() {
       </nav>
 
       <div className="px-3 pb-3">
-        <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5">
-          <div className="flex items-center justify-between text-[11.5px]">
+        <div className="rounded-panel border border-border bg-surface-2 px-3 py-2.5">
+          <div className="flex items-center justify-between text-xs">
             <span className="flex items-center gap-1.5 text-text-2">
               <span
                 className={cn(
@@ -168,16 +168,16 @@ export function Sidebar() {
               />
               {connected ? "实时连接" : "正在重连"}
             </span>
-            <span className="text-[10px] tracking-[0.12em] text-text-3">WS</span>
+            <span className="text-micro tracking-[0.12em] text-text-3">WS</span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between text-[11px] text-text-3">
+          <div className="mt-1.5 flex items-center justify-between text-xs text-text-3">
             <span>{running ? "DNS 运行中" : "DNS 未启动"}</span>
             <span className="num">{qps.toFixed(1)} QPS</span>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-border px-5 py-3 text-[10.5px] text-text-3">
+      <div className="flex items-center justify-between border-t border-border px-card-x py-3 text-2xs text-text-3">
         <span className="num">v{status.data?.version ?? __APP_VERSION__}</span>
         <span>{resolverModeLabel(dns?.mode)}</span>
       </div>

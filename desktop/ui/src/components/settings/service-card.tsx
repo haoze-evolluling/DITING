@@ -43,7 +43,7 @@ export function ServiceCard() {
                   <Badge tone={data.running ? "good" : "warn"} dot>
                     {serviceStateLabel(data.state, data.stateText)}
                   </Badge>
-                  <span className="text-[10.5px] text-text-3">
+                  <span className="text-2xs text-text-3">
                     {data.installed ? "已安装" : "未安装"}
                   </span>
                 </span>
@@ -56,7 +56,7 @@ export function ServiceCard() {
               <InfoRow label="开机自启">
                 {data.autoStart?.enabled ? "已启用" : "未启用"}
                 {data.autoStart?.mechanism ? (
-                  <span className="ml-1 text-[10.5px] text-text-3">
+                  <span className="ml-1 text-2xs text-text-3">
                     {autoStartMechanismLabel(data.autoStart.mechanism)}
                   </span>
                 ) : null}
@@ -71,7 +71,7 @@ export function ServiceCard() {
               </InfoRow>
             </>
           ) : (
-            <p className="py-3 text-[11.5px] text-text-3">{describeError(service.error)}</p>
+            <p className="py-3 text-xs text-text-3">{describeError(service.error)}</p>
           )}
         </CardContent>
       </Card>
@@ -94,12 +94,12 @@ export function ServiceCard() {
                 {data.executablePath || "—"}
               </InfoRow>
               {data.message ? (
-                <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-[11px] leading-5 text-text-3">
+                <p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-xs leading-5 text-text-3">
                   {data.message}
                 </p>
               ) : null}
               {!data.isElevated ? (
-                <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-warn-soft px-3 py-2 text-[11px] leading-5 text-warn">
+                <p className="mt-2 flex items-start gap-1.5 rounded-control bg-warn-soft px-3 py-2 text-xs leading-5 text-warn">
                   <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   系统 DNS 接管需要管理员权限。请安装为系统服务，或以管理员身份启动
                   diting-service。
@@ -107,7 +107,7 @@ export function ServiceCard() {
               ) : null}
             </>
           ) : (
-            <p className="py-3 text-[11.5px] text-text-3">无法读取运行环境信息。</p>
+            <p className="py-3 text-xs text-text-3">无法读取运行环境信息。</p>
           )}
         </CardContent>
       </Card>

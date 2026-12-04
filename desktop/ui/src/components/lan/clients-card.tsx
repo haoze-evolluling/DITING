@@ -65,12 +65,12 @@ export function ClientsCard() {
             {clients.slice(0, 12).map((client) => (
               <div key={client.ip} className="flex items-center gap-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[12px] font-medium text-text">{client.name}</div>
-                  <div className="mono mt-0.5 text-[10.5px] text-text-3">{client.ip}</div>
+                  <div className="truncate text-sm font-medium text-text">{client.name}</div>
+                  <div className="mono mt-0.5 text-2xs text-text-3">{client.ip}</div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="num text-[12px] text-text">{formatNumber(client.queryCount)} 次</div>
-                  <div className="mt-0.5 text-[10px] text-text-3">
+                  <div className="num text-sm text-text">{formatNumber(client.queryCount)} 次</div>
+                  <div className="mt-0.5 text-micro text-text-3">
                     {client.lastSeen ? formatRelative(client.lastSeen * 1000) : "—"}
                   </div>
                 </div>

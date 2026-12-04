@@ -94,8 +94,8 @@ export function SafeSearchCard() {
             />
             <div className="mt-2">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] text-text">服务列表</span>
-                <span className="text-[10.5px] text-text-3">
+                <span className="text-sm text-text">服务列表</span>
+                <span className="text-2xs text-text-3">
                   点击切换是否强制，灰色表示跳过
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function SafeSearchCard() {
                       aria-pressed={active}
                       onClick={() => toggle(service.id)}
                       className={cn(
-                        "rounded-lg border px-2.5 py-1.5 text-[11.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                        "rounded-control border px-2.5 py-1.5 text-xs motion-surface motion-press disabled:cursor-not-allowed disabled:opacity-50",
                         active
                           ? "border-good/25 bg-good-soft text-good"
                           : "border-border bg-surface-2 text-text-3 hover:bg-surface-3",
@@ -132,7 +132,7 @@ export function SafeSearchCard() {
                   onChange={(event) => setTtl(Number(event.target.value))}
                 />
               </Field>
-              <div className="flex items-end pb-1 text-[10.5px] leading-4 text-text-3">
+              <div className="flex items-end pb-1 text-2xs leading-4 text-text-3">
                 部分服务（如 Youtube）可能使用独立域名或 IP 改写，请以实际解析结果为准。
               </div>
             </div>

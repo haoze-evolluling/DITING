@@ -11,12 +11,12 @@ export function InfoRow({
 }) {
   return (
     <div className="flex min-w-0 items-start justify-between gap-4 border-b border-border/60 py-2 last:border-b-0">
-      <span className="shrink-0 text-[11.5px] text-text-3">{label}</span>
+      <span className="shrink-0 text-xs text-text-3">{label}</span>
       <span
         className={
           mono
-            ? "mono min-w-0 break-all text-right text-[11px] text-text-2"
-            : "min-w-0 break-words text-right text-[12px] text-text-2"
+            ? "mono min-w-0 break-all text-right text-xs text-text-2"
+            : "min-w-0 break-words text-right text-sm text-text-2"
         }
       >
         {children}

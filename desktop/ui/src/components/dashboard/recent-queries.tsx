@@ -62,7 +62,7 @@ export function RecentQueries({
               <table className="w-full min-w-[560px]">
                 <caption className="sr-only">最近解析请求</caption>
                 <thead>
-                  <tr className="text-left text-[10.5px] text-text-3">
+                  <tr className="text-left text-2xs text-text-3">
                     <th className="w-[72px] pb-1.5 font-medium">时间</th>
                     <th className="pb-1.5 font-medium">域名</th>
                     <th className="w-[130px] pb-1.5 font-medium">客户端</th>
@@ -82,7 +82,7 @@ export function RecentQueries({
                           if (event.key === "Enter") setSelected(record);
                         }}
                         className={cn(
-                          "cursor-pointer border-t border-border/60 text-[11.5px] transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none",
+                          "cursor-pointer border-t border-border/60 text-xs motion-row hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none",
                           index === 0 && flashKey === rowId && "motion-row-flash",
                         )}
                       >

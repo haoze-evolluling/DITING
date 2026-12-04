@@ -120,7 +120,7 @@ export function RateLimitCard() {
             </div>
             <Field label="豁免地址" hint="每行一个 IP 或网段，不受速率限制">
               <Textarea
-                className="mono min-h-[72px] text-[11.5px]"
+                className="mono min-h-[72px] text-xs"
                 value={exempt}
                 spellCheck={false}
                 placeholder={"127.0.0.1\n::1\n192.168.1.0/24"}
@@ -128,7 +128,7 @@ export function RateLimitCard() {
               />
             </Field>
             {!valid ? (
-              <p className="rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+              <p className="rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
                 速率需大于 0，突发容量至少为 1，前缀长度需在允许范围内。
               </p>
             ) : null}

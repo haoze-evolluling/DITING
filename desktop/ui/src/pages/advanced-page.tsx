@@ -12,7 +12,7 @@ export function AdvancedPage() {
         title="DNS 高级与隐私"
         description="协议加固、重绑定防御、Hosts、ECS 与 DNS64"
       />
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <div className="card-grid-2">
           <PrivacyCard />
         </div>

@@ -12,7 +12,7 @@ export function LanPage() {
         title="局域网与客户端"
         description="对外 DNS 服务、访问控制、速率限制与客户端识别"
       />
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <div className="card-grid-2">
           <LanServiceCard />
           <AccessControlCard />

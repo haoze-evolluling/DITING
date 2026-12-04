@@ -24,7 +24,7 @@ export function LoadingState({
       )}
     >
       <Loader2 aria-hidden className="motion-spinner h-4 w-4" />
-      <span className="text-[12px]">{label}</span>
+      <span className="text-sm">{label}</span>
     </div>
   );
 }

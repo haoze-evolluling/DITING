@@ -62,7 +62,7 @@ function ListDialog({
           title={initial ? "编辑订阅源" : "添加订阅源"}
           description="支持 AdGuard / Adblock 语法、hosts 与 dnsmasq 行格式。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <Field label="名称" hint="留空时使用订阅源 ID 或 URL">
             <Input
               value={draft.name}
@@ -208,7 +208,7 @@ export function FilterListsCard() {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-[12.5px] font-medium text-text">{list.name}</span>
+                    <span className="truncate text-base font-medium text-text">{list.name}</span>
                     <Badge tone={list.enabled ? "good" : "neutral"}>
                       {list.enabled ? "启用" : "停用"}
                     </Badge>
@@ -218,8 +218,8 @@ export function FilterListsCard() {
                       </Badge>
                     ) : null}
                   </div>
-                  <div className="mono mt-1 truncate text-[10.5px] text-text-3">{list.url}</div>
-                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10.5px] text-text-3">
+                  <div className="mono mt-1 truncate text-2xs text-text-3">{list.url}</div>
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-2xs text-text-3">
                     <span className="num">{list.rulesCount.toLocaleString("zh-CN")} 条规则</span>
                     <span>
                       更新于 {list.lastUpdated ? formatRelative(list.lastUpdated) : "从未更新"}
@@ -263,8 +263,8 @@ export function FilterListsCard() {
         )}
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">共 {items.length} 个订阅源</span>
-        <span className="text-[10.5px] text-text-3">
+        <span className="text-2xs text-text-3">共 {items.length} 个订阅源</span>
+        <span className="text-2xs text-text-3">
           {items.filter((list) => list.enabled).length} 个启用
         </span>
       </CardFooter>

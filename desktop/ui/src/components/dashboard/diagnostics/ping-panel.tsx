@@ -103,7 +103,7 @@ export function PingPanel() {
           />
 
           {result.message ? (
-            <div className="rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-[11.5px] leading-5 text-warn">
+            <div className="rounded-panel border border-warn/25 bg-warn-soft px-3.5 py-2.5 text-xs leading-5 text-warn">
               {result.message}
             </div>
           ) : null}
@@ -117,16 +117,16 @@ export function PingPanel() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-border bg-surface-2 px-3 py-2"
+                className="rounded-panel border border-border bg-surface-2 px-3 py-2"
               >
-                <div className="text-[10.5px] text-text-3">{item.label}</div>
-                <div className="num mt-0.5 text-[14px] font-medium text-text">{item.value}</div>
+                <div className="text-2xs text-text-3">{item.label}</div>
+                <div className="num mt-0.5 text-lg font-medium text-text">{item.value}</div>
               </div>
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-border">
-            <div className="grid grid-cols-[64px_1fr_80px_1fr] gap-3 bg-surface-2 px-3 py-1.5 text-[10.5px] text-text-3">
+          <div className="overflow-hidden rounded-panel border border-border">
+            <div className="grid grid-cols-[64px_1fr_80px_1fr] gap-3 bg-surface-2 px-3 py-1.5 text-2xs text-text-3">
               <span>序号</span>
               <span>延迟</span>
               <span>TTL</span>
@@ -135,7 +135,7 @@ export function PingPanel() {
             {result.replies.map((reply) => (
               <div
                 key={reply.sequence}
-                className="grid grid-cols-[64px_1fr_80px_1fr] items-center gap-3 border-t border-border/70 px-3 py-2 text-[11.5px]"
+                className="grid grid-cols-[64px_1fr_80px_1fr] items-center gap-3 border-t border-border/70 px-3 py-2 text-xs"
               >
                 <span className="num text-text-3">#{reply.sequence}</span>
                 <span className="num text-text">{formatMs(reply.elapsedMs)}</span>

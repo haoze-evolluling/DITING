@@ -78,7 +78,7 @@ export function DashboardPage() {
         }
       />
 
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <div className="card-grid-2">
           <HeroStatus
             status={status.data}

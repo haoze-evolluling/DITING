@@ -138,7 +138,7 @@ export function UpstreamPage() {
         }
       />
 
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <Card>
           <CardHeader
             title="解析策略"
@@ -154,7 +154,7 @@ export function UpstreamPage() {
                 }))}
                 onChange={setMode}
               />
-              <span className="text-[11px] text-text-3">
+              <span className="text-xs text-text-3">
                 当前 {providers.length} 个上游
                 {providers.filter((provider) => (provider.weight ?? 1) > 1).length > 0
                   ? " · 已设置权重"

@@ -38,12 +38,12 @@ function ChartTooltip({ active, payload }: TooltipProps<number, string>) {
   if (!active || !payload || payload.length === 0) return null;
   const point = payload[0]?.payload as { fullLabel?: string } | undefined;
   return (
-    <div className="motion-tooltip rounded-xl border border-border bg-surface px-3 py-2 shadow-[var(--shadow-pop)]">
-      <div className="mb-1 text-[10.5px] text-text-3">{point?.fullLabel}</div>
+    <div className="motion-tooltip rounded-panel border border-border bg-surface px-3 py-2 shadow-[var(--shadow-pop)]">
+      <div className="mb-1 text-2xs text-text-3">{point?.fullLabel}</div>
       {series.map((item) => {
         const entry = payload.find((candidate) => candidate.dataKey === item.key);
         return (
-          <div key={item.key} className="flex items-center gap-2 py-0.5 text-[11.5px]">
+          <div key={item.key} className="flex items-center gap-2 py-0.5 text-xs">
             <span
               className="h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: item.color }}
@@ -134,7 +134,7 @@ export function TrafficChart({
           </Button>
         }
       />
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-5 pt-3 text-[11px]">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 px-5 pt-3 text-xs">
         {series.map((item) => (
           <span key={item.key} className="inline-flex items-center gap-1.5 text-text-3">
             <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: item.color }} />
@@ -153,8 +153,8 @@ export function TrafficChart({
         ) : (
           <Swap swapKey={showTable ? "table" : "chart"}>
             {showTable ? (
-              <div className="h-[228px] overflow-y-auto rounded-lg border border-border">
-                <table className="w-full text-[11.5px]">
+              <div className="h-[228px] overflow-y-auto rounded-control border border-border">
+                <table className="w-full text-xs">
                   <caption className="sr-only">最近 24 小时解析趋势数据表</caption>
                   <thead className="sticky top-0 bg-surface-2 text-text-3">
                     <tr>

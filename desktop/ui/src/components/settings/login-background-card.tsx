@@ -102,9 +102,9 @@ function RangeField({
 }) {
   return (
     <label className="block">
-      <span className="flex items-center justify-between text-[12px] text-text-2">
+      <span className="flex items-center justify-between text-sm text-text-2">
         {label}
-        <span className="num text-[11px] text-text-3">
+        <span className="num text-xs text-text-3">
           {value}
           {suffix}
         </span>
@@ -242,11 +242,11 @@ export function LoginBackgroundCard() {
           </Badge>
         }
       />
-      <CardContent className="flex flex-1 flex-col gap-3.5 pt-3">
+      <CardContent className="flex flex-1 flex-col gap-section pt-3">
         {background.isLoading ? (
           <LoadingState label="正在加载登录背景…" />
         ) : !data ? (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-warn/30 bg-warn-soft px-3 py-2.5 text-[11.5px] text-warn">
+          <div className="flex items-center justify-between gap-3 rounded-panel border border-warn/30 bg-warn-soft px-3 py-2.5 text-xs text-warn">
             <span>无法读取登录背景配置。</span>
             <Button
               size="sm"
@@ -261,7 +261,7 @@ export function LoginBackgroundCard() {
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-2 text-[12px] text-text-2">
+              <span className="flex items-center gap-2 text-sm text-text-2">
                 <ImageIcon className="h-3.5 w-3.5 text-text-3" />
                 背景来源
               </span>
@@ -272,7 +272,7 @@ export function LoginBackgroundCard() {
               />
             </div>
 
-            <div className="relative aspect-[16/7] overflow-hidden rounded-xl border border-border bg-[#08121f]">
+            <div className="relative aspect-[16/7] overflow-hidden rounded-panel border border-border bg-[#08121f]">
               {previewUrl ? (
                 <div
                   className="absolute inset-0 bg-cover bg-center"
@@ -286,24 +286,24 @@ export function LoginBackgroundCard() {
               ) : (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-white/35">
                   <ImageIcon className="h-5 w-5" />
-                  <span className="text-[11px]">未设置背景，登录页使用系统默认样式</span>
+                  <span className="text-xs">未设置背景，登录页使用系统默认样式</span>
                 </div>
               )}
               <div
                 aria-hidden
                 className="absolute inset-0 bg-gradient-to-t from-[#08121f] via-[#08121f]/70 to-[#08121f]/30"
               />
-              <span className="absolute bottom-2 left-3 text-[10px] tracking-[0.18em] text-white/55">
+              <span className="absolute bottom-2 left-3 text-micro tracking-[0.18em] text-white/55">
                 登录页预览
               </span>
             </div>
 
             {mode === "custom" ? (
-              <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5">
+              <div className="rounded-panel border border-border bg-surface-2 px-3 py-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[12px] text-text">本地图片</div>
-                    <div className="mt-0.5 truncate text-[10.5px] text-text-3">
+                    <div className="text-sm text-text">本地图片</div>
+                    <div className="mt-0.5 truncate text-2xs text-text-3">
                       {uploadName ||
                         (hasStoredCustom
                           ? "已保存自定义背景，可选择新图片替换"
@@ -386,7 +386,7 @@ export function LoginBackgroundCard() {
         )}
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">
+        <span className="text-2xs text-text-3">
           {dirty ? "存在未保存修改" : "配置已同步"}
         </span>
         <div className="flex items-center gap-1.5">

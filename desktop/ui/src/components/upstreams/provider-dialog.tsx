@@ -107,10 +107,10 @@ export function ProviderDialog({
           title={initial ? "编辑上游" : "添加上游"}
           description="支持传统 DNS、DoT 与 DoH。名称将作为上游标识，必须唯一。"
         />
-        <DialogBody className="space-y-3.5">
-          <div className="rounded-xl border border-border bg-surface-2 p-3">
+        <DialogBody className="space-y-section">
+          <div className="rounded-panel border border-border bg-surface-2 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[11.5px] text-text-2">
+              <span className="flex items-center gap-1.5 text-xs text-text-2">
                 <ScanLine className="h-3.5 w-3.5 text-text-3" />
                 从 DNS Stamp 导入
               </span>

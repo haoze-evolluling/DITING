@@ -82,13 +82,13 @@ export function LogToolbar({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 px-3.5 py-2">
-          <span className="text-[10.5px] text-text-3">
+          <span className="text-2xs text-text-3">
             {live
               ? "实时模式仅显示本次会话收到的请求，最多保留 400 条。"
               : "历史模式检索内存与 SQLite 数据库中的查询日志。"}
           </span>
           <div className="flex items-center gap-2">
-            <label className="flex cursor-pointer items-center gap-2 text-[11.5px] text-text-2">
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-text-2">
               <Switch checked={live} onCheckedChange={onLiveChange} label="切换实时查询流" />
               {live ? "实时" : "历史"}
             </label>

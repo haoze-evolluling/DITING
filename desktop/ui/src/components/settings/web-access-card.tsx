@@ -110,15 +110,15 @@ export function WebAccessCard() {
                   onChange={(event) => setPort(Number(event.target.value))}
                 />
               </Field>
-              <div className="flex items-end pb-1 text-[10.5px] leading-4 text-text-3">
+              <div className="flex items-end pb-1 text-2xs leading-4 text-text-3">
                 当前监听 {data.listenAddress || "—"} · 防火墙{" "}
                 {firewallBackendLabel(data.firewallBackend)}
               </div>
             </div>
 
-            <div className="mt-2 rounded-xl border border-border bg-surface-2 px-3 py-2.5">
+            <div className="mt-2 rounded-panel border border-border bg-surface-2 px-3 py-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-[11.5px] text-text-2">
+                <span className="flex items-center gap-1.5 text-xs text-text-2">
                   <Wifi className="h-3.5 w-3.5 text-text-3" />
                   访问地址
                 </span>
@@ -129,13 +129,13 @@ export function WebAccessCard() {
               <div className="mt-2 space-y-1.5">
                 {data.webUrls.map((url) => (
                   <div key={url} className="flex items-center gap-2">
-                    <span className="mono min-w-0 flex-1 truncate text-[10.5px] text-text-2">
+                    <span className="mono min-w-0 flex-1 truncate text-2xs text-text-2">
                       {url}
                     </span>
                     <button
                       type="button"
                       onClick={() => copy(url)}
-                      className="shrink-0 rounded p-0.5 text-text-3 hover:text-text"
+                      className="motion-surface shrink-0 rounded p-0.5 text-text-3 hover:text-text"
                       title="复制地址"
                       aria-label={`复制 ${url}`}
                     >
@@ -145,7 +145,7 @@ export function WebAccessCard() {
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="shrink-0 rounded p-0.5 text-text-3 hover:text-text"
+                      className="motion-surface shrink-0 rounded p-0.5 text-text-3 hover:text-text"
                       title="打开地址"
                       aria-label={`打开 ${url}`}
                     >
@@ -165,7 +165,7 @@ export function WebAccessCard() {
             />
 
             {enabled ? (
-              <p className="flex items-start gap-1.5 rounded-lg bg-warn-soft px-3 py-2 text-[11px] leading-5 text-warn">
+              <p className="flex items-start gap-1.5 rounded-control bg-warn-soft px-3 py-2 text-xs leading-5 text-warn">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 管理页将对局域网开放，请使用强管理员密码，并仅在可信网络中启用。
               </p>
@@ -182,7 +182,7 @@ export function WebAccessCard() {
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {data.firewallAllowed ? "移除防火墙规则" : "放行防火墙"}
               </Button>
-              <span className="text-[10px] text-text-3">
+              <span className="text-micro text-text-3">
                 修改端口后服务会重启监听，可能需要用新地址重新打开页面。
               </span>
             </div>

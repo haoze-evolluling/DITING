@@ -33,9 +33,9 @@ const themeOptions: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
 ];
 
 const menuClass =
-  "motion-popover z-[70] min-w-[208px] rounded-xl border border-border bg-surface p-1 shadow-[var(--shadow-pop)]";
+  "motion-popover glass-float z-[70] min-w-[208px] rounded-panel border border-border p-1 shadow-[var(--shadow-pop)]";
 const itemClass =
-  "flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-text outline-none data-[highlighted]:bg-surface-3";
+  "motion-surface flex cursor-pointer select-none items-center gap-2 rounded-control px-2.5 py-1.5 text-base text-text outline-none data-[highlighted]:bg-surface-3";
 
 function MobileNav() {
   const items = [
@@ -58,7 +58,7 @@ function MobileNav() {
           onFocus={() => prefetchRoute(item.to)}
           className={({ isActive }) =>
             cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
+              "motion-surface flex h-8 w-8 items-center justify-center rounded-control",
               isActive ? "bg-accent-soft text-accent" : "text-text-3 hover:text-text",
             )
           }
@@ -87,14 +87,14 @@ export function Topbar() {
     themeOptions.find((option) => option.value === theme)?.icon ?? Monitor;
 
   return (
-    <header className="motion-glass flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-[color-mix(in_oklab,var(--surface)_82%,transparent)] px-4 backdrop-blur-xl lg:px-6">
+    <header className="glass-bar flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4 lg:px-6">
       <div className="flex items-center gap-2.5">
-        <img src="/icon.webp" alt="" className="h-6 w-6 rounded-lg md:hidden" />
+        <img src="/icon.webp" alt="" className="h-6 w-6 rounded-control md:hidden" />
         <MobileNav />
         <div className="hidden items-center gap-3 md:flex">
           <span
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[11.5px] font-medium",
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs font-medium",
               running
                 ? "border-good/25 bg-good-soft text-good"
                 : "border-border bg-surface-2 text-text-3",
@@ -108,7 +108,7 @@ export function Topbar() {
             />
             {running ? "DNS 运行中" : "DNS 未启动"}
           </span>
-          <span className="text-[11.5px] text-text-3">实时链路</span>
+          <span className="text-xs text-text-3">实时链路</span>
           <span
             className={cn(
               "h-1.5 w-1.5 rounded-full",
@@ -116,7 +116,7 @@ export function Topbar() {
             )}
             title={connected ? "WebSocket 已连接" : "WebSocket 重连中"}
           />
-          <span className="num text-[11.5px] text-text-3">{qps.toFixed(1)} QPS</span>
+          <span className="num text-xs text-text-3">{qps.toFixed(1)} QPS</span>
         </div>
       </div>
 
@@ -126,14 +126,14 @@ export function Topbar() {
             <button
               type="button"
               aria-label="外观与动画设置"
-              className="motion-btn flex h-8 w-8 items-center justify-center rounded-lg text-text-2 hover:bg-surface-3 hover:text-text"
+              className="motion-btn flex h-8 w-8 items-center justify-center rounded-control text-text-2 hover:bg-surface-3 hover:text-text"
             >
               <ThemeIcon className="h-4 w-4" />
             </button>
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content align="end" sideOffset={6} className={menuClass}>
-              <DropdownMenu.Label className="px-2.5 py-1 text-[10.5px] text-text-3">
+              <DropdownMenu.Label className="px-2.5 py-1 text-2xs text-text-3">
                 外观主题
               </DropdownMenu.Label>
               {themeOptions.map((option) => (
@@ -148,7 +148,7 @@ export function Topbar() {
                 </DropdownMenu.Item>
               ))}
               <DropdownMenu.Separator className="my-1 h-px bg-border" />
-              <DropdownMenu.Label className="flex items-center justify-between px-2.5 py-1 text-[10.5px] text-text-3">
+              <DropdownMenu.Label className="flex items-center justify-between px-2.5 py-1 text-2xs text-text-3">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3 w-3" />
                   动画效果
@@ -162,7 +162,7 @@ export function Topbar() {
                   className={itemClass}
                 >
                   <span className="flex-1">{option.label}</span>
-                  <span className="text-[10.5px] text-text-3">{option.performance}</span>
+                  <span className="text-2xs text-text-3">{option.performance}</span>
                   {motion === option.value ? (
                     <Check className="h-3.5 w-3.5 shrink-0 text-accent" />
                   ) : (
@@ -180,12 +180,12 @@ export function Topbar() {
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              className="motion-btn flex h-8 items-center gap-2 rounded-lg pl-1 pr-2 hover:bg-surface-3"
+              className="motion-btn flex h-8 items-center gap-2 rounded-control pl-1 pr-2 hover:bg-surface-3"
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-[11px] font-semibold text-accent">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
                 {(username ?? "A").slice(0, 1).toUpperCase()}
               </span>
-              <span className="hidden text-[12.5px] text-text-2 sm:inline">
+              <span className="hidden text-base text-text-2 sm:inline">
                 {username ?? "admin"}
               </span>
             </button>
@@ -193,11 +193,11 @@ export function Topbar() {
           <DropdownMenu.Portal>
             <DropdownMenu.Content align="end" sideOffset={6} className={menuClass}>
               <DropdownMenu.Label className="px-2.5 py-1.5">
-                <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-text">
+                <div className="flex items-center gap-1.5 text-base font-medium text-text">
                   <UserRound className="h-3.5 w-3.5 text-text-3" />
                   {username ?? "admin"}
                 </div>
-                <div className="mt-0.5 text-[11px] text-text-3">管理员账户</div>
+                <div className="mt-0.5 text-xs text-text-3">管理员账户</div>
               </DropdownMenu.Label>
               <DropdownMenu.Separator className="my-1 h-px bg-border" />
               <DropdownMenu.Item

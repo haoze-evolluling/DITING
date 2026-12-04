@@ -48,19 +48,19 @@ export function CacheTopCard() {
           <div className="divide-y divide-border/70">
             {items.map((item, index) => (
               <div key={`${item.domain}-${item.qtype}`} className="flex items-center gap-3 py-2.5">
-                <span className="w-5 shrink-0 text-center text-[11px] font-semibold text-text-3">
+                <span className="w-5 shrink-0 text-center text-xs font-semibold text-text-3">
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="mono truncate text-[11.5px] text-text" title={item.domain}>
+                  <div className="mono truncate text-xs text-text" title={item.domain}>
                     {item.domain}
                   </div>
-                  <div className="mt-0.5 text-[10px] text-text-3">
+                  <div className="mt-0.5 text-micro text-text-3">
                     {item.lastHitAt ? `最近 ${formatRelative(item.lastHitAt)}` : "—"}
                   </div>
                 </div>
                 <Badge tone="neutral">{item.qtype}</Badge>
-                <span className="num w-16 shrink-0 text-right text-[11.5px] text-text-2">
+                <span className="num w-16 shrink-0 text-right text-xs text-text-2">
                   {formatNumber(item.hitCount)}
                 </span>
               </div>

@@ -185,12 +185,12 @@ export function PrivacyCard() {
                 onChange={(event) => update({ ednsPadding: Number(event.target.value) })}
               />
             </Field>
-            <div className="flex items-end pb-1 text-[10.5px] leading-4 text-text-3">
+            <div className="flex items-end pb-1 text-2xs leading-4 text-text-3">
               填充可降低报文长度泄露；过大会增加流量开销。
             </div>
           </div>
           {!valid ? (
-            <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+            <p className="mt-2 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
               EDNS 填充长度需在 0 – 4096 之间。
             </p>
           ) : null}

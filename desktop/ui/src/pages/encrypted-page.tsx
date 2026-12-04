@@ -10,7 +10,7 @@ export function EncryptedPage() {
         title="加密 DNS"
         description="DoT / DoH 监听、服务证书与反向代理来源"
       />
-      <div className="space-y-3.5">
+      <div className="space-y-section">
         <div className="card-grid-2">
           <EncryptedServiceCard />
           <CertCard />

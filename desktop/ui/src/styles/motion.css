@@ -3,6 +3,7 @@
   --motion-ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
   --motion-fast: 140ms;
   --motion-base: 200ms;
+  --motion-slow: 320ms;
 }
 
 /* ============ 基础关键帧（仅使用 transform / opacity / background-position） ============ */
@@ -174,6 +175,21 @@
 
 /* ============ 语义动效类 ============ */
 
+/*
+ * 可交互控件的统一过渡：背景、边框、文字、阴影、透明度与轻微按压。
+ * 所有按钮、输入、选择、导航项、菜单项、标签按钮都应挂这个类，
+ * 而不是各自写 transition-colors，避免同类控件反馈速度不一致。
+ */
+.motion-surface {
+  transition:
+    background-color var(--motion-fast) var(--motion-ease-out),
+    border-color var(--motion-fast) var(--motion-ease-out),
+    color var(--motion-fast) var(--motion-ease-out),
+    opacity var(--motion-fast) var(--motion-ease-out),
+    box-shadow var(--motion-fast) var(--motion-ease-out),
+    transform 120ms var(--motion-ease-out);
+}
+
 .motion-btn {
   transition:
     background-color var(--motion-fast) var(--motion-ease-out),
@@ -188,6 +204,19 @@
   transform: scale(0.975);
 }
 
+/* 可点击的标签、筛选片、列表行：按压反馈更轻 */
+.motion-press:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* 表格行与列表行：只有背景与边框过渡，不参与位移 */
+.motion-row {
+  transition:
+    background-color var(--motion-fast) var(--motion-ease-out),
+    border-color var(--motion-fast) var(--motion-ease-out),
+    color var(--motion-fast) var(--motion-ease-out);
+}
+
 .motion-switch-thumb {
   transition: transform 200ms var(--motion-ease-spring);
 }
@@ -195,12 +224,22 @@
 .motion-card {
   transition:
     border-color var(--motion-base) var(--motion-ease-out),
+    background-color var(--motion-base) var(--motion-ease-out),
     box-shadow var(--motion-base) var(--motion-ease-out),
     transform var(--motion-base) var(--motion-ease-out);
 }
 
 .motion-bar {
   transition: width 360ms var(--motion-ease-out);
+}
+
+/* 卡片内图标的悬停呼应：与卡片上浮同步，幅度极小 */
+.motion-card-hover:hover .motion-icon {
+  transform: scale(1.06);
+}
+
+.motion-icon {
+  transition: transform var(--motion-base) var(--motion-ease-spring);
 }
 
 /* 遮罩与弹层 */
@@ -293,19 +332,33 @@
   scroll-behavior: auto !important;
 }
 
-:root[data-motion="off"] .motion-btn:active:not(:disabled) {
+:root[data-motion="off"] .motion-btn:active:not(:disabled),
+:root[data-motion="off"] .motion-press:active:not(:disabled),
+:root[data-motion="off"] .motion-card-hover:hover .motion-icon {
   transform: none;
 }
 
-:root[data-motion="off"] .motion-glass {
+/* 关闭档：玻璃退化为不透明表面，保留边框与阴影层次 */
+:root[data-motion="off"] .card-glass,
+:root[data-motion="off"] .glass-bar,
+:root[data-motion="off"] .glass-float {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background-color: var(--surface) !important;
 }
 
+:root[data-motion="off"] .card-band {
+  background-color: var(--surface-2) !important;
+}
+
+:root[data-motion="off"] .ambient-backdrop,
 :root[data-motion="off"] .motion-overlay {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+:root[data-motion="off"] .ambient-backdrop {
+  display: none !important;
 }
 
 :root[data-motion="off"] .motion-glow,
@@ -360,7 +413,7 @@
   animation: motion-fade-out 100ms ease-out both;
 }
 
-/* 3. 标准档（standard）：卡片悬停轻边框强化 */
+/* 3. 标准档（standard）：卡片悬停轻边框强化 + 静态环境光 */
 :root[data-motion="standard"] .motion-card-hover:hover {
   border-color: var(--border-strong);
 }
@@ -378,17 +431,20 @@
   border-color: var(--border-strong);
   transform: translateY(-1px);
   box-shadow:
+    inset 0 1px 0 var(--glass-sheen),
     0 2px 6px rgba(16, 32, 56, 0.05),
-    0 18px 36px -22px rgba(16, 32, 56, 0.34);
+    0 22px 44px -26px rgba(16, 32, 56, 0.36);
 }
 
 :root.dark[data-motion="rich"] .motion-card-hover:hover {
   box-shadow:
+    inset 0 1px 0 var(--glass-sheen),
     0 2px 6px rgba(0, 0, 0, 0.42),
-    0 22px 46px -24px rgba(0, 0, 0, 0.88);
+    0 24px 48px -26px rgba(0, 0, 0, 0.9);
 }
 
-:root[data-motion="rich"] .motion-glow-ambient {
+:root[data-motion="rich"] .motion-glow-ambient,
+:root[data-motion="rich"] .ambient-backdrop {
   animation: motion-ambient-breathe 8s ease-in-out infinite;
   will-change: transform, opacity;
 }
@@ -455,6 +511,7 @@
 /* 系统声明「减弱动态效果」时，即使应用内显式选了高档位也停用常驻循环动画 */
 @media (prefers-reduced-motion: reduce) {
   .motion-glow-ambient,
+  .ambient-backdrop,
   .motion-radar,
   .live-dot::after {
     animation: none !important;
@@ -475,6 +532,7 @@
 
 /* 窗口隐藏时暂停常驻循环，避免后台持续占用合成资源 */
 :root[data-visibility="hidden"] .motion-glow-ambient,
+:root[data-visibility="hidden"] .ambient-backdrop,
 :root[data-visibility="hidden"] .motion-radar,
 :root[data-visibility="hidden"] .motion-spinner,
 :root[data-visibility="hidden"] .route-progress-bar,

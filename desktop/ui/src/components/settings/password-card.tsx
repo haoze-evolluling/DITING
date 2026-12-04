@@ -80,12 +80,12 @@ export function PasswordCard() {
             />
           </Field>
         </div>
-        <p className="text-[10.5px] leading-4 text-text-3">
+        <p className="text-2xs leading-4 text-text-3">
           修改成功后当前页面会退出登录，需要使用新密码重新进入管理页。
         </p>
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">
+        <span className="text-2xs text-text-3">
           {newPassword && confirm && newPassword !== confirm
             ? "两次输入的新密码不一致"
             : "密码不会以明文保存"}

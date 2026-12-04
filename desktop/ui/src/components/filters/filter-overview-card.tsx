@@ -94,20 +94,20 @@ export function FilterOverviewCard() {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-border bg-surface-2 px-3 py-2.5"
+                  className="rounded-panel border border-border bg-surface-2 px-3 py-2.5"
                 >
-                  <div className="num text-[17px] font-semibold leading-6 text-text">
+                  <div className="num text-2xl font-semibold leading-6 text-text">
                     {item.value}
                   </div>
-                  <div className="mt-0.5 text-[10.5px] text-text-3">{item.label}</div>
+                  <div className="mt-0.5 text-2xs text-text-3">{item.label}</div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-3 rounded-xl border border-border bg-surface-2 px-3.5 py-3">
+            <div className="mt-3 rounded-panel border border-border bg-surface-2 px-3.5 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-text">
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-text">
                     临时暂停
                     {paused ? (
                       <Badge tone="warn" dot>
@@ -116,7 +116,7 @@ export function FilterOverviewCard() {
                     ) : null}
                     {stats?.scheduleActive ? <Badge tone="accent">时间计划生效中</Badge> : null}
                   </div>
-                  <div className="mt-0.5 text-[10.5px] text-text-3">
+                  <div className="mt-0.5 text-2xs text-text-3">
                     {paused
                       ? `剩余 ${remainingLabel(pause.data?.remainingSeconds ?? 0)}，到点自动恢复`
                       : "暂停期间所有域名直接放行，适合临时排障"}

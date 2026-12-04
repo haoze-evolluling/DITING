@@ -91,7 +91,7 @@ export function CacheEntriesCard() {
             <div className="max-h-[420px] overflow-auto pr-1">
               <table className="w-full min-w-[340px] border-collapse text-left">
                 <thead>
-                  <tr className="text-[10.5px] text-text-3">
+                  <tr className="text-2xs text-text-3">
                     <th className="pb-1.5 font-medium">域名</th>
                     <th className="pb-1.5 text-center font-medium">类型</th>
                     <th className="pb-1.5 text-right font-medium">剩余 TTL</th>
@@ -105,14 +105,14 @@ export function CacheEntriesCard() {
                     return (
                       <tr key={`${entry.domain}-${entry.qtype}`} className="align-middle">
                         <td className="max-w-0 py-2 pr-2">
-                          <div className="mono truncate text-[11.5px] text-text" title={entry.domain}>
+                          <div className="mono truncate text-xs text-text" title={entry.domain}>
                             {entry.domain}
                           </div>
-                          <div className="mt-0.5 text-[10px] text-text-3">
+                          <div className="mt-0.5 text-micro text-text-3">
                             {entry.lastHitAt ? `最近命中 ${formatRelative(entry.lastHitAt)}` : "尚未命中"}
                           </div>
                           {entry.ipList && entry.ipList.length > 0 ? (
-                            <div className="mono mt-0.5 truncate text-[10px] text-text-3">
+                            <div className="mono mt-0.5 truncate text-micro text-text-3">
                               {entry.ipList.join(", ")}
                             </div>
                           ) : null}
@@ -120,10 +120,10 @@ export function CacheEntriesCard() {
                         <td className="py-2 text-center">
                           <Badge tone="neutral">{entry.qtype}</Badge>
                         </td>
-                        <td className="num whitespace-nowrap py-2 text-right text-[11.5px] text-text-2">
+                        <td className="num whitespace-nowrap py-2 text-right text-xs text-text-2">
                           {formatNumber(entry.remainingTtl)}s
                         </td>
-                        <td className="num whitespace-nowrap py-2 text-right text-[11.5px] text-text-2">
+                        <td className="num whitespace-nowrap py-2 text-right text-xs text-text-2">
                           {formatNumber(entry.hitCount)}
                         </td>
                         <td className="py-2 text-right">

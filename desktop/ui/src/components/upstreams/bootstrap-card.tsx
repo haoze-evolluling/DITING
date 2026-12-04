@@ -81,7 +81,7 @@ export function BootstrapCard({
               {servers.map((server, index) => (
                 <div
                   key={server.id}
-                  className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 rounded-xl border border-border bg-surface-2 p-2.5"
+                  className="grid grid-cols-[1fr_1fr_auto] items-center gap-2 rounded-panel border border-border bg-surface-2 p-2.5"
                 >
                   <Input
                     value={server.name}
@@ -114,7 +114,7 @@ export function BootstrapCard({
               </Button>
             </div>
             {enabled && servers.length === 0 ? (
-              <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+              <p className="mt-2 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
                 启用 Bootstrap 时至少需要一台服务器。
               </p>
             ) : null}
@@ -122,7 +122,7 @@ export function BootstrapCard({
         )}
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">保存后立即用于后续加密连接</span>
+        <span className="text-2xs text-text-3">保存后立即用于后续加密连接</span>
         <Button
           size="sm"
           variant="primary"

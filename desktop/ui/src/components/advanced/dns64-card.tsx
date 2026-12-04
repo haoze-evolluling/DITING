@@ -70,14 +70,14 @@ export function Dns64Card() {
               className="mt-2"
             >
               <Textarea
-                className="mono min-h-[96px] text-[11.5px]"
+                className="mono min-h-[96px] text-xs"
                 value={prefixes}
                 spellCheck={false}
                 placeholder="64:ff9b::/96"
                 onChange={(event) => setPrefixes(event.target.value)}
               />
             </Field>
-            <p className="text-[10.5px] leading-4 text-text-3">
+            <p className="text-2xs leading-4 text-text-3">
               需要网络侧提供对应的 NAT64 网关，否则合成地址可能无法连通。
             </p>
           </>

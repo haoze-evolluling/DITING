@@ -97,13 +97,13 @@ export function BlockedServicesCard({ onSchedule }: { onSchedule?: () => void })
             const members = services.filter((service) => service.group === group.id);
             const groupSelected = groups.has(group.id);
             return (
-              <div key={group.id} className="rounded-xl border border-border bg-surface-2 p-3">
+              <div key={group.id} className="rounded-panel border border-border bg-surface-2 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => toggleGroup(group.id, members.map((service) => service.id))}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] font-medium transition-colors",
+                      "inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-xs font-medium motion-surface motion-press",
                       groupSelected
                         ? "bg-danger-soft text-danger"
                         : "text-text-2 hover:bg-surface-3",
@@ -112,7 +112,7 @@ export function BlockedServicesCard({ onSchedule }: { onSchedule?: () => void })
                     <Blocks className="h-3.5 w-3.5" />
                     {group.name}
                   </button>
-                  <span className="text-[10.5px] text-text-3">{group.count} 项</span>
+                  <span className="text-2xs text-text-3">{group.count} 项</span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {members.map((service) => {
@@ -129,7 +129,7 @@ export function BlockedServicesCard({ onSchedule }: { onSchedule?: () => void })
                         }
                         onClick={() => toggleService(service.id)}
                         className={cn(
-                          "rounded-lg border px-2 py-1 text-[11px] transition-colors",
+                          "rounded-control border px-2 py-1 text-xs motion-surface motion-press",
                           active
                             ? "border-danger/25 bg-danger-soft text-danger"
                             : "border-border bg-surface text-text-2 hover:bg-surface-3",
@@ -145,12 +145,12 @@ export function BlockedServicesCard({ onSchedule }: { onSchedule?: () => void })
             );
           })
         )}
-        <p className="text-[10.5px] leading-4 text-text-3">
+        <p className="text-2xs leading-4 text-text-3">
           整组拦截会覆盖组内单项；需要放行个别服务时请先取消整组。按周计划放行可在“时间计划”中配置。
         </p>
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">
+        <span className="text-2xs text-text-3">
           {dirty ? "存在未保存修改" : "配置已同步"}
         </span>
         <div className="flex items-center gap-2">

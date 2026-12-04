@@ -271,7 +271,7 @@ export function FallbackCard({
           )}
 
           {conflicts.length > 0 ? (
-            <div className="mt-3 space-y-1 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+            <div className="mt-3 space-y-1 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
               {conflicts.map((conflict) => (
                 <p key={conflict}>{conflict}</p>
               ))}
@@ -303,7 +303,7 @@ export function FallbackCard({
                 />
               </Field>
               <div>
-                <span className="text-[12px] text-text">触发回退的应答码</span>
+                <span className="text-sm text-text">触发回退的应答码</span>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {rcodeOptions.map((option) => {
                     const active = rcodes.includes(option.value);
@@ -314,7 +314,7 @@ export function FallbackCard({
                         aria-pressed={active}
                         onClick={() => toggleCode(option.value)}
                         className={cn(
-                          "h-8 rounded-lg border px-2.5 text-[11.5px] transition-colors",
+                          "h-8 rounded-control border px-2.5 text-xs motion-surface motion-press",
                           active
                             ? "border-accent bg-accent-soft text-accent"
                             : "border-border bg-surface-2 text-text-3 hover:bg-surface-3",
@@ -325,7 +325,7 @@ export function FallbackCard({
                     );
                   })}
                 </div>
-                <span className="mt-1 block text-[10.5px] text-text-3">
+                <span className="mt-1 block text-2xs text-text-3">
                   {rcodes.length === 0
                     ? "未选择应答码时，仅在超时或连接失败时回退。"
                     : "NXDOMAIN 属于权威答案，谨慎勾选。"}
@@ -341,12 +341,12 @@ export function FallbackCard({
               onCheckedChange={setOnError}
             />
 
-            <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-[10.5px] leading-4 text-text-3">
+            <p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-2xs leading-4 text-text-3">
               与主链路是两条独立链路：主链路先以独立超时尝试整条链，失败或命中上述应答码后，才整链切换到回退上游。
             </p>
 
             {!timeoutValid ? (
-              <p className="mt-3 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+              <p className="mt-3 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
                 主链路超时需为 0，或处于 100–30000 毫秒之间。
               </p>
             ) : null}

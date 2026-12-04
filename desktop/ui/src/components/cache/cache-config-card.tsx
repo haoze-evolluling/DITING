@@ -165,7 +165,7 @@ export function CacheConfigCard() {
           </div>
 
           {!basicsValid ? (
-            <p className="mt-3 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+            <p className="mt-3 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
               条目容量需至少为 64，TTL 需大于 0。
             </p>
           ) : null}
@@ -285,7 +285,7 @@ export function CacheConfigCard() {
           </div>
 
           {!tuningValid ? (
-            <p className="mt-3 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+            <p className="mt-3 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
               TTL 优化参数需大于 0，预取提前量至少为 1000 毫秒。
             </p>
           ) : null}
@@ -310,7 +310,7 @@ export function CacheConfigCard() {
             hint="每行一个域名或通配符，命中后不写入缓存。"
           >
             <Textarea
-              className="mono min-h-[72px] text-[11.5px]"
+              className="mono min-h-[72px] text-xs"
               value={exclude}
               spellCheck={false}
               placeholder={"*.local\nlocalhost"}
@@ -351,7 +351,7 @@ export function CacheConfigCard() {
           </div>
 
           {!persistValid ? (
-            <p className="mt-3 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+            <p className="mt-3 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
               落盘间隔需在 30 – 86400 秒之间。
             </p>
           ) : null}

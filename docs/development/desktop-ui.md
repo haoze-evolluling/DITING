@@ -70,8 +70,19 @@ desktop/ui/
   双列，更窄时单列，避免卡片被挤压导致文字溢出。
 - 视觉参考 Android 端的圆角卡片、蓝色强调色与克制留白，布局参考 AdGuard Home 的
   仪表盘/查询日志结构。
-- 颜色、圆角、字体全部通过 `src/styles.css` 的 CSS 变量定义；支持浅色/深色/跟随系统与
-  四种强调色，用户选择保存在本机。
+- 颜色、圆角、字体、间距与动效全部通过 `src/styles.css`、`src/styles/motion.css` 的 CSS 变量
+  与语义类定义；支持浅色/深色/跟随系统与四种强调色，用户选择保存在本机。
+- 圆角按角色取值，不按尺寸：`rounded-chip`（行内标签）、`rounded-control`（按钮、输入、
+  导航与菜单项）、`rounded-panel`（卡片内嵌面板、提示块、浮层）、`rounded-card`（卡片与弹窗）。
+- 字号只允许使用 `text-micro` … `text-7xl` 这 13 档，禁止 `text-[Npx]` 任意值。
+- 页面区块间距统一为 `space-y-section` / `gap-section`，卡片内边距为 `px-card-x` /
+  `py-card-y`。
+- 可交互控件统一挂 `motion-surface`（或 `motion-btn`、`motion-press`、`motion-row`），
+  不各自写 `transition-*`，保证同类控件反馈速度一致。
+- 毛玻璃分三档：`card-glass`（卡片，半透明 + 轻模糊 + 顶部内高光）、`glass-bar`
+  （顶栏、侧栏、表头）、`glass-float`（弹窗、抽屉、下拉、提示）。卡片底部信息带用
+  `card-band`。页面外壳最底层铺一层随强调色变化的 `ambient-backdrop` 环境光，
+  给玻璃提供可透出的底色；「关闭」动效档位下玻璃退化为不透明表面并隐藏环境光。
 - 图表遵循单一纵轴、固定顺序的分类色、图例 + 数值直标、悬停十字线与数据表视图；
   分类色板已通过色觉障碍与对比度校验。
 - 不使用骨架屏：卡片外壳、标题与操作区始终立即渲染，数据未就绪时内容区居中显示

@@ -71,7 +71,7 @@ export function CustomRulesCard() {
           <LoadingState label="正在加载自定义规则…" className="min-h-[180px]" />
         ) : (
           <Textarea
-            className="min-h-[180px] font-mono text-[11.5px] leading-5"
+            className="min-h-[180px] font-mono text-xs leading-5"
             value={text}
             spellCheck={false}
             placeholder={"||ads.example.com^\n@@||good.example.com^\n0.0.0.0 tracker.example.com"}
@@ -79,8 +79,8 @@ export function CustomRulesCard() {
           />
         )}
 
-        <div className="rounded-xl border border-border bg-surface-2 px-3.5 py-3">
-          <div className="flex items-center gap-1.5 text-[11.5px] text-text-2">
+        <div className="rounded-panel border border-border bg-surface-2 px-3.5 py-3">
+          <div className="flex items-center gap-1.5 text-xs text-text-2">
             <SearchCheck className="h-3.5 w-3.5 text-text-3" />
             规则检测
           </div>
@@ -112,9 +112,9 @@ export function CustomRulesCard() {
             </Button>
           </div>
           {checkError ? (
-            <p className="mt-2 text-[11px] text-danger">{checkError}</p>
+            <p className="mt-2 text-xs text-danger">{checkError}</p>
           ) : checked ? (
-            <div className="mt-2 rounded-lg border border-border bg-surface px-3 py-2 text-[11px] leading-5">
+            <div className="mt-2 rounded-control border border-border bg-surface px-3 py-2 text-xs leading-5">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={checked.blocked ? "danger" : "good"} dot>
                   {checked.blocked ? "将被拦截" : "放行"}
@@ -136,7 +136,7 @@ export function CustomRulesCard() {
         </div>
       </CardContent>
       <CardFooter>
-        <span className="text-[10.5px] text-text-3">
+        <span className="text-2xs text-text-3">
           {lineCount} 条规则{dirty ? " · 有未保存修改" : ""}
         </span>
         <Button

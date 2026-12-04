@@ -110,13 +110,13 @@ export function BackupCard() {
           <InfoRow label="不含内容">
             管理员凭据、证书私钥、登录背景、接管状态与已下载的订阅缓存
           </InfoRow>
-          <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-[10.5px] leading-5 text-text-3">
+          <p className="mt-2 rounded-control bg-surface-2 px-3 py-2 text-2xs leading-5 text-text-3">
             导入会覆盖当前业务配置；管理员账号、管理端口与证书保持本机设置不变。若 DNS
             正在运行，导入后会自动按新配置重启监听器。迁移到新设备后，订阅规则会在下次更新时重新下载。
           </p>
         </CardContent>
         <CardFooter>
-          <span className="text-[10.5px] text-text-3">
+          <span className="text-2xs text-text-3">
             建议在调整规则或迁移设备前导出一份备份。
           </span>
           <div className="flex items-center gap-1.5">
@@ -163,7 +163,7 @@ export function BackupCard() {
           pending ? (
             <div className="space-y-2">
               <p>即将使用备份文件覆盖当前业务配置，此操作不可撤销。</p>
-              <dl className="space-y-1 rounded-xl border border-border bg-surface-2 px-3 py-2 text-[11.5px]">
+              <dl className="space-y-1 rounded-panel border border-border bg-surface-2 px-3 py-2 text-xs">
                 <div className="flex justify-between gap-3">
                   <dt className="text-text-3">文件</dt>
                   <dd className="min-w-0 truncate text-text-2">{pending.name}</dd>
@@ -185,7 +185,7 @@ export function BackupCard() {
                   </div>
                 ) : null}
               </dl>
-              <p className="text-[11px] text-text-3">
+              <p className="text-xs text-text-3">
                 管理员凭据、证书与登录背景不会改变。
               </p>
             </div>

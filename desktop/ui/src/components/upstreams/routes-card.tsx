@@ -226,14 +226,14 @@ export function RoutesCard({
         )}
 
         {problems.length > 0 ? (
-          <div className="mt-3 space-y-1 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+          <div className="mt-3 space-y-1 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
             {problems.map((problem) => (
               <p key={problem}>{problem}</p>
             ))}
           </div>
         ) : null}
 
-        <p className="mt-3 text-[10.5px] leading-4 text-text-3">
+        <p className="mt-3 text-2xs leading-4 text-text-3">
           目标地址支持 1.1.1.1:53、tls:// 与 https://（DoH）；匹配按域名后缀生效，越具体越优先。
         </p>
       </CardContent>

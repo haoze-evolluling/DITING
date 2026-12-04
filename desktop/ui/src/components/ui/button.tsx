@@ -18,10 +18,10 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 rounded-lg px-2.5 text-[12.5px]",
-  md: "h-9 rounded-lg px-3.5 text-[13px]",
-  lg: "h-10 rounded-xl px-4 text-[13.5px]",
-  icon: "h-8 w-8 rounded-lg",
+  sm: "h-8 rounded-control px-2.5 text-base",
+  md: "h-9 rounded-control px-3.5 text-md",
+  lg: "h-10 rounded-panel px-4 text-md",
+  icon: "h-8 w-8 rounded-control",
 };
 
 export interface ButtonProps

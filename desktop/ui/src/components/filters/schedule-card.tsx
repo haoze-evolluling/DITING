@@ -89,7 +89,7 @@ function ScheduleDialog({
           title={initial ? "编辑时间计划" : "添加时间计划"}
           description="仅启用的计划会参与拦截判断；跨天时段自动衔接。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <Field label="名称">
             <Input
               value={draft.name}
@@ -99,7 +99,7 @@ function ScheduleDialog({
           </Field>
 
           <div>
-            <span className="text-[12px] text-text">生效星期</span>
+            <span className="text-sm text-text">生效星期</span>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {weekdays.map((day) => {
                 const active = draft.weekdays.includes(day.key);
@@ -110,7 +110,7 @@ function ScheduleDialog({
                     aria-pressed={active}
                     onClick={() => toggleDay(day.key)}
                     className={cn(
-                      "h-8 w-9 rounded-lg border text-[12px] transition-colors",
+                      "h-8 w-9 rounded-control border text-sm motion-surface motion-press",
                       active
                         ? "border-accent bg-accent-soft text-accent"
                         : "border-border bg-surface-2 text-text-3 hover:bg-surface-3",
@@ -121,7 +121,7 @@ function ScheduleDialog({
                 );
               })}
             </div>
-            <span className="mt-1 block text-[10.5px] text-text-3">不选择表示每天生效</span>
+            <span className="mt-1 block text-2xs text-text-3">不选择表示每天生效</span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -246,7 +246,7 @@ export function ScheduleCard() {
             />
             <div className="mt-2 space-y-2">
               {schedules.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-dashed border-border bg-surface-2 px-3 py-4 text-[11.5px] text-text-3">
+                <div className="flex items-center gap-2 rounded-panel border border-dashed border-border bg-surface-2 px-3 py-4 text-xs text-text-3">
                   <CalendarClock className="h-4 w-4" />
                   还没有时间计划
                 </div>
@@ -256,7 +256,7 @@ export function ScheduleCard() {
                   return (
                     <div
                       key={item.id || item.name}
-                      className="flex items-center gap-2.5 rounded-xl border border-border bg-surface-2 px-3 py-2.5"
+                      className="flex items-center gap-2.5 rounded-panel border border-border bg-surface-2 px-3 py-2.5"
                     >
                       <Switch
                         checked={item.enabled}
@@ -271,10 +271,10 @@ export function ScheduleCard() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="truncate text-[12px] text-text">{item.name}</span>
+                          <span className="truncate text-sm text-text">{item.name}</span>
                           {active ? <Badge tone="accent">当前生效</Badge> : null}
                         </div>
-                        <div className="mt-0.5 text-[10.5px] text-text-3">
+                        <div className="mt-0.5 text-2xs text-text-3">
                           {weekdayLabel(item.weekdays)} · {item.start} – {item.end}
                         </div>
                       </div>

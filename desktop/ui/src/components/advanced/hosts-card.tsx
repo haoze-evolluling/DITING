@@ -93,7 +93,7 @@ export function HostsCard() {
                   onChange={(event) => setTtl(Number(event.target.value))}
                 />
               </Field>
-              <div className="flex items-end pb-1 text-[10.5px] leading-4 text-text-3">
+              <div className="flex items-end pb-1 text-2xs leading-4 text-text-3">
                 hosts 命中会直接生成应答，不再经过缓存与上游。
               </div>
             </div>
@@ -103,7 +103,7 @@ export function HostsCard() {
               className="mt-2"
             >
               <Textarea
-                className="mono min-h-[92px] text-[11.5px]"
+                className="mono min-h-[92px] text-xs"
                 value={files}
                 spellCheck={false}
                 placeholder={"C:\\diting\\hosts.txt\n/etc/diting/hosts"}
@@ -111,7 +111,7 @@ export function HostsCard() {
               />
             </Field>
             {!enabled ? (
-              <p className="rounded-lg bg-surface-2 px-3 py-2 text-[10.5px] text-text-3">
+              <p className="rounded-control bg-surface-2 px-3 py-2 text-2xs text-text-3">
                 Hosts 解析已关闭，下列路径不会生效。
               </p>
             ) : null}

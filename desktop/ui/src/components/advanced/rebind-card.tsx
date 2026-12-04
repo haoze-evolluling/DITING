@@ -70,14 +70,14 @@ export function RebindCard() {
               className="mt-2"
             >
               <Textarea
-                className="mono min-h-[120px] text-[11.5px]"
+                className="mono min-h-[120px] text-xs"
                 value={domains}
                 spellCheck={false}
                 placeholder={"localhost\n.local\n.lan\n.home.arpa"}
                 onChange={(event) => setDomains(event.target.value)}
               />
             </Field>
-            <p className="text-[10.5px] leading-4 text-text-3">
+            <p className="text-2xs leading-4 text-text-3">
               当前允许 {domainList.length} 条；关闭保护后所有内网地址应答都会被放行。
             </p>
           </>

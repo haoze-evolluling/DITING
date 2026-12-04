@@ -68,16 +68,16 @@ export function CachePersistCard() {
           <LoadingState label="正在加载落盘状态…" />
         ) : (
           <>
-            <div className="rounded-xl border border-border bg-surface-2 px-3 py-2.5">
-              <div className="text-[10.5px] text-text-3">数据库位置</div>
+            <div className="rounded-panel border border-border bg-surface-2 px-3 py-2.5">
+              <div className="text-2xs text-text-3">数据库位置</div>
               <div className="mt-1 flex items-center gap-2">
-                <span className="mono min-w-0 flex-1 break-all text-[11px] text-text-2">
+                <span className="mono min-w-0 flex-1 break-all text-xs text-text-2">
                   {data.path || "—"}
                 </span>
                 <button
                   type="button"
                   onClick={copyPath}
-                  className="shrink-0 rounded p-0.5 text-text-3 hover:text-text"
+                  className="motion-surface shrink-0 rounded p-0.5 text-text-3 hover:text-text"
                   title="复制路径"
                   aria-label="复制数据库路径"
                 >
@@ -87,39 +87,39 @@ export function CachePersistCard() {
             </div>
 
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-xl border border-border bg-surface-2 px-3 py-2">
-                <div className="text-[10px] text-text-3">当前条目</div>
-                <div className="num mt-0.5 text-[15px] font-semibold text-text">
+              <div className="rounded-panel border border-border bg-surface-2 px-3 py-2">
+                <div className="text-micro text-text-3">当前条目</div>
+                <div className="num mt-0.5 text-xl font-semibold text-text">
                   {formatNumber(data.entryCount)}
                 </div>
               </div>
-              <div className="rounded-xl border border-border bg-surface-2 px-3 py-2">
-                <div className="text-[10px] text-text-3">落盘间隔</div>
-                <div className="num mt-0.5 text-[15px] font-semibold text-text">
+              <div className="rounded-panel border border-border bg-surface-2 px-3 py-2">
+                <div className="text-micro text-text-3">落盘间隔</div>
+                <div className="num mt-0.5 text-xl font-semibold text-text">
                   {data.persistOn ? `${formatNumber(data.intervalSec)}s` : "—"}
                 </div>
               </div>
-              <div className="rounded-xl border border-border bg-surface-2 px-3 py-2">
-                <div className="text-[10px] text-text-3">排除命中</div>
-                <div className="num mt-0.5 text-[15px] font-semibold text-text">
+              <div className="rounded-panel border border-border bg-surface-2 px-3 py-2">
+                <div className="text-micro text-text-3">排除命中</div>
+                <div className="num mt-0.5 text-xl font-semibold text-text">
                   {formatNumber(data.excludeHits)}
                 </div>
               </div>
             </div>
 
             {data.excludeRules && data.excludeRules.length > 0 ? (
-              <div className="rounded-lg bg-surface-2 px-3 py-2">
-                <div className="text-[10.5px] text-text-3">
+              <div className="rounded-control bg-surface-2 px-3 py-2">
+                <div className="text-2xs text-text-3">
                   排除规则 {data.excludeRules.length} 条
                 </div>
-                <div className="mono mt-1 line-clamp-2 break-all text-[10.5px] text-text-2">
+                <div className="mono mt-1 line-clamp-2 break-all text-2xs text-text-2">
                   {data.excludeRules.join(" · ")}
                 </div>
               </div>
             ) : null}
 
             {data.lastError ? (
-              <p className="rounded-lg bg-danger-soft px-3 py-2 text-[11px] leading-5 text-danger">
+              <p className="rounded-control bg-danger-soft px-3 py-2 text-xs leading-5 text-danger">
                 最近一次落盘失败：{data.lastError}
               </p>
             ) : null}
@@ -143,7 +143,7 @@ export function CachePersistCard() {
                 <Upload className="h-3.5 w-3.5" />
                 从数据库恢复
               </Button>
-              <span className="ml-auto inline-flex items-center gap-1 text-[10px] text-text-3">
+              <span className="ml-auto inline-flex items-center gap-1 text-micro text-text-3">
                 <HardDriveDownload className="h-3 w-3" />
                 {data.persistOn ? "服务会按间隔自动保存" : "仅支持手动保存"}
               </span>

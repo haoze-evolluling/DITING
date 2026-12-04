@@ -141,7 +141,7 @@ export function RewriteRulesCard() {
                   onChange={(event) => setTtl(Number(event.target.value))}
                 />
               </Field>
-              <div className="flex items-end pb-1 text-[10.5px] leading-4 text-text-3">
+              <div className="flex items-end pb-1 text-2xs leading-4 text-text-3">
                 共 {list.length} 条规则，匹配按域名精确查找；启用中的规则会立即生效。
               </div>
             </div>
@@ -172,11 +172,11 @@ export function RewriteRulesCard() {
                 <div className="max-h-[360px] divide-y divide-border/70 overflow-y-auto pr-1">
                   {list.map((rule) => (
                     <div key={rule.domain} className="flex items-start gap-3 py-2.5">
-                      <span className="mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-text-3">
+                      <span className="mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-control bg-surface-3 text-text-3">
                         <Edit3 className="h-3 w-3" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="mono truncate text-[12px] text-text" title={rule.domain}>
+                        <div className="mono truncate text-sm text-text" title={rule.domain}>
                           {rule.domain}
                         </div>
                         <div className="mt-1 flex flex-wrap gap-1">
@@ -187,11 +187,11 @@ export function RewriteRulesCard() {
                           ))}
                         </div>
                         {rule.ips && rule.ips.length > 0 ? (
-                          <div className="mono mt-1 truncate text-[10px] text-text-3">
+                          <div className="mono mt-1 truncate text-micro text-text-3">
                             {rule.ips.join(", ")}
                           </div>
                         ) : rule.cname ? (
-                          <div className="mono mt-1 truncate text-[10px] text-text-3">
+                          <div className="mono mt-1 truncate text-micro text-text-3">
                             → {rule.cname}
                           </div>
                         ) : null}

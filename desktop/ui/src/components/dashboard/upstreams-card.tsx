@@ -56,20 +56,20 @@ export function UpstreamsCard({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-[12.5px] font-medium text-text">
+                    <span className="truncate text-base font-medium text-text">
                       {upstream.id}
                     </span>
                     <Badge tone="neutral">{protocolLabel(upstream.protocol)}</Badge>
                   </div>
-                  <div className="mono mt-0.5 truncate text-[10.5px] text-text-3">
+                  <div className="mono mt-0.5 truncate text-2xs text-text-3">
                     {upstream.server}
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
-                  <div className="num text-[12.5px] font-medium text-text">
+                  <div className="num text-base font-medium text-text">
                     {formatLatency(upstream.avgLatencyMs)}
                   </div>
-                  <div className="num mt-0.5 text-[10px] text-text-3">
+                  <div className="num mt-0.5 text-micro text-text-3">
                     {formatNumber(upstream.successCount)} 成功
                     {upstream.failureCount > 0 ? (
                       <span className="text-danger"> · {formatNumber(upstream.failureCount)} 失败</span>
@@ -82,8 +82,8 @@ export function UpstreamsCard({
         )}
 
         <div className="mt-auto pt-3">
-          <div className="rounded-xl border border-border bg-surface-2 px-3.5 py-3">
-            <div className="flex items-center justify-between text-[10.5px] text-text-3">
+          <div className="rounded-panel border border-border bg-surface-2 px-3.5 py-3">
+            <div className="flex items-center justify-between text-2xs text-text-3">
               <span>最近 24 小时解析路径</span>
               <span className="num">共 {formatNumber(summary?.queries)} 次</span>
             </div>
@@ -94,10 +94,10 @@ export function UpstreamsCard({
                 { label: "规则拦截", value: summary?.blocked, color: "text-danger" },
               ].map((item, index) => (
                 <div key={item.label} className={index === 0 ? "min-w-0 pr-2" : "min-w-0 px-2"}>
-                  <div className="num truncate text-[17px] font-semibold leading-6 tracking-[-0.02em] text-text">
+                  <div className="num truncate text-2xl font-semibold leading-6 tracking-[-0.02em] text-text">
                     {formatNumber(item.value)}
                   </div>
-                  <div className={`mt-0.5 truncate text-[10px] ${item.color}`}>{item.label}</div>
+                  <div className={`mt-0.5 truncate text-micro ${item.color}`}>{item.label}</div>
                 </div>
               ))}
             </div>
@@ -105,13 +105,13 @@ export function UpstreamsCard({
         </div>
       </CardContent>
       {bootstrap?.enabled && bootstrap.servers.length > 0 ? (
-        <CardFooter className="bg-surface-2/60">
-          <span className="text-[10.5px] text-text-3">Bootstrap</span>
+        <CardFooter>
+          <span className="text-2xs text-text-3">Bootstrap</span>
           <div className="flex flex-wrap justify-end gap-1.5">
             {bootstrap.servers.slice(0, 3).map((server) => (
               <span
                 key={server.id}
-                className="mono rounded-md border border-border bg-surface px-1.5 py-0.5 text-[10px] text-text-2"
+                className="mono rounded-chip border border-border bg-surface px-1.5 py-0.5 text-micro text-text-2"
                 title={`${server.name} · ${server.address}`}
               >
                 {server.name}

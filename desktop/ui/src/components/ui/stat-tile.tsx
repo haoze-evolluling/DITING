@@ -37,10 +37,10 @@ export function StatTile({
     <Card className={cn("motion-card-hover relative overflow-hidden px-4 py-3.5", className)}>
       <span className={cn("absolute left-0 top-4 h-6 w-0.5 rounded-r-full", styles.bar)} />
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <span className="min-w-0 truncate text-[12px] text-text-3">{label}</span>
+        <span className="min-w-0 truncate text-sm text-text-3">{label}</span>
         <span
           className={cn(
-            "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+            "motion-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-control",
             styles.icon,
           )}
         >
@@ -52,11 +52,11 @@ export function StatTile({
           <InlineLoading className="h-4 w-4" />
         </span>
       ) : (
-        <div className="mt-2.5 truncate text-[25px] font-semibold leading-7 tracking-[-0.03em] text-text">
+        <div className="mt-2.5 truncate text-4xl font-semibold leading-7 tracking-[-0.03em] text-text">
           {value}
         </div>
       )}
-      <div className="mt-1 min-h-[16px] break-words text-[11.5px] leading-4 text-text-3">{hint}</div>
+      <div className="mt-1 min-h-[16px] break-words text-xs leading-4 text-text-3">{hint}</div>
     </Card>
   );
 }

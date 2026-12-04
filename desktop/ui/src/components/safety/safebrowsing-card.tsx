@@ -138,10 +138,10 @@ export function SafeBrowsingCard() {
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-border bg-surface-2 px-3 py-2"
+                  className="rounded-panel border border-border bg-surface-2 px-3 py-2"
                 >
-                  <div className="text-[10px] text-text-3">{item.label}</div>
-                  <div className="num mt-0.5 text-[15px] font-semibold text-text">
+                  <div className="text-micro text-text-3">{item.label}</div>
+                  <div className="num mt-0.5 text-xl font-semibold text-text">
                     {formatNumber(item.value)}
                   </div>
                 </div>
@@ -149,7 +149,7 @@ export function SafeBrowsingCard() {
             </div>
 
             {data.data ? (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-[10.5px] text-text-3">
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-2xs text-text-3">
                 <span>拦截方式</span>
                 <Badge tone="neutral">
                   {blockModeLabels[data.data.blockMode] ?? data.data.blockMode}
@@ -160,7 +160,7 @@ export function SafeBrowsingCard() {
             ) : null}
 
             {!valid ? (
-              <p className="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-[11px] text-warn">
+              <p className="mt-2 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
                 超时需在 100 – 30000 毫秒之间，缓存条目不可为负，TTL 需大于 0。
               </p>
             ) : null}

@@ -18,7 +18,7 @@ export function Switch({ checked, onCheckedChange, disabled, label, className }:
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "relative inline-flex h-[22px] w-[38px] shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-surface-3 transition-colors data-[state=checked]:bg-accent disabled:cursor-not-allowed disabled:opacity-40",
+        "motion-surface relative inline-flex h-[22px] w-[38px] shrink-0 cursor-pointer items-center rounded-full border border-transparent bg-surface-3 data-[state=checked]:bg-accent focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-40",
         className,
       )}
     >

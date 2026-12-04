@@ -42,18 +42,18 @@ export function ProviderRow({
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[12.5px] font-medium text-text">{provider.id}</span>
+          <span className="truncate text-base font-medium text-text">{provider.id}</span>
           <Badge tone="neutral">{protocolLabel(provider.protocol)}</Badge>
           {(provider.weight ?? 1) > 1 ? <Badge tone="accent">权重 {provider.weight}</Badge> : null}
           {provider.pin ? <Badge tone="violet">指纹固定</Badge> : null}
         </div>
-        <div className="mono mt-1 truncate text-[10.5px] text-text-3">
+        <div className="mono mt-1 truncate text-2xs text-text-3">
           {provider.server || provider.url || "—"}
         </div>
         {test && !test.loading ? (
           <div
             className={cn(
-              "mt-1 text-[10.5px]",
+              "mt-1 text-2xs",
               test.result?.success ? "text-good" : "text-danger",
             )}
           >

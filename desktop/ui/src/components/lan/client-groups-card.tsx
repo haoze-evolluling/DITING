@@ -127,12 +127,12 @@ export function ClientGroupsCard() {
                 <div className="divide-y divide-border/70">
                   {list.map((group) => (
                     <div key={group.id} className="flex items-start gap-3 py-2.5">
-                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-3 text-text-3">
+                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-surface-3 text-text-3">
                         <UsersRound className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate text-[12.5px] font-medium text-text">
+                          <span className="truncate text-base font-medium text-text">
                             {group.name}
                           </span>
                           <Badge tone={group.enabled ? "good" : "neutral"}>
@@ -145,10 +145,10 @@ export function ClientGroupsCard() {
                             </Badge>
                           ) : null}
                         </div>
-                        <div className="mono mt-1 truncate text-[10.5px] text-text-3">
+                        <div className="mono mt-1 truncate text-2xs text-text-3">
                           {group.clients.join(", ") || "无成员"}
                         </div>
-                        <div className="mt-1 flex flex-wrap gap-1 text-[10px] text-text-3">
+                        <div className="mt-1 flex flex-wrap gap-1 text-micro text-text-3">
                           <span>{group.clients.length} 个成员</span>
                           {group.ruleListIds && group.ruleListIds.length > 0 ? (
                             <span>· {group.ruleListIds.length} 个订阅源</span>

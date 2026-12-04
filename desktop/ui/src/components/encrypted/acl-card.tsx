@@ -99,7 +99,7 @@ export function EncryptedAclCard() {
               className="mt-3"
             >
               <Textarea
-                className="mono min-h-[92px] text-[11.5px]"
+                className="mono min-h-[92px] text-xs"
                 value={sources}
                 spellCheck={false}
                 placeholder={"127.0.0.1\n192.168.1.0/24"}
@@ -116,8 +116,8 @@ export function EncryptedAclCard() {
             </Field>
 
             {unrestricted ? (
-              <div className="mt-2 rounded-xl border border-danger/25 bg-danger-soft px-3.5 py-3">
-                <div className="flex items-start gap-2 text-[11.5px] leading-5 text-danger">
+              <div className="mt-2 rounded-panel border border-danger/25 bg-danger-soft px-3.5 py-3">
+                <div className="flex items-start gap-2 text-xs leading-5 text-danger">
                   <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <div>
                     <p className="font-medium">可信来源包含全部网段</p>
@@ -126,7 +126,7 @@ export function EncryptedAclCard() {
                     </p>
                   </div>
                 </div>
-                <label className="mt-2 flex items-center gap-2 text-[11px] text-danger">
+                <label className="mt-2 flex items-center gap-2 text-xs text-danger">
                   <input
                     type="checkbox"
                     checked={confirm}

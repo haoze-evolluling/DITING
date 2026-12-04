@@ -27,7 +27,7 @@ export function RewritePage() {
           />
         }
       />
-      <div className="grid gap-3.5">{tab === "rewrite" ? <RewriteRulesCard /> : <ZoneCard />}</div>
+      <div className="grid gap-section">{tab === "rewrite" ? <RewriteRulesCard /> : <ZoneCard />}</div>
     </>
   );
 }

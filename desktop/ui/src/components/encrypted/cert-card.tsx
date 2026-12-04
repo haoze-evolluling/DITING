@@ -97,7 +97,7 @@ function GenerateDialog({
           title="生成自签证书"
           description="证书将用于 DoT / DoH。未填写 SAN 时按服务器名与监听地址自动推导。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="密钥类型">
               <Select value={keyType} options={keyTypeOptions} onValueChange={setKeyType} />
@@ -121,14 +121,14 @@ function GenerateDialog({
           </Field>
           <Field label="DNS 名称" hint="每行一个，例如 dns.lan；留空则自动推导">
             <Textarea
-              className="mono min-h-[64px] text-[11.5px]"
+              className="mono min-h-[64px] text-xs"
               value={dnsNames}
               onChange={(event) => setDnsNames(event.target.value)}
             />
           </Field>
           <Field label="IP 地址" hint="每行一个，例如 192.168.1.10">
             <Textarea
-              className="mono min-h-[64px] text-[11.5px]"
+              className="mono min-h-[64px] text-xs"
               value={ipAddresses}
               onChange={(event) => setIpAddresses(event.target.value)}
             />
@@ -212,7 +212,7 @@ function ImportDialog({
           title="导入证书"
           description="文件仅在浏览器内读取后提交给本机服务，不会上传到外部。"
         />
-        <DialogBody className="space-y-3.5">
+        <DialogBody className="space-y-section">
           <Field label="导入方式">
             <Select
               value={mode}
@@ -338,28 +338,28 @@ export function CertCard() {
               </div>
 
               {cert.error ? (
-                <p className="mt-2 rounded-lg bg-danger-soft px-3 py-2 text-[11px] text-danger">
+                <p className="mt-2 rounded-control bg-danger-soft px-3 py-2 text-xs text-danger">
                   {cert.error}
                 </p>
               ) : null}
 
-              <p className="mt-3 text-[11.5px] leading-5 text-text-3">
+              <p className="mt-3 text-xs leading-5 text-text-3">
                 {cert.loaded
                   ? "证书已加载，DoT 与 DoH 会使用该证书向客户端提供加密解析。"
                   : "证书尚未加载，启用加密 DNS 前需要先签发或导入证书。"}
               </p>
             </>
           ) : (
-            <p className="text-[11.5px] text-text-3">无法读取证书状态。</p>
+            <p className="text-xs text-text-3">无法读取证书状态。</p>
           )}
         </CardContent>
         <CardFooter>
-          <span className="flex items-center gap-1.5 text-[10.5px] text-text-3">
+          <span className="flex items-center gap-1.5 text-2xs text-text-3">
             <FileKey2 className="h-3 w-3" />
             证书目录
           </span>
           <span
-            className="mono max-w-[70%] truncate text-[10px] text-text-2"
+            className="mono max-w-[70%] truncate text-micro text-text-2"
             title={status.data?.certDir}
           >
             {status.data?.certDir ?? "—"}
@@ -378,7 +378,7 @@ export function CertCard() {
             <LoadingState label="正在加载证书详情…" />
           ) : cert ? (
             <>
-              <div className="space-y-1.5 text-[11.5px]">
+              <div className="space-y-1.5 text-xs">
                 <div className="flex items-start justify-between gap-4 border-b border-border/60 py-1.5">
                   <span className="shrink-0 text-text-3">主题</span>
                   <span className="mono break-all text-right text-text-2">
@@ -397,7 +397,7 @@ export function CertCard() {
                 </div>
                 <div className="flex items-start justify-between gap-4 border-b border-border/60 py-1.5">
                   <span className="shrink-0 text-text-3">指纹</span>
-                  <span className="mono break-all text-right text-[10px] text-text-3">
+                  <span className="mono break-all text-right text-micro text-text-3">
                     {cert.fingerprint || "—"}
                   </span>
                 </div>
@@ -408,18 +408,18 @@ export function CertCard() {
                   {names.slice(0, 10).map((name) => (
                     <span
                       key={name}
-                      className="mono rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-[10px] text-text-2"
+                      className="mono rounded-chip border border-border bg-surface-2 px-1.5 py-0.5 text-micro text-text-2"
                     >
                       {name}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-[10.5px] text-text-3">证书未包含额外 DNS 名称或 IP 地址。</p>
+                <p className="mt-2 text-2xs text-text-3">证书未包含额外 DNS 名称或 IP 地址。</p>
               )}
             </>
           ) : (
-            <p className="text-[11.5px] text-text-3">无法读取证书详情。</p>
+            <p className="text-xs text-text-3">无法读取证书详情。</p>
           )}
         </CardContent>
       </Card>

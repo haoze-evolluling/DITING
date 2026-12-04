@@ -7,6 +7,10 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   trailing?: React.ReactNode;
 }
 
+/** 输入框：聚焦时底色由 surface-2 提到 surface，同时边框转强调色并带一圈柔光环。 */
+const inputShell =
+  "motion-surface rounded-control border border-border bg-surface-2 hover:border-border-strong focus:border-accent focus:bg-surface focus:ring-3 focus:ring-ring/25 focus:outline-none";
+
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, leading, trailing, ...props }, ref) => {
     if (!leading && !trailing) {
@@ -14,7 +18,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={cn(
-            "h-9 w-full min-w-0 rounded-lg border border-border bg-surface-2 px-3 text-[13px] text-text placeholder:text-text-3 transition-colors hover:border-border-strong focus:border-accent focus:bg-surface focus:outline-none",
+            inputShell,
+            "h-9 w-full min-w-0 px-3 text-md text-text placeholder:text-text-3",
             className,
           )}
           {...props}
@@ -24,14 +29,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div
         className={cn(
-          "flex h-9 w-full min-w-0 items-center gap-2 rounded-lg border border-border bg-surface-2 px-3 transition-colors focus-within:border-accent focus-within:bg-surface hover:border-border-strong",
+          inputShell,
+          "flex h-9 w-full min-w-0 items-center gap-2 px-3 focus-within:border-accent focus-within:bg-surface focus-within:ring-3 focus-within:ring-ring/25",
           className,
         )}
       >
         {leading ? <span className="text-text-3">{leading}</span> : null}
         <input
           ref={ref}
-          className="min-w-0 flex-1 bg-transparent text-[13px] text-text outline-none placeholder:text-text-3"
+          className="min-w-0 flex-1 bg-transparent text-md text-text outline-none placeholder:text-text-3"
           {...props}
         />
         {trailing ? <span className="flex items-center text-text-3">{trailing}</span> : null}

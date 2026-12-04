@@ -36,36 +36,36 @@ export function PortPanel({
         {check.isLoading ? (
           <LoadingState label="正在执行端口诊断…" className="min-h-[160px]" />
         ) : check.isError ? (
-          <div className="rounded-xl border border-danger/25 bg-danger-soft px-3.5 py-3 text-[12px] text-danger">
+          <div className="rounded-panel border border-danger/25 bg-danger-soft px-3.5 py-3 text-sm text-danger">
             {describeError(check.error)}
           </div>
         ) : result?.available ? (
-          <div className="flex items-start gap-2.5 rounded-xl border border-good/25 bg-good-soft px-3.5 py-3">
+          <div className="flex items-start gap-2.5 rounded-panel border border-good/25 bg-good-soft px-3.5 py-3">
             <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-good" />
             <div>
-              <div className="text-[12.5px] font-medium text-good">53 端口可用</div>
-              <p className="mt-0.5 text-[11.5px] leading-5 text-good/85">
+              <div className="text-base font-medium text-good">53 端口可用</div>
+              <p className="mt-0.5 text-xs leading-5 text-good/85">
                 当前没有检测到会阻碍 DNS 监听的端口冲突。
               </p>
             </div>
           </div>
         ) : (
           <>
-            <div className="flex items-start gap-2.5 rounded-xl border border-warn/25 bg-warn-soft px-3.5 py-3">
+            <div className="flex items-start gap-2.5 rounded-panel border border-warn/25 bg-warn-soft px-3.5 py-3">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
               <div className="min-w-0">
-                <div className="text-[12.5px] font-medium text-warn">
+                <div className="text-base font-medium text-warn">
                   检测到 {result?.conflicts.length ?? 0} 个端口冲突
                 </div>
-                <p className="mt-0.5 whitespace-pre-wrap text-[11.5px] leading-5 text-warn/85">
+                <p className="mt-0.5 whitespace-pre-wrap text-xs leading-5 text-warn/85">
                   {result?.diagnostic || "53 端口被其他进程占用，DNS 服务可能无法监听。"}
                 </p>
               </div>
             </div>
 
             {(result?.conflicts.length ?? 0) > 0 ? (
-              <div className="overflow-hidden rounded-xl border border-border">
-                <div className="grid grid-cols-[100px_1fr_1fr] gap-3 bg-surface-2 px-3 py-1.5 text-[10.5px] text-text-3">
+              <div className="overflow-hidden rounded-panel border border-border">
+                <div className="grid grid-cols-[100px_1fr_1fr] gap-3 bg-surface-2 px-3 py-1.5 text-2xs text-text-3">
                   <span>端口</span>
                   <span>本地地址</span>
                   <span>占用进程</span>
@@ -73,7 +73,7 @@ export function PortPanel({
                 {result?.conflicts.map((conflict, index) => (
                   <div
                     key={`${conflict.localAddress}-${conflict.protocol}-${index}`}
-                    className="grid grid-cols-[100px_1fr_1fr] items-center gap-3 border-t border-border/70 px-3 py-2 text-[11.5px]"
+                    className="grid grid-cols-[100px_1fr_1fr] items-center gap-3 border-t border-border/70 px-3 py-2 text-xs"
                   >
                     <span className="flex items-center gap-1.5">
                       <span className="num text-text">{conflict.port}</span>

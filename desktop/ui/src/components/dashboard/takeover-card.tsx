@@ -46,7 +46,7 @@ export function TakeoverCard({
         description="把物理网卡的 DNS 指向本机谛听服务"
         actions={
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-text-3">{active ? "已接管" : "未接管"}</span>
+            <span className="text-xs text-text-3">{active ? "已接管" : "未接管"}</span>
             <Switch
               checked={active}
               onCheckedChange={toggleGlobal}
@@ -58,7 +58,7 @@ export function TakeoverCard({
       />
       <CardContent className="flex-1 pt-2">
         {notElevated ? (
-          <div className="mb-3 flex items-start gap-2 rounded-lg bg-warn-soft px-3 py-2 text-[11.5px] leading-5 text-warn">
+          <div className="mb-3 flex items-start gap-2 rounded-control bg-warn-soft px-3 py-2 text-xs leading-5 text-warn">
             <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             当前服务进程未以管理员权限运行，接管网卡可能失败。请安装为系统服务或以管理员身份启动。
           </div>
@@ -83,18 +83,18 @@ export function TakeoverCard({
                 <div key={adapter.id} className="flex items-center gap-3 py-2.5">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-[12.5px] font-medium text-text">
+                      <span className="truncate text-base font-medium text-text">
                         {adapter.name}
                       </span>
                       <Badge tone={adapter.status.toLowerCase() === "up" ? "good" : "neutral"}>
                         {adapterStatusLabel(adapter.status)}
                       </Badge>
                     </div>
-                    <div className="mt-0.5 truncate text-[10.5px] text-text-3">
+                    <div className="mt-0.5 truncate text-2xs text-text-3">
                       {adapter.description}
                       {adapter.gateway ? <span className="mono"> · 网关 {adapter.gateway}</span> : null}
                     </div>
-                    <div className="mono mt-0.5 truncate text-[10px] text-text-3">
+                    <div className="mono mt-0.5 truncate text-micro text-text-3">
                       DNS {adapter.ipv4DNS.length > 0 ? adapter.ipv4DNS.join(", ") : "自动获取"}
                     </div>
                   </div>
@@ -117,7 +117,7 @@ export function TakeoverCard({
         )}
       </CardContent>
       <CardFooter>
-        <span className="flex items-center gap-1.5 text-[10.5px] text-text-3">
+        <span className="flex items-center gap-1.5 text-2xs text-text-3">
           {active ? (
             <>
               <ShieldCheck className="h-3.5 w-3.5 text-good" />
