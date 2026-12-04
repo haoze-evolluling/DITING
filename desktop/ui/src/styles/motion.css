@@ -137,15 +137,6 @@
   }
 }
 
-@keyframes motion-radar-drift {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes motion-row-flash {
   0% {
     background-color: color-mix(in oklab, var(--accent) 13%, transparent);
@@ -449,12 +440,6 @@
   will-change: transform, opacity;
 }
 
-:root[data-motion="rich"] .motion-radar {
-  animation: motion-radar-drift 56s linear infinite;
-  transform-origin: center;
-  will-change: transform;
-}
-
 :root[data-motion="rich"] .motion-row-flash {
   animation: motion-row-flash 650ms var(--motion-ease-out) both;
 }
@@ -512,7 +497,6 @@
 @media (prefers-reduced-motion: reduce) {
   .motion-glow-ambient,
   .ambient-backdrop,
-  .motion-radar,
   .live-dot::after {
     animation: none !important;
   }
@@ -533,7 +517,6 @@
 /* 窗口隐藏时暂停常驻循环，避免后台持续占用合成资源 */
 :root[data-visibility="hidden"] .motion-glow-ambient,
 :root[data-visibility="hidden"] .ambient-backdrop,
-:root[data-visibility="hidden"] .motion-radar,
 :root[data-visibility="hidden"] .motion-spinner,
 :root[data-visibility="hidden"] .route-progress-bar,
 :root[data-visibility="hidden"] .live-dot::after {

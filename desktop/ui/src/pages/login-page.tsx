@@ -159,20 +159,6 @@ export function LoginPage() {
               "radial-gradient(620px 420px at 18% 12%, rgba(47,123,246,0.28), transparent 62%), radial-gradient(520px 420px at 92% 88%, rgba(139,92,246,0.18), transparent 60%)",
           }}
         />
-        <svg
-          aria-hidden
-          viewBox="0 0 420 420"
-          className="motion-radar pointer-events-none absolute -right-24 top-1/3 h-[420px] w-[420px] text-white/[0.075]"
-          fill="none"
-          stroke="currentColor"
-        >
-          {[60, 110, 160, 210].map((radius) => (
-            <circle key={radius} cx="210" cy="210" r={radius} strokeWidth="1" />
-          ))}
-          <path d="M210 0v420M0 210h420" strokeWidth="0.7" strokeDasharray="3 7" />
-          <circle cx="210" cy="210" r="3" fill="currentColor" stroke="none" />
-        </svg>
-
         <div className="relative flex items-center gap-3">
           <img src="/icon.webp" alt="谛听图标" className="h-10 w-10 rounded-panel ring-1 ring-white/15" />
           <div>
