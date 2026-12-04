@@ -147,7 +147,7 @@ impl Default for LoginBgConfig {
             kind: BACKGROUND_PRESET_KIND.to_string(),
             url: BACKGROUND_PRESET_URL.to_string(),
             // 登录页左侧还叠着一层深色渐变，图片本身需要足够不透明才看得清
-            opacity: 60,
+            opacity: 90,
             blur: 0,
             updated_at: 0,
         }

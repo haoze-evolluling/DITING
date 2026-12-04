@@ -119,7 +119,7 @@ fn defaults_match_the_go_default_config() {
     assert_eq!(config.web.session_timeout, DurationValue::from_hours(168));
     assert_eq!(config.web.background.kind, BACKGROUND_PRESET_KIND);
     assert_eq!(config.web.background.url, BACKGROUND_PRESET_URL);
-    assert_eq!(config.web.background.opacity, 60);
+    assert_eq!(config.web.background.opacity, 90);
     assert_eq!(config.web.app_background.kind, BACKGROUND_PRESET_KIND);
     assert_eq!(config.web.app_background.url, BACKGROUND_PRESET_URL);
     assert_eq!(config.web.app_background.opacity, 55);
