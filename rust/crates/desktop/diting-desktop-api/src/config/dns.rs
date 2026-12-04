@@ -125,6 +125,7 @@ pub struct TakeoverConfig {
     pub state_file_path: String,
 }
 
+/// 登录页与主界面共用的背景设置结构：来源类型、图片地址、不透明度与模糊度。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct LoginBgConfig {
@@ -136,14 +137,47 @@ pub struct LoginBgConfig {
     pub updated_at: i64,
 }
 
+/// 背景来源：`preset` 使用随前端产物发布的内置图片，其余取值与登录背景一致。
+pub const BACKGROUND_PRESET_URL: &str = "/backgrounds/default.jpg";
+pub const BACKGROUND_PRESET_KIND: &str = "preset";
+
 impl Default for LoginBgConfig {
     fn default() -> Self {
         Self {
-            kind: "none".to_string(),
-            url: String::new(),
-            opacity: 40,
+            kind: BACKGROUND_PRESET_KIND.to_string(),
+            url: BACKGROUND_PRESET_URL.to_string(),
+            // 登录页左侧还叠着一层深色渐变，图片本身需要足够不透明才看得清
+            opacity: 60,
             blur: 0,
             updated_at: 0,
+        }
+    }
+}
+
+impl LoginBgConfig {
+    /// 主界面背景的默认值：卡片本身已经半透明，图片可以比登录页更显眼一些。
+    pub fn app_default() -> Self {
+        Self {
+            opacity: 55,
+            ..Self::default()
+        }
+    }
+
+    /// 归一化到合法区间；`preset` 与 `none` 的地址由来源类型唯一确定，丢弃残留的旧地址。
+    pub fn normalize(&mut self) {
+        self.opacity = self.opacity.clamp(0, 100);
+        self.blur = self.blur.clamp(0, 20);
+        // 旧版本把「从未设置过」持久化为 none（updatedAt 为 0），迁移到内置图片；
+        // 用户主动选过「纯色」的记录带非零 updatedAt，保持不变。
+        if self.kind == "none" && self.updated_at == 0 {
+            self.kind = BACKGROUND_PRESET_KIND.to_string();
+        }
+        match self.kind.as_str() {
+            BACKGROUND_PRESET_KIND => {
+                self.url = BACKGROUND_PRESET_URL.to_string();
+            }
+            "none" => self.url.clear(),
+            _ => {}
         }
     }
 }
@@ -159,6 +193,8 @@ pub struct WebConfig {
     #[serde(deserialize_with = "de_session_timeout")]
     pub session_timeout: DurationValue,
     pub background: LoginBgConfig,
+    /// 主界面背景，与登录背景各自独立配置。
+    pub app_background: LoginBgConfig,
 }
 
 impl Default for WebConfig {
@@ -171,6 +207,7 @@ impl Default for WebConfig {
             salt: String::new(),
             session_timeout: DurationValue::from_hours(7 * 24),
             background: LoginBgConfig::default(),
+            app_background: LoginBgConfig::app_default(),
         }
     }
 }
@@ -180,10 +217,7 @@ impl WebConfig {
         if self.listen_port <= 0 {
             self.listen_port = 15353;
         }
-        if self.background.opacity <= 0 && self.background.kind.is_empty() {
-            self.background.opacity = 40;
-        }
-        self.background.opacity = self.background.opacity.clamp(0, 100);
-        self.background.blur = self.background.blur.clamp(0, 20);
+        self.background.normalize();
+        self.app_background.normalize();
     }
 }

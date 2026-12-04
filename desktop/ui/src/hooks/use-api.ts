@@ -22,7 +22,7 @@ import type {
   FilterPauseResponse,
   FilterRulesResponse,
   LanStatus,
-  LoginBackground,
+  Background,
   MetaInfo,
   QueryLogConfig,
   QueryLogStats,
@@ -70,13 +70,17 @@ export function useAuthStatus(): UseQueryResult<AuthStatus> {
   });
 }
 
-export function useLoginBackground(): UseQueryResult<LoginBackground> {
+export function useLoginBackground(): UseQueryResult<Background> {
   return useQuery({
     queryKey: ["login-background"],
     queryFn: api.loginBackground,
     staleTime: 30_000,
     retry: 1,
   });
+}
+
+export function useAppBackground(): UseQueryResult<Background> {
+  return useAuthedQuery(["app-background"], api.appBackground, { staleTime: 30_000 });
 }
 
 export function useMeta(): UseQueryResult<MetaInfo> {

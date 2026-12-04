@@ -3,16 +3,49 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useLocation, useOutlet } from "react-router-dom";
 
-import { useStatus } from "../../hooks/use-api";
+import { useAppBackground, useStatus } from "../../hooks/use-api";
 import { MOTION_EASE_OUT, useMotion } from "../../hooks/use-motion";
 import { describeError } from "../../lib/api";
 import { cn } from "../../lib/cn";
+import { cssImageUrl } from "../../lib/format";
+import { PRESET_BACKGROUND_URL } from "../../lib/types";
 import { Button } from "../ui/button";
 import { Collapse } from "../ui/swap";
 import { RouteProgress } from "./route-progress";
 import { PageSuspense } from "./route-suspense";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
+
+/**
+ * 外壳底层的背景层：环境光 + 可选背景图 + 可读性蒙版。
+ * 图片固定在视口上不随内容滚动；蒙版随主题取色，保证卡片上方的文字对比度。
+ */
+function AppBackdrop() {
+  const background = useAppBackground().data;
+  const { isOff } = useMotion();
+  const imageUrl =
+    background && background.type !== "none"
+      ? background.url || (background.type === "preset" ? PRESET_BACKGROUND_URL : "")
+      : "";
+
+  return (
+    <>
+      <div aria-hidden className="ambient-backdrop" />
+      {imageUrl && !isOff ? (
+        <div
+          aria-hidden
+          className="app-wallpaper"
+          style={{
+            backgroundImage: cssImageUrl(imageUrl),
+            opacity: Math.min(100, Math.max(0, background?.opacity ?? 40)) / 100,
+            filter: background && background.blur > 0 ? `blur(${background.blur}px)` : undefined,
+          }}
+        />
+      ) : null}
+      {imageUrl && !isOff ? <div aria-hidden className="app-wallpaper-scrim" /> : null}
+    </>
+  );
+}
 
 function ConnectionBanner() {
   const status = useStatus();
@@ -75,8 +108,8 @@ export function AppShell() {
 
   return (
     <div className="relative isolate flex h-full bg-bg">
-      {/* 环境光铺在外壳最底层：不随内容滚动，玻璃卡片透出的底色始终一致 */}
-      <div aria-hidden className="ambient-backdrop" />
+      {/* 环境光与背景图铺在外壳最底层：不随内容滚动，玻璃卡片透出的底色始终一致 */}
+      <AppBackdrop />
       <RouteProgress />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">

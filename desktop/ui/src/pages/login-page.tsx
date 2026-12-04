@@ -12,6 +12,7 @@ import { useAuthStatus, useLoginBackground } from "../hooks/use-api";
 import { MOTION_EASE_OUT, useMotion } from "../hooks/use-motion";
 import { api, describeError } from "../lib/api";
 import { cssImageUrl } from "../lib/format";
+import { PRESET_BACKGROUND_URL } from "../lib/types";
 import { useAuthStore } from "../stores/auth";
 
 const capabilities = [
@@ -47,10 +48,8 @@ export function LoginPage() {
     window.location.hostname,
   );
   const loginBackground = useLoginBackground().data;
-  const backdrop =
-    loginBackground && loginBackground.type !== "none" && loginBackground.url
-      ? loginBackground
-      : null;
+  // 配置尚未读到或读取失败时先按内置图片显示，避免首屏闪一下深色再切到图片。
+  const backdrop = loginBackground?.type === "none" ? null : loginBackground ?? { url: PRESET_BACKGROUND_URL, opacity: 60, blur: 0 };
 
   if (token && !expired) return <Navigate to="/" replace />;
 

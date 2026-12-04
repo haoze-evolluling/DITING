@@ -346,3 +346,110 @@ async fn websocket_handshake_receives_broadcast_events() {
     server.shutdown().await;
     let _ = std::fs::remove_dir_all(root);
 }
+
+/// 1×1 的最小 PNG，用于验证自定义图片的落盘与读取链路。
+const TINY_PNG: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+
+fn post_json(
+    addr: std::net::SocketAddr,
+    path: &str,
+    body: &str,
+) -> impl std::future::Future<Output = (u16, String)> {
+    send(
+        addr,
+        format!(
+            "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        ),
+    )
+}
+
+#[tokio::test]
+async fn app_background_defaults_to_preset_and_is_configurable() {
+    let (server, root) = start("appbg", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    // 主界面背景只对已登录用户可见：回环地址在未配置 IPC token 时视为可信，
+    // 因此这里用非回环来源验证未登录确实会被拒绝。
+    let (status, _) = send(
+        addr,
+        "GET /api/v1/app/background HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://192.168.1.50:15999\r\nConnection: close\r\n\r\n"
+            .to_string(),
+    )
+    .await;
+    assert_eq!(status, 401);
+
+    // 全新配置下主界面默认使用内置图片
+    let (status, text) = get(addr, "/api/v1/app/background").await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("\"type\":\"preset\""), "{text}");
+    assert!(text.contains("/backgrounds/default.jpg"), "{text}");
+
+    // 切到网络链接后应立即生效
+    let body = r#"{"type":"url","url":"https://example.com/app.jpg","opacity":30,"blur":4}"#;
+    let (status, text) = post_json(addr, "/api/v1/app/background", body).await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("https://example.com/app.jpg"), "{text}");
+
+    // 关闭图片后回到纯色
+    let (status, text) = send(
+        addr,
+        "DELETE /api/v1/app/background HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+            .to_string(),
+    )
+    .await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("\"type\":\"none\""), "{text}");
+    let (status, text) = get(addr, "/api/v1/app/background").await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("\"type\":\"none\""), "{text}");
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}
+
+#[tokio::test]
+async fn login_and_app_background_images_do_not_overwrite_each_other() {
+    let (server, root) = start("bgscope", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    let login_body =
+        format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":40,"blur":0}}"#);
+    let (status, text) = post_json(addr, "/api/v1/auth/background", &login_body).await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("\"type\":\"custom\""), "{text}");
+
+    // 主界面沿用「已上传图片」时不应命中登录页的图片
+    let app_body = r#"{"type":"custom","url":"/api/v1/app/background/image","opacity":50,"blur":0}"#;
+    let (status, text) = post_json(addr, "/api/v1/app/background", app_body).await;
+    assert_eq!(status, 400, "{text}");
+
+    // 上传主界面自己的图片
+    let app_upload =
+        format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":50,"blur":0}}"#);
+    let (status, text) = post_json(addr, "/api/v1/app/background", &app_upload).await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("/api/v1/app/background/image"), "{text}");
+
+    // 两个范围的图片都可读取，且互不覆盖
+    let (status, _) = get(addr, "/api/v1/auth/background/image").await;
+    assert_eq!(status, 200);
+    let (status, _) = get(addr, "/api/v1/app/background/image").await;
+    assert_eq!(status, 200);
+    assert!(root.join("login_bg.png").is_file());
+    assert!(root.join("app_bg.png").is_file());
+
+    // 关闭主界面背景只清理它自己的文件
+    let (status, _) = send(
+        addr,
+        "DELETE /api/v1/app/background HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+            .to_string(),
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert!(!root.join("app_bg.png").exists());
+    assert!(root.join("login_bg.png").is_file());
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}

@@ -16,7 +16,10 @@ pub(crate) mod serde_util;
 
 pub use cache::CacheConfig;
 pub use client::{ClientAlias, ClientConfig, ClientGroup};
-pub use dns::{DNSConfig, IPCConfig, LoginBgConfig, TakeoverConfig, WebConfig};
+pub use dns::{
+    DNSConfig, IPCConfig, LoginBgConfig, TakeoverConfig, WebConfig, BACKGROUND_PRESET_KIND,
+    BACKGROUND_PRESET_URL,
+};
 pub use dns_features::{
     AccessControlConfig, DNS64Config, ECSConfig, HostsConfig, RateLimitConfig, RebindConfig,
 };

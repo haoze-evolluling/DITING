@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use super::*;
+use super::dns::{BACKGROUND_PRESET_KIND, BACKGROUND_PRESET_URL};
 
 fn temp_path(name: &str) -> PathBuf {
     let nanos = SystemTime::now()
@@ -116,8 +117,48 @@ fn defaults_match_the_go_default_config() {
     assert!(config.web.enabled);
     assert_eq!(config.web.listen_port, 15353);
     assert_eq!(config.web.session_timeout, DurationValue::from_hours(168));
-    assert_eq!(config.web.background.kind, "none");
-    assert_eq!(config.web.background.opacity, 40);
+    assert_eq!(config.web.background.kind, BACKGROUND_PRESET_KIND);
+    assert_eq!(config.web.background.url, BACKGROUND_PRESET_URL);
+    assert_eq!(config.web.background.opacity, 60);
+    assert_eq!(config.web.app_background.kind, BACKGROUND_PRESET_KIND);
+    assert_eq!(config.web.app_background.url, BACKGROUND_PRESET_URL);
+    assert_eq!(config.web.app_background.opacity, 55);
+}
+
+/// 旧版本把「从未设置过」持久化为 none 且 updatedAt 为 0，升级后应迁移到内置图片。
+#[test]
+fn legacy_unset_background_migrates_to_preset() {
+    let mut web = WebConfig {
+        background: LoginBgConfig {
+            kind: "none".to_string(),
+            url: String::new(),
+            opacity: 40,
+            blur: 0,
+            updated_at: 0,
+        },
+        ..WebConfig::default()
+    };
+    web.normalize();
+    assert_eq!(web.background.kind, BACKGROUND_PRESET_KIND);
+    assert_eq!(web.background.url, BACKGROUND_PRESET_URL);
+}
+
+/// 用户主动选过「纯色」的记录带非零 updatedAt，升级后必须保持不变。
+#[test]
+fn explicit_none_background_is_preserved() {
+    let mut web = WebConfig {
+        background: LoginBgConfig {
+            kind: "none".to_string(),
+            url: "https://stale.example/x.png".to_string(),
+            opacity: 40,
+            blur: 0,
+            updated_at: 1_700_000_000,
+        },
+        ..WebConfig::default()
+    };
+    web.normalize();
+    assert_eq!(web.background.kind, "none");
+    assert!(web.background.url.is_empty());
 }
 
 #[test]
@@ -162,7 +203,8 @@ fn roundtrip_representative_config() {
         },
         "web": {
             "sessionTimeout": "24h",
-            "background": {"type": "url", "url": "https://example/x.png", "opacity": 150, "blur": -2}
+            "background": {"type": "url", "url": "https://example/x.png", "opacity": 150, "blur": -2},
+            "appBackground": {"type": "url", "url": "https://example/app.png", "opacity": 180, "blur": 99}
         },
         "client": {
             "cacheTTL": 3600000000000,
@@ -223,6 +265,10 @@ fn roundtrip_representative_config() {
     assert_eq!(config.web.session_timeout, DurationValue::from_hours(24));
     assert_eq!(config.web.background.opacity, 100);
     assert_eq!(config.web.background.blur, 0);
+    assert_eq!(config.web.app_background.kind, "url");
+    assert_eq!(config.web.app_background.url, "https://example/app.png");
+    assert_eq!(config.web.app_background.opacity, 100);
+    assert_eq!(config.web.app_background.blur, 20);
     assert_eq!(config.web.listen_port, 15353);
     assert_eq!(config.web.username, "admin");
 

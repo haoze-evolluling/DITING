@@ -4,7 +4,9 @@ use hyper::header::HeaderValue;
 use hyper::http::{Method, StatusCode};
 use serde_json::json;
 
-use diting_desktop_app::controller::background::SetLoginBackgroundInput;
+use diting_desktop_app::controller::background::{
+    BackgroundScope, SetBackgroundInput,
+};
 
 use crate::handlers::{
     self, bad_request, client_ip, is_loopback, ok, ok_message, unauthorized, verified, Ctx, Resp,
@@ -143,6 +145,7 @@ pub fn handle_password(server: &Server, ctx: &Ctx<'_>) -> Resp {
     }
 }
 
+/// 局域网远程修改背景需要验证管理员密码，避免未授权的远程端替换全局背景图片。
 fn background_permission(
     server: &Server,
     ctx: &Ctx<'_>,
@@ -189,9 +192,20 @@ fn decode_data_url(url: &str) -> Result<Option<Vec<u8>>, String> {
     Ok(Some(bytes))
 }
 
-pub fn handle_background(server: &Server, ctx: &Ctx<'_>) -> Resp {
+/// 背景的读写与图片下载按作用范围共用同一套逻辑，登录页与主界面仅配置与存储互相独立。
+fn handle_background_impl(server: &Server, ctx: &Ctx<'_>, scope: BackgroundScope) -> Resp {
+    let event = match scope {
+        BackgroundScope::Login => "background",
+        BackgroundScope::App => "app-background",
+    };
     match *ctx.method {
-        Method::GET => ok(server.runtime().login_background()),
+        Method::GET => {
+            // 主界面背景只对已登录用户可见；登录页背景必须允许未认证读取，否则登录页无从显示。
+            if scope == BackgroundScope::App && !verified(server, ctx) {
+                return unauthorized("未授权：读取主界面背景需要登录");
+            }
+            ok(server.runtime().background(scope))
+        }
         Method::POST | Method::PUT => {
             let request: SetLoginBackgroundRequest = match ctx.json() {
                 Ok(request) => request,
@@ -204,19 +218,17 @@ pub fn handle_background(server: &Server, ctx: &Ctx<'_>) -> Resp {
                 Ok(image) => image,
                 Err(error) => return bad_request(error),
             };
-            let input = SetLoginBackgroundInput {
+            let input = SetBackgroundInput {
                 kind: request.kind,
                 url: request.url,
                 opacity: request.opacity,
                 blur: request.blur,
                 image,
             };
-            match server.runtime().set_login_background(input) {
+            match server.runtime().set_background(scope, input) {
                 Ok(response) => {
-                    server
-                        .hub()
-                        .broadcast(&Event::new("background", json!("updated")));
-                    handlers::ok_data_message(response, "全局登录背景已保存并应用")
+                    server.hub().broadcast(&Event::new(event, json!("updated")));
+                    handlers::ok_data_message(response, "背景已保存并应用")
                 }
                 Err(error) => bad_request(error.message),
             }
@@ -229,12 +241,10 @@ pub fn handle_background(server: &Server, ctx: &Ctx<'_>) -> Resp {
             if let Err(error) = background_permission(server, ctx, password) {
                 return unauthorized(error);
             }
-            match server.runtime().reset_login_background() {
+            match server.runtime().reset_background(scope) {
                 Ok(response) => {
-                    server
-                        .hub()
-                        .broadcast(&Event::new("background", json!("reset")));
-                    handlers::ok_data_message(response, "已恢复系统默认背景")
+                    server.hub().broadcast(&Event::new(event, json!("reset")));
+                    handlers::ok_data_message(response, "已关闭自定义背景")
                 }
                 Err(error) => crate::handlers::internal_error(error.message),
             }
@@ -243,14 +253,19 @@ pub fn handle_background(server: &Server, ctx: &Ctx<'_>) -> Resp {
     }
 }
 
-pub fn handle_background_image(server: &Server, ctx: &Ctx<'_>) -> Resp {
+fn handle_background_image_impl(server: &Server, ctx: &Ctx<'_>, scope: BackgroundScope) -> Resp {
     if let Err(response) = ctx.require_method(&[Method::GET, Method::HEAD], "method not allowed") {
         return response;
     }
-    let Some(image) = server.runtime().login_background_image() else {
+    let Some(image) = server.runtime().background_image(scope) else {
         return handlers::plain_text(StatusCode::NOT_FOUND, "not found");
     };
-    let etag = format!("\"bg-{}-{}\"", image.data.len(), image.modified_millis);
+    let etag = format!(
+        "\"{}-{}-{}\"",
+        scope.file_prefix(),
+        image.data.len(),
+        image.modified_millis
+    );
     if ctx.header("if-none-match") == Some(etag.as_str()) {
         let mut response =
             hyper::Response::new(http_body_util::Full::new(hyper::body::Bytes::new()));
@@ -281,4 +296,20 @@ pub fn handle_background_image(server: &Server, ctx: &Ctx<'_>) -> Resp {
         headers.insert(hyper::header::CONTENT_LENGTH, value);
     }
     response
+}
+
+pub fn handle_background(server: &Server, ctx: &Ctx<'_>) -> Resp {
+    handle_background_impl(server, ctx, BackgroundScope::Login)
+}
+
+pub fn handle_background_image(server: &Server, ctx: &Ctx<'_>) -> Resp {
+    handle_background_image_impl(server, ctx, BackgroundScope::Login)
+}
+
+pub fn handle_app_background(server: &Server, ctx: &Ctx<'_>) -> Resp {
+    handle_background_impl(server, ctx, BackgroundScope::App)
+}
+
+pub fn handle_app_background_image(server: &Server, ctx: &Ctx<'_>) -> Resp {
+    handle_background_image_impl(server, ctx, BackgroundScope::App)
 }

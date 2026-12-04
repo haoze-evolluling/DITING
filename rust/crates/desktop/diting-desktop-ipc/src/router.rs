@@ -16,10 +16,12 @@ pub fn auth_requirement(path: &str) -> Auth {
         | "/api/v1/auth/login"
         | "/api/v1/auth/setup"
         | "/api/v1/auth/reset-password"
-        | "/api/v1/auth/background/image" => Auth::Public,
-        "/api/v1/events" | "/api/v1/encrypted/mobileconfig" | "/api/v1/auth/background" => {
-            Auth::SelfHandled
-        }
+        | "/api/v1/auth/background/image"
+        | "/api/v1/app/background/image" => Auth::Public,
+        "/api/v1/events"
+        | "/api/v1/encrypted/mobileconfig"
+        | "/api/v1/auth/background"
+        | "/api/v1/app/background" => Auth::SelfHandled,
         path if path.starts_with("/api/") && known(path) => Auth::Required,
         _ => Auth::Public,
     }
@@ -216,6 +218,8 @@ pub async fn dispatch(server: &Server, ctx: &Ctx<'_>, path: &str) -> Resp {
         "/api/v1/auth/password" => handlers::auth::handle_password(server, ctx),
         "/api/v1/auth/background" => handlers::auth::handle_background(server, ctx),
         "/api/v1/auth/background/image" => handlers::auth::handle_background_image(server, ctx),
+        "/api/v1/app/background" => handlers::auth::handle_app_background(server, ctx),
+        "/api/v1/app/background/image" => handlers::auth::handle_app_background_image(server, ctx),
 
         "/api/v1/web/status" => handlers::web::handle_status(server, ctx).await,
         "/api/v1/web/configure" => handlers::web::handle_configure(server, ctx).await,

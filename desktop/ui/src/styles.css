@@ -316,6 +316,26 @@
     background-color: color-mix(in oklab, var(--surface-2) var(--band-fill), transparent);
   }
 
+  /* 主界面背景图：铺满外壳并固定，不随内容滚动 */
+  .app-wallpaper {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* 可读性蒙版：随主题取色，压住背景图的对比度，避免卡片文字发灰 */
+  .app-wallpaper-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--bg) 62%, transparent);
+  }
+
   /*
    * 页面环境光：铺在应用外壳最底层，不随内容滚动，
    * 卡片透出的底色始终一致。必须挂在带 isolate 的外壳里，

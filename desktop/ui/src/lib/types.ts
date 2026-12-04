@@ -33,22 +33,29 @@ export interface LoginResult {
   expiresAt: number;
 }
 
-export type LoginBackgroundType = "none" | "custom" | "url";
+/** 背景来源：preset 为随前端产物发布的内置图片。 */
+export type BackgroundType = "preset" | "none" | "custom" | "url";
 
-export interface LoginBackground {
-  type: LoginBackgroundType;
+export interface Background {
+  type: BackgroundType;
   url: string;
   opacity: number;
   blur: number;
   updatedAt: number;
 }
 
-export interface LoginBackgroundInput {
-  type: LoginBackgroundType;
+export interface BackgroundInput {
+  type: BackgroundType;
   url: string;
   opacity: number;
   blur: number;
 }
+
+/** 背景作用范围：登录页与主界面各自独立配置。 */
+export type BackgroundScope = "login" | "app";
+
+/** 内置默认背景图的地址，与 Rust 侧 BACKGROUND_PRESET_URL 保持一致。 */
+export const PRESET_BACKGROUND_URL = "/backgrounds/default.jpg";
 
 export interface MetaInfo {
   os: string;

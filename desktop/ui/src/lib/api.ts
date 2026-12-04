@@ -31,8 +31,8 @@ import type {
   FilterStats,
   HostsConfig,
   LanStatus,
-  LoginBackground,
-  LoginBackgroundInput,
+  Background,
+  BackgroundInput,
   LoginResult,
   MetaInfo,
   PortCheckResult,
@@ -168,10 +168,16 @@ export const api = {
 
   // 登录页背景：GET 供登录页在未认证时读取，写入需有效会话
   loginBackground: () =>
-    request<LoginBackground>("/api/v1/auth/background", { auth: false }),
-  setLoginBackground: (input: LoginBackgroundInput) =>
-    post<LoginBackground>("/api/v1/auth/background", input),
-  resetLoginBackground: () => del<LoginBackground>("/api/v1/auth/background"),
+    request<Background>("/api/v1/auth/background", { auth: false }),
+  setLoginBackground: (input: BackgroundInput) =>
+    post<Background>("/api/v1/auth/background", input),
+  resetLoginBackground: () => del<Background>("/api/v1/auth/background"),
+
+  // 主界面背景：只对已登录用户可见，GET 与写入都需有效会话
+  appBackground: () => request<Background>("/api/v1/app/background"),
+  setAppBackground: (input: BackgroundInput) =>
+    post<Background>("/api/v1/app/background", input),
+  resetAppBackground: () => del<Background>("/api/v1/app/background"),
 
   status: () => request<StatusResponse>("/api/v1/status"),
   serviceStatus: () => request<ServiceStatus>("/api/v1/service/status"),
