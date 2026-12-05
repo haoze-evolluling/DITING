@@ -77,6 +77,9 @@ desktop/ui/
   与语义类定义；支持浅色/深色/跟随系统与四种强调色，用户选择保存在本机。
 - 圆角按角色取值，不按尺寸选：`rounded-chip`（行内标签）、`rounded-control`（按钮、输入、
   导航与菜单项）、`rounded-panel`（卡片内嵌面板、提示块、浮层）、`rounded-card`（卡片与弹窗）。
+  贴边铺底的子元素（底部信息带、整宽表格、通栏表头）必须被父级圆角裁切，因此 `Card` 自带
+  `overflow-clip`；不要在卡片上再写 `overflow-hidden`（会创建滚动容器，影响内部 sticky
+  定位），也不要给这类子元素单独加圆角。
 - 字号只允许使用 `text-micro` … `text-7xl` 这 13 档，禁止 `text-[Npx]` 任意值。
 - 页面区块间距统一为 `space-y-page`（分区级）/ `gap-section`（卡片级），卡片内边距为
   `px-card-x` / `py-card-y`。

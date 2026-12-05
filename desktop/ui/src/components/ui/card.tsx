@@ -6,7 +6,10 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "motion-card card-glass min-w-0 rounded-card border",
+        // overflow-clip 让贴边铺底的子元素（底部信息带、整宽表格、通栏表头）
+        // 沿卡片圆角裁切，而不是把直角底色压在圆角上。clip 不创建滚动容器，
+        // 不会影响内部 sticky 定位与 scrollIntoView。
+        "motion-card card-glass min-w-0 overflow-clip rounded-card border",
         className,
       )}
       {...props}

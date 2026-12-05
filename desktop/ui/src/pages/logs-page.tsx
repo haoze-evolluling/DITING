@@ -169,7 +169,7 @@ export function LogsPage() {
               clearing={actions.clearQueryLog.isPending}
             />
 
-            <Card className="overflow-hidden">
+            <Card>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
                 <div className="flex items-center gap-2 text-sm text-text-2">
                   <span

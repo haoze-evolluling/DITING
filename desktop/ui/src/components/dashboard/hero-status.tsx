@@ -121,7 +121,7 @@ export function HeroStatus({
   // 首屏状态未就绪时保留卡片外壳与操作区，仅数据区显示加载指示。
   if (loading && !status) {
     return (
-      <Card className="card-sheen relative flex min-h-[248px] flex-col overflow-hidden">
+      <Card className="card-sheen relative flex min-h-[248px] flex-col">
         <div className="relative flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-card-x pt-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="text-sm font-medium text-text-3">DNS 核心</span>
@@ -144,7 +144,7 @@ export function HeroStatus({
   }
 
   return (
-    <Card className="card-sheen relative flex min-h-[248px] flex-col overflow-hidden">
+    <Card className="card-sheen relative flex min-h-[248px] flex-col">
       <div
         aria-hidden
         className="motion-glow motion-glow-ambient pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-accent/15 blur-3xl"

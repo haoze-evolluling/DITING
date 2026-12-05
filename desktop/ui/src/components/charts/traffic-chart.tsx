@@ -118,7 +118,7 @@ export function TrafficChart({
   };
 
   return (
-    <Card className={cn("flex flex-col overflow-hidden", className)}>
+    <Card className={cn("flex flex-col", className)}>
       <CardHeader
         title={title}
         description={description ?? hourRangeLabel(points)}
