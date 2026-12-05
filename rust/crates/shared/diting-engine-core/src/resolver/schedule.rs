@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use diting_config_core::protocol::Protocol;
 use diting_dns_core::message::{status, validate};
 use diting_resolver_core::{
-    Event, Hedge, Outcome, PlanInput, Provider as PlanProvider, Schedule, Strategy,
+    Event, Hedge, Outcome, PlanInput, Provider as PlanProvider, Schedule, Step, Strategy,
 };
 use diting_upstream_core::plan;
 use diting_upstream_core::tuning::TUNING;
@@ -22,6 +22,25 @@ struct Attempt {
     provider: u32,
     result: Result<Vec<u8>, String>,
     elapsed_ns: i64,
+}
+
+impl Attempt {
+    /// 先借用错误记录调度结果，再移动应答，避免保存成功结果时复制字节。
+    fn schedule_result(
+        self,
+        schedule: &mut Schedule,
+        since_start_ns: i64,
+    ) -> (Step, Option<Vec<u8>>) {
+        let step = schedule.result(
+            self.provider,
+            self.result.is_ok(),
+            self.elapsed_ns,
+            since_start_ns,
+            false,
+            self.result.as_ref().err().map(String::as_str),
+        );
+        (step, self.result.ok())
+    }
 }
 
 pub(crate) async fn resolve(
@@ -260,15 +279,7 @@ async fn sequential(
         let budget = Duration::from_nanos(budget_ns.max(1) as u64);
         let attempt = attempt(inner, launch.provider, query, Some(budget)).await;
 
-        winner = attempt.result.as_ref().ok().cloned();
-        step = schedule.result(
-            launch.provider,
-            attempt.result.is_ok(),
-            attempt.elapsed_ns,
-            elapsed_ns(started),
-            false,
-            attempt.result.as_ref().err().map(String::as_str),
-        );
+        (step, winner) = attempt.schedule_result(schedule, elapsed_ns(started));
     }
 }
 
@@ -316,17 +327,12 @@ async fn concurrent(
                 };
                 match joined {
                     Ok(attempt) => {
-                        if let Ok(response) = &attempt.result {
-                            responses.insert(attempt.provider, response.clone());
+                        let provider = attempt.provider;
+                        let (next, response) = attempt.schedule_result(schedule, elapsed_ns(started));
+                        if let Some(response) = response {
+                            responses.insert(provider, response);
                         }
-                        step = schedule.result(
-                            attempt.provider,
-                            attempt.result.is_ok(),
-                            attempt.elapsed_ns,
-                            elapsed_ns(started),
-                            false,
-                            attempt.result.as_ref().err().map(String::as_str),
-                        );
+                        step = next;
                     }
                     Err(error) => {
                         break Outcome::Silent(format!("resolver attempt failed: {error}"));
@@ -401,6 +407,10 @@ fn race_event(event: &Event) -> RaceEvent {
         error_message: event.error_message.clone(),
     }
 }
+
+#[cfg(test)]
+#[path = "schedule_ownership_tests.rs"]
+mod ownership_tests;
 
 #[cfg(test)]
 mod tests {
