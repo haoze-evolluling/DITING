@@ -3,10 +3,7 @@ use crate::netstack::Limits;
 use smoltcp::socket::tcp::State;
 use smoltcp::wire::TcpControl;
 
-// 复用隧道集成测试的协议夹具，不再维护另一套 TCP 编码器。
-#[allow(dead_code)]
-#[path = "../../tests/support/wire.rs"]
-mod wire;
+use crate::test_wire as wire;
 
 fn key() -> TcpKey {
     TcpKey::new(

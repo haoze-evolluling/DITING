@@ -14,6 +14,10 @@ const RECV_CHUNK: usize = 4096;
 #[path = "tcp_output_tests.rs"]
 mod output_tests;
 
+#[cfg(test)]
+#[path = "tcp_credit_tests.rs"]
+mod credit_tests;
+
 impl Netstack {
     pub fn take_opened(&mut self) -> Option<TcpKey> {
         self.opened.pop_front()
@@ -225,7 +229,7 @@ impl Netstack {
             }
             if drained > 0 {
                 if let Some(gate) = &flow.upload {
-                    if let Ok(permit) = gate.clone().try_acquire_many_owned(drained as u32) {
+                    if let Ok(permit) = gate.try_acquire_many(drained as u32) {
                         permit.forget();
                     }
                 }
