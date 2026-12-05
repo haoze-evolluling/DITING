@@ -1,3 +1,4 @@
+use std::collections::hash_map::Entry;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -16,6 +17,10 @@ use crate::tunnel::stats::TunnelCounters;
 
 use super::tasks::spawn_flow;
 use super::{UdpRelays, FLOW_CHANNEL};
+
+#[cfg(test)]
+#[path = "udp_tests.rs"]
+mod tests;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn dispatch_udp(
@@ -54,7 +59,8 @@ pub(super) fn dispatch_udp(
             });
         }
         FlowAction::Relay => {
-            if !udp_relays.contains_key(&key)
+            let entry = udp_relays.entry(key);
+            if matches!(&entry, Entry::Vacant(_))
                 && !engine.allow_connection_rate(
                     BucketKind::Connection,
                     context.uid,
@@ -67,7 +73,7 @@ pub(super) fn dispatch_udp(
             engine
                 .traffic()
                 .record(context.uid, datagram.payload.len() as i64, 0);
-            let (_, sender) = udp_relays.entry(key).or_insert_with(|| {
+            let (_, sender) = entry.or_insert_with(|| {
                 *udp_generation += 1;
                 let generation = *udp_generation;
                 let (tx, rx) = mpsc::channel::<Vec<u8>>(FLOW_CHANNEL);

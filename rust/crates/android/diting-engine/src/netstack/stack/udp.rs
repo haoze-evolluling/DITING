@@ -5,6 +5,10 @@ use crate::netstack::flow::{UdpBinding, UdpDatagram};
 
 use super::Netstack;
 
+#[cfg(test)]
+#[path = "udp_send_tests.rs"]
+mod send_tests;
+
 impl Netstack {
     pub fn udp_binding_count(&self) -> usize {
         self.udp.len()
@@ -21,7 +25,7 @@ impl Netstack {
         peer: IpEndpoint,
         payload: &[u8],
     ) -> Result<(), UdpSendError> {
-        let Some(binding) = self.udp.get(&local.port) else {
+        let Some(binding) = self.udp.get_mut(&local.port) else {
             return Err(UdpSendError::NotBound);
         };
         let handle = binding.handle;
@@ -34,9 +38,7 @@ impl Netstack {
         socket
             .send_slice(payload, metadata)
             .map_err(|_| UdpSendError::Full)?;
-        if let Some(binding) = self.udp.get_mut(&local.port) {
-            binding.tx_bytes += payload.len() as u64;
-        }
+        binding.tx_bytes += payload.len() as u64;
         self.stats.udp_datagrams_out += 1;
         Ok(())
     }
