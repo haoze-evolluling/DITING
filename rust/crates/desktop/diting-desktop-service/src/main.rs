@@ -1,5 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod auto_takeover;
 mod cli;
 mod platform_backend;
 mod storage_ops;
@@ -137,21 +138,20 @@ pub(crate) async fn run(
         println!("[IPC] 管理 API 已监听: http://{address}");
     }
 
-    if config.takeover.auto_takeover_on_start && runtime.is_dns_running() {
+    // 开机时网卡和 DHCP 可能晚于服务就绪：首轮立即尝试，之后在有限时间内
+    // 退避重试。等待期间保持 IPC 可用，并允许服务停止信号直接取消。
+    let mut shutdown = Box::pin(shutdown);
+    let mut shutdown_requested = false;
+    if config.takeover.auto_takeover_on_start {
         let scanner = platform_backend::adapter_scanner();
-        match scanner.active_physical_adapters().await {
-            Ok(adapters) => {
-                if let Err(error) = manager.takeover(&adapters).await {
-                    eprintln!("[接管] 自动接管失败: {error}");
-                } else {
-                    println!("[接管] 已接管 {} 个网卡", adapters.len());
-                }
-            }
-            Err(error) => eprintln!("[接管] 枚举网卡失败: {error}"),
+        tokio::select! {
+            _ = auto_takeover::run(Arc::clone(&runtime), scanner, Arc::clone(&manager)) => {}
+            _ = &mut shutdown => shutdown_requested = true,
         }
     }
-
-    shutdown.await;
+    if !shutdown_requested {
+        shutdown.await;
+    }
 
     ipc.shutdown().await;
     maintenance.shutdown().await;
