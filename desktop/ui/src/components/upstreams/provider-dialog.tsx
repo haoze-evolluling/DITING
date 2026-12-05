@@ -15,6 +15,7 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
+import { normalizeProvider } from "./provider-utils";
 
 const protocolOptions = [
   { value: "PLAIN", label: "UDP / TCP（传统 DNS）" },
@@ -88,15 +89,7 @@ export function ProviderDialog({
       toast.error("请填写上游名称，并至少提供服务器地址或 DoH URL");
       return;
     }
-    onSubmit({
-      ...draft,
-      id: draft.id.trim(),
-      protocol: draft.protocol.toUpperCase(),
-      server: draft.server.trim(),
-      url: draft.url.trim(),
-      pin: draft.pin?.trim() ?? "",
-      weight: Number(draft.weight) > 0 ? Number(draft.weight) : 1,
-    });
+    onSubmit(normalizeProvider(draft));
     onOpenChange(false);
   };
 

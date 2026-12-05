@@ -168,13 +168,8 @@ def brand_svgs() -> Dict[str, Dict[str, str]]:
 
 def adaptive_svg() -> str:
     """随系统明暗自动切换的品牌 SVG（用于浏览器 favicon / 网页 logo）。"""
-    light_svg = squircle_svg(LIGHT)
-    dark_svg = squircle_svg(DARK)
-    import re
-
-    def body(svg: str) -> str:
-        inner = svg.split(">", 1)[1].rsplit("</svg>", 1)[0]
-        return re.sub(r"<!--.*?-->", "", inner, flags=re.S).strip()
+    light_body = _svg_body(load_shapes(LIGHT)[0])
+    dark_body = _svg_body(load_shapes(DARK)[0])
 
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">\n'
@@ -185,8 +180,8 @@ def adaptive_svg() -> str:
         "      .diting-brand--dark { display: inline; }\n"
         "    }\n"
         "  </style>\n"
-        f'  <g class="diting-brand--light">{body(light_svg)}</g>\n'
-        f'  <g class="diting-brand--dark">{body(dark_svg)}</g>\n'
+        f'  <g class="diting-brand--light">{light_body}</g>\n'
+        f'  <g class="diting-brand--dark">{dark_body}</g>\n'
         "</svg>\n"
     )
 

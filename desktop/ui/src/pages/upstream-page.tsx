@@ -7,7 +7,8 @@ import { PageHeader } from "../components/layout/page-header";
 import { BootstrapCard } from "../components/upstreams/bootstrap-card";
 import { FallbackCard } from "../components/upstreams/fallback-card";
 import { ProviderDialog } from "../components/upstreams/provider-dialog";
-import { ProviderRow, type TestState } from "../components/upstreams/provider-row";
+import { ProviderRow } from "../components/upstreams/provider-row";
+import { useProviderTests } from "../components/upstreams/use-provider-tests";
 import { RoutesCard } from "../components/upstreams/routes-card";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
@@ -31,7 +32,10 @@ export function UpstreamPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ProviderConfig | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProviderConfig | null>(null);
-  const [tests, setTests] = useState<Record<string, TestState>>({});
+  const { tests, testProvider, testAll, clearTests } = useProviderTests({
+    successMessage: (provider, result) =>
+      `${provider.id} 测试通过 · ${formatLatency(result.latencyMs)}`,
+  });
   const configKey = JSON.stringify(
     config.data ? { mode: config.data.mode, providers: config.data.providers } : null,
   );
@@ -62,27 +66,6 @@ export function UpstreamPage() {
     onError: (error) => toast.error(describeError(error)),
   });
 
-  const testProvider = async (provider: ProviderConfig) => {
-    const key = provider.id;
-    setTests((current) => ({ ...current, [key]: { loading: true } }));
-    try {
-      const result = await api.testUpstream(provider);
-      setTests((current) => ({ ...current, [key]: { loading: false, result } }));
-      if (result.success) toast.success(`${provider.id} 测试通过 · ${formatLatency(result.latencyMs)}`);
-      else toast.error(`${provider.id} 测试失败：${result.error ?? "未知错误"}`);
-    } catch (error) {
-      const message = describeError(error);
-      setTests((current) => ({ ...current, [key]: { loading: false, error: message } }));
-      toast.error(message);
-    }
-  };
-
-  const testAll = async () => {
-    for (const provider of providers) {
-      await testProvider(provider);
-    }
-  };
-
   const submitProvider = (provider: ProviderConfig) => {
     setProviders((current) => {
       const index = current.findIndex((item) => item.id === editing?.id);
@@ -111,7 +94,7 @@ export function UpstreamPage() {
 
   const refresh = () => {
     void config.refetch();
-    setTests({});
+    clearTests();
   };
 
   return (
@@ -172,7 +155,7 @@ export function UpstreamPage() {
                 description="名称唯一；可测试连通性并固定证书指纹。"
                 actions={
                   <>
-                    <Button size="sm" variant="ghost" onClick={() => void testAll()} disabled={providers.length === 0}>
+                    <Button size="sm" variant="ghost" onClick={() => void testAll(providers)} disabled={providers.length === 0}>
                       <FlaskConical className="h-3.5 w-3.5" />
                       全部测试
                     </Button>

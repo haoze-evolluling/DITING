@@ -19,9 +19,9 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 try:
-    from .paths import ROOT_DIR, resolve as resolve_path
+    from .paths import resolve as resolve_path
 except ImportError:
-    from paths import ROOT_DIR, resolve as resolve_path
+    from paths import resolve as resolve_path
 
 DEFAULT_EXTENSIONS = ".dart,.go,.py,.kt,.java,.js,.ts,.vue,.sh"
 
@@ -242,7 +242,7 @@ def run_scan_analysis(
     sort_by: str = "lines",
     ignore_generated: bool = True,
 ) -> dict:
-    scan_root = resolve_path(root_dir) if root_dir else ROOT_DIR
+    scan_root = resolve_path(root_dir)
     target_exts = {
         e.strip().lower() if e.strip().startswith(".") else f".{e.strip().lower()}"
         for e in extensions.split(",")
@@ -263,7 +263,7 @@ def run_scan_analysis(
         matched.sort(key=lambda x: x["rel_path"].lower())
 
     exceeded_files = [f for f in matched if f["exceeded"]]
-    max_file = stats.get("max_file") or (matched[0] if matched else None)
+    max_file = stats["max_file"]
     report_text = format_table(
         matched,
         threshold,

@@ -21,7 +21,9 @@ import { LoadingState } from "../ui/loading";
 import { SaveFooter } from "../ui/save-footer";
 import { SwitchRow } from "../ui/switch-row";
 import { ProviderDialog } from "./provider-dialog";
-import { ProviderRow, type TestState } from "./provider-row";
+import { ProviderRow } from "./provider-row";
+import { normalizeProvider } from "./provider-utils";
+import { useProviderTests } from "./use-provider-tests";
 
 const rcodeOptions = [
   { value: 2, label: "SERVFAIL" },
@@ -29,17 +31,6 @@ const rcodeOptions = [
   { value: 3, label: "NXDOMAIN" },
   { value: 1, label: "FORMERR" },
 ];
-
-function normalizeProvider(provider: ProviderConfig): ProviderConfig {
-  return {
-    id: provider.id.trim(),
-    protocol: (provider.protocol ?? "").toUpperCase(),
-    server: provider.server.trim(),
-    url: provider.url.trim(),
-    weight: Number(provider.weight) > 0 ? Number(provider.weight) : 1,
-    pin: (provider.pin ?? "").trim(),
-  };
-}
 
 function canonicalProviders(providers: ProviderConfig[]): string {
   return JSON.stringify(providers.map(normalizeProvider));
@@ -66,7 +57,7 @@ export function FallbackCard({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ProviderConfig | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProviderConfig | null>(null);
-  const [tests, setTests] = useState<Record<string, TestState>>({});
+  const { tests, testProvider, testAll } = useProviderTests();
 
   const serverTimeout = config?.fallbackTimeoutMs ?? 0;
   const serverRcodes = config?.fallbackOnRcode ?? [2, 5];
@@ -134,29 +125,6 @@ export function FallbackCard({
     },
     onError: (error) => toast.error(describeError(error)),
   });
-
-  const testProvider = async (provider: ProviderConfig) => {
-    setTests((current) => ({ ...current, [provider.id]: { loading: true } }));
-    try {
-      const result = await api.testUpstream(provider);
-      setTests((current) => ({ ...current, [provider.id]: { loading: false, result } }));
-      if (result.success) toast.success(`${provider.id} 测试通过`);
-      else toast.error(`${provider.id} 测试失败：${result.error ?? "未知错误"}`);
-    } catch (error) {
-      const message = describeError(error);
-      setTests((current) => ({
-        ...current,
-        [provider.id]: { loading: false, error: message },
-      }));
-      toast.error(message);
-    }
-  };
-
-  const testAll = async () => {
-    for (const provider of fallbackProviders) {
-      await testProvider(provider);
-    }
-  };
 
   const submitProvider = (provider: ProviderConfig) => {
     const id = provider.id.trim();
@@ -227,7 +195,7 @@ export function FallbackCard({
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => void testAll()}
+                onClick={() => void testAll(fallbackProviders)}
                 disabled={fallbackProviders.length === 0}
               >
                 <FlaskConical className="h-3.5 w-3.5" />

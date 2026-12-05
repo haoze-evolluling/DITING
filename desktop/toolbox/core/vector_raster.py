@@ -354,8 +354,7 @@ def parse_path(path_data: str, tolerance: float = 0.35) -> List[Contour]:
             prev_cubic = prev_quad = None
         elif op == "Z":
             if current:
-                first = current[0]
-                add((start_x, start_y) if start_x != first[0] or start_y != first[1] else first)
+                add(current[0])
             flush()
             cx, cy = start_x, start_y
             prev_cubic = prev_quad = None
