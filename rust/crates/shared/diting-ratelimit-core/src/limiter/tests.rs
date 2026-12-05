@@ -238,6 +238,44 @@ fn a_backwards_clock_takes_tokens_away() {
 }
 
 #[test]
+fn an_existing_bucket_is_not_evicted_when_capacity_is_reduced_to_zero() {
+    let limiter = RateLimiter::new(&config(true, 1.0, 2, 32, 128, &[]));
+    let first = address("192.0.2.1");
+    let second = address("192.0.2.2");
+    assert!(limiter.allow(first.as_ref(), NOW, 2));
+    assert!(limiter.allow(second.as_ref(), NOW + 1, 2));
+    assert!(limiter.allow(first.as_ref(), NOW + 2, 0));
+    assert!(!limiter.allow(first.as_ref(), NOW + 3, 0));
+    assert_eq!(limiter.bucket_count(), 2);
+    assert!(limiter.allow(second.as_ref(), NOW + 4, 0));
+    assert!(!limiter.allow(second.as_ref(), NOW + 5, 0));
+}
+
+#[test]
+fn concurrent_calls_consume_exactly_one_shared_burst() {
+    let limiter = std::sync::Arc::new(RateLimiter::new(&config(true, 1.0, 100, 24, 128, &[])));
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(8));
+    let mut workers = Vec::new();
+    for index in 1..=8 {
+        let limiter = limiter.clone();
+        let barrier = barrier.clone();
+        workers.push(std::thread::spawn(move || {
+            let client = address(&format!("192.0.2.{index}"));
+            barrier.wait();
+            (0..100)
+                .filter(|_| limiter.allow(client.as_ref(), NOW, DEFAULT_MAX_BUCKETS))
+                .count()
+        }));
+    }
+    let allowed: usize = workers
+        .into_iter()
+        .map(|worker| worker.join().unwrap())
+        .sum();
+    assert_eq!(allowed, 100);
+    assert_eq!(limiter.bucket_count(), 1);
+}
+
+#[test]
 fn an_unknown_address_is_exempt_and_allowed() {
     let limiter = RateLimiter::new(&config(true, 1.0, 1, 32, 128, &[]));
     assert!(limiter.allow(None, NOW, DEFAULT_MAX_BUCKETS));

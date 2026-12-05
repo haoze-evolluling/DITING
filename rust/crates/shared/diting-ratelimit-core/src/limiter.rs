@@ -199,23 +199,25 @@ impl RateLimiter {
 
         let key = state.bucket_key(address);
         let now_ns = i128::from(now_ns);
-        if !state.buckets.contains_key(&key) {
+        // Existing clients are the hot path: refill and consume through the same lookup.
+        if let Some(bucket) = state.buckets.get_mut(&key) {
+            return bucket.allow(now_ns);
+        }
+        if state.buckets.len() >= max_buckets as usize {
+            state.buckets.retain(|_, bucket| !bucket.is_idle(now_ns));
             if state.buckets.len() >= max_buckets as usize {
-                state.buckets.retain(|_, bucket| !bucket.is_idle(now_ns));
-                if state.buckets.len() >= max_buckets as usize {
-                    let oldest = state
-                        .buckets
-                        .iter()
-                        .min_by_key(|(_, bucket)| bucket.last_refill_ns)
-                        .map(|(key, _)| *key);
-                    if let Some(oldest) = oldest {
-                        state.buckets.remove(&oldest);
-                    }
+                let oldest = state
+                    .buckets
+                    .iter()
+                    .min_by_key(|(_, bucket)| bucket.last_refill_ns)
+                    .map(|(key, _)| *key);
+                if let Some(oldest) = oldest {
+                    state.buckets.remove(&oldest);
                 }
             }
-            let bucket = Bucket::new(state.config.rate, state.config.burst as f64, now_ns);
-            state.buckets.insert(key, bucket);
         }
+        let bucket = Bucket::new(state.config.rate, state.config.burst as f64, now_ns);
+        state.buckets.insert(key, bucket);
 
         state
             .buckets
