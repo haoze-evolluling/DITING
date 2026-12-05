@@ -6,7 +6,6 @@ use diting_desktop_app::controller::upstream::{
 };
 
 use crate::handlers::{bad_request, internal_error, ok, ok_message, Ctx, Resp};
-use crate::response::ApiResponse;
 use crate::server::Server;
 use crate::types::{ParseStampRequest, ParseStampResponse, StampProps};
 use crate::ws::Event;
@@ -41,16 +40,10 @@ pub async fn handle_test(server: &Server, ctx: &Ctx<'_>) -> Resp {
         Ok(request) => request,
         Err(response) => return response,
     };
+    // 探测本身执行成功（HTTP 200），失败原因属于结果数据，不应走错误响应，
+    // 否则前端会丢弃失败时的延迟等字段。
     let result = server.runtime().test_upstream(request).await;
-    if result.success {
-        ok(result)
-    } else {
-        let error = result.error.clone();
-        crate::handlers::json_response(
-            hyper::http::StatusCode::OK,
-            &ApiResponse::failure_with(error, result),
-        )
-    }
+    ok(result)
 }
 
 pub fn handle_bootstrap(server: &Server, ctx: &Ctx<'_>) -> Resp {

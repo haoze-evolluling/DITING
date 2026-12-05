@@ -15,7 +15,12 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select";
-import { normalizeProvider } from "./provider-utils";
+import {
+  normalizeProvider,
+  validateDohUrl,
+  validatePin,
+  validateServer,
+} from "./provider-utils";
 
 const protocolOptions = [
   { value: "PLAIN", label: "UDP / TCP（传统 DNS）" },
@@ -41,7 +46,7 @@ export function ProviderDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial: ProviderConfig | null;
-  onSubmit: (provider: ProviderConfig) => void;
+  onSubmit: (provider: ProviderConfig) => boolean | void;
 }) {
   const [draft, setDraft] = useState<ProviderConfig>(emptyProvider);
   const [stamp, setStamp] = useState("");
@@ -80,16 +85,20 @@ export function ProviderDialog({
     }
   };
 
-  const valid =
-    draft.id.trim().length > 0 &&
-    (draft.server.trim().length > 0 || draft.url.trim().length > 0);
+  const protocol = draft.protocol.toUpperCase();
+  const isDoh = protocol === "DOH";
+  const idError = draft.id.trim().length > 0 ? null : "请填写上游名称";
+  const pinError = validatePin(draft.pin);
+  const endpointError = isDoh ? validateDohUrl(draft.url) : validateServer(draft.server);
+  const valid = !idError && !pinError && !endpointError;
 
   const submit = () => {
     if (!valid) {
-      toast.error("请填写上游名称，并至少提供服务器地址或 DoH URL");
+      toast.error(idError ?? endpointError ?? pinError ?? "请完善上游配置");
       return;
     }
-    onSubmit(normalizeProvider(draft));
+    // 父组件可能因重名等原因拒绝本次提交，此时保持对话框打开。
+    if (onSubmit(normalizeProvider(draft)) === false) return;
     onOpenChange(false);
   };
 
@@ -135,44 +144,62 @@ export function ProviderDialog({
             />
           </Field>
 
-          <Field
-            label="服务器地址"
-            hint={
-              draft.protocol.toUpperCase() === "PLAIN"
-                ? "例如 223.5.5.5:53；省略端口时默认 53"
-                : "例如 dns.alidns.com:853；DoH 可留空并填写下方 URL"
-            }
-          >
-            <Input
-              value={draft.server}
-              placeholder={draft.protocol.toUpperCase() === "DOH" ? "可留空" : "1.1.1.1:53"}
-              onChange={(event) => update({ server: event.target.value })}
-            />
-          </Field>
-
-          {draft.protocol.toUpperCase() === "DOH" ? (
-            <Field label="DoH URL" hint="例如 https://dns.alidns.com/dns-query">
+          {isDoh ? (
+            <Field
+              label="DoH URL"
+              hint={
+                <span className={endpointError ? "text-danger" : undefined}>
+                  {endpointError ?? "例如 https://dns.alidns.com/dns-query"}
+                </span>
+              }
+            >
               <Input
                 value={draft.url}
                 placeholder="https://example.com/dns-query"
                 onChange={(event) => update({ url: event.target.value })}
               />
             </Field>
-          ) : null}
+          ) : (
+            <Field
+              label="服务器地址"
+              hint={
+                <span className={endpointError ? "text-danger" : undefined}>
+                  {endpointError ??
+                    (protocol === "PLAIN"
+                      ? "例如 223.5.5.5:53；省略端口时默认 53"
+                      : "例如 dns.alidns.com:853；省略端口时默认 853")}
+                </span>
+              }
+            >
+              <Input
+                value={draft.server}
+                placeholder={protocol === "PLAIN" ? "1.1.1.1:53" : "dns.alidns.com:853"}
+                onChange={(event) => update({ server: event.target.value })}
+              />
+            </Field>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="权重" hint="并发或智能选择时参与调度">
+            <Field label="权重" hint="智能选择与并发竞速中提高优先级">
               <Input
                 type="number"
                 min={1}
+                step={1}
                 value={draft.weight ?? 1}
                 onChange={(event) => update({ weight: Number(event.target.value) })}
               />
             </Field>
-            <Field label="证书公钥指纹" hint="可选，用于固定 DoT/DoH 证书">
+            <Field
+              label="证书公钥指纹"
+              hint={
+                <span className={pinError ? "text-danger" : undefined}>
+                  {pinError ?? "可选，用于固定 DoT/DoH 证书"}
+                </span>
+              }
+            >
               <Input
                 value={draft.pin ?? ""}
-                placeholder="AA:BB:CC:..."
+                placeholder="64 位十六进制，可含冒号"
                 onChange={(event) => update({ pin: event.target.value })}
               />
             </Field>

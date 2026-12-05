@@ -121,6 +121,12 @@ async fn system_lookup(inner: &Arc<Inner>, query: &[u8]) -> Option<Vec<u8>> {
         .flatten()
 }
 
+/// 权重参与排序：有效分数 = 实测分数 / 权重，权重越高越先被选中。
+/// 权重为 0 视为 1，与配置默认值一致。
+fn weighted_score(score_ns: i64, weight: i64) -> i64 {
+    score_ns / weight.max(1)
+}
+
 fn plan_input(inner: &Inner, now_ns: i64) -> PlanInput {
     let strategy = match plan::strategy(inner.mode) {
         plan::Strategy::Single => Strategy::Single,
@@ -132,13 +138,16 @@ fn plan_input(inner: &Inner, now_ns: i64) -> PlanInput {
     let providers = inner
         .providers
         .iter()
-        .map(|provider| PlanProvider {
-            id: provider.id.clone(),
-            encrypted: provider.encrypted(),
-            score_ns: provider.stats.score(now_ns),
-            hedge_delay_ns: provider.stats.hedge_delay(),
-            attempt_timeout_ns: provider.stats.attempt_timeout(),
-            allow_attempt: !consult_circuit || provider.stats.allow_attempt(now_ns),
+        .map(|provider| {
+            let score_ns = weighted_score(provider.stats.score(now_ns), provider.weight);
+            PlanProvider {
+                id: provider.id.clone(),
+                encrypted: provider.encrypted(),
+                score_ns,
+                hedge_delay_ns: provider.stats.hedge_delay(),
+                attempt_timeout_ns: provider.stats.attempt_timeout(),
+                allow_attempt: !consult_circuit || provider.stats.allow_attempt(now_ns),
+            }
         })
         .collect();
 
@@ -396,6 +405,15 @@ fn race_event(event: &Event) -> RaceEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weight_lowers_the_effective_score_for_ranking() {
+        assert_eq!(weighted_score(100, 1), 100);
+        assert_eq!(weighted_score(100, 2), 50);
+        assert_eq!(weighted_score(100, 0), 100, "zero weight means default");
+        // 权重更高的上游在排序中分数更低，因而更靠前。
+        assert!(weighted_score(100, 4) < weighted_score(100, 1));
+    }
 
     #[test]
     fn the_strategy_table_matches_the_kernel() {

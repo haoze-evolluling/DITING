@@ -21,6 +21,11 @@ pub use settings::{
 };
 pub use trust::os_trust;
 
+/// 校验证书公钥指纹：允许 `AA:BB:…` 形式，去掉分隔符后必须为 64 位十六进制。
+pub fn validate_pin(text: &str) -> Result<(), String> {
+    diting_engine_core::resolver::pin::parse_pin(text).map(|_| ())
+}
+
 struct SilentBootstrap;
 
 impl BootstrapSink for SilentBootstrap {
@@ -342,6 +347,10 @@ impl DesktopResolver {
         self.current().provider_stats()
     }
 
+    pub fn skipped(&self) -> Vec<String> {
+        self.current().skipped().to_vec()
+    }
+
     fn deps(&self, trust: &Arc<diting_engine_core::resolver::UpstreamTrust>) -> ResolverDeps {
         ResolverDeps {
             trust: Arc::clone(trust),
@@ -494,6 +503,20 @@ fn engine_provider(
         }
         _ => Protocol::Plain,
     };
+    // 运行期各协议只使用一个字段；缺失时明确跳过，避免构建出空主机的上游。
+    let missing = match protocol {
+        Protocol::Doh => provider.url.trim().is_empty(),
+        _ => provider.server.trim().is_empty(),
+    };
+    if missing {
+        let field = if protocol == Protocol::Doh {
+            "DoH URL"
+        } else {
+            "服务器地址"
+        };
+        skipped.push(format!("provider {}: 缺少{field}", provider.id));
+        return None;
+    }
     Some(EngineProvider {
         id: provider.id.clone(),
         protocol,

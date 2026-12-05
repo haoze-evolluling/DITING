@@ -53,6 +53,8 @@ pub struct TestUpstreamRequest {
     #[serde(default)]
     pub url: String,
     #[serde(default)]
+    pub pin: String,
+    #[serde(default)]
     pub domain: String,
 }
 
@@ -110,6 +112,106 @@ fn validate_conditional_routes(
     Ok(out)
 }
 
+/// 校验传统 DNS / DoT 的 `host[:port]` 服务器地址。
+fn validate_host_port(server: &str) -> Result<(), String> {
+    let value = server.trim();
+    if value.is_empty() {
+        return Err("缺少服务器地址".to_string());
+    }
+    if value.contains("://") {
+        return Err(format!("服务器地址不应包含协议前缀: {value}"));
+    }
+    if value.contains('/') || value.chars().any(char::is_whitespace) {
+        return Err(format!("服务器地址不合法: {value}"));
+    }
+    let host = if let Some(rest) = value.strip_prefix('[') {
+        rest.split(']').next().unwrap_or("")
+    } else {
+        value.split(':').next().unwrap_or("")
+    };
+    if host.is_empty() {
+        return Err(format!("服务器地址缺少主机名: {value}"));
+    }
+    Ok(())
+}
+
+/// 校验并规范化 DoH URL：必须是带主机名的绝对 http(s) 地址。
+/// 路径为空或为 `/` 时补成 `/dns-query`，与运行期实际请求保持一致。
+fn normalize_doh_url(url: &str) -> Result<String, String> {
+    let value = url.trim();
+    if value.is_empty() {
+        return Err("DoH 上游必须填写 DoH URL".to_string());
+    }
+    let (scheme, rest) = if let Some(rest) = value.strip_prefix("https://") {
+        (&value[.."https://".len()], rest)
+    } else if let Some(rest) = value.strip_prefix("http://") {
+        (&value[.."http://".len()], rest)
+    } else {
+        return Err(format!("DoH URL 必须以 http:// 或 https:// 开头: {value}"));
+    };
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    let host_port = authority.rsplit('@').next().unwrap_or(authority);
+    let host = if let Some(stripped) = host_port.strip_prefix('[') {
+        stripped.split(']').next().unwrap_or("")
+    } else {
+        host_port.split(':').next().unwrap_or("")
+    };
+    if host.is_empty() {
+        return Err(format!("DoH URL 缺少主机名: {value}"));
+    }
+    let tail = &rest[authority_end..];
+    let path_end = tail.find(['?', '#']).unwrap_or(tail.len());
+    let path = &tail[..path_end];
+    if path.is_empty() || path == "/" {
+        Ok(format!(
+            "{scheme}{authority}/dns-query{}",
+            &tail[path_end..]
+        ))
+    } else {
+        Ok(value.to_string())
+    }
+}
+
+/// 规范化单个上游配置；校验失败时返回带前缀的提示。
+fn normalize_provider(provider: &ProviderConfig, prefix: &str) -> Result<ProviderConfig, String> {
+    let id = provider.id.trim().to_string();
+    if id.is_empty() {
+        return Err(format!("{prefix}上游名称不能为空"));
+    }
+    let protocol = provider.protocol.trim().to_ascii_uppercase();
+    let protocol = match protocol.as_str() {
+        "PLAIN" | "DOH" | "DOT" => protocol,
+        "DOH3" | "H3" => "DOH".to_string(),
+        "DOQ" | "QUIC" => {
+            return Err(format!("{prefix}上游 {id} 使用了不再支持的 DoQ 协议"));
+        }
+        _ => return Err(format!("不支持的上游协议: {}", provider.protocol)),
+    };
+    let server = provider.server.trim().to_string();
+    let url = provider.url.trim().to_string();
+    // 运行期按协议只读取其中一个字段：DoH 用 URL，DoT/PLAIN 用服务器地址。
+    let url = if protocol == "DOH" {
+        normalize_doh_url(&url).map_err(|error| format!("{prefix}上游 {id}: {error}"))?
+    } else {
+        validate_host_port(&server).map_err(|error| format!("{prefix}上游 {id}: {error}"))?;
+        url
+    };
+    let pin = provider.pin.trim().to_string();
+    if !pin.is_empty() {
+        diting_desktop_core::resolver::validate_pin(&pin)
+            .map_err(|error| format!("{prefix}上游 {id} 的证书指纹无效: {error}"))?;
+    }
+    Ok(ProviderConfig {
+        id,
+        protocol,
+        server,
+        url,
+        weight: provider.weight,
+        pin,
+    })
+}
+
 fn validate_providers(
     providers: &[ProviderConfig],
     seen: &mut std::collections::HashSet<String>,
@@ -124,33 +226,10 @@ fn validate_providers(
     }
     let mut out = Vec::with_capacity(providers.len());
     for provider in providers {
-        let id = provider.id.trim().to_string();
-        if id.is_empty() {
-            return Err(format!("{prefix}上游名称不能为空"));
+        let next = normalize_provider(provider, prefix)?;
+        if !seen.insert(next.id.clone()) {
+            return Err(format!("上游名称重复: {}", next.id));
         }
-        if !seen.insert(id.clone()) {
-            return Err(format!("上游名称重复: {id}"));
-        }
-        let protocol = provider.protocol.trim().to_ascii_uppercase();
-        let protocol = match protocol.as_str() {
-            "PLAIN" | "DOH" | "DOT" => protocol,
-            "DOH3" | "H3" => "DOH".to_string(),
-            "DOQ" | "QUIC" => {
-                eprintln!("[{prefix}] 已忽略不再支持的 DoQ 项: {id}");
-                continue;
-            }
-            _ => return Err(format!("不支持的上游协议: {}", provider.protocol)),
-        };
-        let server = provider.server.trim().to_string();
-        let url = provider.url.trim().to_string();
-        if server.is_empty() && url.is_empty() {
-            return Err(format!("{prefix}上游 {id} 缺少服务器地址"));
-        }
-        let mut next = provider.clone();
-        next.id = id;
-        next.protocol = protocol;
-        next.server = server;
-        next.url = url;
         out.push(next);
     }
     Ok(out)
@@ -187,6 +266,7 @@ impl AppRuntime {
                 upstream.mode = request.mode;
             }
 
+            let set_providers = request.providers.is_some();
             let mut seen = std::collections::HashSet::new();
             if let Some(providers) = request.providers {
                 upstream.providers = validate_providers(&providers, &mut seen, "", false)?;
@@ -199,8 +279,20 @@ impl AppRuntime {
             if let Some(providers) = request.fallback_providers {
                 let validated = validate_providers(&providers, &mut seen, "回退", true)?;
                 upstream.fallback_providers = validated;
+            } else if set_providers {
+                // 只更新主链路时，仍要保证回退链路没有与新的主链路上游同名。
+                if let Some(conflict) = upstream
+                    .fallback_providers
+                    .iter()
+                    .find(|provider| seen.contains(provider.id.trim()))
+                {
+                    return Err(format!("回退上游与主链路上游同名: {}", conflict.id));
+                }
             }
             if let Some(timeout) = request.fallback_timeout_ms {
+                if timeout != 0 && !(100..=30000).contains(&timeout) {
+                    return Err("主链路独立超时需为 0 或 100–30000 毫秒".to_string());
+                }
                 upstream.fallback_timeout_ms = timeout;
             }
             if let Some(rcodes) = request.fallback_on_rcode {
@@ -246,24 +338,28 @@ impl AppRuntime {
     }
 
     pub async fn test_upstream(&self, request: TestUpstreamRequest) -> TestUpstreamResponse {
-        let target = if !request.server.trim().is_empty() {
-            request.server.trim().to_string()
-        } else {
-            request.url.trim().to_string()
+        // 测试必须走与实际配置相同的规范化与校验，否则会出现“测试通过、保存后失效”。
+        let config = ProviderConfig {
+            id: "upstream-test".to_string(),
+            protocol: if request.protocol.trim().is_empty() {
+                "PLAIN".to_string()
+            } else {
+                request.protocol.clone()
+            },
+            server: request.server.clone(),
+            url: request.url.clone(),
+            weight: 1,
+            pin: request.pin.clone(),
         };
-        if target.is_empty() {
-            return failed("未指定服务器地址".to_string(), 0.0);
-        }
-        let protocol = if request.protocol.trim().is_empty() {
-            "PLAIN".to_string()
-        } else {
-            request.protocol.trim().to_ascii_uppercase()
+        let config = match normalize_provider(&config, "") {
+            Ok(config) => config,
+            Err(error) => return failed(error, 0.0),
         };
-        let provider = match probe_provider(protocol.as_str(), target.as_str(), request.url.trim())
-        {
+        let provider = match probe_provider(&config) {
             Ok(provider) => provider,
             Err(error) => return failed(error, 0.0),
         };
+        let protocol = config.protocol;
 
         // 连通性测试不能依赖系统 DNS：桌面端接管后系统 DNS 指向本机自身，
         // 未配置 Bootstrap 时探测 DoT/DoH 会陷入解析死锁（os error 11001）。
@@ -334,67 +430,15 @@ fn failed(message: impl Into<String>, latency_ms: f64) -> TestUpstreamResponse {
     }
 }
 
-fn probe_provider(protocol: &str, target: &str, url: &str) -> Result<ProviderSettings, String> {
-    let provider = ProviderSettings {
+fn probe_provider(config: &ProviderConfig) -> Result<ProviderSettings, String> {
+    Ok(ProviderSettings {
         id: "upstream-test".to_string(),
-        protocol: protocol.to_string(),
+        protocol: config.protocol.clone(),
+        server: config.server.clone(),
+        url: config.url.clone(),
         weight: 1,
-        ..ProviderSettings::default()
-    };
-    match protocol {
-        "PLAIN" => Ok(ProviderSettings {
-            server: with_default_port(target, 53),
-            ..provider
-        }),
-        "DOT" => Ok(ProviderSettings {
-            server: with_default_port(target, 853),
-            ..provider
-        }),
-        "DOH" => Ok(ProviderSettings {
-            url: doh_url(target, url),
-            ..provider
-        }),
-        other => Err(format!("不支持的上游协议: {other}")),
-    }
-}
-
-fn with_default_port(target: &str, port: u16) -> String {
-    let trimmed = target.trim();
-    let bracketed = trimmed.starts_with('[');
-    let has_port = if bracketed {
-        trimmed.contains("]:")
-    } else {
-        trimmed
-            .rsplit_once(':')
-            .map(|(host, value)| {
-                !host.is_empty()
-                    && !host.contains(':')
-                    && !value.is_empty()
-                    && value.chars().all(|character| character.is_ascii_digit())
-            })
-            .unwrap_or(false)
-    };
-    if has_port {
-        trimmed.to_string()
-    } else if trimmed.contains(':') {
-        format!("[{trimmed}]:{port}")
-    } else {
-        format!("{trimmed}:{port}")
-    }
-}
-
-fn doh_url(target: &str, url: &str) -> String {
-    let mut value = if !url.is_empty() {
-        url.to_string()
-    } else if target.starts_with("http://") || target.starts_with("https://") {
-        target.to_string()
-    } else {
-        format!("https://{target}")
-    };
-    if !value.contains("/dns-query") {
-        value = format!("{}/dns-query", value.trim_end_matches('/'));
-    }
-    value
+        pin: config.pin.clone(),
+    })
 }
 
 fn plain_query(name: &str, qtype: u16) -> Vec<u8> {
@@ -451,13 +495,58 @@ mod tests {
     }
 
     #[test]
-    fn probe_endpoints_get_their_default_ports() {
-        let plain = probe_provider("PLAIN", "1.1.1.1", "").unwrap();
-        assert_eq!(plain.server, "1.1.1.1:53");
-        let dot = probe_provider("DOT", "dns.alidns.com", "").unwrap();
+    fn providers_are_validated_per_protocol() {
+        let dot = normalize_provider(
+            &ProviderConfig {
+                id: "dot".to_string(),
+                protocol: "DOT".to_string(),
+                server: "dns.alidns.com:853".to_string(),
+                ..ProviderConfig::default()
+            },
+            "",
+        )
+        .unwrap();
         assert_eq!(dot.server, "dns.alidns.com:853");
-        assert_eq!(with_default_port("1.1.1.1:5353", 53), "1.1.1.1:5353");
-        assert_eq!(with_default_port("::1", 53), "[::1]:53");
+
+        // DoT/PLAIN 只认服务器地址，只填 URL 必须被拒绝。
+        let dot_without_server = normalize_provider(
+            &ProviderConfig {
+                id: "dot".to_string(),
+                protocol: "DOT".to_string(),
+                url: "https://dns.alidns.com/dns-query".to_string(),
+                ..ProviderConfig::default()
+            },
+            "",
+        );
+        assert!(dot_without_server.is_err());
+
+        // DoH 只认 URL，只填服务器地址必须被拒绝（运行期会丢弃该上游）。
+        let doh_without_url = normalize_provider(
+            &ProviderConfig {
+                id: "doh".to_string(),
+                protocol: "DOH".to_string(),
+                server: "dns.alidns.com:443".to_string(),
+                ..ProviderConfig::default()
+            },
+            "",
+        );
+        assert!(doh_without_url.is_err());
+    }
+
+    #[test]
+    fn invalid_certificate_pins_are_rejected() {
+        let err = normalize_provider(
+            &ProviderConfig {
+                id: "pinned".to_string(),
+                protocol: "DOT".to_string(),
+                server: "dns.alidns.com:853".to_string(),
+                pin: "AA:BB:CC".to_string(),
+                ..ProviderConfig::default()
+            },
+            "",
+        )
+        .unwrap_err();
+        assert!(err.contains("证书指纹"));
     }
 
     #[test]
@@ -489,22 +578,25 @@ mod tests {
     }
 
     #[test]
-    fn doh_urls_always_carry_the_query_path() {
+    fn doh_urls_get_a_default_query_path() {
         assert_eq!(
-            doh_url("dns.alidns.com", ""),
+            normalize_doh_url("https://dns.alidns.com").unwrap(),
             "https://dns.alidns.com/dns-query"
         );
         assert_eq!(
-            doh_url("https://dns.alidns.com", ""),
+            normalize_doh_url("https://dns.alidns.com/").unwrap(),
             "https://dns.alidns.com/dns-query"
         );
+        // 自定义路径按原样保留。
         assert_eq!(
-            doh_url("ignored", "https://example.com/resolve"),
-            "https://example.com/resolve/dns-query"
+            normalize_doh_url("https://example.com/resolve").unwrap(),
+            "https://example.com/resolve"
         );
         assert_eq!(
-            doh_url("ignored", "https://example.com/dns-query"),
+            normalize_doh_url("https://example.com/dns-query").unwrap(),
             "https://example.com/dns-query"
         );
+        assert!(normalize_doh_url("dns.alidns.com").is_err());
+        assert!(normalize_doh_url("https://").is_err());
     }
 }

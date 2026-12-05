@@ -4,7 +4,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { api, describeError } from "../../lib/api";
-import type { BootstrapConfig, BootstrapServer } from "../../lib/types";
+import type { BootstrapConfig, BootstrapServer, ProviderConfig } from "../../lib/types";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
 import { Input } from "../ui/input";
@@ -25,9 +25,11 @@ function newServer(): BootstrapServer {
 
 export function BootstrapCard({
   config,
+  providers,
   loading,
 }: {
   config?: BootstrapConfig;
+  providers: ProviderConfig[];
   loading: boolean;
 }) {
   const queryClient = useQueryClient();
@@ -59,6 +61,10 @@ export function BootstrapCard({
     );
 
   const invalid = servers.some((server) => !server.name.trim() || !server.address.trim());
+  // 加密上游以域名形式配置时，关闭 Bootstrap 会让它们无从解析。
+  const encryptedUpstreams = providers.some((provider) =>
+    ["DOT", "DOH"].includes((provider.protocol ?? "").toUpperCase()),
+  );
 
   return (
     <Card className="flex flex-col">
@@ -116,6 +122,12 @@ export function BootstrapCard({
             {enabled && servers.length === 0 ? (
               <p className="mt-2 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
                 启用 Bootstrap 时至少需要一台服务器。
+              </p>
+            ) : null}
+            {!enabled && encryptedUpstreams ? (
+              <p className="mt-2 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
+                当前存在 DoT/DoH 加密上游。关闭 Bootstrap 后，这些上游的域名将无法引导解析，
+                可能导致解析完全失败。
               </p>
             ) : null}
           </>

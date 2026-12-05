@@ -41,7 +41,7 @@ export function UpstreamsCard({
           <EmptyState
             icon={Globe2}
             title="尚未配置上游"
-            description="下一阶段将在此提供上游服务商管理。"
+            description="前往「上游解析」添加至少一个上游 DNS 服务器。"
           />
         ) : (
           <div className="divide-y divide-border/70">
@@ -50,9 +50,15 @@ export function UpstreamsCard({
                 <span
                   className={cn(
                     "h-1.5 w-1.5 shrink-0 rounded-full",
-                    upstream.active ? "bg-good" : "bg-text-3",
+                    upstream.skippedReason
+                      ? "bg-danger"
+                      : upstream.active
+                        ? "bg-good"
+                        : "bg-text-3",
                   )}
-                  title={upstream.active ? "活跃" : "未启用"}
+                  title={
+                    upstream.skippedReason ?? (upstream.active ? "活跃" : "未启用")
+                  }
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -60,10 +66,16 @@ export function UpstreamsCard({
                       {upstream.id}
                     </span>
                     <Badge tone="neutral">{protocolLabel(upstream.protocol)}</Badge>
+                    {upstream.skippedReason ? <Badge tone="danger">未生效</Badge> : null}
                   </div>
                   <div className="mono mt-0.5 truncate text-2xs text-text-3">
-                    {upstream.server}
+                    {upstream.url || upstream.server || "—"}
                   </div>
+                  {upstream.skippedReason ? (
+                    <div className="mt-0.5 truncate text-2xs text-danger" title={upstream.skippedReason}>
+                      {upstream.skippedReason}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="num text-base font-medium text-text">

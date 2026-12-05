@@ -67,12 +67,21 @@ export function UpstreamPage() {
   });
 
   const submitProvider = (provider: ProviderConfig) => {
+    const id = provider.id.trim();
+    const duplicate = providers.some(
+      (item) => item.id.trim() === id && item.id !== editing?.id,
+    );
+    if (duplicate) {
+      toast.error(`上游名称重复：${id}`);
+      return false;
+    }
     setProviders((current) => {
       const index = current.findIndex((item) => item.id === editing?.id);
       if (index < 0) return [...current, provider];
       return current.map((item, position) => (position === index ? provider : item));
     });
     setEditing(null);
+    return true;
   };
 
   const addProvider = () => {
@@ -205,7 +214,11 @@ export function UpstreamPage() {
               />
             </Card>
 
-            <BootstrapCard config={config.data?.bootstrap} loading={config.isLoading} />
+            <BootstrapCard
+              config={config.data?.bootstrap}
+              providers={providers}
+              loading={config.isLoading}
+            />
           </div>
         </PageSection>
 

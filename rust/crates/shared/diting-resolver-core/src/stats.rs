@@ -32,6 +32,7 @@ struct State {
     rtt_var_ns: i64,
     fail_rate: f64,
     failure_count: u32,
+    total_failures: u64,
     last_failure_ns: i64,
     last_success_ns: i64,
     sample_count: i64,
@@ -47,6 +48,7 @@ impl State {
             rtt_var_ns: 0,
             fail_rate: 0.0,
             failure_count: 0,
+            total_failures: 0,
             last_failure_ns: 0,
             last_success_ns: 0,
             sample_count: 0,
@@ -118,6 +120,8 @@ pub struct Snapshot {
     pub rtt_var_ns: i64,
     pub fail_rate: f64,
     pub failure_count: u32,
+    /// 累计失败次数（不会因成功而清零），用于状态展示。
+    pub total_failures: u64,
     pub last_failure_ns: i64,
     pub last_success_ns: i64,
     pub sample_count: i64,
@@ -159,6 +163,7 @@ impl ProviderStats {
         let mut state = self.write();
         state.last_failure_ns = now_ns;
         state.failure_count = state.failure_count.saturating_add(weight);
+        state.total_failures = state.total_failures.saturating_add(u64::from(weight));
         state.probe_in_flight = false;
         for _ in 0..weight {
             state.fail_rate = (1.0 - FAIL_RATE_ALPHA) * state.fail_rate + FAIL_RATE_ALPHA;
@@ -238,6 +243,7 @@ impl ProviderStats {
             rtt_var_ns: state.rtt_var_ns,
             fail_rate: state.fail_rate,
             failure_count: state.failure_count,
+            total_failures: state.total_failures,
             last_failure_ns: state.last_failure_ns,
             last_success_ns: state.last_success_ns,
             sample_count: state.sample_count,

@@ -31,10 +31,23 @@ pub struct UpstreamInfo {
     pub avg_latency_ms: f64,
     #[serde(skip_serializing_if = "is_false")]
     pub pin_set: bool,
+    /// 运行期未能构建（例如地址/证书指纹非法）时给出原因，供界面提示。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub skipped_reason: Option<String>,
 }
 
 fn is_false(value: &bool) -> bool {
     !*value
+}
+
+/// 从运行期跳过条目（`provider {id}: {reason}`）中取出指定上游的原因。
+fn skipped_reason_for(skipped: &[String], id: &str) -> Option<String> {
+    let prefix = format!("provider {id}:");
+    skipped.iter().find_map(|entry| {
+        entry
+            .strip_prefix(&prefix)
+            .map(|reason| reason.trim().to_string())
+    })
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -178,6 +191,8 @@ impl AppRuntime {
 
         let stats: std::collections::HashMap<String, _> =
             self.resolver.provider_stats().into_iter().collect();
+        // 运行期构建失败的条目形如 `provider {id}: {reason}`。
+        let skipped = self.resolver.skipped();
         let now_ns = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|duration| duration.as_nanos().min(i64::MAX as u128) as i64)
@@ -198,19 +213,20 @@ impl AppRuntime {
                     } else {
                         1
                     },
-                    active: snapshot
-                        .map(|stats| stats.circuit_open_until_ns <= now_ns)
-                        .unwrap_or(true),
+                    active: skipped_reason_for(&skipped, &provider.id).is_none()
+                        && snapshot
+                            .map(|stats| stats.circuit_open_until_ns <= now_ns)
+                            .unwrap_or(true),
                     success_count: snapshot
                         .map(|stats| stats.sample_count.max(0) as u64)
                         .unwrap_or(0),
-                    failure_count: snapshot
-                        .map(|stats| u64::from(stats.failure_count))
-                        .unwrap_or(0),
+                    failure_count: snapshot.map(|stats| stats.total_failures).unwrap_or(0),
                     avg_latency_ms: snapshot
+                        .filter(|stats| stats.sample_count > 0)
                         .map(|stats| stats.ewma_rtt_ns.max(0) as f64 / 1_000_000.0)
                         .unwrap_or(0.0),
                     pin_set: !provider.pin.trim().is_empty(),
+                    skipped_reason: skipped_reason_for(&skipped, &provider.id),
                 }
             })
             .collect();
@@ -504,5 +520,27 @@ impl AppRuntime {
         self.platform()
             .map(|platform| platform.is_elevated)
             .unwrap_or(false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::skipped_reason_for;
+
+    #[test]
+    fn skipped_reasons_are_matched_by_provider_id() {
+        let skipped = vec![
+            "provider 阿里云: DOH URL is not an absolute URI".to_string(),
+            "provider other: boom".to_string(),
+        ];
+        assert_eq!(
+            skipped_reason_for(&skipped, "阿里云").as_deref(),
+            Some("DOH URL is not an absolute URI")
+        );
+        assert_eq!(
+            skipped_reason_for(&skipped, "other").as_deref(),
+            Some("boom")
+        );
+        assert!(skipped_reason_for(&skipped, "missing").is_none());
     }
 }

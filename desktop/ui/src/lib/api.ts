@@ -258,8 +258,9 @@ export const api = {
   upstreamConfig: () => request<ResolverConfig>("/api/v1/upstream"),
   configureUpstream: (patch: Partial<ResolverConfig>) =>
     post<void>("/api/v1/upstream/configure", patch),
-  testUpstream: (provider: Pick<ProviderConfig, "protocol" | "server" | "url">) =>
-    post<UpstreamTestResult>("/api/v1/upstream/test", provider),
+  testUpstream: (
+    provider: Pick<ProviderConfig, "protocol" | "server" | "url" | "pin">,
+  ) => post<UpstreamTestResult>("/api/v1/upstream/test", provider),
   configureBootstrap: (patch: {
     enabled?: boolean;
     servers: { id: string; name: string; address: string; weight?: number }[];

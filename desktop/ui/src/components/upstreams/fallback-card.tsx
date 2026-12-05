@@ -130,14 +130,14 @@ export function FallbackCard({
     const id = provider.id.trim();
     if (mainIds.has(id)) {
       toast.error(`回退上游不能与主链路上游同名：${id}`);
-      return;
+      return false;
     }
     const clash = fallbackProviders.some(
       (item) => item.id.trim() === id && item.id !== editing?.id,
     );
     if (clash) {
       toast.error(`回退上游名称重复：${id}`);
-      return;
+      return false;
     }
     setFallbackProviders((current) => {
       const index = current.findIndex((item) => item.id === editing?.id);
@@ -145,6 +145,7 @@ export function FallbackCard({
       return current.map((item, position) => (position === index ? provider : item));
     });
     setEditing(null);
+    return true;
   };
 
   const addProvider = () => {
@@ -244,6 +245,12 @@ export function FallbackCard({
                 <p key={conflict}>{conflict}</p>
               ))}
             </div>
+          ) : null}
+
+          {!timeoutValid ? (
+            <p className="mt-3 rounded-control bg-warn-soft px-3 py-2 text-xs text-warn">
+              主链路超时需为 0，或处于 100–30000 毫秒之间。
+            </p>
           ) : null}
         </CardContent>
         {footer}

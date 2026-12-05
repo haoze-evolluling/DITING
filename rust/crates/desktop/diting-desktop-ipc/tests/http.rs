@@ -453,3 +453,119 @@ async fn login_and_app_background_images_do_not_overwrite_each_other() {
     server.shutdown().await;
     let _ = std::fs::remove_dir_all(root);
 }
+
+#[tokio::test]
+async fn upstream_test_failure_returns_a_200_result_instead_of_an_error() {
+    let (server, root) = start("upstream-test", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    // 缺少服务器地址的 DoT 上游无法探测：应返回 200 且携带 success=false 的结果。
+    let body = r#"{"protocol":"DOT","server":"","url":"","pin":""}"#;
+    let (status, text) = post_json(addr, "/api/v1/upstream/test", body).await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("\"success\":true"), "{text}");
+    assert!(text.contains("\"success\":false"), "{text}");
+    assert!(text.contains("服务器地址"), "{text}");
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}
+
+#[tokio::test]
+async fn upstream_configure_rejects_protocol_field_mismatches() {
+    let (server, root) = start("upstream-mismatch", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    let doh_without_url = serde_json::json!({
+        "providers": [{ "id": "doh", "protocol": "DOH", "server": "dns.alidns.com:443", "url": "" }]
+    })
+    .to_string();
+    let (status, text) = post_json(addr, "/api/v1/upstream/configure", &doh_without_url).await;
+    assert_eq!(status, 400, "{text}");
+    assert!(text.contains("DoH"), "{text}");
+
+    let dot_without_server = serde_json::json!({
+        "providers": [{ "id": "dot", "protocol": "DOT", "server": "", "url": "https://dns.alidns.com/dns-query" }]
+    })
+    .to_string();
+    let (status, text) = post_json(addr, "/api/v1/upstream/configure", &dot_without_server).await;
+    assert_eq!(status, 400, "{text}");
+    assert!(text.contains("服务器地址"), "{text}");
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}
+
+#[tokio::test]
+async fn upstream_configure_rejects_invalid_pin_and_timeout() {
+    let (server, root) = start("upstream-invalid", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    let bad_pin = serde_json::json!({
+        "providers": [{
+            "id": "pinned",
+            "protocol": "DOT",
+            "server": "dns.alidns.com:853",
+            "pin": "AA:BB:CC"
+        }]
+    })
+    .to_string();
+    let (status, text) = post_json(addr, "/api/v1/upstream/configure", &bad_pin).await;
+    assert_eq!(status, 400, "{text}");
+    assert!(text.contains("证书指纹"), "{text}");
+
+    let bad_timeout = serde_json::json!({ "fallbackTimeoutMs": 50 }).to_string();
+    let (status, text) = post_json(addr, "/api/v1/upstream/configure", &bad_timeout).await;
+    assert_eq!(status, 400, "{text}");
+    assert!(text.contains("超时"), "{text}");
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}
+
+#[tokio::test]
+async fn upstream_configure_normalizes_doh_urls() {
+    let (server, root) = start("upstream-doh", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    let body = serde_json::json!({
+        "providers": [{ "id": "doh", "protocol": "DOH", "url": "https://dns.alidns.com" }]
+    })
+    .to_string();
+    let (status, text) = post_json(addr, "/api/v1/upstream/configure", &body).await;
+    assert_eq!(status, 200, "{text}");
+
+    let (status, text) = get(addr, "/api/v1/upstream").await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("https://dns.alidns.com/dns-query"), "{text}");
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}
+
+#[tokio::test]
+async fn status_reports_upstreams_skipped_by_the_runtime() {
+    let (server, root) = start("upstream-skip", test_config(Path::new("."))).await;
+    let addr = server.addr().await.unwrap();
+
+    // 绕过接口校验写入一条旧配置：DoH 有服务器地址但没有 URL。
+    server.runtime().update_config_in_memory(|config| {
+        config.upstream.providers = vec![diting_desktop_api::config::ProviderConfig {
+            id: "legacy-doh".to_string(),
+            protocol: "DOH".to_string(),
+            server: "dns.alidns.com:443".to_string(),
+            url: String::new(),
+            weight: 1,
+            pin: String::new(),
+        }];
+    });
+
+    let (status, text) = get(addr, "/api/v1/status").await;
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("\"skippedReason\""), "{text}");
+    assert!(text.contains("缺少DoH URL"), "{text}");
+    assert!(text.contains("\"active\":false"), "{text}");
+
+    server.shutdown().await;
+    let _ = std::fs::remove_dir_all(root);
+}

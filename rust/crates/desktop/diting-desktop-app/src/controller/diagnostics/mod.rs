@@ -275,6 +275,7 @@ impl AppRuntime {
                         protocol: provider.protocol.clone(),
                         server: provider.server.clone(),
                         url: provider.url.clone(),
+                        pin: provider.pin.clone(),
                         domain: domain.clone(),
                     })
                     .await;

@@ -63,6 +63,8 @@ pub(crate) struct Provider {
     pub port: String,
     pub doh_uri: Option<Uri>,
     pub pin: Option<[u8; 32]>,
+    /// 调度权重：权重越大，在并发/智能选择中排序越靠前。0 视作 1。
+    pub weight: i64,
     pub stats: Arc<ProviderStats>,
 }
 
@@ -269,6 +271,7 @@ fn build_provider(provider: &ConfigProvider, stats: &StatsStore) -> Result<Provi
         port,
         doh_uri,
         pin,
+        weight: provider.weight,
         stats,
     })
 }

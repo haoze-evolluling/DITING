@@ -77,6 +77,8 @@ export interface UpstreamInfo {
   failureCount: number;
   avgLatencyMs: number;
   pinSet?: boolean;
+  /** 运行期未能构建该上游时的原因（地址或证书指纹非法等）。 */
+  skippedReason?: string;
 }
 
 export interface BootstrapServer {
