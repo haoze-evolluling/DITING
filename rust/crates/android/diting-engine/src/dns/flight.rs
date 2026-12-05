@@ -9,34 +9,44 @@ use crate::engine::Engine;
 /// 解析结果附带选中的上游；跟随同一个 flight 的请求也能拿到同一个上游。
 type FlightResult = Option<Result<(Vec<u8>, String), String>>;
 
+struct FlightState {
+    result: Mutex<FlightResult>,
+    notify: Notify,
+}
+
 #[derive(Clone)]
 pub struct Flight {
-    result: Arc<Mutex<FlightResult>>,
-    notify: Arc<Notify>,
+    state: Arc<FlightState>,
 }
+
+#[cfg(test)]
+#[path = "flight_tests.rs"]
+mod tests;
 
 impl Flight {
     fn new() -> Self {
         Self {
-            result: Arc::new(Mutex::new(None)),
-            notify: Arc::new(Notify::new()),
+            state: Arc::new(FlightState {
+                result: Mutex::new(None),
+                notify: Notify::new(),
+            }),
         }
     }
 
     fn finish(&self, result: Result<(Vec<u8>, String), String>) {
-        if let Ok(mut slot) = self.result.lock() {
+        if let Ok(mut slot) = self.state.result.lock() {
             *slot = Some(result);
         }
-        self.notify.notify_waiters();
+        self.state.notify.notify_waiters();
     }
 
     async fn wait(&self) -> Result<(Vec<u8>, String), String> {
         loop {
-            let notified = self.notify.notified();
+            let notified = self.state.notify.notified();
             tokio::pin!(notified);
             // 先注册再检查，避免 finish() 恰好落在检查与 await 之间导致永久挂起。
             notified.as_mut().enable();
-            if let Ok(slot) = self.result.lock() {
+            if let Ok(slot) = self.state.result.lock() {
                 if let Some(result) = slot.as_ref() {
                     return result.clone();
                 }
@@ -64,29 +74,30 @@ pub async fn resolve(
     }
 
     let mut leader = LeaderGuard {
-        flight: flight.clone(),
-        engine: Arc::clone(engine),
-        key: key.clone(),
+        flight,
+        engine,
+        key,
         finished: false,
     };
     let result = run_resolver(engine, query).await;
     if let Ok((response, _)) = &result {
         engine.cache().put(query, response);
     }
-    flight.finish(result.clone());
-    engine.finish_flight(&key);
+    leader.flight.finish(result.clone());
+    engine.finish_flight(&leader.key);
     leader.finished = true;
     result.map(|(response, provider)| (response, false, provider))
 }
 
-struct LeaderGuard {
+struct LeaderGuard<'a> {
     flight: Flight,
-    engine: Arc<Engine>,
+    // resolve 已借用引擎直到 future 完成/取消，guard 无须额外持有一个 Arc。
+    engine: &'a Engine,
     key: Vec<u8>,
     finished: bool,
 }
 
-impl Drop for LeaderGuard {
+impl Drop for LeaderGuard<'_> {
     fn drop(&mut self) {
         if self.finished {
             return;
