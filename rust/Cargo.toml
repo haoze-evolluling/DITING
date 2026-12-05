@@ -79,6 +79,22 @@ members = [
 ]
 resolver = "2"
 
+# Keep source locations and backtraces for workspace code without the full variable/type debug
+# information duplicated across rlibs, static libraries and FFI libraries. Incremental compilation
+# and debug assertions keep their defaults; third-party dependencies do not need debug information
+# during ordinary development. Use Cargo profile overrides when full debugger inspection is needed.
+[profile.dev]
+debug = 1
+
+[profile.dev.package."*"]
+debug = 0
+
+[profile.test]
+debug = 1
+
+[profile.test.package."*"]
+debug = 0
+
 # The crates are delivered as shared libraries inside the APK, so strip symbols and optimize the
 # bundled artifact for size: one LTO partition (fat LTO) plus `opt-level = "s"`. `strip = "symbols"`
 # keeps the dynamic symbols the JNI/`dart:ffi` entry points need. `panic` deliberately stays
