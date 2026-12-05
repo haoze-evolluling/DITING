@@ -42,6 +42,11 @@ fn upstream() -> Upstream {
 
 fn drain(mut stream: TcpStream, counter: Arc<AtomicU64>) {
     use std::io::Read;
+    // Winsock accept inherits the listener's nonblocking mode. This fixture must wait for
+    // the next write instead of treating a temporarily empty socket as a closed upstream.
+    stream
+        .set_nonblocking(false)
+        .expect("blocking test upstream");
     let mut buf = [0u8; 4096];
     loop {
         match stream.read(&mut buf) {
@@ -101,6 +106,25 @@ fn wait_until(deadline: Duration, mut ready: impl FnMut() -> bool) -> bool {
         std::thread::sleep(Duration::from_millis(5));
     }
     ready()
+}
+
+#[test]
+fn the_test_upstream_keeps_an_accepted_connection_open_until_data_arrives() {
+    use std::io::Write;
+    let upstream = upstream();
+    let mut client = TcpStream::connect(upstream.addr).expect("connect to the test upstream");
+    assert!(wait_until(Duration::from_secs(1), || upstream
+        .connections
+        .load(Ordering::SeqCst)
+        == 1));
+    std::thread::sleep(Duration::from_millis(100));
+    client
+        .write_all(b"late")
+        .expect("write after an idle interval");
+    assert!(wait_until(Duration::from_secs(1), || upstream
+        .bytes
+        .load(Ordering::SeqCst)
+        == 4));
 }
 
 #[test]
