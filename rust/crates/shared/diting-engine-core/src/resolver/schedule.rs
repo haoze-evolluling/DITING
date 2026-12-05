@@ -262,7 +262,7 @@ async fn sequential(
     let mut winner: Option<Vec<u8>> = None;
 
     loop {
-        if let Some(outcome) = step.outcome.clone() {
+        if let Some(outcome) = step.outcome.take() {
             return finish(outcome, winner);
         }
         let Some(launch) = step.launches.first().copied() else {
@@ -316,7 +316,7 @@ async fn concurrent(
         if let Some(window_ns) = step.grace {
             grace_at = Some(TokioInstant::now() + Duration::from_nanos(window_ns.max(1) as u64));
         }
-        if let Some(outcome) = step.outcome.clone() {
+        if let Some(outcome) = step.outcome.take() {
             break outcome;
         }
 
@@ -375,22 +375,23 @@ fn finish(
     match outcome {
         Outcome::Silent(message) => (Err(message), None),
         Outcome::Event(event) => {
-            let race = race_event(&event);
-            if event.success {
+            let race = race_event(event);
+            if race.success {
                 return match winner {
                     Some(response) => (Ok(response), Some(race)),
                     None => (Err("resolver winner has no answer".to_string()), Some(race)),
                 };
             }
-            if event.error_message.is_empty() {
+            if race.error_message.is_empty() {
                 return (Ok(Vec::new()), Some(race));
             }
-            (Err(event.error_message), Some(race))
+            // 调用方与竞速日志都需独立持有错误；只在失败返回时保留这一份复制。
+            (Err(race.error_message.clone()), Some(race))
         }
     }
 }
 
-fn race_event(event: &Event) -> RaceEvent {
+fn race_event(event: Event) -> RaceEvent {
     RaceEvent {
         query_name: String::new(),
         query_type: 0,
@@ -398,19 +399,23 @@ fn race_event(event: &Event) -> RaceEvent {
         provider_count: event.provider_count as i64,
         success: event.success,
         elapsed_ms: event.elapsed_ms,
-        selected_provider_id: event.selected_id.clone(),
+        selected_provider_id: event.selected_id,
         selected_elapsed_ms: event.selected_elapsed_ms,
-        winner_provider_id: event.winner_id.clone(),
+        winner_provider_id: event.winner_id,
         winner_elapsed_ms: event.winner_elapsed_ms,
         fallback_used: event.fallback_used,
         fallback_success: event.fallback_success,
-        error_message: event.error_message.clone(),
+        error_message: event.error_message,
     }
 }
 
 #[cfg(test)]
 #[path = "schedule_ownership_tests.rs"]
 mod ownership_tests;
+
+#[cfg(test)]
+#[path = "schedule_finish_tests.rs"]
+mod finish_tests;
 
 #[cfg(test)]
 mod tests {
