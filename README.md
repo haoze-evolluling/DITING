@@ -107,7 +107,8 @@ Rust 引擎接管全部流量，支持应用分流、按应用拦截、HTTPS 检
 | `desktop/ui/` | React Web 管理端；Vite 构建产物由服务嵌入并托管为 Web 管理页 |
 | `desktop/toolbox/` | Python 开发者工具箱（DNS 调试、代码扫描、Logo 工坊、Android 版本维护）与安装包构建引擎 |
 | `rust/` | Rust 工作区：DNS/规则内核、Android 隧道引擎与桌面服务，crate 按平台归属放在 `rust/crates/{shared,android,desktop,dev}/` |
-| `docs/development/` | 构建环境、服务器模式、桌面端与云控名单说明 |
+| `docs/development/` | 构建环境、Android 错误码与多进程架构、桌面端与服务器模式说明 |
+| `docs/recognition-members.md` | 云控赞助者名单与头像的维护说明 |
 | `avatars/`、`recognition_members.json` | 云控赞助者名单与头像 |
 | `LearningObjects/` | 第三方项目的本地参考副本，不参与本项目的构建 |
 

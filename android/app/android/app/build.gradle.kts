@@ -174,7 +174,7 @@ androidComponents {
                     throw GradleException(
                         "Missing native libraries: ${missing.joinToString(", ")}\n" +
                             "Build them with `python rust/build_android.py` (or run android/app/build_apk.bat, " +
-                            "which does it for you); see docs/development/rust-engine-build.md"
+                            "which does it for you); see docs/development/android-build-environment.md"
                     )
                 }
             }

@@ -29,7 +29,7 @@ title DITING Flutter APK Build Tool
 :: stack traces unreadable, it does not change app behaviour.
 ::
 :: NOTE: intentionally pure ASCII; cmd.exe parses batch files in the OEM code
-:: page. Chinese docs live in docs/development/rust-engine-build.md.
+:: page. Chinese docs live in docs/development/android-build-environment.md.
 
 cd /d "%~dp0"
 
