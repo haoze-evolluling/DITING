@@ -12,12 +12,12 @@ pub(super) fn build_key(query: &[u8]) -> Option<([u8; wire::MAX_KEY_LEN], wire::
     Some((buffer, parts))
 }
 
-pub(super) fn parse_key_parts(key: &[u8]) -> Option<(Vec<u8>, u16, u16)> {
+pub(super) fn parse_key_parts(key: &[u8]) -> Option<(&[u8], u16, u16)> {
     let last = key.iter().rposition(|byte| *byte == b':')?;
     let previous = key[..last].iter().rposition(|byte| *byte == b':')?;
     let qclass = parse_decimal(&key[last + 1..])?;
     let qtype = parse_decimal(&key[previous + 1..last])?;
-    Some((key[..previous].to_vec(), qtype, qclass))
+    Some((&key[..previous], qtype, qclass))
 }
 
 fn parse_decimal(bytes: &[u8]) -> Option<u16> {

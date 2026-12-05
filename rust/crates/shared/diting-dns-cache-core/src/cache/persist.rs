@@ -32,12 +32,12 @@ impl Cache {
         let mut out = Vec::new();
         for shard in &self.shards {
             let guard = read_guard(shard);
-            for entry in guard.entries.values() {
+            for (key, entry) in &guard.entries {
                 if entry.stale_until <= now {
                     continue;
                 }
                 out.push(PersistEntry {
-                    key: entry.key.clone(),
+                    key: key.clone(),
                     domain: entry.domain.clone(),
                     qtype: entry.qtype,
                     qclass: entry.qclass,
@@ -76,8 +76,8 @@ impl Cache {
                 + Duration::from_millis(entry.expires_at_ms.saturating_sub(now_ms).max(1) as u64);
             let stale_until = now
                 + Duration::from_millis(entry.stale_until_ms.saturating_sub(now_ms).max(1) as u64);
+            let key = entry.key;
             let restored_entry = Entry {
-                key: entry.key.clone(),
                 domain: entry.domain,
                 qtype: entry.qtype,
                 qclass: entry.qclass,
@@ -97,17 +97,17 @@ impl Cache {
                 last_hit_at_ms: AtomicI64::new(entry.last_hit_at_ms),
                 refreshing: AtomicBool::new(false),
             };
-            let index = shard_index(&restored_entry.key);
+            let index = shard_index(&key);
             let mut shard = write_guard(&self.shards[index]);
-            if shard.entries.contains_key(&restored_entry.key) {
-                shard.entries.remove(&restored_entry.key);
+            if shard.entries.contains_key(&key) {
+                shard.entries.remove(&key);
             } else if shard.entries.len() >= shard.max_entries && shard.evict_lru() {
                 self.evictions.fetch_add(1, Ordering::Relaxed);
             }
             shard.next_seq += 1;
             let seq = shard.next_seq;
             shard.entries.insert(
-                restored_entry.key.clone(),
+                key,
                 Entry {
                     lru_seq: seq,
                     ..restored_entry

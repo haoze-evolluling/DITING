@@ -503,6 +503,80 @@ fn same_key_replaces_the_previous_entry() {
 }
 
 #[test]
+fn snapshot_and_persistence_keep_explicit_metadata_and_the_original_key() {
+    let cache = Cache::new(config());
+    let key = b"lookup.example:1:1";
+    let domain = b"explicit-metadata.example";
+    let response = answer("lookup.example.", 300, 0, &[[192, 0, 2, 7]]);
+    assert!(cache.put_keyed_meta(key, domain, TYPE_AAAA, 3, &response));
+    let snapshot = cache.snapshot(1);
+    assert_eq!(snapshot[0].key, key);
+    assert_eq!(snapshot[0].query_name, domain);
+    assert_eq!(
+        (snapshot[0].query_type, snapshot[0].query_class),
+        (TYPE_AAAA, 3)
+    );
+
+    let exported = cache.export();
+    assert_eq!(exported.len(), 1);
+    assert_eq!(exported[0].key, key);
+    assert_eq!(exported[0].domain, domain);
+    assert_eq!(exported[0].wire, response);
+    assert_eq!((exported[0].qtype, exported[0].qclass), (TYPE_AAAA, 3));
+    cache.clear();
+    assert_eq!(cache.import(exported), 1);
+    assert_eq!(cache.snapshot(1), snapshot);
+    assert_eq!(
+        cache.get_keyed(key, 0x9876, false).unwrap().ip_list,
+        ["192.0.2.7"]
+    );
+    cache.close();
+}
+
+#[test]
+fn importing_a_duplicate_key_replaces_data_without_growing_the_cache() {
+    let cache = Cache::new(config());
+    let request = query("restore.example.", TYPE_A);
+    assert!(store(&cache, "restore.example.", 300, &[[192, 0, 2, 1]]));
+    let exported = cache.export();
+    cache.clear();
+    assert_eq!(cache.import(exported.clone()), 1);
+    let mut replacement = exported;
+    replacement[0].wire = answer("restore.example.", 300, 0, &[[192, 0, 2, 2]]);
+    replacement[0].ip_list = vec!["192.0.2.2".into()];
+    replacement[0].resolved_ips = "192.0.2.2".into();
+    assert_eq!(cache.import(replacement), 1);
+    assert_eq!(cache.stats().entry_count, 1);
+    let hit = cache.get(&request, true).unwrap();
+    assert_eq!(hit.ip_list, ["192.0.2.2"]);
+    assert_eq!(wire::parse_response(&hit.wire).unwrap().ips, ["192.0.2.2"]);
+    cache.close();
+}
+
+#[test]
+fn keyed_put_preserves_validation_and_borrows_the_domain() {
+    let key = b"name:with:colon:28:65535";
+    let (domain, qtype, qclass) = parse_key_parts(key).unwrap();
+    assert_eq!(domain, b"name:with:colon");
+    assert_eq!(domain.as_ptr(), key.as_ptr());
+    assert_eq!((qtype, qclass), (28, 65535));
+    let cache = Cache::new(config());
+    let response = answer("example.", 300, 0, &[[192, 0, 2, 1]]);
+    for invalid in [
+        b"no-colon".as_slice(),
+        b"example:1",
+        b"example::1",
+        b"example:65536:1",
+        b"example:1:x",
+    ] {
+        assert!(!cache.put_keyed(invalid, &response));
+    }
+    assert!(cache.put_keyed(key, &response));
+    assert_eq!(cache.snapshot(1)[0].query_name, domain);
+    cache.close();
+}
+
+#[test]
 fn malformed_queries_and_responses_are_rejected() {
     let cache = Cache::new(config());
     assert!(!cache.put(&[0u8; 4], &[0u8; 4]));

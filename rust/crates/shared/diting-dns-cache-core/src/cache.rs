@@ -56,7 +56,6 @@ pub struct SnapshotEntry {
 }
 
 struct Entry {
-    key: Vec<u8>,
     domain: Vec<u8>,
     qtype: u16,
     qclass: u16,
@@ -315,7 +314,7 @@ impl Cache {
         let Some((domain, qtype, qclass)) = parse_key_parts(key) else {
             return false;
         };
-        self.put_keyed_meta(key, &domain, qtype, qclass, response)
+        self.put_keyed_meta(key, domain, qtype, qclass, response)
     }
 
     pub fn put_keyed_meta(
@@ -339,8 +338,6 @@ impl Cache {
         if meta.truncated {
             return false;
         }
-        let domain = domain.to_vec();
-
         let (is_negative, effective) = if meta.rcode == RCODE_NAME_ERROR
             || (meta.rcode == RCODE_SUCCESS && meta.answer_count == 0)
         {
@@ -376,8 +373,7 @@ impl Cache {
         };
 
         let entry = Entry {
-            key: key.to_vec(),
-            domain,
+            domain: domain.to_vec(),
             qtype,
             qclass,
             wire: response.to_vec(),
@@ -500,12 +496,12 @@ impl Cache {
         let mut out = Vec::new();
         for shard in &self.shards {
             let guard = read_guard(shard);
-            for entry in guard.entries.values() {
+            for (key, entry) in &guard.entries {
                 if !(now < entry.expires_at) {
                     continue;
                 }
                 out.push(SnapshotEntry {
-                    key: entry.key.clone(),
+                    key: key.clone(),
                     query_name: entry.domain.clone(),
                     query_type: entry.qtype,
                     query_class: entry.qclass,
