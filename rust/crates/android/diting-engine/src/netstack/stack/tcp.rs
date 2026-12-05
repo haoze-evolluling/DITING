@@ -10,6 +10,10 @@ const EXPIRE_INTERVAL: Duration = Duration::from_secs(1);
 /// 从 smoltcp 环形缓冲搬入 `TcpFlow` 时每次取的最大字节数。
 const RECV_CHUNK: usize = 4096;
 
+#[cfg(test)]
+#[path = "tcp_output_tests.rs"]
+mod output_tests;
+
 impl Netstack {
     pub fn take_opened(&mut self) -> Option<TcpKey> {
         self.opened.pop_front()
@@ -25,6 +29,13 @@ impl Netstack {
 
     pub fn take_tcp_output(&mut self) -> Vec<FlowOutput> {
         let mut output = Vec::new();
+        self.collect_tcp_output_into(&mut output);
+        output
+    }
+
+    /// 栈线程复用批次容器；块的所有权、流顺序与 EOF 状态仍按原路径转移。
+    pub(crate) fn collect_tcp_output_into(&mut self, output: &mut Vec<FlowOutput>) {
+        output.clear();
         for flow in self.tcp.values_mut() {
             let data = flow.take_data();
             let eof = flow.recv_closed && !flow.eof_reported;
@@ -41,7 +52,6 @@ impl Netstack {
                 closed: flow.closed,
             });
         }
-        output
     }
 
     /// 把数据放进某个流的发送缓冲；**不** poll，调用方在批量写完后统一 poll。

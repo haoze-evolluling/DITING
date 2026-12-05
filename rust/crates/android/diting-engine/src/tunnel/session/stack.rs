@@ -42,6 +42,7 @@ pub(super) fn spawn_stack(
             let mut udp_relays: UdpRelays = HashMap::new();
             let mut udp_generation = 0u64;
             let mut writes = WriteBacklog::default();
+            let mut tcp_output = Vec::new();
             // 流任务表由本线程独占，热路径上不再有 `Mutex<JoinSet>`。
             let mut flow_tasks: JoinSet<()> = JoinSet::new();
             let mut last_publish = Instant::now();
@@ -90,7 +91,14 @@ pub(super) fn spawn_stack(
                     );
                 }
                 writes.flush_all(&mut net);
-                dispatch_tcp_output(&engine, &counters, &mut flows, &mut writes, &mut net);
+                dispatch_tcp_output(
+                    &engine,
+                    &counters,
+                    &mut flows,
+                    &mut writes,
+                    &mut net,
+                    &mut tcp_output,
+                );
                 while let Some(datagram) = net.udp_take() {
                     counters.udp_datagrams.fetch_add(1, Ordering::Relaxed);
                     dispatch_udp(

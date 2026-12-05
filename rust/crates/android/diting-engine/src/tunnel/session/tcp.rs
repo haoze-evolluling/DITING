@@ -8,7 +8,7 @@ use tokio::task::JoinSet;
 use crate::attribution::PROTOCOL_TCP;
 use crate::connection_limit::BucketKind;
 use crate::engine::Engine;
-use crate::netstack::{Netstack, TcpKey};
+use crate::netstack::{FlowOutput, Netstack, TcpKey};
 use crate::tunnel::dnsflow::Inbound;
 use crate::tunnel::gate::{self, FlowAction};
 use crate::tunnel::relay;
@@ -144,8 +144,10 @@ pub(super) fn dispatch_tcp_output(
     flows: &mut HashMap<TcpKey, Flow>,
     writes: &mut WriteBacklog,
     net: &mut Netstack,
+    output: &mut Vec<FlowOutput>,
 ) {
-    for output in net.take_tcp_output() {
+    net.collect_tcp_output_into(output);
+    for output in output.drain(..) {
         let Some(flow) = flows.get(&output.key) else {
             if output.closed {
                 net.tcp_remove(&output.key);
