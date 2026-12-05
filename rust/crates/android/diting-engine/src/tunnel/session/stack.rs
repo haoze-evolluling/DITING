@@ -168,7 +168,7 @@ fn handle_event(
                 if let Some(credit) = credit {
                     credit.close();
                 }
-            } else if writes.enqueue(key, &data, credit, net) {
+            } else if writes.enqueue_owned(key, data, credit, net) {
                 counters.short_writes.fetch_add(1, Ordering::Relaxed);
                 net.tcp_abort_now(&key);
                 net.tcp_remove(&key);
