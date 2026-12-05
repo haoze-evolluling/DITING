@@ -52,7 +52,7 @@ export function QueryLogCard() {
         <CardHeader
           title="查询日志"
           description="控制内存日志容量、持久化与保留周期。"
-          actions={<Database className="h-4 w-4 text-text-3" />}
+          icon={<Database className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <LoadingState label="正在加载日志配置…" />
@@ -73,7 +73,7 @@ export function QueryLogCard() {
         <CardHeader
           title="日志记录"
           description="控制是否记录查询、是否持久化以及是否记录客户端地址。"
-          actions={<Database className="h-4 w-4 text-text-3" />}
+          icon={<Database className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <SwitchRow
@@ -107,7 +107,7 @@ export function QueryLogCard() {
         <CardHeader
           title="容量与位置"
           description="内存日志上限、保留周期与数据库位置。"
-          actions={<SlidersHorizontal className="h-4 w-4 text-text-3" />}
+          icon={<SlidersHorizontal className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <div className="grid gap-3 sm:grid-cols-2">

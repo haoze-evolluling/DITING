@@ -10,6 +10,7 @@ import { CacheTopCard } from "../components/cache/cache-top-card";
 import { PageHeader } from "../components/layout/page-header";
 import { Button } from "../components/ui/button";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { PageBody, PageSection } from "../components/ui/section";
 import { StatTile } from "../components/ui/stat-tile";
 import { useCacheStats } from "../hooks/use-api";
 import { useAnimatedNumber, useMotion } from "../hooks/use-motion";
@@ -59,6 +60,7 @@ export function CachePage() {
     <>
       <PageHeader
         title="解析缓存"
+        icon={Database}
         description="命中统计、缓存条目、策略与落盘持久化"
         actions={
           <>
@@ -79,56 +81,62 @@ export function CachePage() {
         }
       />
 
-      <div className="space-y-section">
-        <div className="card-grid-4">
-          <StatTile
-            label="缓存条目"
-            value={formatNumber(entryCount)}
-            hint={`容量 ${formatNumber(data?.maxEntries)} • ${
-              data?.enabled ? "缓存已启用" : "缓存已关闭"
-            }`}
-            icon={Database}
-            tone="accent"
-            loading={stats.isLoading}
-          />
-          <StatTile
-            label="缓存命中率"
-            value={formatRatio(hitRatio)}
-            hint={`${formatNumber(data?.totalHits)} 命中 · ${formatNumber(data?.totalMisses)} 未命中`}
-            icon={Target}
-            tone="good"
-            loading={stats.isLoading}
-          />
-          <StatTile
-            label="特殊命中"
-            value={formatNumber(specialHits)}
-            hint={`过期 ${formatNumber(data?.staleHits)} · 否定 ${formatNumber(
-              data?.negativeHits,
-            )}`}
-            icon={Zap}
-            tone="violet"
-            loading={stats.isLoading}
-          />
-          <StatTile
-            label="淘汰与预取"
-            value={formatNumber(evictionCount)}
-            hint={`预取 ${formatNumber(data?.prefetchCount)} 次`}
-            icon={Recycle}
-            tone="neutral"
-            loading={stats.isLoading}
-          />
-        </div>
+      <PageBody>
+        <PageSection title="命中概览" description="当前缓存占用、命中率与淘汰情况">
+          <div className="card-grid-4">
+            <StatTile
+              label="缓存条目"
+              value={formatNumber(entryCount)}
+              hint={`容量 ${formatNumber(data?.maxEntries)} • ${
+                data?.enabled ? "缓存已启用" : "缓存已关闭"
+              }`}
+              icon={Database}
+              tone="accent"
+              loading={stats.isLoading}
+            />
+            <StatTile
+              label="缓存命中率"
+              value={formatRatio(hitRatio)}
+              hint={`${formatNumber(data?.totalHits)} 命中 · ${formatNumber(data?.totalMisses)} 未命中`}
+              icon={Target}
+              tone="good"
+              loading={stats.isLoading}
+            />
+            <StatTile
+              label="特殊命中"
+              value={formatNumber(specialHits)}
+              hint={`过期 ${formatNumber(data?.staleHits)} · 否定 ${formatNumber(
+                data?.negativeHits,
+              )}`}
+              icon={Zap}
+              tone="violet"
+              loading={stats.isLoading}
+            />
+            <StatTile
+              label="淘汰与预取"
+              value={formatNumber(evictionCount)}
+              hint={`预取 ${formatNumber(data?.prefetchCount)} 次`}
+              icon={Recycle}
+              tone="neutral"
+              loading={stats.isLoading}
+            />
+          </div>
+        </PageSection>
 
-        <div className="card-grid-3-1">
-          <CacheEntriesCard />
-          <CacheTopCard />
-        </div>
+        <PageSection title="条目检索" description="按域名查找缓存内容与高频命中排行">
+          <div className="card-grid-3-1">
+            <CacheEntriesCard />
+            <CacheTopCard />
+          </div>
+        </PageSection>
 
-        <div className="card-grid-2">
-          <CacheConfigCard />
-          <CachePersistCard />
-        </div>
-      </div>
+        <PageSection title="策略与持久化" description="容量、TTL、预取与落盘恢复">
+          <div className="card-grid-2">
+            <CacheConfigCard />
+            <CachePersistCard />
+          </div>
+        </PageSection>
+      </PageBody>
 
       <ConfirmDialog
         open={confirmClear}

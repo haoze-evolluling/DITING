@@ -51,7 +51,7 @@ export function RebindCard() {
       <CardHeader
         title="DNS Rebinding 防御"
         description="拒绝解析结果为内网地址的公网域名，防止绕过同源策略。"
-        actions={<ShieldAlert className="h-4 w-4 text-text-3" />}
+        icon={<ShieldAlert className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {status.isLoading ? (

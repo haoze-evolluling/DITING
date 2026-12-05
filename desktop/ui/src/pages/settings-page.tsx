@@ -1,5 +1,5 @@
-import { ArrowRight, Copy, Info, LogOut, Server } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Copy, Info, LogOut, Settings2 } from "lucide-react";
 
 import { PageHeader } from "../components/layout/page-header";
 import { AppearanceCard } from "../components/settings/appearance-card";
@@ -13,11 +13,20 @@ import { WebAccessCard } from "../components/settings/web-access-card";
 import { Button } from "../components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "../components/ui/card";
 import { InfoRow } from "../components/ui/info-row";
+import { PageBody, PageSection } from "../components/ui/section";
 import { useMeta, useStatus } from "../hooks/use-api";
 import { useLogout } from "../hooks/use-logout";
 import { copyText } from "../lib/clipboard";
+import { cn } from "../lib/cn";
 import { formatUnixSeconds } from "../lib/format";
 import { useAuthStore } from "../stores/auth";
+
+const sections = [
+  { id: "appearance", label: "外观与背景" },
+  { id: "account", label: "账户与连接" },
+  { id: "data", label: "数据与备份" },
+  { id: "service", label: "服务与关于" },
+] as const;
 
 function AccountCard() {
   const username = useAuthStore((state) => state.username);
@@ -54,7 +63,7 @@ function AboutCard() {
       <CardHeader
         title="关于"
         description="谛听桌面端与本地优先设计。"
-        actions={<Info className="h-4 w-4 text-text-3" />}
+        icon={<Info className="h-4 w-4" />}
       />
       <CardContent className="pt-2">
         <div className="flex items-center gap-3">
@@ -90,55 +99,119 @@ function AboutCard() {
   );
 }
 
+/** 锚点目录：高亮当前视口所在的分区，点击平滑滚动到对应分区。 */
+function SectionDirectory() {
+  const [active, setActive] = useState<string>(sections[0].id);
+
+  useEffect(() => {
+    const nodes = sections
+      .map((section) => document.getElementById(section.id))
+      .filter((node): node is HTMLElement => node !== null);
+    if (nodes.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    // 吸顶时保持透明外框，只让胶囊自身带底色与边框：宽度随内容收拢，
+    // 不再通栏铺满，避免出现一条没有内容支撑的白条。
+    <nav aria-label="设置分区" className="sticky top-3 z-20 mb-6 flex">
+      <div className="glass-float inline-flex max-w-full gap-0.5 overflow-x-auto rounded-control border border-border p-1 shadow-[var(--shadow-card)]">
+        {sections.map((section) => (
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            onClick={(event) => {
+              event.preventDefault();
+              document
+                .getElementById(section.id)
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              setActive(section.id);
+            }}
+            className={cn(
+              "motion-surface shrink-0 rounded-chip px-3 py-1.5 text-sm font-medium",
+              active === section.id
+                ? "bg-accent-soft text-accent"
+                : "text-text-3 hover:bg-surface-3 hover:text-text",
+            )}
+          >
+            {section.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 export function SettingsPage() {
   return (
     <>
-      <PageHeader title="设置" description="外观、日志、桌面服务与连接信息" />
-      <div className="card-grid-2">
-        <AppearanceCard />
-        <AccountCard />
-        <QueryLogCard />
-        <ServiceCard />
-        <WebAccessCard />
-        <AppBackgroundCard />
-        <LoginBackgroundCard />
-        <BackupCard />
-        <Card className="flex flex-col">
-          <CardHeader
-            title="管理模块"
-            description="控制面已覆盖解析、缓存、防护、重写、局域网与加密解析。"
-            actions={<Server className="h-4 w-4 text-text-3" />}
-          />
-          <CardContent className="flex-1 space-y-1 pt-2">
-            {[
-              { to: "/upstream", label: "上游解析", hint: "调度策略、上游服务器与 Bootstrap" },
-              { to: "/cache", label: "解析缓存", hint: "命中统计、缓存策略与落盘恢复" },
-              { to: "/filter", label: "规则与拦截", hint: "订阅源、自定义规则、服务与时间计划" },
-              { to: "/safety", label: "安全搜索与浏览", hint: "安全搜索、威胁情报与家长控制" },
-              { to: "/advanced", label: "DNS 高级与隐私", hint: "协议加固、Hosts、ECS 与 DNS64" },
-              { to: "/rewrite", label: "重写与区文件", hint: "域名改写、自定义记录与内网区" },
-              { to: "/lan", label: "局域网与客户端", hint: "对外 53 端口、访问控制、限速与分组" },
-              { to: "/encrypted", label: "加密 DNS", hint: "DoT / DoH、证书与反向代理来源" },
-            ].map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="group flex items-center justify-between gap-3 rounded-panel border border-border bg-surface-2 px-3 py-2.5 motion-surface hover:border-border-strong hover:bg-surface-3"
-              >
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-text">{item.label}</span>
-                  <span className="mt-0.5 block truncate text-2xs text-text-3">
-                    {item.hint}
-                  </span>
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-text-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-text-2" />
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-        <PasswordCard />
-        <AboutCard />
-      </div>
+      <PageHeader
+        title="设置"
+        icon={Settings2}
+        description="外观、日志、桌面服务与连接信息"
+      />
+      <SectionDirectory />
+
+      <PageBody>
+        <PageSection
+          id="appearance"
+          title="外观与背景"
+          description="主题、强调色、动画档位，以及登录页与主界面背景"
+        >
+          <div className="card-grid-2">
+            <AppearanceCard />
+            <AppBackgroundCard />
+            <LoginBackgroundCard />
+          </div>
+        </PageSection>
+
+        <PageSection
+          id="account"
+          title="账户与连接"
+          description="管理员凭据、密码与 Web 远程管理"
+        >
+          <div className="card-grid-2">
+            <AccountCard />
+            <PasswordCard />
+            <div className="card-grid-full">
+              <WebAccessCard />
+            </div>
+          </div>
+        </PageSection>
+
+        <PageSection
+          id="data"
+          title="数据与备份"
+          description="查询日志留存策略与配置导入导出"
+        >
+          <div className="card-grid-2">
+            <QueryLogCard />
+            <BackupCard />
+          </div>
+        </PageSection>
+
+        <PageSection
+          id="service"
+          title="服务与关于"
+          description="系统服务安装状态、运行环境与版本信息"
+        >
+          <div className="card-grid-2">
+            <ServiceCard />
+            <AboutCard />
+          </div>
+        </PageSection>
+      </PageBody>
     </>
   );
 }

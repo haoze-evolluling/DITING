@@ -90,7 +90,7 @@ export function PrivacyCard() {
         <CardHeader
           title="隐私与协议加固"
           description="控制响应细节、敏感记录与协议降级行为。"
-          actions={<ShieldEllipsis className="h-4 w-4 text-text-3" />}
+          icon={<ShieldEllipsis className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <LoadingState label="正在加载隐私配置…" />
@@ -107,7 +107,7 @@ export function PrivacyCard() {
         <CardHeader
           title="隐私过滤"
           description="响应错误信息与敏感记录过滤。"
-          actions={<ShieldEllipsis className="h-4 w-4 text-text-3" />}
+          icon={<ShieldEllipsis className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <SwitchRow
@@ -148,7 +148,7 @@ export function PrivacyCard() {
         <CardHeader
           title="协议防护"
           description="ANY 查询、单标签域名与 EDNS 填充。"
-          actions={<ShieldCheck className="h-4 w-4 text-text-3" />}
+          icon={<ShieldCheck className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <SwitchRow

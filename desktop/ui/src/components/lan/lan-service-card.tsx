@@ -60,7 +60,7 @@ export function LanServiceCard() {
       <CardHeader
         title="局域网 DNS 服务"
         description="允许路由器与其他终端共享本机的过滤与解析能力。"
-        actions={<Network className="h-4 w-4 text-text-3" />}
+        icon={<Network className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {lan.isLoading || !data ? (

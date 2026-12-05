@@ -80,7 +80,7 @@ export function EncryptedAclCard() {
       <CardHeader
         title="反向代理来源"
         description="仅当请求来自可信代理时，才采信客户端 IP 请求头。"
-        actions={<Route className="h-4 w-4 text-text-3" />}
+        icon={<Route className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {status.isLoading ? (

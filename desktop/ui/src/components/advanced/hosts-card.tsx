@@ -64,7 +64,7 @@ export function HostsCard() {
       <CardHeader
         title="Hosts 解析"
         description="复用系统 hosts 与自定义 hosts 文件，优先于上游解析。"
-        actions={<FileText className="h-4 w-4 text-text-3" />}
+        icon={<FileText className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {status.isLoading ? (

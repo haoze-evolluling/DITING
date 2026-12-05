@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Gauge, RefreshCw } from "lucide-react";
 
 import { TrafficChart } from "../components/charts/traffic-chart";
 import { DiagnosticsDialog } from "../components/dashboard/diagnostics-dialog";
@@ -10,6 +10,7 @@ import { TakeoverCard } from "../components/dashboard/takeover-card";
 import { UpstreamsCard } from "../components/dashboard/upstreams-card";
 import { PageHeader } from "../components/layout/page-header";
 import { Button } from "../components/ui/button";
+import { PageBody, PageSection } from "../components/ui/section";
 import { useQueryLogSearch, useQueryStats, useStatus } from "../hooks/use-api";
 import { useRuntimeActions } from "../hooks/use-runtime-actions";
 import { useLiveStore } from "../stores/live";
@@ -64,6 +65,7 @@ export function DashboardPage() {
     <>
       <PageHeader
         title="概览"
+        icon={Gauge}
         description="本机 DNS 过滤、系统接管与实时运行状态"
         actions={
           <Button
@@ -78,44 +80,46 @@ export function DashboardPage() {
         }
       />
 
-      <div className="space-y-section">
-        <div className="card-grid-2">
-          <HeroStatus
-            status={status.data}
-            metrics={liveMetrics}
-            loading={status.isLoading}
-            busy={busy}
-            onToggleDns={toggleDns}
-            onOpenDiagnostics={() => setDiagnosticsOpen(true)}
-          />
-          <TrafficChart
-            points={stats.data?.perHour ?? []}
-            loading={stats.isLoading}
-            className="min-h-[248px]"
-          />
-        </div>
-
-        <StatGrid
-          status={status.data}
-          metrics={liveMetrics}
-          loading={status.isLoading}
-        />
-
-        <div className="card-grid-2">
-          <UpstreamsCard
-            status={status.data}
-            stats={stats.data}
-            loading={status.isLoading}
-          />
-          <TakeoverCard status={status.data} loading={status.isLoading} />
-        </div>
+      <PageBody>
+        <PageSection title="运行状态" description="解析核心、实时负载与系统接管">
+          <div className="space-y-section">
+            <div className="card-grid-2">
+              <HeroStatus
+                status={status.data}
+                metrics={liveMetrics}
+                loading={status.isLoading}
+                busy={busy}
+                onToggleDns={toggleDns}
+                onOpenDiagnostics={() => setDiagnosticsOpen(true)}
+              />
+              <TrafficChart
+                points={stats.data?.perHour ?? []}
+                loading={stats.isLoading}
+                className="min-h-[248px]"
+              />
+            </div>
+            <StatGrid
+              status={status.data}
+              metrics={liveMetrics}
+              loading={status.isLoading}
+            />
+            <div className="card-grid-2">
+              <UpstreamsCard
+                status={status.data}
+                stats={stats.data}
+                loading={status.isLoading}
+              />
+              <TakeoverCard status={status.data} loading={status.isLoading} />
+            </div>
+          </div>
+        </PageSection>
 
         <RecentQueries
           queries={recent}
           connected={connected}
           live={liveQueries.length > 0}
         />
-      </div>
+      </PageBody>
 
       <DiagnosticsDialog
         open={diagnosticsOpen}

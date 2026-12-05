@@ -11,6 +11,7 @@ import { cssImageUrl } from "../../lib/format";
 import { PRESET_BACKGROUND_URL } from "../../lib/types";
 import { Button } from "../ui/button";
 import { Collapse } from "../ui/swap";
+import { CommandPalette } from "./command-palette";
 import { RouteProgress } from "./route-progress";
 import { PageSuspense } from "./route-suspense";
 import { Sidebar } from "./sidebar";
@@ -84,6 +85,7 @@ export function AppShell() {
   const location = useLocation();
   const mainRef = useRef<HTMLElement | null>(null);
   const { allowPageEnter, allowStagger, isRich, pageDuration, pageExitDuration } = useMotion();
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [routeState, setRouteState] = useState({
     path: location.pathname,
     stagger: allowStagger,
@@ -94,6 +96,18 @@ export function AppShell() {
   if (routeState.path !== location.pathname) {
     setRouteState({ path: location.pathname, stagger: allowStagger });
   }
+
+  // 全局快捷键：Ctrl / Cmd + K 打开命令面板。
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const staggerThisRoute = allowStagger && routeState.stagger;
 
@@ -113,7 +127,7 @@ export function AppShell() {
       <RouteProgress />
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar />
+        <Topbar onOpenPalette={() => setPaletteOpen(true)} />
         <ConnectionBanner />
         <main ref={mainRef} className="app-canvas min-h-0 flex-1 overflow-y-auto">
           <div className="relative mx-auto w-full max-w-[1480px] px-5 py-5 lg:px-7 lg:py-6">
@@ -146,6 +160,7 @@ export function AppShell() {
           </div>
         </main>
       </div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }

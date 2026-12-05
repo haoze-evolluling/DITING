@@ -49,7 +49,7 @@ export function ClientsCard() {
       <CardHeader
         title="最近客户端"
         description="按查询量排序的局域网客户端，可设置别名便于识别。"
-        actions={<Users className="h-4 w-4 text-text-3" />}
+        icon={<Users className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-2">
         {status.isLoading ? (

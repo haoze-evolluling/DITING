@@ -53,7 +53,7 @@ export function EcsCard() {
       <CardHeader
         title="EDNS Client Subnet"
         description="控制是否向上游暴露客户端子网，或统一使用指定网段。"
-        actions={<Globe2 className="h-4 w-4 text-text-3" />}
+        icon={<Globe2 className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {status.isLoading ? (

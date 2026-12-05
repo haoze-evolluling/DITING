@@ -211,6 +211,7 @@
 
   /* 间距：页面区块、卡片内边距、内嵌面板各自唯一取值 */
   --spacing-section: 0.875rem;
+  --spacing-page: 1.75rem;
   --spacing-card-x: 1.25rem;
   --spacing-card-y: 1rem;
   --spacing-panel: 0.875rem;
@@ -366,6 +367,11 @@
     isolation: isolate;
     /* 预留滚动条宽度，避免长短页面切换时内容横向抖动 */
     scrollbar-gutter: stable;
+  }
+
+  /* 分区内多行卡片之间的间距（分区本身用 space-y-page） */
+  .mt-section {
+    margin-top: var(--spacing-section);
   }
 
   .app-canvas::before {

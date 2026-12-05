@@ -40,7 +40,7 @@ export function PasswordCard() {
       <CardHeader
         title="管理员凭据"
         description="修改管理员账号与密码，保存后所有已有会话会立即失效。"
-        actions={<KeyRound className="h-4 w-4 text-text-3" />}
+        icon={<KeyRound className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col gap-3 pt-2">
         <Field label="管理员账号">

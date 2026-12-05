@@ -68,7 +68,7 @@ export function RateLimitCard() {
       <CardHeader
         title="客户端速率限制"
         description="按来源 IP 或网段限制查询速率，抑制异常刷量与放大攻击。"
-        actions={<Gauge className="h-4 w-4 text-text-3" />}
+        icon={<Gauge className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {status.isLoading || !draft ? (

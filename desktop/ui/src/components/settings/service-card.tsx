@@ -80,7 +80,7 @@ export function ServiceCard() {
         <CardHeader
           title="运行环境"
           description="可执行文件、平台与服务端运行提示。"
-          actions={<Terminal className="h-4 w-4 text-text-3" />}
+          icon={<Terminal className="h-4 w-4" />}
         />
         <CardContent className="flex-1 pt-1">
           {service.isLoading ? (

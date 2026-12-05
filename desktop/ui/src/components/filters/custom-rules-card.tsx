@@ -64,7 +64,7 @@ export function CustomRulesCard() {
       <CardHeader
         title="自定义规则"
         description="每行一条，语法与订阅源一致；在本地规则之后参与匹配。"
-        actions={<Code2 className="h-4 w-4 text-text-3" />}
+        icon={<Code2 className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col gap-3 pt-2">
         {rules.isLoading ? (

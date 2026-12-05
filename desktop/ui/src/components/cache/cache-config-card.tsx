@@ -76,7 +76,7 @@ export function CacheConfigCard() {
         <CardHeader
           title="缓存策略"
           description="条目容量、TTL 上下限、过期回退、预取与持久化。"
-          actions={<DatabaseZap className="h-4 w-4 text-text-3" />}
+          icon={<DatabaseZap className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <LoadingState label="正在加载缓存策略…" />
@@ -103,7 +103,7 @@ export function CacheConfigCard() {
         <CardHeader
           title="缓存基础"
           description="启用状态、条目容量与 TTL 取值方式。"
-          actions={<DatabaseZap className="h-4 w-4 text-text-3" />}
+          icon={<DatabaseZap className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <SwitchRow
@@ -182,7 +182,7 @@ export function CacheConfigCard() {
         <CardHeader
           title="TTL 与预取优化"
           description="最小 TTL、过期回退、否定缓存与热点预取。"
-          actions={<SlidersHorizontal className="h-4 w-4 text-text-3" />}
+          icon={<SlidersHorizontal className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <div className="space-y-1">
@@ -302,7 +302,7 @@ export function CacheConfigCard() {
         <CardHeader
           title="排除与落盘"
           description="命中排除规则的域名不写入缓存；持久化后可在重启后恢复。"
-          actions={<ListFilter className="h-4 w-4 text-text-3" />}
+          icon={<ListFilter className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <Field

@@ -51,7 +51,7 @@ export function Dns64Card() {
       <CardHeader
         title="DNS64 过渡合成"
         description="在 IPv6-only 网络中，用 A 记录合成 AAAA 应答。"
-        actions={<Network className="h-4 w-4 text-text-3" />}
+        icon={<Network className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {status.isLoading ? (

@@ -371,7 +371,7 @@ export function CertCard() {
         <CardHeader
           title="证书详情"
           description="主题、签发者、有效期与指纹。"
-          actions={<FileKey2 className="h-4 w-4 text-text-3" />}
+          icon={<FileKey2 className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-2">
           {status.isLoading ? (

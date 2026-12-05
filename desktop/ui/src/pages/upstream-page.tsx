@@ -15,6 +15,7 @@ import { ConfirmDialog } from "../components/ui/confirm-dialog";
 import { LoadingState } from "../components/ui/loading";
 import { EmptyState } from "../components/ui/empty";
 import { SaveFooter } from "../components/ui/save-footer";
+import { PageBody, PageSection } from "../components/ui/section";
 import { Segmented } from "../components/ui/segmented";
 import { useUpstreamConfig } from "../hooks/use-api";
 import { api, describeError } from "../lib/api";
@@ -117,6 +118,7 @@ export function UpstreamPage() {
     <>
       <PageHeader
         title="上游解析"
+        icon={Globe2}
         description="调度策略、上游服务器与 Bootstrap 引导解析"
         actions={
           <>
@@ -138,105 +140,107 @@ export function UpstreamPage() {
         }
       />
 
-      <div className="space-y-section">
-        <Card>
-          <CardHeader
-            title="解析策略"
-            description="决定多个上游之间的选择与回退方式。"
-          />
-          <CardContent className="pt-1">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Segmented
-                value={mode}
-                options={resolverModeOptions.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
-                onChange={setMode}
-              />
-              <span className="text-xs text-text-3">
-                当前 {providers.length} 个上游
-                {providers.filter((provider) => (provider.weight ?? 1) > 1).length > 0
-                  ? " · 已设置权重"
-                  : ""}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="card-grid-2">
-          <Card className="flex flex-col">
-            <CardHeader
-              title="上游服务器"
-              description="名称唯一；可测试连通性并固定证书指纹。"
-              actions={
-                <>
-                  <Button size="sm" variant="ghost" onClick={() => void testAll()} disabled={providers.length === 0}>
-                    <FlaskConical className="h-3.5 w-3.5" />
-                    全部测试
-                  </Button>
-                  <Button size="sm" variant="secondary" onClick={addProvider}>
-                    <Plus className="h-3.5 w-3.5" />
-                    添加
-                  </Button>
-                </>
-              }
-            />
-            <CardContent className="flex flex-1 flex-col pt-2">
-              {config.isLoading ? (
-                <LoadingState label="正在加载上游服务器…" className="min-h-[160px]" />
-              ) : providers.length === 0 ? (
-                <EmptyState
-                  icon={Globe2}
-                  title="尚未配置上游"
-                  description="至少添加一个上游 DNS，服务才能对外解析。"
-                  action={
-                    <Button size="sm" variant="primary" onClick={addProvider}>
-                      <Plus className="h-3.5 w-3.5" />
-                      添加上游
-                    </Button>
-                  }
+      <PageBody>
+        <PageSection title="调度策略" description="多个上游之间的选择与回退方式">
+          <Card>
+            <CardContent className="pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Segmented
+                  value={mode}
+                  options={resolverModeOptions.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                  }))}
+                  onChange={setMode}
                 />
-              ) : (
-                <div className="divide-y divide-border/70">
-                  {providers.map((provider) => (
-                    <ProviderRow
-                      key={provider.id}
-                      provider={provider}
-                      test={tests[provider.id]}
-                      onTest={() => void testProvider(provider)}
-                      onEdit={() => editProvider(provider)}
-                      onDelete={() => setDeleteTarget(provider)}
-                    />
-                  ))}
-                </div>
-              )}
+                <span className="text-xs text-text-3">
+                  当前 {providers.length} 个上游
+                  {providers.filter((provider) => (provider.weight ?? 1) > 1).length > 0
+                    ? " · 已设置权重"
+                    : ""}
+                </span>
+              </div>
             </CardContent>
-            <SaveFooter
-              dirty={dirty}
-              valid={providers.length > 0}
-              pending={save.isPending}
-              onSave={() => save.mutate()}
-              variant="upstream"
-            />
           </Card>
+        </PageSection>
 
-          <BootstrapCard config={config.data?.bootstrap} loading={config.isLoading} />
-        </div>
+        <PageSection title="上游服务器" description="增删改、连通性测试与 Bootstrap 引导解析">
+          <div className="card-grid-2">
+            <Card className="flex flex-col">
+              <CardHeader
+                title="上游服务器"
+                description="名称唯一；可测试连通性并固定证书指纹。"
+                actions={
+                  <>
+                    <Button size="sm" variant="ghost" onClick={() => void testAll()} disabled={providers.length === 0}>
+                      <FlaskConical className="h-3.5 w-3.5" />
+                      全部测试
+                    </Button>
+                    <Button size="sm" variant="secondary" onClick={addProvider}>
+                      <Plus className="h-3.5 w-3.5" />
+                      添加
+                    </Button>
+                  </>
+                }
+              />
+              <CardContent className="flex flex-1 flex-col pt-2">
+                {config.isLoading ? (
+                  <LoadingState label="正在加载上游服务器…" className="min-h-[160px]" />
+                ) : providers.length === 0 ? (
+                  <EmptyState
+                    icon={Globe2}
+                    title="尚未配置上游"
+                    description="至少添加一个上游 DNS，服务才能对外解析。"
+                    action={
+                      <Button size="sm" variant="primary" onClick={addProvider}>
+                        <Plus className="h-3.5 w-3.5" />
+                        添加上游
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <div className="divide-y divide-border/70">
+                    {providers.map((provider) => (
+                      <ProviderRow
+                        key={provider.id}
+                        provider={provider}
+                        test={tests[provider.id]}
+                        onTest={() => void testProvider(provider)}
+                        onEdit={() => editProvider(provider)}
+                        onDelete={() => setDeleteTarget(provider)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+              <SaveFooter
+                dirty={dirty}
+                valid={providers.length > 0}
+                pending={save.isPending}
+                onSave={() => save.mutate()}
+                variant="upstream"
+              />
+            </Card>
 
-        <div className="card-grid-2">
-          <RoutesCard
-            routes={config.data?.conditionalRoutes}
-            providers={providers}
-            loading={config.isLoading}
-          />
-          <FallbackCard
-            config={config.data}
-            providers={providers}
-            loading={config.isLoading}
-          />
-        </div>
-      </div>
+            <BootstrapCard config={config.data?.bootstrap} loading={config.isLoading} />
+          </div>
+        </PageSection>
+
+        <PageSection title="分流与回退" description="按域名后缀指定上游，以及异常时的回退链">
+          <div className="card-grid-2">
+            <RoutesCard
+              routes={config.data?.conditionalRoutes}
+              providers={providers}
+              loading={config.isLoading}
+            />
+            <FallbackCard
+              config={config.data}
+              providers={providers}
+              loading={config.isLoading}
+            />
+          </div>
+        </PageSection>
+      </PageBody>
 
       <ProviderDialog
         open={dialogOpen}

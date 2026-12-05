@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { RefreshCw, Settings2 } from "lucide-react";
+import { RefreshCw, ScrollText, Settings2 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import { PageHeader } from "../components/layout/page-header";
 import { Button } from "../components/ui/button";
 import { Card, CardFooter } from "../components/ui/card";
 import { ConfirmDialog } from "../components/ui/confirm-dialog";
+import { PageBody, PageSection } from "../components/ui/section";
 import { useQueryLogSearch, useQueryStats } from "../hooks/use-api";
 import { useRuntimeActions } from "../hooks/use-runtime-actions";
 import { api, describeError } from "../lib/api";
@@ -102,6 +103,7 @@ export function LogsPage() {
     <>
       <PageHeader
         title="查询日志"
+        icon={ScrollText}
         description="实时请求、历史检索与最近 24 小时统计"
         actions={
           <>
@@ -135,87 +137,92 @@ export function LogsPage() {
         }
       />
 
-      <div className="space-y-section">
-        <TrafficChart
-          points={stats.data?.perHour ?? []}
-          loading={stats.isLoading}
-          title="查询趋势"
-          description="最近 24 小时的查询、拦截与缓存命中"
-        />
-
-        <div className="card-grid-2">
-          <LogSummary stats={stats.data} loading={stats.isLoading} />
-          <TopLists stats={stats.data} loading={stats.isLoading} />
-        </div>
-
-        <div className="min-w-0 space-y-section">
-          <LogToolbar
-            filters={filters}
-            onChange={(patch) => setFilters((current) => ({ ...current, ...patch }))}
-            live={live}
-            onLiveChange={(next) => {
-              setLive(next);
-              if (next) setPage(0);
-            }}
-            onSubmit={submit}
-            onReset={reset}
-            onClear={() => setConfirmClear(true)}
-            clearing={actions.clearQueryLog.isPending}
-          />
-
-          <Card className="overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-              <div className="flex items-center gap-2 text-sm text-text-2">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    live && connected ? "bg-good" : "bg-text-3"
-                  }`}
-                />
-                {live ? "实时查询流" : "历史查询结果"}
-                <span className="text-text-3">共 {formatNumber(total)} 条</span>
-              </div>
-              <span className="text-2xs text-text-3">
-                {live
-                  ? "仅保留本次会话最近 400 条"
-                  : `第 ${Math.min(page + 1, pages)} / ${pages} 页 · 每页 ${PAGE_SIZE} 条`}
-              </span>
+      <PageBody>
+        <PageSection title="24 小时统计" description="解析概览与域名 / 拦截 / 客户端排名">
+          <div className="space-y-section">
+            <TrafficChart
+              points={stats.data?.perHour ?? []}
+              loading={stats.isLoading}
+              title="查询趋势"
+              description="最近 24 小时的查询、拦截与缓存命中"
+            />
+            <div className="card-grid-2">
+              <LogSummary stats={stats.data} loading={stats.isLoading} />
+              <TopLists stats={stats.data} loading={stats.isLoading} />
             </div>
+          </div>
+        </PageSection>
 
-            <QueryTable
-              rows={rows}
-              loading={!live && search.isLoading}
+        <PageSection title="查询记录" description="按域名、客户端、状态与类型检索">
+          <div className="min-w-0 space-y-section">
+            <LogToolbar
+              filters={filters}
+              onChange={(patch) => setFilters((current) => ({ ...current, ...patch }))}
               live={live}
-              onSelect={setSelected}
+              onLiveChange={(next) => {
+                setLive(next);
+                if (next) setPage(0);
+              }}
+              onSubmit={submit}
+              onReset={reset}
+              onClear={() => setConfirmClear(true)}
+              clearing={actions.clearQueryLog.isPending}
             />
 
-            {!live ? (
-              <CardFooter>
-                <span className="text-2xs text-text-3">
-                  数据来源包含内存与 SQLite 数据库中的查询日志
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={page === 0 || search.isFetching}
-                    onClick={() => setPage((current) => Math.max(current - 1, 0))}
-                  >
-                    上一页
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={page + 1 >= pages || search.isFetching}
-                    onClick={() => setPage((current) => current + 1)}
-                  >
-                    下一页
-                  </Button>
+            <Card className="overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+                <div className="flex items-center gap-2 text-sm text-text-2">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      live && connected ? "bg-good" : "bg-text-3"
+                    }`}
+                  />
+                  {live ? "实时查询流" : "历史查询结果"}
+                  <span className="text-text-3">共 {formatNumber(total)} 条</span>
                 </div>
-              </CardFooter>
-            ) : null}
-          </Card>
-        </div>
-      </div>
+                <span className="text-2xs text-text-3">
+                  {live
+                    ? "仅保留本次会话最近 400 条"
+                    : `第 ${Math.min(page + 1, pages)} / ${pages} 页 · 每页 ${PAGE_SIZE} 条`}
+                </span>
+              </div>
+
+              <QueryTable
+                rows={rows}
+                loading={!live && search.isLoading}
+                live={live}
+                onSelect={setSelected}
+              />
+
+              {!live ? (
+                <CardFooter>
+                  <span className="text-2xs text-text-3">
+                    数据来源包含内存与 SQLite 数据库中的查询日志
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={page === 0 || search.isFetching}
+                      onClick={() => setPage((current) => Math.max(current - 1, 0))}
+                    >
+                      上一页
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={page + 1 >= pages || search.isFetching}
+                      onClick={() => setPage((current) => current + 1)}
+                    >
+                      下一页
+                    </Button>
+                  </div>
+                </CardFooter>
+              ) : null}
+            </Card>
+          </div>
+        </PageSection>
+      </PageBody>
 
       <QueryDetailSheet
         record={selected}

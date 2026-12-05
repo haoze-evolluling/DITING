@@ -74,7 +74,7 @@ export function EncryptedServiceCard() {
         <CardHeader
           title="加密 DNS 服务"
           description="面向局域网提供 DoT 与 DoH，证书由本机签发或导入。"
-          actions={<LockKeyhole className="h-4 w-4 text-text-3" />}
+          icon={<LockKeyhole className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <LoadingState label="正在加载加密 DNS 配置…" />
@@ -95,7 +95,7 @@ export function EncryptedServiceCard() {
         <CardHeader
           title="加密 DNS 服务"
           description="面向局域网提供 DoT 与 DoH，证书由本机签发或导入。"
-          actions={<LockKeyhole className="h-4 w-4 text-text-3" />}
+          icon={<LockKeyhole className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <SwitchRow
@@ -221,7 +221,7 @@ export function EncryptedServiceCard() {
         <CardHeader
           title="监听与发现"
           description="监听网卡、服务器名与 DDR 声明。"
-          actions={<Radio className="h-4 w-4 text-text-3" />}
+          icon={<Radio className="h-4 w-4" />}
         />
         <CardContent className="flex flex-1 flex-col pt-1">
           <div className="grid gap-3 sm:grid-cols-2">

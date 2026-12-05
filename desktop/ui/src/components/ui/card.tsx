@@ -17,12 +17,15 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   title: ReactNode;
   description?: ReactNode;
+  /** 标题前的语义图标；纯装饰性图标不再占用右侧操作区 */
+  icon?: ReactNode;
   actions?: ReactNode;
 }
 
 export function CardHeader({
   title,
   description,
+  icon,
   actions,
   className,
   ...props
@@ -36,7 +39,10 @@ export function CardHeader({
       {...props}
     >
       <div className="min-w-0 flex-1">
-        <h3 className="text-lg font-semibold tracking-[-0.01em] text-text">{title}</h3>
+        <h3 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em] text-text">
+          {icon ? <span className="shrink-0 text-text-3">{icon}</span> : null}
+          <span className="min-w-0">{title}</span>
+        </h3>
         {description ? (
           <p className="mt-0.5 text-sm leading-5 text-text-3">{description}</p>
         ) : null}

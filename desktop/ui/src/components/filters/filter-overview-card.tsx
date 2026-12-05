@@ -70,7 +70,7 @@ export function FilterOverviewCard() {
       <CardHeader
         title="拦截状态"
         description="规则匹配、订阅索引与临时暂停。"
-        actions={<ShieldBan className="h-4 w-4 text-text-3" />}
+        icon={<ShieldBan className="h-4 w-4" />}
       />
       <CardContent className="pt-1">
         {status.isLoading || config.isLoading ? (

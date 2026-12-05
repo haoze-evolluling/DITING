@@ -1,18 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { m } from "motion/react";
-import {
-  Database,
-  Gauge,
-  Globe2,
-  LockKeyhole,
-  Network,
-  ScrollText,
-  Settings2,
-  ShieldBan,
-  ShieldCheck,
-  SlidersHorizontal,
-  Waypoints,
-} from "lucide-react";
+import { Activity, ShieldCheck, ShieldOff, Wifi, WifiOff } from "lucide-react";
 
 import { useStatus } from "../../hooks/use-api";
 import { MOTION_SPRING_SNAPPY, useMotion } from "../../hooks/use-motion";
@@ -20,38 +8,7 @@ import { cn } from "../../lib/cn";
 import { resolverModeLabel } from "../../lib/labels";
 import { prefetchRoute } from "../../lib/route-prefetch";
 import { useLiveStore } from "../../stores/live";
-
-const navGroups = [
-  {
-    label: "运行",
-    items: [
-      { to: "/", label: "概览", icon: Gauge, end: true },
-      { to: "/logs", label: "查询日志", icon: ScrollText, end: false },
-      { to: "/cache", label: "解析缓存", icon: Database, end: false },
-    ],
-  },
-  {
-    label: "防护",
-    items: [
-      { to: "/filter", label: "规则与拦截", icon: ShieldBan, end: false },
-      { to: "/safety", label: "安全搜索与浏览", icon: ShieldCheck, end: false },
-      { to: "/advanced", label: "DNS 高级与隐私", icon: SlidersHorizontal, end: false },
-    ],
-  },
-  {
-    label: "网络",
-    items: [
-      { to: "/upstream", label: "上游解析", icon: Globe2, end: false },
-      { to: "/rewrite", label: "重写与区文件", icon: Waypoints, end: false },
-      { to: "/lan", label: "局域网与客户端", icon: Network, end: false },
-      { to: "/encrypted", label: "加密 DNS", icon: LockKeyhole, end: false },
-    ],
-  },
-  {
-    label: "管理",
-    items: [{ to: "/settings", label: "设置", icon: Settings2, end: false }],
-  },
-];
+import { navGroups, type NavEntry } from "./nav-config";
 
 function NavItem({
   to,
@@ -59,13 +16,7 @@ function NavItem({
   icon: Icon,
   end,
   allowLayout,
-}: {
-  to: string;
-  label: string;
-  icon: typeof Gauge;
-  end: boolean;
-  allowLayout: boolean;
-}) {
+}: NavEntry & { allowLayout: boolean }) {
   return (
     <NavLink
       to={to}
@@ -120,14 +71,70 @@ function NavItem({
   );
 }
 
-export function Sidebar() {
+/**
+ * 侧栏底部的运行状态卡：顶栏不再重复展示 DNS 状态 / 实时链路 / QPS，
+ * 三项指标集中在这里，按「运行 → 接管 → 链路」顺序纵向排列。
+ */
+function RuntimeStatusCard() {
   const status = useStatus();
   const connected = useLiveStore((state) => state.connected);
   const metrics = useLiveStore((state) => state.metrics);
-  const { allowLayout } = useMotion();
   const dns = status.data?.dns;
   const running = dns?.running ?? false;
+  const takeover = status.data?.takeover.active ?? false;
   const qps = metrics?.qps ?? status.data?.metrics.qps ?? 0;
+
+  return (
+    <div className="rounded-panel border border-border bg-surface-2/80 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-text">
+          <span
+            className={cn(
+              "live-dot h-1.5 w-1.5 rounded-full",
+              running ? "bg-good text-good" : "bg-text-3 text-text-3",
+            )}
+          />
+          {running ? "DNS 运行中" : "DNS 未启动"}
+        </span>
+        <span className="num text-xs text-text-3">{qps.toFixed(1)} QPS</span>
+      </div>
+
+      <div className="mt-2 space-y-1 text-2xs text-text-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5">
+            {takeover ? (
+              <ShieldCheck className="h-3 w-3 text-good" />
+            ) : (
+              <ShieldOff className="h-3 w-3" />
+            )}
+            系统 DNS
+          </span>
+          <span className={cn(takeover ? "text-good" : "text-text-2")}>
+            {takeover ? "已接管" : "未接管"}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5">
+            {connected ? (
+              <Wifi className="h-3 w-3 text-good" />
+            ) : (
+              <WifiOff className="h-3 w-3 text-warn" />
+            )}
+            实时链路
+          </span>
+          <span className={cn(connected ? "text-text-2" : "text-warn")}>
+            {connected ? "已连接" : "重连中"}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Sidebar() {
+  const status = useStatus();
+  const { allowLayout } = useMotion();
+  const dns = status.data?.dns;
 
   return (
     <aside className="glass-bar hidden h-full w-[232px] shrink-0 flex-col border-r border-border md:flex">
@@ -157,29 +164,15 @@ export function Sidebar() {
       </nav>
 
       <div className="px-3 pb-3">
-        <div className="rounded-panel border border-border bg-surface-2 px-3 py-2.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-text-2">
-              <span
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  connected ? "bg-good" : "bg-warn",
-                )}
-              />
-              {connected ? "实时连接" : "正在重连"}
-            </span>
-            <span className="text-micro tracking-[0.12em] text-text-3">WS</span>
-          </div>
-          <div className="mt-1.5 flex items-center justify-between text-xs text-text-3">
-            <span>{running ? "DNS 运行中" : "DNS 未启动"}</span>
-            <span className="num">{qps.toFixed(1)} QPS</span>
-          </div>
-        </div>
+        <RuntimeStatusCard />
       </div>
 
       <div className="flex items-center justify-between border-t border-border px-card-x py-3 text-2xs text-text-3">
         <span className="num">v{status.data?.version ?? __APP_VERSION__}</span>
-        <span>{resolverModeLabel(dns?.mode)}</span>
+        <span className="flex items-center gap-1">
+          <Activity className="h-3 w-3" />
+          {resolverModeLabel(dns?.mode)}
+        </span>
       </div>
     </aside>
   );

@@ -286,7 +286,7 @@ export function FallbackCard({
           <CardHeader
             title="回退触发条件"
             description="主链路超时、错误或返回指定应答码时整链切换。"
-            actions={<SlidersHorizontal className="h-4 w-4 text-text-3" />}
+            icon={<SlidersHorizontal className="h-4 w-4" />}
           />
           <CardContent className="flex flex-1 flex-col pt-1">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

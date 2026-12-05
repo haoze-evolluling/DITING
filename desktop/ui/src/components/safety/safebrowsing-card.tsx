@@ -77,7 +77,7 @@ export function SafeBrowsingCard() {
       <CardHeader
         title="安全浏览与家长控制"
         description="通过上游威胁情报拦截恶意域名，并接受家长控制策略。"
-        actions={<BadgeCheck className="h-4 w-4 text-text-3" />}
+        icon={<BadgeCheck className="h-4 w-4" />}
       />
       <CardContent className="flex flex-1 flex-col pt-1">
         {data.isLoading || !draft ? (

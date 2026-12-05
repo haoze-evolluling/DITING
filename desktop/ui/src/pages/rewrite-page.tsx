@@ -15,6 +15,7 @@ export function RewritePage() {
     <>
       <PageHeader
         title="重写与区文件"
+        icon={Waypoints}
         description="自定义域名应答，或为内网域名提供本地权威解析"
         actions={
           <Segmented
@@ -27,6 +28,7 @@ export function RewritePage() {
           />
         }
       />
+      {/* 两个页签共用同一块内容区：切到哪个就只渲染哪个，保持页面骨架稳定 */}
       <div className="grid gap-section">{tab === "rewrite" ? <RewriteRulesCard /> : <ZoneCard />}</div>
     </>
   );
