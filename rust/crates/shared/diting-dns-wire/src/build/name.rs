@@ -53,7 +53,7 @@ impl NameWriter {
         for (index, label) in labels[..match_at].iter().enumerate() {
             if out.len() <= MAX_POINTER_OFFSET {
                 self.offsets
-                    .entry(keys[index].clone())
+                    .entry(std::mem::take(&mut keys[index]))
                     .or_insert(out.len() as u16);
             }
             out.push(label.len() as u8);
@@ -194,6 +194,53 @@ mod tests {
         assert_eq!(&out[second..second + 5], b"\x04mail");
         assert_eq!(out[second + 5], 0xc0);
         assert_eq!(out[second + 6], 0x10);
+    }
+
+    #[test]
+    fn transferred_suffix_keys_keep_first_offsets_and_survive_clear() {
+        let mut writer = NameWriter::new();
+        let mut out = vec![0u8; 12];
+        assert!(writer.write_name(&mut out, "WWW.Example.Test."));
+        assert_eq!(
+            writer.offsets[b"\x03www\x07example\x04test\x00".as_slice()],
+            12
+        );
+        assert_eq!(writer.offsets[b"\x07example\x04test\x00".as_slice()], 16);
+        assert_eq!(writer.offsets[b"\x04test\x00".as_slice()], 24);
+        let next = out.len();
+        assert!(writer.write_name(&mut out, "mail.example.test."));
+        assert_eq!(&out[next..], b"\x04mail\xc0\x10");
+        assert_eq!(writer.offsets[b"\x07example\x04test\x00".as_slice()], 16);
+        assert_eq!(writer.offsets.len(), 4);
+
+        let cloned = writer.clone();
+        assert_eq!(cloned.offsets, writer.offsets);
+        writer.clear();
+        out.clear();
+        assert!(writer.write_name(&mut out, "Example.Test."));
+        assert_eq!(&out, b"\x07Example\x04Test\x00");
+    }
+
+    #[test]
+    fn offsets_beyond_the_pointer_limit_are_not_cached() {
+        let mut writer = NameWriter::new();
+        let mut out = vec![0u8; MAX_POINTER_OFFSET + 1];
+        for _ in 0..2 {
+            let start = out.len();
+            assert!(writer.write_name(&mut out, "example.test."));
+            assert_eq!(&out[start..], b"\x07example\x04test\x00");
+            assert!(writer.offsets.is_empty());
+        }
+    }
+
+    #[test]
+    fn escaped_suffixes_still_compress_case_insensitively() {
+        let mut writer = NameWriter::new();
+        let mut out = Vec::new();
+        assert!(writer.write_name(&mut out, r"a\.b.example."));
+        let start = out.len();
+        assert!(writer.write_name(&mut out, r"A\046B.EXAMPLE."));
+        assert_eq!(&out[start..], &[0xc0, 0x00]);
     }
 
     #[test]
