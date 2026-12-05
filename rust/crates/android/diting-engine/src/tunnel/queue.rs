@@ -343,9 +343,10 @@ mod tests {
 
     #[test]
     fn egress_wake_elision_never_misses_a_wakeup() {
-        let egress = Arc::new(Egress::new(64));
-        let producer = Arc::clone(&egress);
         let total = 2_000usize;
+        // 唤醒测试不能依赖消费者抢在队满前获调度；溢出行为由独立测试覆盖。
+        let egress = Arc::new(Egress::new(total));
+        let producer = Arc::clone(&egress);
         let handle = std::thread::spawn(move || {
             for i in 0..total {
                 producer.push((i as u32).to_le_bytes().to_vec());
@@ -356,13 +357,25 @@ mod tests {
         });
         let mut received = 0usize;
         while received < total {
-            let packet = egress
-                .pop(Duration::from_secs(2))
-                .expect("producer must wake consumer");
+            let deadline = std::time::Instant::now() + Duration::from_secs(2);
+            let packet = loop {
+                let remaining = deadline.saturating_duration_since(std::time::Instant::now());
+                assert!(!remaining.is_zero(), "producer must wake consumer");
+                // 条件变量允许提前/虚假唤醒；不能把一次短暂的 None 当成超时。
+                if let Some(packet) = egress.pop(remaining) {
+                    assert!(
+                        std::time::Instant::now() < deadline,
+                        "wake must not time out"
+                    );
+                    break packet;
+                }
+            };
             let value = u32::from_le_bytes(packet.try_into().unwrap()) as usize;
             assert_eq!(value, received);
             received += 1;
         }
         handle.join().unwrap();
+        assert_eq!(egress.dropped(), 0);
+        assert!(egress.is_empty());
     }
 }
