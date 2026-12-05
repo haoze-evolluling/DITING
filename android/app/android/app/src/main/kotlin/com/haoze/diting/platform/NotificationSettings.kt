@@ -16,13 +16,17 @@ object NotificationSettings {
     private const val KEY_STATS_ITEMS = "stats_items"
     private const val KEY_STATS_LABELS = "stats_labels"
 
+    private val statsItemsCache = NotificationStatsItemsCache { raw, hasRaw, legacySpeed ->
+        NotificationNative.statsItems(raw, hasRaw, legacySpeed)
+    }
+
     fun persistent(context: Context): Boolean =
         prefs(context).getBoolean(KEY_PERSISTENT, true)
 
     fun statsItems(context: Context): List<String> {
         val prefs = prefs(context)
         val raw = prefs.getString(KEY_STATS_ITEMS, null)
-        return NotificationNative.statsItems(
+        return statsItemsCache.get(
             raw = raw.orEmpty(),
             hasRaw = raw != null,
             legacySpeed = prefs.getBoolean(KEY_SPEED, false),

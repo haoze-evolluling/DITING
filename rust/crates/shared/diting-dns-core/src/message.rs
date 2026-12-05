@@ -162,7 +162,6 @@ pub fn extract(response: &[u8]) -> Option<Extracted> {
 
     let answer_end = header.answer_count as usize + header.authority_count as usize;
     let total = answer_end + header.additional_count as usize;
-    let mut owned: Vec<(u8, Vec<u8>)> = Vec::with_capacity(header.answer_count as usize);
     let mut ext_rcode: Option<u16> = None;
 
     for index in 0..total {
@@ -193,7 +192,6 @@ pub fn extract(response: &[u8]) -> Option<Extracted> {
                         ttl: record.ttl,
                         address: Vec::new(),
                     });
-                    owned.push((TYPE_A_BYTE, Vec::new()));
                 }
                 TYPE_AAAA => {
                     extracted.addresses.push(AddressRecord {
@@ -201,7 +199,6 @@ pub fn extract(response: &[u8]) -> Option<Extracted> {
                         ttl: record.ttl,
                         address: Vec::new(),
                     });
-                    owned.push((TYPE_AAAA_BYTE, Vec::new()));
                 }
                 _ => {}
             }
@@ -218,9 +215,8 @@ pub fn extract(response: &[u8]) -> Option<Extracted> {
                 extracted.addresses.push(AddressRecord {
                     rrtype: TYPE_A_BYTE,
                     ttl: record.ttl,
-                    address: address.clone(),
+                    address,
                 });
-                owned.push((TYPE_A_BYTE, address));
             }
             TYPE_AAAA => {
                 if record.rd_length != 16 {
@@ -230,9 +226,8 @@ pub fn extract(response: &[u8]) -> Option<Extracted> {
                 extracted.addresses.push(AddressRecord {
                     rrtype: TYPE_AAAA_BYTE,
                     ttl: record.ttl,
-                    address: address.clone(),
+                    address,
                 });
-                owned.push((TYPE_AAAA_BYTE, address));
             }
             TYPE_CNAME => {
                 let (name, consumed) = unpack_name(response, rdata, end)?;
@@ -262,11 +257,12 @@ pub fn extract(response: &[u8]) -> Option<Extracted> {
         extracted.rcode |= extended << 4;
     }
 
-    let entries: Vec<AnswerEntry<'_>> = owned
+    let entries: Vec<AnswerEntry<'_>> = extracted
+        .addresses
         .iter()
-        .map(|(rrtype, address)| AnswerEntry {
-            rrtype: *rrtype,
-            address,
+        .map(|record| AnswerEntry {
+            rrtype: record.rrtype,
+            address: &record.address,
         })
         .collect();
     let inspection = answer::inspect(&entries);

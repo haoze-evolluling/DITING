@@ -361,9 +361,9 @@ impl Cache {
         }
 
         let ttl_offsets = if meta.answer_count == 0 {
-            meta.authority_ttl_offsets.clone()
+            meta.authority_ttl_offsets
         } else {
-            meta.answer_ttl_offsets.clone()
+            meta.answer_ttl_offsets
         };
 
         let now = Instant::now();
@@ -388,9 +388,9 @@ impl Cache {
             expires_at,
             stale_until,
             is_negative,
-            chain_targets: meta.chain_targets.clone(),
-            ip_list: meta.ips.clone(),
-            resolved_ips: meta.resolved_ips.clone(),
+            chain_targets: meta.chain_targets,
+            ip_list: meta.ips,
+            resolved_ips: meta.resolved_ips,
             lru_seq: 0,
             hit_count: AtomicU64::new(0),
             last_hit_at_ms: AtomicI64::new(now_ms),

@@ -108,6 +108,41 @@ fn put_then_get_rewrites_id_ttl_and_metadata() {
 }
 
 #[test]
+fn cache_round_trip_preserves_nonempty_chain_and_address_metadata() {
+    let cache = Cache::new(config());
+    let request = query("chain.example.", TYPE_A);
+    let mut response = answer("chain.example.", 300, 0, &[[1, 2, 3, 4], [5, 6, 7, 8]]);
+    response[6..8].copy_from_slice(&4u16.to_be_bytes());
+    let cname = name_wire("Alias.Example.");
+    let mut svcb = 1u16.to_be_bytes().to_vec();
+    svcb.extend(name_wire("Service.Example."));
+    for (rrtype, rdata) in [(5u16, cname), (65u16, svcb)] {
+        response.extend(name_wire("chain.example."));
+        response.extend(rrtype.to_be_bytes());
+        response.extend(CLASS_IN.to_be_bytes());
+        response.extend(300u32.to_be_bytes());
+        response.extend((rdata.len() as u16).to_be_bytes());
+        response.extend(rdata);
+    }
+    let expected = wire::parse_response(&response).expect("metadata");
+    assert_eq!(expected.chain_targets.len(), 2);
+    assert_eq!(expected.ips, ["1.2.3.4", "5.6.7.8"]);
+    assert!(cache.put(&request, &response));
+    let hit = cache.get(&request, true).expect("hit");
+    assert_eq!(hit.chain_targets, expected.chain_targets);
+    assert_eq!(hit.ip_list, expected.ips);
+    assert_eq!(hit.resolved_ips, expected.resolved_ips);
+    let rewritten = wire::parse_response(&hit.wire).expect("cached response");
+    assert_eq!(rewritten.answer_ttl_offsets, expected.answer_ttl_offsets);
+    for offset in expected.answer_ttl_offsets {
+        let offset = usize::from(offset);
+        let ttl = u32::from_be_bytes(hit.wire[offset..offset + 4].try_into().unwrap());
+        assert!((299..=300).contains(&ttl));
+    }
+    cache.close();
+}
+
+#[test]
 fn truncation_disables_caching() {
     let cache = Cache::new(config());
     let request = query("truncated.example.", TYPE_A);
@@ -135,6 +170,38 @@ fn negative_answers_are_cached_and_flagged() {
     assert!(cache.put(&request, &response));
     let hit = cache.get(&request, true).expect("hit");
     assert!(hit.is_negative);
+    cache.close();
+}
+
+#[test]
+fn negative_cache_keeps_authority_ttl_offsets() {
+    let mut settings = config();
+    settings.negative_ttl_seconds = 30;
+    let cache = Cache::new(settings);
+    let request = query("missing.example.", TYPE_A);
+    let mut response = answer("missing.example.", 0, RCODE_NAME_ERROR, &[]);
+    response[8..10].copy_from_slice(&1u16.to_be_bytes());
+    let mut soa = vec![0, 0]; // Root MNAME and RNAME.
+    for value in [1u32, 60, 60, 60, 60] {
+        soa.extend(value.to_be_bytes());
+    }
+    response.extend(name_wire("missing.example."));
+    response.extend(6u16.to_be_bytes());
+    response.extend(CLASS_IN.to_be_bytes());
+    response.extend(60u32.to_be_bytes());
+    response.extend((soa.len() as u16).to_be_bytes());
+    response.extend(soa);
+    let expected = wire::parse_response(&response).expect("negative response");
+    assert_eq!(expected.authority_ttl_offsets.len(), 1);
+    assert!(expected.answer_ttl_offsets.is_empty());
+    assert!(cache.put(&request, &response));
+    let hit = cache.get(&request, true).expect("negative hit");
+    assert!(hit.is_negative);
+    let offset = usize::from(expected.authority_ttl_offsets[0]);
+    let ttl = u32::from_be_bytes(hit.wire[offset..offset + 4].try_into().unwrap());
+    assert!((29..=30).contains(&ttl));
+    assert!(hit.chain_targets.is_empty());
+    assert!(hit.ip_list.is_empty());
     cache.close();
 }
 

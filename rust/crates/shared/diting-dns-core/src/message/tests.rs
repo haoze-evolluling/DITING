@@ -158,6 +158,52 @@ fn extract_keeps_an_address_less_record_as_nil() {
 }
 
 #[test]
+fn extract_preserves_mixed_address_order_authority_and_deduplication() {
+    let mut mapped = [0u8; 16];
+    mapped[10..12].copy_from_slice(&[0xff, 0xff]);
+    mapped[12..].copy_from_slice(&[1, 2, 3, 4]);
+    let ipv6 = [0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
+    let records: &[(u16, u32, &[u8])] = &[
+        (TYPE_A, 11, &[1, 2, 3, 4]),
+        (TYPE_AAAA, 12, &mapped),
+        (TYPE_A, 13, &[]),
+        (TYPE_AAAA, 14, &ipv6),
+        (TYPE_AAAA, 15, &[]),
+        (TYPE_A, 16, &[5, 6, 7, 8]), // Authority records remain included.
+    ];
+    let mut wire = header(0x1234, 0x8180, 1, 5, 1, 1);
+    wire.extend_from_slice(&question("example.com.", TYPE_A));
+    for &(rrtype, ttl, address) in records {
+        wire.extend_from_slice(&record("example.com.", rrtype, ttl, address));
+    }
+    // Additional addresses remain excluded from the inspected answers.
+    wire.extend_from_slice(&record("example.com.", TYPE_A, 17, &[9, 9, 9, 9]));
+    let extracted = extract(&wire).expect("valid mixed response");
+    assert_eq!(extracted.question_name, "example.com.");
+    assert_eq!(extracted.rcode, 0);
+    assert!(!extracted.blocked);
+    assert!(extracted.chain_targets.is_empty());
+    assert_eq!(extracted.resolved_ips, "1.2.3.4,<nil>,2001:db8::1,5.6.7.8");
+    assert_eq!(
+        extracted.ips,
+        ["1.2.3.4", "<nil>", "2001:db8::1", "5.6.7.8"]
+    );
+    assert_eq!(
+        extracted.addresses,
+        records
+            .iter()
+            .map(|&(rrtype, ttl, address)| {
+                AddressRecord {
+                    rrtype: rrtype as u8,
+                    ttl,
+                    address: address.to_vec(),
+                }
+            })
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
 fn extract_normalizes_chain_targets() {
     let mut cname = Vec::new();
     cname.extend_from_slice(
