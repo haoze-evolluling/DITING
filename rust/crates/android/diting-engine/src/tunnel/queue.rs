@@ -269,6 +269,38 @@ impl Egress {
         self.wait_cv.notify_all();
     }
 
+    /// 写线程只在有包或关闭时唤醒，空闲时不需要定期检查超时。
+    /// 与 pop 一样先取已有包，关闭后仍可取走已排队的数据。
+    pub(crate) fn wait(&self) -> Option<Vec<u8>> {
+        loop {
+            if let Some(packet) = self.packets.try_pop() {
+                return Some(packet);
+            }
+            if self.closed.load(Ordering::Acquire) {
+                return None;
+            }
+            let guard = self
+                .wait_lock
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            self.sleeping.store(true, Ordering::SeqCst);
+            if let Some(packet) = self.packets.try_pop() {
+                self.sleeping.store(false, Ordering::Relaxed);
+                return Some(packet);
+            }
+            if self.closed.load(Ordering::Acquire) {
+                self.sleeping.store(false, Ordering::Relaxed);
+                return None;
+            }
+            let _guard = self
+                .wait_cv
+                .wait(guard)
+                .unwrap_or_else(|error| error.into_inner());
+            self.sleeping.store(false, Ordering::Relaxed);
+            // 条件变量允许虚假唤醒，重新检查队列，不能因此结束写线程。
+        }
+    }
+
     pub fn is_closed(&self) -> bool {
         self.closed.load(Ordering::Acquire)
     }
@@ -297,6 +329,10 @@ impl Egress {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "queue_wait_tests.rs"]
+mod wait_tests;
 
 #[cfg(test)]
 mod tests {

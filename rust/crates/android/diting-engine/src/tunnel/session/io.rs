@@ -60,8 +60,8 @@ pub(super) fn spawn_writer(
             let mut healthy = true;
             let mut backoff = WRITE_BASE_WAIT;
             while !stop.load(Ordering::Acquire) {
-                let Some(packet) = egress.pop(Duration::from_millis(200)) else {
-                    continue;
+                let Some(packet) = egress.wait() else {
+                    break;
                 };
                 if !write_packet(
                     link.as_ref(),
