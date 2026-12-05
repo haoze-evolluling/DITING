@@ -83,6 +83,20 @@ struct UidBuckets {
     last_seen_ns: i64,
 }
 
+impl UidBuckets {
+    fn allow(&mut self, kind: BucketKind, config: Config, now_ns: i64) -> bool {
+        self.last_seen_ns = now_ns;
+        match kind {
+            BucketKind::Query => self.query.allow(config.rate, config.burst, now_ns),
+            BucketKind::Connection => self.connection.allow(config.rate, config.burst, now_ns),
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "connection_limit_tests.rs"]
+mod regression_tests;
+
 struct State {
     config: Config,
     buckets: HashMap<i32, UidBuckets>,
@@ -107,28 +121,21 @@ impl ConnectionLimiter {
         if !state.config.enabled {
             return true;
         }
-        if !state.buckets.contains_key(&uid) {
-            state.cleanup_idle(now_ns);
-            if state.buckets.len() >= MAX_UIDS {
-                state.evict_oldest();
-            }
-            let burst = state.config.burst;
-            state.buckets.insert(
-                uid,
-                UidBuckets {
-                    query: Bucket::new(burst, now_ns),
-                    connection: Bucket::new(burst, now_ns),
-                    last_seen_ns: now_ns,
-                },
-            );
-        }
         let config = state.config;
-        let bucket = state.buckets.get_mut(&uid).expect("inserted above");
-        bucket.last_seen_ns = now_ns;
-        match kind {
-            BucketKind::Query => bucket.query.allow(config.rate, config.burst, now_ns),
-            BucketKind::Connection => bucket.connection.allow(config.rate, config.burst, now_ns),
+        // 已有 UID 直接补充/消费，避免 contains_key 后再查一次同一桶。
+        if let Some(bucket) = state.buckets.get_mut(&uid) {
+            return bucket.allow(kind, config, now_ns);
         }
+        state.cleanup_idle(now_ns);
+        if state.buckets.len() >= MAX_UIDS {
+            state.evict_oldest();
+        }
+        let bucket = state.buckets.entry(uid).or_insert_with(|| UidBuckets {
+            query: Bucket::new(config.burst, now_ns),
+            connection: Bucket::new(config.burst, now_ns),
+            last_seen_ns: now_ns,
+        });
+        bucket.allow(kind, config, now_ns)
     }
 
     pub fn cleanup_idle(&self, now_ns: i64) {
