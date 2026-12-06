@@ -161,17 +161,17 @@ pub fn mirror_rows(payload: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
 
-    let mut writer = Writer::new();
+    // Each projected row adds a row length and two empty length-prefixed fields.
+    let mut writer = Writer::with_capacity(payload.len() + 12 * entries.len());
     writer.u32(entries.len() as u32);
     for entry in entries {
         let row = mirror::project(entry);
-        writer.blob(&pack_mirror_row(&row));
+        writer.write_blob(|writer| write_mirror_row(writer, &row));
     }
     Some(writer.into_vec())
 }
 
-fn pack_mirror_row(row: &mirror::Row) -> Vec<u8> {
-    let mut writer = Writer::new();
+fn write_mirror_row(writer: &mut Writer, row: &mirror::Row) {
     writer.string(&row.entry.key);
     writer.string(&row.entry.query_name);
     writer.i32(row.entry.query_type);
@@ -184,7 +184,6 @@ fn pack_mirror_row(row: &mirror::Row) -> Vec<u8> {
     writer.string(row.ttl_offsets);
     writer.blob(&row.response);
     writer.i32(row.entry.response_size);
-    writer.into_vec()
 }
 
 #[cfg(test)]

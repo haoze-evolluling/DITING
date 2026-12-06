@@ -129,6 +129,15 @@ impl Writer {
         self.bytes(value);
     }
 
+    pub(crate) fn write_blob(&mut self, encode: impl FnOnce(&mut Self)) {
+        let prefix = self.data.len();
+        self.u32(0);
+        let start = self.data.len();
+        encode(self);
+        let length = (self.data.len() - start) as u32;
+        self.data[prefix..start].copy_from_slice(&length.to_be_bytes());
+    }
+
     pub fn string(&mut self, value: &str) {
         self.u32(value.len() as u32);
         self.bytes(value.as_bytes());
