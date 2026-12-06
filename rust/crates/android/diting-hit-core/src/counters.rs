@@ -79,7 +79,7 @@ impl HitCounters {
                 }
             }
         }
-        rows.sort_by_key(|row| (row.rule_id, row.list_id));
+        rows.sort_unstable_by_key(|row| (row.rule_id, row.list_id));
         rows
     }
 
