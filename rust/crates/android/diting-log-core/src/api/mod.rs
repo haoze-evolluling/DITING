@@ -196,24 +196,16 @@ pub fn race_batch_submit(queue: &Queue, payload: &[u8], now_ms: i64) -> Option<V
 fn race_rows(payload: &[u8], now_ms: i64) -> Option<Vec<Vec<u8>>> {
     let mut reader = Reader::new(payload);
     let count = reader.u32()? as usize;
-    let mut inputs = Vec::with_capacity(count.min(4096));
+    let mut rows = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
-        inputs.push(decode_race_input(&mut reader)?);
+        let input = decode_race_input(&mut reader)?;
+        if let Some(row) = race_row(&input, now_ms) {
+            let mut writer = Writer::new();
+            write_race_row(&mut writer, &row);
+            rows.push(writer.into_vec());
+        }
     }
-    if !reader.finish() {
-        return None;
-    }
-    Some(
-        inputs
-            .iter()
-            .filter_map(|input| {
-                let row = race_row(input, now_ms)?;
-                let mut writer = Writer::new();
-                write_race_row(&mut writer, &row);
-                Some(writer.into_vec())
-            })
-            .collect(),
-    )
+    reader.finish().then_some(rows)
 }
 
 pub(crate) fn rows_payload(prefix: &[u8], rows: &[Vec<u8>]) -> Vec<u8> {
@@ -288,24 +280,16 @@ pub fn bootstrap_batch_submit(queue: &Queue, payload: &[u8], now_ms: i64) -> Opt
 fn bootstrap_rows(payload: &[u8], now_ms: i64) -> Option<Vec<Vec<u8>>> {
     let mut reader = Reader::new(payload);
     let count = reader.u32()? as usize;
-    let mut inputs = Vec::with_capacity(count.min(4096));
+    let mut rows = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
-        inputs.push(decode_bootstrap_input(&mut reader)?);
+        let input = decode_bootstrap_input(&mut reader)?;
+        if let Some(row) = bootstrap_row(&input, now_ms) {
+            let mut writer = Writer::new();
+            write_bootstrap_row(&mut writer, &row);
+            rows.push(writer.into_vec());
+        }
     }
-    if !reader.finish() {
-        return None;
-    }
-    Some(
-        inputs
-            .iter()
-            .filter_map(|input| {
-                let row = bootstrap_row(input, now_ms)?;
-                let mut writer = Writer::new();
-                write_bootstrap_row(&mut writer, &row);
-                Some(writer.into_vec())
-            })
-            .collect(),
-    )
+    reader.finish().then_some(rows)
 }
 
 fn write_bootstrap_row(writer: &mut Writer, row: &BootstrapRow) {
