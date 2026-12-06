@@ -9,7 +9,7 @@ pub(crate) fn i(map: &Map<String, Value>, key: &str) -> i64 {
 }
 
 pub(crate) fn n(map: &Map<String, Value>, key: &str) -> f64 {
-    payload::number(&Value::Object(map.clone()), key).unwrap_or(0.0)
+    map.get(key).and_then(Value::as_f64).unwrap_or(0.0)
 }
 
 pub(crate) fn s(map: &Map<String, Value>, key: &str) -> String {
