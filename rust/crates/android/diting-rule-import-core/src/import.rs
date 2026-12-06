@@ -103,7 +103,31 @@ pub fn run(request: &Value) -> Result<Value, String> {
     let commit = commit_source_plan(&staging, &source, current_enabled != 0);
     execute_steps(&transaction, &commit.steps)?;
     sweep_orphans(&transaction, &commit.orphans)?;
+    if subscription_id > 0 {
+        let rule_count: i64 = import.counts.values().filter_map(Value::as_i64).sum();
+        let updated = transaction
+            .execute(
+                "UPDATE subscription SET ruleCount = ?1, lastUpdated = ?2, \
+                 importState = 'ready', importError = NULL, ruleSetHash = ?3, \
+                 lastAttemptAt = ?2, consecutiveFailureCount = 0 WHERE id = ?4",
+                rusqlite::params![rule_count, now, hash, subscription_id],
+            )
+            .map_err(|error| format!("subscription update failed: {error}"))?;
+        if updated == 0 {
+            drop(transaction);
+            return Ok(json!({
+                "unchanged": false,
+                "deleted": true,
+                "hash": hash,
+            }));
+        }
+    }
     transaction.commit().map_err(|error| error.to_string())?;
+
+    // Move the post-import checkpoint off the main process: its next write
+    // (markImported) would otherwise have to copy a large WAL on the UI side.
+    // PASSIVE never blocks and a failure is harmless - SQLite retries later.
+    let _ = connection.execute_batch("PRAGMA wal_checkpoint(PASSIVE);");
 
     Ok(json!({
         "unchanged": false,

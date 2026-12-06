@@ -5,6 +5,7 @@ import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import com.haoze.diting.platform.DatabaseRecoveryStore
+import com.haoze.diting.platform.singleThreadExecutor
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -29,6 +30,8 @@ internal object AppDatabase {
 
     private val knownTables: MutableMap<SQLiteDatabase, MutableSet<String>> =
         Collections.synchronizedMap(WeakHashMap())
+
+    private val snapshots = singleThreadExecutor("diting-db-snapshot")
 
     @Synchronized
     fun open(context: Context, databaseName: String): Open {
@@ -71,6 +74,8 @@ internal object AppDatabase {
             ).also { db ->
                 opened = db
                 db.setBusyTimeout(BUSY_TIMEOUT_MS)
+                runCatching { db.setForeignKeyConstraintsEnabled(true) }
+                    .onFailure { DbWriteHealth.warn(TAG, "foreign_keys not applied to $databaseName", it) }
                 DatabaseSchemaRepair.repair(db, databaseName)
                 db.pragmaString("PRAGMA synchronous = NORMAL")
                 val journal = db.pragmaString("PRAGMA journal_mode")
@@ -82,7 +87,13 @@ internal object AppDatabase {
                 if (!journal.equals("wal", ignoreCase = true)) {
                     DbWriteHealth.warn(TAG, "$databaseName is not in WAL mode (journal=$journal)")
                 }
-                DatabaseRecoveryStore.backup(context.applicationContext, databaseName)
+                // Snapshotting copies the whole database and can wait on the
+                // cross-process snapshot lock. Keep it off the open path so a
+                // widget/broadcast process never blocks on a large log database.
+                val appContext = context.applicationContext
+                snapshots.execute {
+                    runCatching { DatabaseRecoveryStore.backup(appContext, databaseName) }
+                }
             }
         }.fold(
             onSuccess = { db ->

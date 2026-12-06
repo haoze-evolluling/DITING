@@ -91,38 +91,34 @@ Future<void> _migrateSubscriptions(List<ServerFilterList> lists) async {
   if (lists.isEmpty) return;
   final db = await AppDatabase.open(StorageContract.serverRulesDatabase);
   if (db == null) return;
-  try {
-    final repository = SubscriptionRepository(db);
-    for (final list in lists) {
-      if (list.url.trim().isEmpty) continue;
-      final groupId = list.group.trim().isEmpty
-          ? null
-          : await repository.insertGroup(name: list.group.trim());
-      await repository.insert(
-        SubscriptionRecord(
-          id: 0,
-          url: list.url.trim(),
-          name: list.name.trim().isEmpty ? list.url.trim() : list.name.trim(),
-          sourceType: list.isRemote
-              ? SubscriptionSourceType.remote
-              : SubscriptionSourceType.local,
-          enabled: list.enabled,
-          ruleCount: 0,
-          lastUpdated: 0,
-          addedAt: DateTime.now().millisecondsSinceEpoch,
-          importState: SubscriptionImportState.ready,
-          lastAttemptAt: 0,
-          consecutiveFailureCount: 0,
-          mirrorFallback: list.mirrorFallback,
-          mirrorTemplate: list.mirrorTemplate.isEmpty
-              ? null
-              : list.mirrorTemplate,
-          groupId: groupId,
-        ),
-      );
-    }
-  } finally {
-    await db.close();
+  final repository = SubscriptionRepository(db);
+  for (final list in lists) {
+    if (list.url.trim().isEmpty) continue;
+    final groupId = list.group.trim().isEmpty
+        ? null
+        : await repository.insertGroup(name: list.group.trim());
+    await repository.insert(
+      SubscriptionRecord(
+        id: 0,
+        url: list.url.trim(),
+        name: list.name.trim().isEmpty ? list.url.trim() : list.name.trim(),
+        sourceType: list.isRemote
+            ? SubscriptionSourceType.remote
+            : SubscriptionSourceType.local,
+        enabled: list.enabled,
+        ruleCount: 0,
+        lastUpdated: 0,
+        addedAt: DateTime.now().millisecondsSinceEpoch,
+        importState: SubscriptionImportState.ready,
+        lastAttemptAt: 0,
+        consecutiveFailureCount: 0,
+        mirrorFallback: list.mirrorFallback,
+        mirrorTemplate: list.mirrorTemplate.isEmpty
+            ? null
+            : list.mirrorTemplate,
+        groupId: groupId,
+      ),
+    );
   }
 }
 

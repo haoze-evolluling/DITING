@@ -180,6 +180,42 @@ class DatabaseRecoveryStoreTest {
         }
     }
 
+    @Test fun snapshotKeepsLiveWalAndLaterWriterChanges() {
+        create().use { writer ->
+            writer.rawQuery("PRAGMA wal_autocheckpoint = 0", null).use { it.moveToFirst() }
+            writer.execSQL("UPDATE marker SET value = 'before-snapshot'")
+            assertTrue(File(file.path + "-wal").length() > 32)
+            assertEquals("ok", DatabaseRecoveryStore.backup(context, database)["status"])
+            assertTrue("live WAL was deleted by the snapshot", File(file.path + "-wal").isFile)
+            writer.execSQL("UPDATE marker SET value = 'after-snapshot'")
+            assertEquals("ok", DatabaseRecoveryStore.backup(context, database)["status"])
+            val current = File(temporary.root, "database-backups/$database/current.sqlite")
+            assertEquals("after-snapshot", value(current))
+        }
+    }
+
+    @Test fun unchangedSourceDoesNotCopyTheSnapshotAgain() {
+        create().use {
+            assertEquals("ok", DatabaseRecoveryStore.backup(context, database)["status"])
+            val current = File(temporary.root, "database-backups/$database/current.sqlite")
+            assertTrue(current.setLastModified(1_000L))
+            assertEquals("ok", DatabaseRecoveryStore.backup(context, database)["status"])
+            assertEquals(1_000L, current.lastModified())
+        }
+    }
+
+    @Test fun shortOrInvalidWalHeaderAloneIsNotCorruption() {
+        create().use { }
+        File(file.path + "-wal").writeBytes(ByteArray(16) { 0x42 })
+        assertEquals("ok", DatabaseRecoveryStore.check(context, database)["status"])
+        assertTrue(file.isFile)
+        assertFalse(File(temporary.root, "recovery").exists())
+
+        File(file.path + "-wal").writeBytes(ByteArray(64) { 0x24 })
+        assertEquals("ok", DatabaseRecoveryStore.check(context, database)["status"])
+        assertEquals("initial", value())
+    }
+
     @Test fun invalidDatabaseNameReturnsFailureRatherThanThrowing() {
         assertEquals("failed", DatabaseRecoveryStore.check(context, "../not-a-database")["status"])
         assertEquals("failed", DatabaseRecoveryStore.backup(context, "../not-a-database")["status"])

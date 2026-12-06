@@ -25,8 +25,11 @@ internal sealed interface Inspection {
 internal object DatabaseRecoveryStore {
     private const val TAG = "DatabaseRecoveryStore"
     private const val BACKUP_DIR = "database-backups"
+    private const val SOURCE_STAMP = "source.stamp"
     private const val MAX_SNAPSHOT_BYTES = 2L * 1024 * 1024 * 1024
     private const val SCHEMA_VERSION = 7
+    private const val BUSY_TIMEOUT_MS = 5_000
+    private const val SNAPSHOT_ATTEMPTS = 3
     private val suffixes = listOf("", "-wal", "-shm", "-journal")
     private val locks = HashMap<String, Any>()
     private val recovered = HashMap<String, Map<String, Any>>()
@@ -55,6 +58,14 @@ internal object DatabaseRecoveryStore {
                     Inspection.Valid -> return@withLock previous ?: mapOf("status" to "ok")
                     is Inspection.Unavailable -> return@withLock mapOf("status" to "unavailable", "detail" to inspection.detail)
                     is Inspection.Corrupt -> inspection.detail
+                }
+                // Never close the cached connection while another app process
+                // exists: closing a WAL connection may checkpoint and unlink the
+                // WAL that this process is still writing to. The in-process file
+                // descriptor scan below runs after the close so only residual
+                // connections of this process can block the recovery.
+                if (otherProcessRunning(context)) {
+                    return@withLock mapOf("status" to "unavailable", "detail" to "another app process is running; restart required")
                 }
                 closeConnections()
                 if (inUse(context, file)) {
@@ -110,7 +121,11 @@ internal object DatabaseRecoveryStore {
         withLock(context, database) {
             val file = context.getDatabasePath(database)
             val id = requireNotNull(applicationId(database))
-            if (!file.isFile || inspect(file, id) !is Inspection.Valid) {
+            if (!file.isFile) return@withLock failed(database, "database validation failed")
+            // Nothing touched the source since the last validated snapshot, so
+            // skip both the full quick_check and the copy.
+            if (snapshotIsCurrent(file)) return@withLock mapOf("status" to "ok")
+            if (inspect(file, id) !is Inspection.Valid) {
                 return@withLock failed(database, "database validation failed")
             }
             if (snapshotLocked(file, id)) mapOf("status" to "ok")
@@ -123,21 +138,37 @@ internal object DatabaseRecoveryStore {
     private fun snapshotLocked(file: File, expectedId: Int): Boolean {
         val directory = directory(file)
         val staging = File(directory, "candidate.sqlite")
-        var source: SQLiteDatabase? = null
         try {
             if (!directory.isDirectory && !directory.mkdirs()) return false
-            deleteGroup(staging)
-            source = openReadWrite(file)
-            source.beginTransactionNonExclusive()
-            try {
-                val wal = File(file.path + "-wal")
-                if (file.length() + (if (wal.isFile) wal.length() else 0L) > MAX_SNAPSHOT_BYTES) return false
+            // The snapshot is taken without opening the live database: a closing
+            // read/write connection may checkpoint and unlink the WAL that another
+            // process still writes to, which is exactly what must not happen here.
+            // Android has no deferred transaction API before API 35 and its BEGIN
+            // is always EXCLUSIVE, so the copy is repeated until the main database
+            // file is unchanged across the whole copy. A concurrent checkpoint
+            // always rewrites the main file, so this detects the only window in
+            // which a WAL reset could lose committed pages.
+            val wal = File(file.path + "-wal")
+            val journal = File(file.path + "-journal")
+            if (journal.isFile && journal.length() > 0L) return false
+            if (file.length() + (if (wal.isFile) wal.length() else 0L) > MAX_SNAPSHOT_BYTES) return false
+            var copied = false
+            var sourceDb = FileStamp(0, 0)
+            var sourceWal: FileStamp? = null
+            for (attempt in 0 until SNAPSHOT_ATTEMPTS) {
+                deleteGroup(staging)
+                val before = fileStamp(file)
+                val beforeWal = wal.takeIf { it.isFile }?.let(::fileStamp)
                 copy(file, staging)
                 if (wal.isFile) copy(wal, File(staging.path + "-wal"))
-                source.setTransactionSuccessful()
-            } finally {
-                source.endTransaction()
+                if (before == fileStamp(file)) {
+                    copied = true
+                    sourceDb = before
+                    sourceWal = beforeWal
+                    break
+                }
             }
+            if (!copied) return false
             openReadWrite(staging).use { candidate ->
                 candidate.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { cursor ->
                     if (!cursor.moveToFirst() || cursor.getInt(0) != 0 || cursor.getLong(1) != cursor.getLong(2)) return false
@@ -150,12 +181,12 @@ internal object DatabaseRecoveryStore {
             val previous = File(directory, "previous.sqlite")
             if (current.isFile && inspect(current, expectedId) is Inspection.Valid) copy(current, previous)
             replace(staging, current)
+            writeSourceStamp(directory, sourceDb, sourceWal)
             return true
         } catch (error: Exception) {
             Log.w(TAG, "snapshot failed for ${file.name}", error)
             return false
         } finally {
-            runCatching { source?.close() }
             runCatching { deleteGroup(staging) }
         }
     }
@@ -178,6 +209,7 @@ internal object DatabaseRecoveryStore {
         val handler = DatabaseErrorHandler { db -> reported = true; runCatching { db.close() } }
         return try {
             SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY, handler).use { db ->
+                db.rawQuery("PRAGMA busy_timeout = $BUSY_TIMEOUT_MS", null).use { it.moveToFirst() }
                 db.rawQuery("PRAGMA quick_check(1)", null).use { cursor ->
                     if (!cursor.moveToFirst() || !cursor.getString(0).equals("ok", true)) return Inspection.Corrupt("quick_check failed")
                 }
@@ -193,28 +225,29 @@ internal object DatabaseRecoveryStore {
         }
     }
 
+    // Only an unreadable WAL is reported here. A short or not-yet-initialized
+    // WAL header is normal while another process is committing its first
+    // transaction; SQLite itself treats an invalid header as an empty WAL.
+    // Treating either as corruption would quarantine a live database during a
+    // concurrent import, so the header contents are left to SQLite.
     private fun walProblem(file: File): Inspection? {
         val wal = File(file.path + "-wal")
         if (!wal.isFile || wal.length() == 0L) return null
-        val header = try {
-            RandomAccessFile(wal, "r").use { stream ->
-                if (stream.length() < 32) return Inspection.Corrupt("short WAL header")
-                ByteArray(32).also { stream.readFully(it) }
-            }
+        return try {
+            RandomAccessFile(wal, "r").use { it.read() }
+            null
         } catch (error: Exception) {
-            return Inspection.Unavailable("cannot read WAL: ${error.message}")
+            Inspection.Unavailable("cannot read WAL: ${error.message}")
         }
-        fun word(offset: Int): Long = (0..3).fold(0L) { value, index -> (value shl 8) or (header[offset + index].toLong() and 0xff) }
-        if (word(0) != 0x377f0682L && word(0) != 0x377f0683L) return Inspection.Corrupt("invalid WAL magic")
-        if (word(4) != 3007000L) return Inspection.Corrupt("invalid WAL version")
-        val size = word(8)
-        if (size !in 512L..65536L || size and (size - 1) != 0L) return Inspection.Corrupt("invalid WAL page size")
-        return null
+    }
+
+    private fun otherProcessRunning(context: Context): Boolean {
+        val processes = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.runningAppProcesses.orEmpty()
+        return processes.any { it.uid == android.os.Process.myUid() && it.pid != android.os.Process.myPid() }
     }
 
     private fun inUse(context: Context, file: File): Boolean {
-        val processes = (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.runningAppProcesses.orEmpty()
-        if (processes.any { it.uid == android.os.Process.myUid() && it.pid != android.os.Process.myPid() }) return true
+        if (otherProcessRunning(context)) return true
         val paths = suffixes.map { file.absolutePath + it }.toSet()
         return File("/proc/self/fd").listFiles().orEmpty().any { descriptor ->
             runCatching { Os.readlink(descriptor.path) in paths }.getOrDefault(false)
@@ -225,6 +258,34 @@ internal object DatabaseRecoveryStore {
         file.path, null, SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING,
         DatabaseErrorHandler { db -> runCatching { db.close() } },
     )
+
+    private data class FileStamp(val length: Long, val lastModified: Long)
+
+    private fun fileStamp(file: File) = FileStamp(file.length(), file.lastModified())
+
+    private fun stampValue(db: FileStamp, wal: FileStamp?): String =
+        "${db.length}:${db.lastModified}:${wal?.length ?: -1}:${wal?.lastModified ?: -1}"
+
+    private fun writeSourceStamp(directory: File, db: FileStamp, wal: FileStamp?) {
+        runCatching { File(directory, SOURCE_STAMP).writeText(stampValue(db, wal)) }
+    }
+
+    // The source stamp is recorded at the start of a successful copy. When both
+    // the main file and the WAL still match it, no write or checkpoint has
+    // touched the files since, so the existing snapshot is already current.
+    private fun snapshotIsCurrent(file: File): Boolean {
+        val journal = File(file.path + "-journal")
+        if (journal.isFile && journal.length() > 0L) return false
+        val current = File(directory(file), "current.sqlite")
+        val parent = current.parentFile
+        if (!current.isFile || parent?.isDirectory != true) return false
+        val recorded = runCatching { File(parent, SOURCE_STAMP).readText().trim() }
+            .getOrNull() ?: return false
+        val wal = File(file.path + "-wal")
+        val dbStamp = fileStamp(file)
+        val walStamp = wal.takeIf { it.isFile }?.let(::fileStamp)
+        return recorded == stampValue(dbStamp, walStamp)
+    }
 
     private fun copy(source: File, target: File) {
         target.parentFile?.mkdirs()

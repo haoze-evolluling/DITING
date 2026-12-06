@@ -327,8 +327,21 @@ class RuleRepository {
     });
   }
 
-  Future<void> delete(RuleKind kind, int id) =>
-      _db.delete(_tables[kind]!.table, where: 'id = ?', whereArgs: [id]);
+  Future<void> delete(RuleKind kind, int id) async {
+    final tables = _tables[kind]!;
+    await _db.transaction((txn) async {
+      // Not every source table declares the ruleId foreign key, and the
+      // sqflite connection pool may serve this write on a connection where
+      // foreign_keys is off. Delete the links explicitly so no orphan source
+      // rows survive the rule.
+      await txn.delete(
+        tables.sourceTable,
+        where: 'ruleId = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(tables.table, where: 'id = ?', whereArgs: [id]);
+    });
+  }
 
   Future<int> clearUser(RuleKind kind) async {
     final tables = _tables[kind]!;

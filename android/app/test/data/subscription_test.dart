@@ -275,6 +275,46 @@ void _subscriptionRepository() {
       expect(record.httpLastModified, isNull);
     });
 
+    test('reconcileRuleCounts 从已入库规则恢复计数', () async {
+      final id = await insertSub(url: 'https://example.com/rules.txt');
+      final emptyId = await insertSub(url: 'https://example.com/empty.txt');
+      await db.execute(
+        'CREATE TABLE block_rule_source ('
+        'ruleId INTEGER NOT NULL, '
+        'source TEXT NOT NULL, '
+        'enabled INTEGER NOT NULL, '
+        'PRIMARY KEY (ruleId, source))',
+      );
+      await db.execute(
+        'CREATE TABLE allow_rule_source ('
+        'ruleId INTEGER NOT NULL, '
+        'source TEXT NOT NULL, '
+        'enabled INTEGER NOT NULL, '
+        'PRIMARY KEY (ruleId, source))',
+      );
+      await db.insert('block_rule_source', {
+        'ruleId': 1,
+        'source': 'sub_$id',
+        'enabled': 1,
+      });
+      await db.insert('block_rule_source', {
+        'ruleId': 2,
+        'source': 'sub_$id',
+        'enabled': 0,
+      });
+      await db.insert('allow_rule_source', {
+        'ruleId': 3,
+        'source': 'sub_$id',
+        'enabled': 1,
+      });
+
+      await repository.reconcileRuleCounts();
+
+      expect((await repository.byId(id))!.ruleCount, 3);
+      expect((await repository.byId(emptyId))!.ruleCount, 0);
+      expect(writeCount, 3);
+    });
+
     test('每次写都触发 onChanged（revision 自增）', () async {
       final id = await insertSub();
       final afterInsert = writeCount;

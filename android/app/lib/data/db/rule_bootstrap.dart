@@ -34,7 +34,9 @@ Future<RuleBootstrap> bootstrapRules(
     return (repository: null);
   }
 
-  await SubscriptionRepository(db).resetInterruptedImports();
+  final subscriptions = SubscriptionRepository(db);
+  await subscriptions.resetInterruptedImports();
+  await subscriptions.reconcileRuleCounts();
 
   final repository = RuleRepository(db, sourceFile: databaseFile);
   RuleDatabaseRecovery? restored;

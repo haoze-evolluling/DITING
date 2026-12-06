@@ -9,6 +9,17 @@ typedef SubscriptionWriteHook = void Function();
 class SubscriptionRepository {
   SubscriptionRepository(this._db, {this.onChanged});
 
+  static const _ruleSourceTables = [
+    'block_rule_source',
+    'allow_rule_source',
+    'rewrite_rule_source',
+    'go_url_rule_source',
+    'cosmetic_rule_source',
+    'scriptlet_rule_source',
+    'remove_param_rule_source',
+    'ip_rule_source',
+  ];
+
   final Database _db;
 
   final SubscriptionWriteHook? onChanged;
@@ -264,7 +275,16 @@ class SubscriptionRepository {
   }
 
   Future<void> deleteById(int id) async {
-    await _db.delete('subscription', where: 'id = ?', whereArgs: [id]);
+    await _db.transaction((txn) async {
+      // The cascade is not guaranteed on every pooled sqflite connection, so
+      // remove the auto-update items explicitly before the subscription row.
+      await txn.delete(
+        'subscription_auto_update_item',
+        where: 'subscriptionId = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('subscription', where: 'id = ?', whereArgs: [id]);
+    });
     _changed();
   }
 
@@ -338,6 +358,64 @@ class SubscriptionRepository {
       }
     } on DatabaseException catch (error) {
       debugPrint('reset interrupted subscription imports failed: $error');
+    }
+  }
+
+  // The imported rules and the subscription row are written by different
+  // connections (Rust in :ruleimport, sqflite in the main process). If the
+  // process dies between the import commit and markImported - or a WAL write
+  // is lost - the rules are present while ruleCount stays 0. Recount from the
+  // source links so the stored rules are shown again instead of staying
+  // invisible until the next update.
+  Future<void> reconcileRuleCounts() async {
+    try {
+      final existing = <String>{};
+      for (final table in _ruleSourceTables) {
+        final rows = await _db.query(
+          'sqlite_master',
+          columns: ['name'],
+          where: 'type = ? AND name = ?',
+          whereArgs: ['table', table],
+          limit: 1,
+        );
+        if (rows.isNotEmpty) existing.add(table);
+      }
+      if (existing.isEmpty) return;
+      final changed = await _db.transaction<int>((txn) async {
+        final rows = await txn.query(
+          'subscription',
+          columns: ['id'],
+          where: 'ruleCount = 0',
+        );
+        var updated = 0;
+        for (final row in rows) {
+          final id = row['id'] as int;
+          final source = 'sub_$id';
+          var count = 0;
+          for (final table in existing) {
+            final result = await txn.rawQuery(
+              'SELECT COUNT(*) AS n FROM `$table` WHERE source = ?',
+              [source],
+            );
+            count += (result.firstOrNull?['n'] as num?)?.toInt() ?? 0;
+          }
+          if (count <= 0) continue;
+          await txn.update(
+            'subscription',
+            {'ruleCount': count},
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+          updated++;
+        }
+        return updated;
+      });
+      if (changed > 0) {
+        debugPrint('reconciled rule counts for $changed subscription(s)');
+        _changed();
+      }
+    } on DatabaseException catch (error) {
+      debugPrint('reconcile subscription rule counts failed: $error');
     }
   }
 

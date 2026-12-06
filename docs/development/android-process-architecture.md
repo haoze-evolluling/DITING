@@ -108,6 +108,15 @@ filesDir/dataplane/state-<mode>.json
   订阅导入固定放在 `:ruleimport`（Rust 写），主进程与数据面只使用 Android SQLite。
 - 同一进程内只允许一套 SQLite 实现访问一个库；跨进程访问由文件锁协调，
   已统一开启 WAL + busy timeout。
+- **跨进程共用的库在运行期不得显式 close**：SQLite 关闭 WAL 连接时会尝试
+  checkpoint 并 unlink `-wal`/`-shm`；另一个进程可能正好还握着这个 WAL，
+  之后写入会落进已删除 inode，进程一死就丢失。sqflite 的原生连接缓存、
+  `AppDatabase` 的连接缓存都按进程生命周期保留即可。
+- Rust 的规则导入连接固定设置 `SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`，并在导入
+  提交后执行一次 PASSIVE checkpoint，避免主进程承担大 WAL 的搬运。
+- 订阅导入的 `ruleCount` / `lastUpdated` / `ruleSetHash` 在 Rust 的同一事务内
+  写回，进程在 `markImported` 之前退出也不会丢计数；启动时还会按 `sub_<id>`
+  来源计数修复 `ruleCount = 0` 的历史残留。
 - 规则库、日志库在 `:dataplane` 与主进程之间是跨进程访问 → 合法；但仍要保证
   数据面进程不会同时加载 Rust 的规则写库逻辑。
 

@@ -161,15 +161,11 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
     for (final fileName in StorageContract.allDatabases) {
       final db = await AppDatabase.open(fileName, create: false);
       if (db == null) continue;
-      try {
-        final file = File(db.path);
-        final before = await file.length();
-        await db.execute('VACUUM');
-        freed += before - await file.length();
-        touched.add(fileName);
-      } finally {
-        await db.close();
-      }
+      final file = File(db.path);
+      final before = await file.length();
+      await db.execute('VACUUM');
+      freed += before - await file.length();
+      touched.add(fileName);
     }
     if (touched.isEmpty) return l10n.devVacuumNoDb;
     final kb = (freed / 1024).round();

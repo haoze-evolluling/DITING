@@ -233,6 +233,11 @@ class AppDatabase {
         where: 'group_id = ?',
         whereArgs: ['sub_$id'],
       );
+      await db.delete(
+        'subscription_auto_update_item',
+        where: 'subscriptionId = ?',
+        whereArgs: [id],
+      );
       await db.delete('subscription', where: 'id = ?', whereArgs: [id]);
     }
     if (victims.isNotEmpty) {

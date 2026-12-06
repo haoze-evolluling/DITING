@@ -157,44 +157,40 @@ class SharedServerClient implements ServerClient {
   Future<ServerConfig> _withSubscriptions(ServerConfig config) async {
     final db = await _openRules();
     if (db == null) return config;
-    try {
-      final repository = SubscriptionRepository(db);
-      final records = await repository.all();
-      if (records.isEmpty && config.filter.lists.isEmpty) return config;
-      final groups = {
-        for (final group in await repository.groups()) group.id: group.name,
-      };
-      return config.copyWith(
-        filter: config.filter.copyWith(
-          lists: [
-            for (final record in records)
-              ServerFilterList(
-                id: '${record.id}',
-                name: record.name,
-                url: record.url,
-                enabled: record.enabled,
-                rulesCount: record.ruleCount,
-                lastUpdated: record.lastUpdated,
-                lastStatus: record.importState.storageValue,
-                lastError: record.importError ?? '',
-                group: groups[record.groupId] ?? '',
-                sourceType: record.sourceType.storageValue,
-                mirrorTemplate: record.mirrorTemplate ?? '',
-                mirrorFallback: record.mirrorFallback,
-              ),
-          ],
-        ),
-      );
-    } finally {
-      await db.close();
-    }
+    final repository = SubscriptionRepository(db);
+    final records = await repository.all();
+    if (records.isEmpty && config.filter.lists.isEmpty) return config;
+    final groups = {
+      for (final group in await repository.groups()) group.id: group.name,
+    };
+    return config.copyWith(
+      filter: config.filter.copyWith(
+        lists: [
+          for (final record in records)
+            ServerFilterList(
+              id: '${record.id}',
+              name: record.name,
+              url: record.url,
+              enabled: record.enabled,
+              rulesCount: record.ruleCount,
+              lastUpdated: record.lastUpdated,
+              lastStatus: record.importState.storageValue,
+              lastError: record.importError ?? '',
+              group: groups[record.groupId] ?? '',
+              sourceType: record.sourceType.storageValue,
+              mirrorTemplate: record.mirrorTemplate ?? '',
+              mirrorFallback: record.mirrorFallback,
+            ),
+        ],
+      ),
+    );
   }
 
-  Future<Database?> _openRules() => AppDatabase.open(
-    StorageContract.serverRulesDatabase,
-    create: false,
-    singleInstance: false,
-  );
+  // Keep the shared sqflite instance open: closing a WAL connection lets
+  // SQLite checkpoint and unlink the -wal/-shm files, which would strand
+  // writes made by the :dataplane/:ruleimport processes in a deleted inode.
+  Future<Database?> _openRules() =>
+      AppDatabase.open(StorageContract.serverRulesDatabase, create: false);
 
   @override
   Future<ServerConfig> saveConfig(ServerConfig config) async {
