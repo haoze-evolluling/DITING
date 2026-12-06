@@ -306,7 +306,18 @@ pub fn batch_payload(rows: &[LogItem]) -> Vec<u8> {
 }
 
 pub fn race_batch_payload(events: &[RaceEvent]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(4 + events.len() * 96);
+    let strings: usize = events
+        .iter()
+        .map(|event| {
+            event.query_name.len()
+                + event.strategy.len()
+                + event.selected_provider_id.len()
+                + event.winner_provider_id.len()
+                + event.error_message.len()
+        })
+        .sum();
+    // 每行固定字段 35 字节，五个字符串长度前缀各 4 字节。
+    let mut out = Vec::with_capacity(4 + events.len() * 55 + strings);
     push_u32(&mut out, events.len() as u32);
     for event in events {
         push_str(&mut out, &event.query_name);
@@ -327,7 +338,18 @@ pub fn race_batch_payload(events: &[RaceEvent]) -> Vec<u8> {
 }
 
 pub fn bootstrap_batch_payload(events: &[BootstrapEvent]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(4 + events.len() * 64);
+    let strings: usize = events
+        .iter()
+        .map(|event| {
+            event.ip_id.len()
+                + event.ip_name.len()
+                + event.ip.len()
+                + event.host.len()
+                + event.error_message.len()
+        })
+        .sum();
+    // 每行固定字段 10 字节，五个字符串长度前缀各 4 字节。
+    let mut out = Vec::with_capacity(4 + events.len() * 30 + strings);
     push_u32(&mut out, events.len() as u32);
     for event in events {
         push_str(&mut out, &event.ip_id);
@@ -341,6 +363,10 @@ pub fn bootstrap_batch_payload(events: &[BootstrapEvent]) -> Vec<u8> {
     }
     out
 }
+
+#[cfg(test)]
+#[path = "logs_capacity_tests.rs"]
+mod capacity_tests;
 
 #[cfg(test)]
 mod tests {
