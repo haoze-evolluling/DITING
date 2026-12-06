@@ -255,7 +255,7 @@ pub fn rows(request: &Value) -> Option<Value> {
         };
         items.push(parsed);
     }
-    Some(json!({ "items": items }))
+    Some(Value::from_iter([("items", Value::Array(items))]))
 }
 
 #[cfg(test)]
