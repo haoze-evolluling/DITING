@@ -74,11 +74,7 @@ pub fn http_event(stats: &Stats, mode: LogMode, payload: &[u8], now_ms: i64) -> 
 
     match build_http_row(&input, mode, now_ms) {
         None => Some(Vec::new()),
-        Some(row) => {
-            let mut writer = Writer::new();
-            write_http_row(&mut writer, &row);
-            Some(writer.into_vec())
-        }
+        Some(row) => Some(pack_http_row(&row)),
     }
 }
 
@@ -103,9 +99,7 @@ pub fn http_event_batch(
     for input in &inputs {
         stats.record_http(input.outcome);
         if let Some(row) = build_http_row(input, mode, now_ms) {
-            let mut writer = Writer::new();
-            write_http_row(&mut writer, &row);
-            rows.push(writer.into_vec());
+            rows.push(pack_http_row(&row));
         }
     }
     Some(submit_classified(queue, rows, now_ms))
@@ -128,14 +122,29 @@ pub(crate) fn submit_classified(queue: &Queue, rows: Vec<Vec<u8>>, now_ms: i64) 
     writer.into_vec()
 }
 
-fn write_http_row(writer: &mut Writer, row: &HttpRow<&str>) {
+fn pack_http_row(row: &HttpRow<&str>) -> Vec<u8> {
+    // Timestamp, three required string lengths and three optional-field tags.
+    let fixed_bytes = 8 + 3 * 4 + 3;
+    let capacity = fixed_bytes
+        + row.package_name.len()
+        + row.protocol.len()
+        + row.outcome.len()
+        + row.authority.map_or(0, |s| 4 + s.len())
+        + row.matched_rule.map_or(0, |s| 4 + s.len())
+        + if row.block_subscription_id.is_some() {
+            8
+        } else {
+            0
+        };
+    let mut writer = Writer::with_capacity(capacity);
     writer.i64(row.timestamp);
     writer.string(row.package_name);
-    write_optional(writer, row.authority);
+    write_optional(&mut writer, row.authority);
     writer.string(row.protocol);
     writer.string(row.outcome);
-    write_optional(writer, row.matched_rule);
-    write_optional_i64(writer, row.block_subscription_id);
+    write_optional(&mut writer, row.matched_rule);
+    write_optional_i64(&mut writer, row.block_subscription_id);
+    writer.into_vec()
 }
 
 fn decode_race_input(reader: &mut Reader<'_>) -> Option<RaceInput> {
