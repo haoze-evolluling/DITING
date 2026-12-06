@@ -14,6 +14,10 @@ pub fn child<'a>(value: &'a Value, key: &str) -> &'a Map<String, Value> {
     value.get(key).and_then(Value::as_object).unwrap_or(empty())
 }
 
+pub(crate) fn child_in<'a>(map: &'a Map<String, Value>, key: &str) -> &'a Map<String, Value> {
+    map.get(key).and_then(Value::as_object).unwrap_or(empty())
+}
+
 pub fn text(value: &Value, key: &str) -> Option<String> {
     value.get(key).and_then(Value::as_str).map(str::to_owned)
 }

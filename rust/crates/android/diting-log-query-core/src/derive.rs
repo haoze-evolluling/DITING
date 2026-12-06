@@ -270,8 +270,7 @@ fn stats_requests(request: &Value) -> Option<Value> {
     let dns = child(request, "dns");
     let http = child(request, "http");
     let mut blocked = i(dns, "blocked");
-    let http_value = Value::Object(http.clone());
-    for (outcome, count) in child(&http_value, "byOutcome") {
+    for (outcome, count) in payload::child_in(http, "byOutcome") {
         if classify::http_request_status(outcome) == "blocked" {
             blocked += count.as_i64().unwrap_or(0);
         }

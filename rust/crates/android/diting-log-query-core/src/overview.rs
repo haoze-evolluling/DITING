@@ -14,8 +14,7 @@ pub(crate) fn overview(request: &Value) -> Option<Value> {
     let mut http_blocked = 0i64;
     let mut http_error = 0i64;
     let mut http_bypassed = 0i64;
-    let http_value = Value::Object(http.clone());
-    for (outcome, count) in child(&http_value, "byOutcome") {
+    for (outcome, count) in payload::child_in(http, "byOutcome") {
         let count = count.as_i64().unwrap_or(0);
         if filtered && classify::http_outcome_is_passed(outcome) {
             continue;
