@@ -2,10 +2,7 @@ package com.haoze.diting.vpn
 
 import android.net.ConnectivityManager
 import android.net.LinkProperties
-import android.net.Network
-import android.net.NetworkCapabilities
 import android.os.Build
-import com.haoze.diting.net.hasPhysicalTransport
 import java.net.Inet4Address
 import java.net.Inet6Address
 
@@ -13,19 +10,8 @@ internal object NetworkTopology {
     /** Android 464XLAT 使用的固定 CLAT 地址（192.0.0.4/29）。 */
     const val CLAT_ADDRESS = "192.0.0.4"
 
-    fun physicalLinks(manager: ConnectivityManager): List<LinkProperties> {
-        val networks = mutableListOf<Network>()
-        manager.activeNetwork?.let(networks::add)
-        networks.addAll(manager.allNetworks)
-        val seen = mutableSetOf<Network>()
-        return networks.mapNotNull { network ->
-            if (!seen.add(network)) return@mapNotNull null
-            val caps = manager.getNetworkCapabilities(network) ?: return@mapNotNull null
-            if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return@mapNotNull null
-            if (!caps.hasPhysicalTransport()) return@mapNotNull null
-            manager.getLinkProperties(network)
-        }
-    }
+    fun currentPhysicalLink(manager: ConnectivityManager): LinkProperties? =
+        PhysicalNetworkSelection.current(manager)?.link
 
     fun hasGlobalIpv6(link: LinkProperties): Boolean =
         link.linkAddresses.any { linkAddress ->

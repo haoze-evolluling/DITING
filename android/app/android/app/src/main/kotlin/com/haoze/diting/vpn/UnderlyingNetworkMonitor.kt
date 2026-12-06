@@ -18,7 +18,7 @@ import com.haoze.diting.platform.mainThreadHandler
 internal class UnderlyingNetworkMonitor(
     context: Context,
     private val service: VpnService,
-    /** 物理网络或下发的 DNS 变化时回调；第二个参数表示物理网络本身是否切换。 */
+    /** 网络/DNS 变化时回调；第二个参数表示旧连接是否必须下线；networkKey=0 表示断网。 */
     private val onChanged: (State, Boolean) -> Unit,
 ) {
     data class State(
@@ -35,7 +35,20 @@ internal class UnderlyingNetworkMonitor(
         .getSystemService(ConnectivityManager::class.java)
     private var callback: ConnectivityManager.NetworkCallback? = null
     private var lastNetwork: Network? = null
+    private var boundNetwork: Network? = null
     private var lastState: State? = null
+    private var lastLink: LinkProperties? = null
+    private var lastValidated = false
+    private val capabilities = mutableMapOf<Network, NetworkCapabilities>()
+    private val links = mutableMapOf<Network, LinkProperties>()
+
+    val currentState: State? get() = lastState
+
+    /** Builder.establish 会替换 VPN 配置，热切 TUN 后重新声明底层出口。 */
+    fun rebind() {
+        boundNetwork = null
+        lastNetwork?.let(::bindUnderlying)
+    }
 
     fun start() {
         if (callback != null) return
@@ -44,22 +57,40 @@ internal class UnderlyingNetworkMonitor(
             .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             .build()
         val cb = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) = refresh()
+            // 等 capabilities 和 link 回调齐全再选出口，避免回调内同步查询读到旧快照。
+            override fun onAvailable(network: Network) = Unit
 
-            override fun onLost(network: Network) = refresh()
-
-            override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) =
+            override fun onLost(network: Network) {
+                if (callback !== this) return
+                capabilities.remove(network)
+                links.remove(network)
                 refresh()
+            }
+
+            override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
+                if (callback !== this) return
+                links[network] = linkProperties
+                refresh()
+            }
 
             override fun onCapabilitiesChanged(
                 network: Network,
                 capabilities: NetworkCapabilities,
-            ) = refresh()
+            ) {
+                if (callback !== this) return
+                this@UnderlyingNetworkMonitor.capabilities[network] = NetworkCapabilities(capabilities)
+                refresh()
+            }
         }
         val manager = connectivity
         if (manager == null) {
             Log.w(TAG, "ConnectivityManager unavailable; system DNS fallback stays static")
             return
+        }
+        // 同步读取仅用于启动快照；后续完全使用系统回调携带的状态。
+        manager.allNetworks.forEach { network ->
+            manager.getNetworkCapabilities(network)?.let { capabilities[network] = it }
+            manager.getLinkProperties(network)?.let { links[network] = it }
         }
         runCatching { manager.registerNetworkCallback(request, cb, handler) }
             .onSuccess { callback = cb }
@@ -71,20 +102,49 @@ internal class UnderlyingNetworkMonitor(
         callback?.let { cb -> runCatching { connectivity?.unregisterNetworkCallback(cb) } }
         callback = null
         lastNetwork = null
+        boundNetwork = null
         lastState = null
+        lastLink = null
+        lastValidated = false
+        capabilities.clear()
+        links.clear()
     }
 
     private fun refresh() {
         val manager = connectivity ?: return
-        val physical = physicalNetwork(manager) ?: return
-        val networkChanged = physical != lastNetwork
-        if (networkChanged) {
-            runCatching { service.setUnderlyingNetworks(arrayOf(physical)) }
-                .onFailure { Log.w(TAG, "setUnderlyingNetworks failed", it) }
+        val selected = PhysicalNetworkSelection.select(
+            capabilities.mapNotNull { (network, caps) ->
+                links[network]?.let { PhysicalNetwork(network, caps, it) }
+            },
+            manager.activeNetwork,
+        )
+        if (selected == null) {
+            if (lastState == null) return
+            // 断网必须清除旧出口和比较基线；同一 Network 恢复时也要重新建连。
+            runCatching { service.setUnderlyingNetworks(null) }
+                .onFailure { Log.w(TAG, "clear underlying networks failed", it) }
+            lastNetwork = null
+            boundNetwork = null
+            lastState = null
+            lastLink = null
+            lastValidated = false
+            onChanged(State(0, emptyList(), false, false), true)
+            return
         }
-        // 拿不到链路属性时先不推进 lastNetwork，等下一次回调仍按“网络已切换”处理。
-        val link = manager.getLinkProperties(physical) ?: return
+        val physical = selected.network
+        val link = selected.link
+        val previousLink = lastLink
+        val routeChanged = previousLink != null &&
+            (previousLink.interfaceName != link.interfaceName ||
+                previousLink.linkAddresses != link.linkAddresses || previousLink.routes != link.routes)
+        val recovered = selected.validated && !lastValidated
+        val networkChanged = physical != lastNetwork || routeChanged || recovered
+        if (physical != boundNetwork) {
+            bindUnderlying(physical)
+        }
         lastNetwork = physical
+        lastLink = link
+        lastValidated = selected.validated
         // networkKey 参与相等判断：即使新老网络下发的 DNS 相同，切换本身也要通知引擎。
         // IPv6 可用性与 CLAT 形态同样参与比较：同一网络原地获得/失去 IPv6 时，
         // 也必须让上层重算策略，否则隧道与 DNS 会停在旧形态。
@@ -94,32 +154,18 @@ internal class UnderlyingNetworkMonitor(
             routableIpv6 = NetworkTopology.hasRoutableIpv6(link),
             clatOnly = NetworkTopology.clatOnly(link),
         )
-        if (state == lastState) return
+        if (state == lastState && !networkChanged) return
         lastState = state
         onChanged(state, networkChanged)
     }
 
-    @Suppress("DEPRECATION")
-    private fun physicalNetwork(manager: ConnectivityManager): Network? {
-        val active = manager.activeNetwork
-        if (active != null) {
-            val caps = manager.getNetworkCapabilities(active)
-            if (caps != null && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
-                return active
+    private fun bindUnderlying(network: Network) {
+        runCatching { service.setUnderlyingNetworks(arrayOf(network)) }
+            .onSuccess { applied ->
+                if (applied) boundNetwork = network
+                else Log.w(TAG, "setUnderlyingNetworks rejected; retry on next callback")
             }
-        }
-        val candidates = manager.allNetworks.filter { network ->
-            val caps = manager.getNetworkCapabilities(network) ?: return@filter false
-            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
-                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
-        }
-        return candidates.firstOrNull { network ->
-            manager.getNetworkCapabilities(network)
-                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-        } ?: candidates.firstOrNull()
+            .onFailure { Log.w(TAG, "setUnderlyingNetworks failed", it) }
     }
 
     private fun dnsServersOf(link: LinkProperties): List<String> =

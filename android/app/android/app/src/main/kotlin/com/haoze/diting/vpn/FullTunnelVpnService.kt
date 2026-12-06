@@ -237,7 +237,9 @@ internal abstract class FullTunnelVpnService : VpnService() {
         networkMonitor = UnderlyingNetworkMonitor(this, this) { state, networkChanged ->
             state.applyTo(rustEngine, networkChanged)
             // 链路属性（含 IPv6 可用性与 CLAT 形态）变化时按当前模式重算策略。
-            startArgs?.let { reapplyIpv6Policy(it, "network") }
+            if (state.networkKey != 0L) {
+                startArgs?.let { reapplyIpv6Policy(it, "network", state) }
+            }
         }.also { it.start() }
 
         runtime.isRunning = true
@@ -304,8 +306,12 @@ internal abstract class FullTunnelVpnService : VpnService() {
     }
 
     @Synchronized
-    private fun reapplyIpv6Policy(args: TunnelStartArgs, reason: String) {
-        applyIpv6Policy(args, Ipv6Mode.fromWire(args.ipv6Mode), reason)
+    private fun reapplyIpv6Policy(
+        args: TunnelStartArgs,
+        reason: String,
+        state: UnderlyingNetworkMonitor.State,
+    ) {
+        applyIpv6Policy(args, Ipv6Mode.fromWire(args.ipv6Mode), reason, state)
     }
 
     /**
@@ -315,14 +321,19 @@ internal abstract class FullTunnelVpnService : VpnService() {
      * （block/prefer）切换直接下发引擎开关，不中断会话。
      */
     @Synchronized
-    private fun applyIpv6Policy(args: TunnelStartArgs, mode: Ipv6Mode, reason: String) {
+    private fun applyIpv6Policy(
+        args: TunnelStartArgs,
+        mode: Ipv6Mode,
+        reason: String,
+        state: UnderlyingNetworkMonitor.State? = networkMonitor?.currentState,
+    ) {
         val engine = engine ?: return
         // 简洁模式只接管 DNS，其引擎从不设置 block/prefer，保持既有行为。
         if (profile.dnsOnly || stopping || !runtime.isRunning) return
-        val clat = VpnRouteConfig.clatDetected(this)
+        val clat = state?.clatOnly ?: VpnRouteConfig.clatDetected(this)
         val plan = Ipv6Policy.resolve(
             mode = mode,
-            hasRoutableIpv6 = Ipv6Policy.hasRoutableIpv6(this),
+            hasRoutableIpv6 = state?.routableIpv6 ?: Ipv6Policy.hasRoutableIpv6(this),
             clat = clat,
         )
         val previous = appliedIpv6
@@ -389,6 +400,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
                 runCatching { swap.previous?.close() }
             }
         }
+        networkMonitor?.rebind()
         appliedIpv6 = plan
         appliedClat = clat
         applyEngineIpv6(engine, plan)
@@ -446,6 +458,8 @@ internal abstract class FullTunnelVpnService : VpnService() {
         runtime.isRunning = false
         runtime.startedAt = 0L
         runtime.publish(this)
+        networkMonitor?.stop()
+        networkMonitor = null
         Thread({
             releaseTunnel(current, plane)
             runCatching { currentTun?.close() }

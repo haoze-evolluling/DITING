@@ -38,6 +38,6 @@ internal object Ipv6Policy {
 
     fun hasRoutableIpv6(context: Context): Boolean = runCatching {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        NetworkTopology.physicalLinks(manager).any(NetworkTopology::hasRoutableIpv6)
+        NetworkTopology.currentPhysicalLink(manager)?.let(NetworkTopology::hasRoutableIpv6) == true
     }.getOrDefault(false)
 }
