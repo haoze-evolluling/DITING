@@ -85,7 +85,10 @@ impl Traffic {
                 if crate::row::is_blank(&row.package) {
                     continue;
                 }
-                let delta = bucket.entry(row.package.clone()).or_default();
+                let delta = match bucket.get_mut(row.package.as_str()) {
+                    Some(delta) => delta,
+                    None => bucket.entry(row.package.clone()).or_default(),
+                };
                 delta.tx = delta.tx.wrapping_add(row.tx);
                 delta.rx = delta.rx.wrapping_add(row.rx);
                 added_bytes = added_bytes.wrapping_add(row.tx).wrapping_add(row.rx);
