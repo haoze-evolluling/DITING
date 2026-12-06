@@ -58,22 +58,18 @@ pub struct Event {
     pub fields: Vec<(String, String)>,
 }
 
-fn sanitize_token(text: &str) -> String {
-    let mut out = String::with_capacity(text.len().min(MAX_TOKEN_CHARS));
-    for ch in text.chars() {
-        if out.chars().count() >= MAX_TOKEN_CHARS {
-            break;
-        }
+fn push_token(out: &mut String, text: &str) {
+    if text.is_empty() {
+        out.push('-');
+        return;
+    }
+    for ch in text.chars().take(MAX_TOKEN_CHARS) {
         if ch.is_whitespace() || ch.is_control() || ch == '=' || ch == '"' || ch == '\\' {
             out.push('_');
         } else {
             out.push(ch);
         }
     }
-    if out.is_empty() {
-        out.push('-');
-    }
-    out
 }
 
 const SENSITIVE_KEYS: &[&str] = &[
@@ -216,8 +212,8 @@ pub fn redact(text: &str) -> String {
 fn render_value(text: &str) -> String {
     let redacted = redact(text);
     let mut cleaned = String::with_capacity(redacted.len().min(MAX_FIELD_VALUE_CHARS));
-    for ch in redacted.chars() {
-        if cleaned.chars().count() >= MAX_FIELD_VALUE_CHARS {
+    for (index, ch) in redacted.chars().enumerate() {
+        if index == MAX_FIELD_VALUE_CHARS {
             cleaned.push('…');
             break;
         }
@@ -257,12 +253,12 @@ pub fn format_event(event: &Event) -> String {
     line.push(' ');
     line.push_str(event.level.as_str());
     line.push(' ');
-    line.push_str(&sanitize_token(&event.module));
+    push_token(&mut line, &event.module);
     line.push(' ');
-    line.push_str(&sanitize_token(&event.code));
+    push_token(&mut line, &event.code);
     for (key, value) in event.fields.iter().take(MAX_FIELDS) {
         line.push(' ');
-        line.push_str(&sanitize_token(key));
+        push_token(&mut line, key);
         line.push('=');
         line.push_str(&render_value(value));
     }
