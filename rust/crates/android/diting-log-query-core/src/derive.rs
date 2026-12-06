@@ -4,60 +4,73 @@ use crate::classify;
 use crate::payload;
 use crate::util::{b, child, dart_cmp, i, items, n, percent, resolved_name, s};
 
+fn dns_feed_item(row: &Map<String, Value>, timestamp: i64) -> Value {
+    let query_type = i(row, "queryType");
+    let query_name = s(row, "queryName");
+    let result = s(row, "result");
+    let message = payload::text_in(row, "message");
+    let connection = classify::dns_is_connection(query_type, &query_name, message.as_deref());
+    let blocked = classify::dns_is_blocked(&result, message.as_deref());
+    let rewritten = classify::dns_is_rewritten(&result, message.as_deref());
+    let fields = classify::dns_message(message.as_deref());
+    json!({
+        "key": format!("dns-{}", i(row, "id")),
+        "timestamp": timestamp,
+        "source": "dns",
+        "status": classify::dns_request_status(&result, connection, blocked, rewritten),
+        "title": query_name,
+        "packageName": payload::nullable_text(row.get("packageName")),
+        "matchedRule": fields.get("blockedBy").cloned().unwrap_or(Value::Null),
+        "message": message,
+        "cached": payload::integer_in(row, "cached") == Some(1),
+        "elapsedMs": fields.get("elapsedMs").cloned().unwrap_or(Value::Null),
+        "blockSubscriptionId": payload::integer_in(row, "blockSubscriptionId"),
+    })
+}
+
+fn http_feed_item(row: &Map<String, Value>, timestamp: i64) -> Value {
+    let outcome = s(row, "outcome");
+    json!({
+        "key": format!("https-{}", i(row, "id")),
+        "timestamp": timestamp,
+        "source": "https",
+        "status": classify::http_request_status(&outcome),
+        "title": payload::text_in(row, "authority").unwrap_or_default(),
+        "protocol": s(row, "protocol"),
+        "packageName": s(row, "packageName"),
+        "matchedRule": payload::nullable_text(row.get("matchedRule")),
+        "message": Value::Null,
+        "cached": false,
+        "elapsedMs": Value::Null,
+        "blockSubscriptionId": payload::integer_in(row, "blockSubscriptionId"),
+    })
+}
+
 fn feed(request: &Value) -> Option<Value> {
     let limit = payload::integer_or(request, "limit", 0).max(0);
     let dns = items(request, "dns");
     let http = items(request, "http");
     let has_more = dns.len() as i64 >= limit || http.len() as i64 >= limit;
-    let mut merged = Vec::with_capacity(dns.len() + http.len());
-    for row in dns {
-        let query_type = i(row, "queryType");
-        let query_name = s(row, "queryName");
-        let result = s(row, "result");
-        let message = payload::text_in(row, "message");
-        let connection = classify::dns_is_connection(query_type, &query_name, message.as_deref());
-        let blocked = classify::dns_is_blocked(&result, message.as_deref());
-        let rewritten = classify::dns_is_rewritten(&result, message.as_deref());
-        let fields = classify::dns_message(message.as_deref());
-        merged.push(json!({
-            "key": format!("dns-{}", i(row, "id")),
-            "timestamp": i(row, "timestamp"),
-            "source": "dns",
-            "status": classify::dns_request_status(&result, connection, blocked, rewritten),
-            "title": query_name,
-            "packageName": payload::nullable_text(row.get("packageName")),
-            "matchedRule": fields.get("blockedBy").cloned().unwrap_or(Value::Null),
-            "message": message,
-            "cached": payload::integer_in(row, "cached") == Some(1),
-            "elapsedMs": fields.get("elapsedMs").cloned().unwrap_or(Value::Null),
-            "blockSubscriptionId": payload::integer_in(row, "blockSubscriptionId"),
-        }));
-    }
-    for row in http {
-        let outcome = s(row, "outcome");
-        merged.push(json!({
-            "key": format!("https-{}", i(row, "id")),
-            "timestamp": i(row, "timestamp"),
-            "source": "https",
-            "status": classify::http_request_status(&outcome),
-            "title": payload::text_in(row, "authority").unwrap_or_default(),
-            "protocol": s(row, "protocol"),
-            "packageName": s(row, "packageName"),
-            "matchedRule": payload::nullable_text(row.get("matchedRule")),
-            "message": Value::Null,
-            "cached": false,
-            "elapsedMs": Value::Null,
-            "blockSubscriptionId": payload::integer_in(row, "blockSubscriptionId"),
-        }));
-    }
-    merged.sort_by(|left, right| {
-        right["timestamp"]
-            .as_i64()
-            .unwrap_or(0)
-            .cmp(&left["timestamp"].as_i64().unwrap_or(0))
-    });
-    merged.truncate(limit as usize);
-    Some(json!({ "items": merged, "hasMore": has_more }))
+    let mut rows = Vec::with_capacity(dns.len() + http.len());
+    rows.extend(dns.map(|row| (i(row, "timestamp"), true, row)));
+    rows.extend(http.map(|row| (i(row, "timestamp"), false, row)));
+    // Stable order puts DNS first on ties and preserves order within each source.
+    rows.sort_by_key(|(timestamp, _, _)| std::cmp::Reverse(*timestamp));
+    let merged: Vec<Value> = rows
+        .into_iter()
+        .take(limit as usize)
+        .map(|(timestamp, is_dns, row)| {
+            if is_dns {
+                dns_feed_item(row, timestamp)
+            } else {
+                http_feed_item(row, timestamp)
+            }
+        })
+        .collect();
+    Some(Value::from_iter([
+        ("items", Value::Array(merged)),
+        ("hasMore", Value::Bool(has_more)),
+    ]))
 }
 
 fn app_counts(request: &Value) -> Option<Value> {
@@ -373,6 +386,25 @@ mod tests {
         assert_eq!(answer["items"][0]["key"], json!("dns-2"));
         assert_eq!(answer["items"][1]["key"], json!("https-3"));
         assert_eq!(answer["items"][1]["title"], json!("h"));
+    }
+
+    #[test]
+    fn feed_retains_source_order_on_a_tied_page_boundary() {
+        let answer = derive(&json!({
+            "name": "feed",
+            "limit": 3,
+            "dns": [{"id": 1, "timestamp": 1}, {"id": 3, "timestamp": 2}, {"id": 2, "timestamp": 2}],
+            "http": [{"id": 4, "timestamp": 2}, {"id": 5, "timestamp": 3}],
+        }))
+        .unwrap();
+        let keys: Vec<_> = answer["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["key"].as_str().unwrap())
+            .collect();
+        assert_eq!(keys, ["https-5", "dns-3", "dns-2"]);
+        assert_eq!(answer["hasMore"], true);
     }
 
     #[test]
