@@ -266,7 +266,12 @@ pub fn format_event(event: &Event) -> String {
 }
 
 fn dedup_key(event: &Event) -> String {
-    let mut key = String::with_capacity(64);
+    let field_bytes: usize = event
+        .fields
+        .iter()
+        .map(|(name, value)| 2 + name.len() + value.len())
+        .sum();
+    let mut key = String::with_capacity(event.module.len() + 1 + event.code.len() + field_bytes);
     key.push_str(&event.module);
     key.push('\u{1f}');
     key.push_str(&event.code);
@@ -309,13 +314,11 @@ impl Gate {
         }
         if self.dedup_window_ms > 0 {
             let key = dedup_key(event);
-            if let Some(&last) = self.last_seen.get(&key) {
+            if let Some(last) = self.last_seen.insert(key, now_ms) {
                 if now_ms.saturating_sub(last) < self.dedup_window_ms {
-                    self.last_seen.insert(key, now_ms);
                     return None;
                 }
             }
-            self.last_seen.insert(key, now_ms);
             self.prune(now_ms);
         }
         Some(format_event(event))
