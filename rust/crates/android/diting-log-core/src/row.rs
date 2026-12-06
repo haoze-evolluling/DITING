@@ -94,11 +94,15 @@ pub struct DnsRow {
 }
 
 pub fn dns_result(input: &DnsInput) -> DnsResult {
-    if !is_blank(&input.error) {
+    classify_dns_result(input.blocked, &input.blocked_by, &input.error)
+}
+
+pub(crate) fn classify_dns_result(blocked: bool, blocked_by: &str, error: &str) -> DnsResult {
+    if !is_blank(error) {
         DnsResult::Error
-    } else if input.blocked_by.starts_with("rewrite=") {
+    } else if blocked_by.starts_with("rewrite=") {
         DnsResult::Rewritten
-    } else if input.blocked {
+    } else if blocked {
         DnsResult::Blocked
     } else {
         DnsResult::Passed

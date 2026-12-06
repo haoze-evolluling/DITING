@@ -1,18 +1,34 @@
 use crate::payload::{Reader, Writer};
 use crate::queue::Queue;
-use crate::row::{dns_row, DnsInput, DnsRow, LogMode};
+use crate::row::{classify_dns_result, dns_row, is_blank, DnsInput, DnsResult, DnsRow, LogMode};
 use crate::stats::Stats;
 
 use super::{log_text, write_optional, write_optional_i64};
 
 fn decode_dns_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<DnsInput> {
+    let timestamp = reader.i64()?;
+    let domain = reader.string()?;
+    let query_type = reader.i32()?;
+    let blocked = reader.u8()? != 0;
+    let blocked_by = reader.string()?;
+    let error = reader.string()?;
+    // Filtered rows still contribute to statistics and require valid wire text.
+    let mode = if mode == LogMode::Off
+        || is_blank(&domain)
+        || (mode == LogMode::BlockedAndErrors
+            && classify_dns_result(blocked, &blocked_by, &error) == DnsResult::Passed)
+    {
+        LogMode::Off
+    } else {
+        mode
+    };
     Some(DnsInput {
-        timestamp: reader.i64()?,
-        domain: reader.string()?,
-        query_type: reader.i32()?,
-        blocked: reader.u8()? != 0,
-        blocked_by: reader.string()?,
-        error: reader.string()?,
+        timestamp,
+        domain,
+        query_type,
+        blocked,
+        blocked_by,
+        error,
         cached: reader.u8()? != 0,
         app: log_text(reader, mode)?,
         resolved: log_text(reader, mode)?,
