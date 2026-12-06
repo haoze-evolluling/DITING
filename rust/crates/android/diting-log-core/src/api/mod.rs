@@ -19,8 +19,8 @@ pub use state::{
 use crate::payload::{Reader, Writer};
 use crate::queue::Queue;
 use crate::row::{
-    bootstrap_row, http_row, normalized_outcome, race_row, BootstrapInput, BootstrapRow, HttpInput,
-    HttpRow, LogMode, RaceInput, RaceRow,
+    bootstrap_row, http_row, race_row, BootstrapInput, BootstrapRow, HttpInput, HttpRow, LogMode,
+    RaceInput, RaceRow,
 };
 use crate::stats::Stats;
 
@@ -66,7 +66,7 @@ pub fn http_event(stats: &Stats, mode: LogMode, payload: &[u8], now_ms: i64) -> 
         return None;
     }
 
-    stats.record_http(&normalized_outcome(&input.outcome));
+    stats.record_http(&input.outcome);
 
     match http_row(&input, mode, now_ms) {
         None => Some(Vec::new()),
@@ -103,7 +103,7 @@ pub fn http_event_batch(
 
     let mut rows = Vec::with_capacity(inputs.len());
     for input in &inputs {
-        stats.record_http(&normalized_outcome(&input.outcome));
+        stats.record_http(&input.outcome);
         if let Some(row) = http_row(input, mode, now_ms) {
             let mut writer = Writer::new();
             write_http_row(&mut writer, &row);

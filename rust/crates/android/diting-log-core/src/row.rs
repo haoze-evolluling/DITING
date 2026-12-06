@@ -212,7 +212,6 @@ pub struct HttpRow {
 }
 
 pub fn http_row(input: &HttpInput, mode: LogMode, now_ms: i64) -> Option<HttpRow> {
-    let outcome = normalized_outcome(&input.outcome);
     if mode == LogMode::Off {
         return None;
     }
@@ -228,7 +227,7 @@ pub fn http_row(input: &HttpInput, mode: LogMode, now_ms: i64) -> Option<HttpRow
         },
         authority: optional_text(&input.authority),
         protocol: input.protocol.clone(),
-        outcome,
+        outcome: normalized_outcome(&input.outcome),
         matched_rule: optional_text(&input.matched_rule),
         block_subscription_id: subscription_id(&input.matched_rule),
     })
