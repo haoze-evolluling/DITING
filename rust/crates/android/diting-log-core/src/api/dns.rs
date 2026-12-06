@@ -5,7 +5,17 @@ use crate::stats::Stats;
 
 use super::{write_optional, write_optional_i64};
 
-fn decode_dns_input(reader: &mut Reader<'_>) -> Option<DnsInput> {
+fn decode_dns_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<DnsInput> {
+    // Stats only read the domain, result fields and cache flag. Still validate
+    // every log-only string before accepting a batch when logging is off.
+    let log_text = |reader: &mut Reader<'_>| {
+        if mode == LogMode::Off {
+            std::str::from_utf8(reader.blob()?).ok()?;
+            Some(String::new())
+        } else {
+            reader.string()
+        }
+    };
     Some(DnsInput {
         timestamp: reader.i64()?,
         domain: reader.string()?,
@@ -14,16 +24,16 @@ fn decode_dns_input(reader: &mut Reader<'_>) -> Option<DnsInput> {
         blocked_by: reader.string()?,
         error: reader.string()?,
         cached: reader.u8()? != 0,
-        app: reader.string()?,
-        resolved: reader.string()?,
+        app: log_text(reader)?,
+        resolved: log_text(reader)?,
         elapsed_ms: reader.i64()?,
         ttl: reader.i64()?,
-        client_ip: reader.string()?,
-        client_name: reader.string()?,
-        protocol: reader.string()?,
-        upstream_provider: reader.string()?,
-        rcode: reader.string()?,
-        cache_hit: reader.string()?,
+        client_ip: log_text(reader)?,
+        client_name: log_text(reader)?,
+        protocol: log_text(reader)?,
+        upstream_provider: log_text(reader)?,
+        rcode: log_text(reader)?,
+        cache_hit: log_text(reader)?,
     })
 }
 
@@ -37,7 +47,7 @@ fn classify_dns_batch(
     let count = reader.u32()? as usize;
     let mut inputs = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
-        inputs.push(decode_dns_input(&mut reader)?);
+        inputs.push(decode_dns_input(&mut reader, mode)?);
     }
     if !reader.finish() {
         return None;
@@ -175,6 +185,17 @@ mod tests {
             writer.string("");
         }
         writer.into_vec()
+    }
+
+    #[test]
+    fn off_mode_rejects_invalid_log_text_before_counting_the_batch() {
+        let stats = Stats::new();
+        let mut payload = two_row_batch();
+        // Replace the final empty cache-hit string with one invalid UTF-8 byte.
+        *payload.last_mut().unwrap() = 1;
+        payload.push(0xff);
+        assert_eq!(dns_batch(&stats, LogMode::Off, &payload, 7), None);
+        assert_eq!(stats.request_snapshot().total, 0);
     }
 
     #[test]
