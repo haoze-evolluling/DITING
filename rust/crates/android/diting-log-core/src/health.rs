@@ -82,8 +82,12 @@ impl Health {
         inner.dropped_by_reason[reason.tag() as usize] =
             inner.dropped_by_reason[reason.tag() as usize].wrapping_add(rows as i64);
         inner.last_drop = Some(format!("{table}:{}", reason.key()));
-        let message = format!("dropped {rows} row(s) from {table} ({})", reason.key());
-        warn_locked(&mut inner, &message, None, now_ms)
+        warn_locked(
+            &mut inner,
+            format_args!("dropped {rows} row(s) from {table} ({})", reason.key()),
+            None,
+            now_ms,
+        )
     }
 
     pub fn on_open_failure(
@@ -117,7 +121,7 @@ impl Health {
 
 fn warn_locked(
     inner: &mut Inner,
-    message: &str,
+    message: impl std::fmt::Display,
     cause: Option<&str>,
     now_ms: i64,
 ) -> Option<String> {
@@ -129,13 +133,15 @@ fn warn_locked(
         return None;
     }
     let more = std::mem::take(&mut inner.suppressed);
-    let suffix = if more > 0 {
-        format!(" (+{more} suppressed in {}s)", WARN_WINDOW_MS / 1000)
-    } else {
-        String::new()
-    };
     inner.last_warn_at = now_ms;
-    Some(format!("{message}{suffix}"))
+    Some(if more > 0 {
+        format!(
+            "{message} (+{more} suppressed in {}s)",
+            WARN_WINDOW_MS / 1000
+        )
+    } else {
+        message.to_string()
+    })
 }
 
 #[cfg(test)]
