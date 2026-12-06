@@ -4,12 +4,12 @@ use crate::payload::{Reader, Writer};
 use crate::runtime_event::{Event, Gate, Level};
 use crate::store::{self, Entry, Section};
 
-fn read_entries(reader: &mut Reader<'_>) -> Option<Vec<Entry>> {
+fn read_entries<'a>(reader: &mut Reader<'a>) -> Option<Vec<Entry<&'a str>>> {
     let count = reader.u32()? as usize;
     let mut entries = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
         entries.push(Entry {
-            name: reader.string()?,
+            name: reader.text()?,
             last_modified: reader.i64()?,
             length: reader.i64()?,
         });
@@ -17,10 +17,10 @@ fn read_entries(reader: &mut Reader<'_>) -> Option<Vec<Entry>> {
     Some(entries)
 }
 
-fn write_entries(writer: &mut Writer, entries: &[Entry]) {
+fn write_entries(writer: &mut Writer, entries: &[Entry<&str>]) {
     writer.u32(entries.len() as u32);
     for entry in entries {
-        writer.string(&entry.name);
+        writer.string(entry.name);
         writer.i64(entry.last_modified);
         writer.i64(entry.length);
     }
@@ -32,7 +32,7 @@ pub fn store_index(payload: &[u8]) -> Option<Vec<u8>> {
     if !reader.finish() {
         return None;
     }
-    let index = store::index(entries);
+    let index = store::index_entries(entries);
     let mut writer = Writer::new();
     writer.u32(index.keep as u32);
     write_entries(&mut writer, &index.files);

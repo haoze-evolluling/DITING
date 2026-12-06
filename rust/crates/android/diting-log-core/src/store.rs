@@ -10,8 +10,8 @@ pub const UNREADABLE: &str = "(无法读取该文件)";
 const CRASH_TITLE: &str = "---- 系统 crash 缓冲区 ----";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Entry {
-    pub name: String,
+pub struct Entry<T = String> {
+    pub name: T,
     pub last_modified: i64,
     pub length: i64,
 }
@@ -23,16 +23,17 @@ pub struct Section {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Index {
-    pub files: Vec<Entry>,
+pub struct Index<T = String> {
+    pub files: Vec<Entry<T>>,
     pub keep: usize,
 }
 
 pub fn index(entries: Vec<Entry>) -> Index {
-    let mut files: Vec<Entry> = entries
-        .into_iter()
-        .filter(|entry| entry.name.ends_with(LOG_SUFFIX))
-        .collect();
+    index_entries(entries)
+}
+
+pub(crate) fn index_entries<T: AsRef<str>>(mut files: Vec<Entry<T>>) -> Index<T> {
+    files.retain(|entry| entry.name.as_ref().ends_with(LOG_SUFFIX));
     files.sort_by_key(|entry| std::cmp::Reverse(entry.last_modified));
     let keep = files.len().min(MAX_FILES);
     Index { files, keep }
