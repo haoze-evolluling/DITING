@@ -182,14 +182,13 @@ impl OwnedSnapshot {
     pub fn from_collected(
         since_seq: u64,
         next_seq: u64,
-        mut items: Vec<FlowSession>,
+        items: Vec<FlowSession>,
         limit: usize,
     ) -> Self {
-        items.sort_by_key(|session| session.seq);
         let total = items.len();
         let cap = if limit == 0 { total } else { limit };
         let truncated = total > cap;
-        items.truncate(cap);
+        let items = select_snapshot_items(items, cap);
         Self {
             base_seq: since_seq,
             next_seq,
@@ -208,6 +207,41 @@ impl OwnedSnapshot {
             self.sessions.iter(),
         )
     }
+}
+
+/// 少量结果只选择索引，不对全部拥有字符串的记录做稳定排序。
+/// 原位置参与选择，之后按原顺序移动记录，保留相同序列号的稳定次序。
+fn select_snapshot_items(mut items: Vec<FlowSession>, cap: usize) -> Vec<FlowSession> {
+    if items.len() < 256 || cap == 0 || cap > items.len() / 4 {
+        items.sort_by_key(|session| session.seq);
+        items.truncate(cap);
+        return items;
+    }
+    if items.windows(2).all(|pair| pair[0].seq <= pair[1].seq) {
+        items.truncate(cap);
+        return items;
+    }
+    if items.windows(2).all(|pair| pair[0].seq > pair[1].seq) {
+        items.reverse();
+        items.truncate(cap);
+        return items;
+    }
+
+    let mut indices: Vec<usize> = (0..items.len()).collect();
+    indices.select_nth_unstable_by_key(cap - 1, |&index| (items[index].seq, index));
+    indices.truncate(cap);
+    indices.sort_unstable();
+    let mut indices = indices.into_iter();
+    let mut wanted = indices.next();
+    let mut selected = Vec::with_capacity(cap);
+    for (index, item) in items.into_iter().enumerate() {
+        if wanted == Some(index) {
+            selected.push(item);
+            wanted = indices.next();
+        }
+    }
+    selected.sort_by_key(|session| session.seq);
+    selected
 }
 
 #[derive(Debug)]
@@ -455,6 +489,9 @@ fn write_json_string(out: &mut String, value: &str) {
     }
     out.push('"');
 }
+
+#[cfg(test)]
+mod snapshot_selection_tests;
 
 #[cfg(test)]
 mod tests;
