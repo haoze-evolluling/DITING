@@ -59,8 +59,7 @@ pub fn store_document(payload: &[u8]) -> Option<Vec<u8>> {
     }
     // Render after the presence flag and length slot so the response owns the text.
     let header = "\x01\0\0\0\0";
-    let Some(text) = store::render_document(header.to_owned(), &sections, crash, exported_at)
-    else {
+    let Some(text) = store::render_document(header, &sections, crash, exported_at) else {
         return Some(vec![0]);
     };
     let mut bytes = text.into_bytes();

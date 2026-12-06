@@ -3,7 +3,8 @@ pub const MAX_FILE_BYTES: i64 = 2 * 1024 * 1024;
 pub const MAX_FILES: usize = 3;
 
 const LOG_SUFFIX: &str = ".log";
-const RULE_WIDTH: usize = 80;
+const RULE: &str =
+    "================================================================================";
 const TITLE_PREFIX: &str = "                 DITING RUNTIME LOGS EXPORT (";
 const EXPORTED_LABEL: &str = "                 Exported: ";
 pub const UNREADABLE: &str = "(无法读取该文件)";
@@ -46,11 +47,11 @@ pub fn total_bytes(files: &[Entry]) -> i64 {
 }
 
 pub fn document(sections: &[Section], crash: &str, exported_at: &str) -> Option<String> {
-    render_document(String::new(), sections, crash, exported_at)
+    render_document("", sections, crash, exported_at)
 }
 
 pub(crate) fn render_document<T: std::ops::Deref<Target = str>>(
-    mut text: String,
+    prefix: &str,
     sections: &[Section<T>],
     crash: &str,
     exported_at: &str,
@@ -59,14 +60,6 @@ pub(crate) fn render_document<T: std::ops::Deref<Target = str>>(
     if sections.is_empty() && crash.is_empty() {
         return None;
     }
-    let rule = "=".repeat(RULE_WIDTH);
-    use std::fmt::Write;
-    write!(
-        text,
-        "{rule}\n{TITLE_PREFIX}{} FILE(S))\n{EXPORTED_LABEL}{exported_at}\n{rule}\n\n",
-        sections.len(),
-    )
-    .expect("writing to a String");
     let file_bytes: usize = sections
         .iter()
         .map(|section| {
@@ -75,14 +68,31 @@ pub(crate) fn render_document<T: std::ops::Deref<Target = str>>(
                 + section.content.as_deref().unwrap_or(UNREADABLE).len()
         })
         .sum();
-    text.reserve(
-        file_bytes
+    let header_bytes = prefix.len()
+        + 2 * RULE.len()
+        + TITLE_PREFIX.len()
+        + EXPORTED_LABEL.len()
+        + exported_at.len()
+        + "\n FILE(S))\n\n\n\n".len()
+        + sections.len().checked_ilog10().unwrap_or(0) as usize
+        + 1;
+    let mut text = String::with_capacity(
+        header_bytes
+            + file_bytes
             + if crash.is_empty() {
                 0
             } else {
                 CRASH_TITLE.len() + 1 + crash.len()
             },
     );
+    text.push_str(prefix);
+    use std::fmt::Write;
+    write!(
+        text,
+        "{RULE}\n{TITLE_PREFIX}{} FILE(S))\n{EXPORTED_LABEL}{exported_at}\n{RULE}\n\n",
+        sections.len(),
+    )
+    .expect("writing to a String");
     for (index, section) in sections.iter().enumerate() {
         if index > 0 {
             text.push_str("\n\n");
@@ -188,7 +198,7 @@ mod tests {
                 content: None,
             },
         ];
-        let rule = "=".repeat(RULE_WIDTH);
+        let rule = "=".repeat(80);
         let expected = format!(
             "{rule}\n{TITLE_PREFIX}2 FILE(S))\n{EXPORTED_LABEL}2026-01-02 03:04:05\n{rule}\n\n\
 ---- runtime-20260101-000000.log ----\nfirst\nline\n\n\
