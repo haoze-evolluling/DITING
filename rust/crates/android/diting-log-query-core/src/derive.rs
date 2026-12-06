@@ -12,7 +12,7 @@ fn dns_feed_item(row: &Map<String, Value>, timestamp: i64) -> Value {
     let connection = classify::dns_is_connection(query_type, &query_name, message.as_deref());
     let blocked = classify::dns_is_blocked(&result, message.as_deref());
     let rewritten = classify::dns_is_rewritten(&result, message.as_deref());
-    let fields = classify::dns_message(message.as_deref());
+    let fields = classify::dns_message_fields(message.as_deref());
     json!({
         "key": format!("dns-{}", i(row, "id")),
         "timestamp": timestamp,
@@ -20,10 +20,10 @@ fn dns_feed_item(row: &Map<String, Value>, timestamp: i64) -> Value {
         "status": classify::dns_request_status(&result, connection, blocked, rewritten),
         "title": query_name,
         "packageName": payload::nullable_text(row.get("packageName")),
-        "matchedRule": fields.get("blockedBy").cloned().unwrap_or(Value::Null),
+        "matchedRule": fields.blocked_by,
         "message": message,
         "cached": payload::integer_in(row, "cached") == Some(1),
-        "elapsedMs": fields.get("elapsedMs").cloned().unwrap_or(Value::Null),
+        "elapsedMs": fields.elapsed_ms,
         "blockSubscriptionId": payload::integer_in(row, "blockSubscriptionId"),
     })
 }

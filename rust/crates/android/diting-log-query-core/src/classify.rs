@@ -96,12 +96,17 @@ fn try_parse_int(value: &str) -> Option<i64> {
     Some(sign * number)
 }
 
-pub fn dns_message(message: Option<&str>) -> Value {
-    let mut app = None;
-    let mut resolved = None;
-    let mut blocked_by = None;
-    let mut error = None;
-    let mut elapsed = None;
+#[derive(Default)]
+pub(crate) struct DnsMessageFields<'a> {
+    app: Option<&'a str>,
+    resolved: Option<&'a str>,
+    pub(crate) blocked_by: Option<&'a str>,
+    error: Option<&'a str>,
+    pub(crate) elapsed_ms: Option<i64>,
+}
+
+pub(crate) fn dns_message_fields(message: Option<&str>) -> DnsMessageFields<'_> {
+    let mut fields = DnsMessageFields::default();
     if let Some(message) = message.filter(|text| !text.is_empty()) {
         for raw in message.split(',') {
             let token = raw.trim();
@@ -117,24 +122,29 @@ pub fn dns_message(message: Option<&str>) -> Value {
                 continue;
             }
             match key {
-                "app" => app = Some(value),
-                "resolved" => resolved = Some(value),
-                "blocked_by" => blocked_by = Some(value),
-                "error" => error = Some(value),
+                "app" => fields.app = Some(value),
+                "resolved" => fields.resolved = Some(value),
+                "blocked_by" => fields.blocked_by = Some(value),
+                "error" => fields.error = Some(value),
                 "elapsed" => {
                     let digits = value.strip_suffix("ms").unwrap_or(value);
-                    elapsed = try_parse_int(digits);
+                    fields.elapsed_ms = try_parse_int(digits);
                 }
                 _ => {}
             }
         }
     }
+    fields
+}
+
+pub fn dns_message(message: Option<&str>) -> Value {
+    let fields = dns_message_fields(message);
     json!({
-        "app": app,
-        "resolved": resolved,
-        "blockedBy": blocked_by,
-        "error": error,
-        "elapsedMs": elapsed,
+        "app": fields.app,
+        "resolved": fields.resolved,
+        "blockedBy": fields.blocked_by,
+        "error": fields.error,
+        "elapsedMs": fields.elapsed_ms,
     })
 }
 
