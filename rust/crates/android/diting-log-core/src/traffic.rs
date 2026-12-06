@@ -7,11 +7,11 @@ pub const MIN_BACKOFF_MS: i64 = 2_000;
 pub const MAX_BACKOFF_MS: i64 = 60_000;
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct TickRow {
+pub struct TickRow<P = String> {
     pub uid: i32,
     pub tx: i64,
     pub rx: i64,
-    pub package: String,
+    pub package: P,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -70,6 +70,14 @@ impl Traffic {
     }
 
     pub fn on_tick(&self, today: &str, rows: &[TickRow]) -> TickOutcome {
+        self.on_tick_rows(today, rows)
+    }
+
+    pub(crate) fn on_tick_rows<P: AsRef<str>>(
+        &self,
+        today: &str,
+        rows: &[TickRow<P>],
+    ) -> TickOutcome {
         let mut inner = self.inner.lock().unwrap_or_else(|error| error.into_inner());
         let mut outcome = TickOutcome::default();
 
@@ -82,12 +90,13 @@ impl Traffic {
                 }
                 outcome.tick_tx = outcome.tick_tx.wrapping_add(row.tx);
                 outcome.tick_rx = outcome.tick_rx.wrapping_add(row.rx);
-                if crate::row::is_blank(&row.package) {
+                let package = row.package.as_ref();
+                if crate::row::is_blank(package) {
                     continue;
                 }
-                let delta = match bucket.get_mut(row.package.as_str()) {
+                let delta = match bucket.get_mut(package) {
                     Some(delta) => delta,
-                    None => bucket.entry(row.package.clone()).or_default(),
+                    None => bucket.entry(package.to_owned()).or_default(),
                 };
                 delta.tx = delta.tx.wrapping_add(row.tx);
                 delta.rx = delta.rx.wrapping_add(row.rx);

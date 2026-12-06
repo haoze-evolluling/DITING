@@ -28,7 +28,7 @@ pub fn rate_snapshot(stats: &Stats, now_ms: i64) -> Vec<u8> {
     writer.into_vec()
 }
 
-fn decode_tick_rows(reader: &mut Reader<'_>) -> Option<Vec<TickRow>> {
+fn decode_tick_rows<'a>(reader: &mut Reader<'a>) -> Option<Vec<TickRow<&'a str>>> {
     let count = reader.u32()? as usize;
     let mut rows = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
@@ -36,7 +36,7 @@ fn decode_tick_rows(reader: &mut Reader<'_>) -> Option<Vec<TickRow>> {
             uid: reader.i32()?,
             tx: reader.i64()?,
             rx: reader.i64()?,
-            package: reader.string()?,
+            package: reader.text()?,
         });
     }
     Some(rows)
@@ -44,13 +44,13 @@ fn decode_tick_rows(reader: &mut Reader<'_>) -> Option<Vec<TickRow>> {
 
 pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
     let mut reader = Reader::new(payload);
-    let date = reader.string()?;
+    let date = reader.text()?;
     let rows = decode_tick_rows(&mut reader)?;
     if !reader.finish() {
         return None;
     }
 
-    let outcome = traffic.on_tick(&date, &rows);
+    let outcome = traffic.on_tick_rows(date, &rows);
     let mut writer = Writer::new();
     let mut flags = 0u8;
     if outcome.flush {
@@ -210,6 +210,22 @@ pub fn health_snapshot(snapshot: &HealthSnapshot) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn invalid_package_in_last_tick_row_leaves_traffic_untouched() {
+        let traffic = Traffic::new();
+        let mut writer = Writer::new();
+        writer.string("2026-01-01");
+        writer.u32(2);
+        for package in [b"app".as_slice(), &[0xff]] {
+            writer.i32(10001);
+            writer.i64(10);
+            writer.i64(20);
+            writer.blob(package);
+        }
+        assert_eq!(traffic_on_tick(&traffic, &writer.into_vec()), None);
+        assert!(traffic.take().is_empty());
+    }
 
     #[test]
     fn traffic_take_and_requeue_share_a_layout() {

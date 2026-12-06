@@ -66,6 +66,10 @@ impl<'a> Reader<'a> {
         String::from_utf8(raw.to_vec()).ok()
     }
 
+    pub(crate) fn text(&mut self) -> Option<&'a str> {
+        std::str::from_utf8(self.blob()?).ok()
+    }
+
     pub fn rest(&mut self) -> &'a [u8] {
         let rest = &self.data[self.offset..];
         self.offset = self.data.len();
