@@ -19,8 +19,8 @@ pub use state::{
 use crate::payload::{Reader, Writer};
 use crate::queue::Queue;
 use crate::row::{
-    bootstrap_row, http_row, race_row, BootstrapInput, BootstrapRow, HttpInput, HttpRow, LogMode,
-    RaceInput, RaceRow,
+    bootstrap_row, build_http_row, race_row, BootstrapInput, BootstrapRow, HttpInput, HttpRow,
+    LogMode, RaceInput, RaceRow,
 };
 use crate::stats::Stats;
 
@@ -53,36 +53,26 @@ pub(crate) fn write_optional_i64(writer: &mut Writer, value: Option<i64>) {
     }
 }
 
-// Validate log-only fields even when only request counters are enabled.
-fn log_text(reader: &mut Reader<'_>, mode: LogMode) -> Option<String> {
-    if mode == LogMode::Off {
-        std::str::from_utf8(reader.blob()?).ok()?;
-        Some(String::new())
-    } else {
-        reader.string()
-    }
-}
-
-fn decode_http_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<HttpInput> {
+fn decode_http_input<'a>(reader: &mut Reader<'a>) -> Option<HttpInput<&'a str>> {
     Some(HttpInput {
-        package_name: log_text(reader, mode)?,
-        authority: log_text(reader, mode)?,
-        protocol: log_text(reader, mode)?,
-        outcome: reader.string()?,
-        matched_rule: log_text(reader, mode)?,
+        package_name: reader.text()?,
+        authority: reader.text()?,
+        protocol: reader.text()?,
+        outcome: reader.text()?,
+        matched_rule: reader.text()?,
     })
 }
 
 pub fn http_event(stats: &Stats, mode: LogMode, payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
     let mut reader = Reader::new(payload);
-    let input = decode_http_input(&mut reader, mode)?;
+    let input = decode_http_input(&mut reader)?;
     if !reader.finish() {
         return None;
     }
 
-    stats.record_http(&input.outcome);
+    stats.record_http(input.outcome);
 
-    match http_row(&input, mode, now_ms) {
+    match build_http_row(&input, mode, now_ms) {
         None => Some(Vec::new()),
         Some(row) => {
             let mut writer = Writer::new();
@@ -103,7 +93,7 @@ pub fn http_event_batch(
     let count = reader.u32()? as usize;
     let mut inputs = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
-        inputs.push(decode_http_input(&mut reader, mode)?);
+        inputs.push(decode_http_input(&mut reader)?);
     }
     if !reader.finish() {
         return None;
@@ -111,8 +101,8 @@ pub fn http_event_batch(
 
     let mut rows = Vec::with_capacity(inputs.len());
     for input in &inputs {
-        stats.record_http(&input.outcome);
-        if let Some(row) = http_row(input, mode, now_ms) {
+        stats.record_http(input.outcome);
+        if let Some(row) = build_http_row(input, mode, now_ms) {
             let mut writer = Writer::new();
             write_http_row(&mut writer, &row);
             rows.push(writer.into_vec());
@@ -138,13 +128,13 @@ pub(crate) fn submit_classified(queue: &Queue, rows: Vec<Vec<u8>>, now_ms: i64) 
     writer.into_vec()
 }
 
-fn write_http_row(writer: &mut Writer, row: &HttpRow) {
+fn write_http_row(writer: &mut Writer, row: &HttpRow<&str>) {
     writer.i64(row.timestamp);
-    writer.string(&row.package_name);
-    write_optional(writer, row.authority.as_deref());
-    writer.string(&row.protocol);
-    writer.string(&row.outcome);
-    write_optional(writer, row.matched_rule.as_deref());
+    writer.string(row.package_name);
+    write_optional(writer, row.authority);
+    writer.string(row.protocol);
+    writer.string(row.outcome);
+    write_optional(writer, row.matched_rule);
     write_optional_i64(writer, row.block_subscription_id);
 }
 

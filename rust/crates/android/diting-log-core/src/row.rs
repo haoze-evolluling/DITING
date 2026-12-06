@@ -204,52 +204,65 @@ fn parse_sub_id(token: &str) -> Option<i64> {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct HttpInput {
-    pub package_name: String,
-    pub authority: String,
-    pub protocol: String,
-    pub outcome: String,
-    pub matched_rule: String,
+pub struct HttpInput<T = String> {
+    pub package_name: T,
+    pub authority: T,
+    pub protocol: T,
+    pub outcome: T,
+    pub matched_rule: T,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct HttpRow {
+pub struct HttpRow<T = String> {
     pub timestamp: i64,
-    pub package_name: String,
-    pub authority: Option<String>,
-    pub protocol: String,
-    pub outcome: String,
-    pub matched_rule: Option<String>,
+    pub package_name: T,
+    pub authority: Option<T>,
+    pub protocol: T,
+    pub outcome: T,
+    pub matched_rule: Option<T>,
     pub block_subscription_id: Option<i64>,
 }
 
 pub fn http_row(input: &HttpInput, mode: LogMode, now_ms: i64) -> Option<HttpRow> {
+    build_http_row(input, mode, now_ms)
+}
+
+pub(crate) fn build_http_row<'a, T: From<&'a str>>(
+    input: &'a HttpInput<impl AsRef<str>>,
+    mode: LogMode,
+    now_ms: i64,
+) -> Option<HttpRow<T>> {
     if mode == LogMode::Off {
         return None;
     }
-    if mode == LogMode::BlockedAndErrors && is_pass_through(&input.outcome) {
+    if mode == LogMode::BlockedAndErrors && is_pass_through(input.outcome.as_ref()) {
         return None;
     }
     Some(HttpRow {
         timestamp: now_ms,
-        package_name: if is_blank(&input.package_name) {
-            "unknown".to_string()
+        package_name: if is_blank(input.package_name.as_ref()) {
+            "unknown".into()
         } else {
-            input.package_name.clone()
+            input.package_name.as_ref().into()
         },
-        authority: optional_text(&input.authority),
-        protocol: input.protocol.clone(),
-        outcome: normalized_outcome(&input.outcome),
-        matched_rule: optional_text(&input.matched_rule),
-        block_subscription_id: subscription_id(&input.matched_rule),
+        authority: (!is_blank(input.authority.as_ref())).then(|| input.authority.as_ref().into()),
+        protocol: input.protocol.as_ref().into(),
+        outcome: outcome_text(input.outcome.as_ref()).into(),
+        matched_rule: (!is_blank(input.matched_rule.as_ref()))
+            .then(|| input.matched_rule.as_ref().into()),
+        block_subscription_id: subscription_id(input.matched_rule.as_ref()),
     })
 }
 
 pub fn normalized_outcome(outcome: &str) -> String {
+    outcome_text(outcome).to_owned()
+}
+
+fn outcome_text(outcome: &str) -> &str {
     if is_blank(outcome) {
-        "error".to_string()
+        "error"
     } else {
-        outcome.to_string()
+        outcome
     }
 }
 
