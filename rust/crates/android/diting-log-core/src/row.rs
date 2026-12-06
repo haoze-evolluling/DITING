@@ -279,20 +279,20 @@ pub fn optional_text(value: &str) -> Option<String> {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct RaceInput {
-    pub query_name: String,
+pub struct RaceInput<T = String> {
+    pub query_name: T,
     pub query_type: i32,
-    pub strategy: String,
+    pub strategy: T,
     pub provider_count: i32,
     pub success: bool,
     pub elapsed_ms: i64,
-    pub selected_provider_id: String,
+    pub selected_provider_id: T,
     pub selected_elapsed_ms: i64,
-    pub winner_provider_id: String,
+    pub winner_provider_id: T,
     pub winner_elapsed_ms: i64,
     pub fallback_used: bool,
     pub fallback_success: bool,
-    pub error_message: String,
+    pub error_message: T,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -314,37 +314,41 @@ pub struct RaceRow {
 }
 
 pub fn race_row(input: &RaceInput, now_ms: i64) -> Option<RaceRow> {
-    if is_blank(&input.query_name) {
+    build_race_row(input, now_ms)
+}
+
+pub(crate) fn build_race_row(input: &RaceInput<impl AsRef<str>>, now_ms: i64) -> Option<RaceRow> {
+    if is_blank(input.query_name.as_ref()) {
         return None;
     }
     Some(RaceRow {
         timestamp: now_ms,
-        query_name: lowercase(&input.query_name),
+        query_name: lowercase(input.query_name.as_ref()),
         query_type: input.query_type,
-        strategy: input.strategy.clone(),
+        strategy: input.strategy.as_ref().to_owned(),
         provider_count: input.provider_count,
         success: input.success,
         elapsed_ms: input.elapsed_ms,
-        selected_provider_id: optional_text(&input.selected_provider_id),
+        selected_provider_id: optional_text(input.selected_provider_id.as_ref()),
         selected_elapsed_ms: (input.selected_elapsed_ms > 0).then_some(input.selected_elapsed_ms),
-        winner_provider_id: optional_text(&input.winner_provider_id),
+        winner_provider_id: optional_text(input.winner_provider_id.as_ref()),
         winner_elapsed_ms: (input.winner_elapsed_ms > 0).then_some(input.winner_elapsed_ms),
         fallback_used: input.fallback_used,
         fallback_success: input.fallback_success,
-        message: optional_text(&input.error_message),
+        message: optional_text(input.error_message.as_ref()),
     })
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct BootstrapInput {
-    pub ip_id: String,
-    pub ip_name: String,
-    pub ip: String,
-    pub host: String,
+pub struct BootstrapInput<T = String> {
+    pub ip_id: T,
+    pub ip_name: T,
+    pub ip: T,
+    pub host: T,
     pub success: bool,
     pub elapsed_ms: i64,
     pub fallback_used: bool,
-    pub error_message: String,
+    pub error_message: T,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -361,27 +365,34 @@ pub struct BootstrapRow {
 }
 
 pub fn bootstrap_row(input: &BootstrapInput, now_ms: i64) -> Option<BootstrapRow> {
-    if is_blank(&input.host) {
+    build_bootstrap_row(input, now_ms)
+}
+
+pub(crate) fn build_bootstrap_row(
+    input: &BootstrapInput<impl AsRef<str>>,
+    now_ms: i64,
+) -> Option<BootstrapRow> {
+    if is_blank(input.host.as_ref()) {
         return None;
     }
     Some(BootstrapRow {
         timestamp: now_ms,
-        ip_id: if is_blank(&input.ip_id) {
+        ip_id: if is_blank(input.ip_id.as_ref()) {
             "unknown".to_string()
         } else {
-            input.ip_id.clone()
+            input.ip_id.as_ref().to_owned()
         },
-        ip_name: if is_blank(&input.ip_name) {
-            input.ip_id.clone()
+        ip_name: if is_blank(input.ip_name.as_ref()) {
+            input.ip_id.as_ref().to_owned()
         } else {
-            input.ip_name.clone()
+            input.ip_name.as_ref().to_owned()
         },
-        ip: input.ip.clone(),
-        host: lowercase(&input.host),
+        ip: input.ip.as_ref().to_owned(),
+        host: lowercase(input.host.as_ref()),
         success: input.success,
         elapsed_ms: input.elapsed_ms,
         fallback_used: input.fallback_used,
-        message: optional_text(&input.error_message),
+        message: optional_text(input.error_message.as_ref()),
     })
 }
 

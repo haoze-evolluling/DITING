@@ -19,8 +19,8 @@ pub use state::{
 use crate::payload::{Reader, Writer};
 use crate::queue::Queue;
 use crate::row::{
-    bootstrap_row, build_http_row, race_row, BootstrapInput, BootstrapRow, HttpInput, HttpRow,
-    LogMode, RaceInput, RaceRow,
+    build_bootstrap_row, build_http_row, build_race_row, BootstrapInput, BootstrapRow, HttpInput,
+    HttpRow, LogMode, RaceInput, RaceRow,
 };
 use crate::stats::Stats;
 
@@ -147,21 +147,21 @@ fn pack_http_row(row: &HttpRow<&str>) -> Vec<u8> {
     writer.into_vec()
 }
 
-fn decode_race_input(reader: &mut Reader<'_>) -> Option<RaceInput> {
+fn decode_race_input<'a>(reader: &mut Reader<'a>) -> Option<RaceInput<&'a str>> {
     Some(RaceInput {
-        query_name: reader.string()?,
+        query_name: reader.text()?,
         query_type: reader.i32()?,
-        strategy: reader.string()?,
+        strategy: reader.text()?,
         provider_count: reader.i32()?,
         success: reader.u8()? != 0,
         elapsed_ms: reader.i64()?,
-        selected_provider_id: reader.string()?,
+        selected_provider_id: reader.text()?,
         selected_elapsed_ms: reader.i64()?,
-        winner_provider_id: reader.string()?,
+        winner_provider_id: reader.text()?,
         winner_elapsed_ms: reader.i64()?,
         fallback_used: reader.u8()? != 0,
         fallback_success: reader.u8()? != 0,
-        error_message: reader.string()?,
+        error_message: reader.text()?,
     })
 }
 
@@ -172,7 +172,7 @@ pub fn race(payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
         return None;
     }
 
-    match race_row(&input, now_ms) {
+    match build_race_row(&input, now_ms) {
         None => Some(Vec::new()),
         Some(row) => {
             let mut writer = Writer::new();
@@ -198,7 +198,7 @@ fn race_rows(payload: &[u8], now_ms: i64) -> Option<Vec<Vec<u8>>> {
     let mut rows = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
         let input = decode_race_input(&mut reader)?;
-        if let Some(row) = race_row(&input, now_ms) {
+        if let Some(row) = build_race_row(&input, now_ms) {
             let mut writer = Writer::new();
             write_race_row(&mut writer, &row);
             rows.push(writer.into_vec());
@@ -236,16 +236,16 @@ fn write_race_row(writer: &mut Writer, row: &RaceRow) {
     write_optional(writer, row.message.as_deref());
 }
 
-fn decode_bootstrap_input(reader: &mut Reader<'_>) -> Option<BootstrapInput> {
+fn decode_bootstrap_input<'a>(reader: &mut Reader<'a>) -> Option<BootstrapInput<&'a str>> {
     Some(BootstrapInput {
-        ip_id: reader.string()?,
-        ip_name: reader.string()?,
-        ip: reader.string()?,
-        host: reader.string()?,
+        ip_id: reader.text()?,
+        ip_name: reader.text()?,
+        ip: reader.text()?,
+        host: reader.text()?,
         success: reader.u8()? != 0,
         elapsed_ms: reader.i64()?,
         fallback_used: reader.u8()? != 0,
-        error_message: reader.string()?,
+        error_message: reader.text()?,
     })
 }
 
@@ -256,7 +256,7 @@ pub fn bootstrap(payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
         return None;
     }
 
-    match bootstrap_row(&input, now_ms) {
+    match build_bootstrap_row(&input, now_ms) {
         None => Some(Vec::new()),
         Some(row) => {
             let mut writer = Writer::new();
@@ -282,7 +282,7 @@ fn bootstrap_rows(payload: &[u8], now_ms: i64) -> Option<Vec<Vec<u8>>> {
     let mut rows = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
         let input = decode_bootstrap_input(&mut reader)?;
-        if let Some(row) = bootstrap_row(&input, now_ms) {
+        if let Some(row) = build_bootstrap_row(&input, now_ms) {
             let mut writer = Writer::new();
             write_bootstrap_row(&mut writer, &row);
             rows.push(writer.into_vec());
