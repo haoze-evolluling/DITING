@@ -2,6 +2,7 @@ package com.haoze.diting.vpn
 
 import android.net.ConnectivityManager
 import android.net.LinkProperties
+import android.net.RouteInfo
 import android.os.Build
 import java.net.Inet4Address
 import java.net.Inet6Address
@@ -23,12 +24,11 @@ internal object NetworkTopology {
                 !address.isMulticastAddress
         }
 
-    /** 有全局 IPv6 地址，且有默认或非链路本地的 IPv6 路由。 */
+    /** 有可用 IPv6 地址和单播默认路由；直连网段不能证明 IPv6 外网可达。 */
     fun hasRoutableIpv6(link: LinkProperties): Boolean =
         hasGlobalIpv6(link) && link.routes.any { route ->
             val address = route.destination.address
-            address is Inet6Address &&
-                (route.isDefaultRoute || !address.isLinkLocalAddress)
+            address is Inet6Address && route.isDefaultRoute && route.type == RouteInfo.RTN_UNICAST
         }
 
     /**
