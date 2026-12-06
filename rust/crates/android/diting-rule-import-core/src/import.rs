@@ -8,6 +8,7 @@ use diting_rule_store_core::import::{
     ImportCounts, ImportRules, IpRule, OrphanSpec, PlanStep, RemoveParamRule, RewriteRule,
     ScriptletRule, SqlArg, UrlRule,
 };
+use rusqlite::config::DbConfig;
 use rusqlite::types::{ToSqlOutput, Value as SqlValue, ValueRef};
 use rusqlite::{params_from_iter, Connection, OpenFlags, ToSql, Transaction};
 use serde_json::{json, Map, Value};
@@ -51,6 +52,9 @@ pub fn run(request: &Value) -> Result<Value, String> {
         .map_err(|error| error.to_string())?;
     connection
         .busy_timeout(BUSY_TIMEOUT)
+        .map_err(|error| error.to_string())?;
+    connection
+        .set_db_config(DbConfig::SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, true)
         .map_err(|error| error.to_string())?;
     connection
         .pragma_update(None, "foreign_keys", "ON")
