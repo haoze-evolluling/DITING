@@ -59,7 +59,9 @@ class _RulesPageState extends ConsumerState<RulesPage>
     final notifier = ref.read(initialRulesProvider.notifier);
     if (_visible && _appActive && !_routeLeaving) {
       notifier.resume();
+      notifier.setActiveKind(_kind);
     } else {
+      notifier.setActiveKind(null);
       notifier.pause();
     }
   }
@@ -69,6 +71,14 @@ class _RulesPageState extends ConsumerState<RulesPage>
     _routeAnimation = ModalRoute.of(context)?.animation;
     _routeAnimation?.addStatusListener(_onRouteStatus);
     _syncRuleLoading();
+  }
+
+  @override
+  void didUpdateWidget(covariant RulesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind != widget.kind) {
+      _syncRuleLoading();
+    }
   }
 
   void _onRouteStatus(AnimationStatus status) {

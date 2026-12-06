@@ -7,7 +7,7 @@ abstract final class DatabaseSchema {
     DatabaseKind.normalRules ||
     DatabaseKind.expressRules ||
     DatabaseKind.serverRules => [
-      ..._ruleTables,
+      ..._ruleSchemaStatements,
       ..._subscriptionTables,
       _ruleVersion,
       ..._ruleIndexes,
@@ -37,10 +37,7 @@ abstract final class DatabaseSchema {
     },
     DatabaseKind.normalLogs ||
     DatabaseKind.expressLogs ||
-    DatabaseKind.serverLogs => {
-      ...logTableNames,
-      ...httpTrafficTableNames,
-    },
+    DatabaseKind.serverLogs => {...logTableNames, ...httpTrafficTableNames},
     DatabaseKind.global => {...automationTableNames},
   };
 
@@ -95,6 +92,34 @@ CREATE TABLE `ip_rule_source` (`ruleId` INTEGER NOT NULL, `source` TEXT NOT NULL
   static const _mirrorTemplate = '''
 CREATE TABLE `mirror_template` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `template` TEXT NOT NULL, `addedAt` INTEGER NOT NULL)''';
 
+  static const _ruleListState = '''
+CREATE TABLE `rule_list_cache_state` (`id` INTEGER PRIMARY KEY CHECK (`id` = 1), `instance` INTEGER NOT NULL)''';
+
+  static const _ruleListDirty = '''
+CREATE TABLE `rule_list_cache_dirty` (`id` INTEGER PRIMARY KEY)''';
+
+  static const _ruleListStateSeed =
+      'INSERT OR IGNORE INTO `rule_list_cache_state` (`id`, `instance`) '
+      'VALUES (1, random())';
+
+  static const _ruleListStateTrackedTables = <String>[
+    'block_rule',
+    'block_rule_source',
+    'allow_rule',
+    'allow_rule_source',
+    'rewrite_rule',
+    'rewrite_rule_source',
+  ];
+
+  static final List<String> _ruleListStateTriggers = [
+    for (final table in _ruleListStateTrackedTables)
+      for (final operation in const ['INSERT', 'UPDATE', 'DELETE'])
+        'CREATE TRIGGER IF NOT EXISTS '
+            '`rule_list_cache_state_${table}_${operation.toLowerCase()}` '
+            'AFTER $operation ON `$table` BEGIN '
+            'INSERT OR IGNORE INTO `rule_list_cache_dirty` (`id`) VALUES (1); END',
+  ];
+
   static const _ruleTables = <String>[
     _blockRule,
     _blockRuleSource,
@@ -113,6 +138,14 @@ CREATE TABLE `mirror_template` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     _ipRule,
     _ipRuleSource,
     _mirrorTemplate,
+    _ruleListState,
+    _ruleListDirty,
+    _ruleListStateSeed,
+  ];
+
+  static final List<String> _ruleSchemaStatements = [
+    ..._ruleTables,
+    ..._ruleListStateTriggers,
   ];
 
   static const ruleTableNames = <String>[
@@ -133,6 +166,8 @@ CREATE TABLE `mirror_template` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     'ip_rule',
     'ip_rule_source',
     'mirror_template',
+    'rule_list_cache_state',
+    'rule_list_cache_dirty',
   ];
 
   static const subscriptionTableNames = <String>[
@@ -203,7 +238,6 @@ CREATE TABLE `http_request_log` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL
 
   static const _appTrafficDaily = '''
 CREATE TABLE `app_traffic_daily` (`date` TEXT NOT NULL, `package_name` TEXT NOT NULL, `app_name` TEXT NOT NULL, `tx_bytes` INTEGER NOT NULL, `rx_bytes` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`date`, `package_name`))''';
-
 
   static const _ruleIndexes = <String>[
     'CREATE INDEX `index_block_rule_appScope` ON `block_rule` (`appScope`)',

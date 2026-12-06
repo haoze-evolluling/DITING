@@ -14,6 +14,8 @@ class RuleRepository {
 
   final String? sourceFile;
 
+  String get databasePath => _db.path;
+
   static final ({
     Map<RuleKind, ({String table, String sourceTable})> tables,
     List<String> userSources,
@@ -71,6 +73,64 @@ class RuleRepository {
 
   Future<List<MockRule>> loadKind(RuleKind kind) async =>
       _loadKindPage(kind, await _subscriptionNames());
+
+  Future<Map<int, String>> subscriptionNames() => _subscriptionNames();
+
+  Future<({int instance, bool dirty})?> readRuleListState() async {
+    try {
+      final stateRows = await _db.query(
+        'rule_list_cache_state',
+        columns: ['instance'],
+        where: 'id = 1',
+        limit: 1,
+      );
+      if (stateRows.isEmpty) return null;
+      final dirtyRows = await _db.query(
+        'rule_list_cache_dirty',
+        columns: ['id'],
+        where: 'id = 1',
+        limit: 1,
+      );
+      return (
+        instance: (stateRows.first['instance'] as num).toInt(),
+        dirty: dirtyRows.isNotEmpty,
+      );
+    } on DatabaseException {
+      return null;
+    }
+  }
+
+  Future<bool> readRuleListDirty() async {
+    try {
+      final rows = await _db.query(
+        'rule_list_cache_dirty',
+        columns: ['id'],
+        where: 'id = 1',
+        limit: 1,
+      );
+      return rows.isNotEmpty;
+    } on DatabaseException {
+      return false;
+    }
+  }
+
+  Future<void> clearRuleListDirty() async {
+    try {
+      await _db.delete('rule_list_cache_dirty', where: 'id = 1');
+    } on DatabaseException {
+      return;
+    }
+  }
+
+  Future<List<MockRule>> loadKindPage(
+    RuleKind kind, {
+    int? beforeId,
+    int limit = loadPageSize,
+    Map<int, String>? subscriptionNames,
+  }) async {
+    final names = subscriptionNames ?? await _subscriptionNames();
+    return _loadKindPage(kind, names, beforeId: beforeId, limit: limit);
+  }
 
   Future<void> loadAllPaged(
     void Function(RuleKind kind, List<MockRule> page) onPage, {

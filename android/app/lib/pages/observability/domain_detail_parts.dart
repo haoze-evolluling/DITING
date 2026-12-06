@@ -132,7 +132,10 @@ class DomainActionRow extends ConsumerWidget {
     final colorScheme = context.colorScheme;
     final host = this.host;
     final domain = host == null ? null : normalizeDomain(host);
-    ref.read(rulesProvider.notifier).ensureLoaded();
+    ref.read(rulesProvider.notifier).requestKinds(const [
+      RuleKind.block,
+      RuleKind.allow,
+    ]);
     bool listed(RuleKind kind) =>
         domain != null &&
         ref

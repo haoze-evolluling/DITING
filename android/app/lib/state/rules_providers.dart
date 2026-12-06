@@ -25,33 +25,104 @@ bool isRuleProtected(
 class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
   var _sequence = 0;
 
+  var _hadInitialData = false;
+
+  final Map<String, MockRule> _edited = <String, MockRule>{};
+
+  final Set<String> _removed = <String>{};
+
+  final Set<RuleKind> _touched = <RuleKind>{};
+
+  final Map<RuleKind, List<MockRule>> _added = <RuleKind, List<MockRule>>{};
+
+  final Map<RuleKind, List<MockRule>> _replaced = <RuleKind, List<MockRule>>{};
+
   RuleRepository? get _repo => ref.read(ruleRepositoryProvider);
 
-  Future<void> _awaitSnapshot() =>
+  Future<void> _awaitKind(RuleKind kind) =>
+      ref.read(initialRulesProvider.notifier).ensureKind(kind);
+
+  Future<void> ensureLoaded() =>
       ref.read(initialRulesProvider.notifier).ensureLoaded();
 
-  Future<void> ensureLoaded() => _awaitSnapshot();
+  void requestKind(RuleKind kind) =>
+      ref.read(initialRulesProvider.notifier).requestKind(kind);
+
+  void requestKinds(Iterable<RuleKind> kinds) =>
+      ref.read(initialRulesProvider.notifier).requestKinds(kinds);
 
   void _refreshIndexes() {
     refreshRuleIndexesForCurrentMode(ref);
   }
 
+  static String _key(RuleKind kind, String id) => '${kind.name}:$id';
+
   @override
   Map<RuleKind, List<MockRule>> build() {
     final initial = ref.watch(initialRulesProvider);
-    return {
-      for (final kind in RuleKind.values)
-        kind: [
-          for (final rule in initial[kind] ?? const <MockRule>[])
-            if (rule.appScope == null) rule,
-        ],
-    };
+    final empty = initial.values.every((rules) => rules.isEmpty);
+    if (empty && _hadInitialData) {
+      _edited.clear();
+      _removed.clear();
+      _touched.clear();
+      _added.clear();
+      _replaced.clear();
+    }
+    _hadInitialData = !empty;
+    return _compose(initial);
+  }
+
+  Map<RuleKind, List<MockRule>> _compose(
+    Map<RuleKind, List<MockRule>> initial,
+  ) {
+    final result = <RuleKind, List<MockRule>>{};
+    for (final kind in RuleKind.values) {
+      final source = _replaced[kind] ?? initial[kind] ?? const <MockRule>[];
+      final scoped = source.any((rule) => rule.appScope != null);
+      final base = scoped
+          ? [
+              for (final rule in source)
+                if (rule.appScope == null) rule,
+            ]
+          : source;
+      final added = _added[kind] ?? const <MockRule>[];
+      if (added.isEmpty && !_touched.contains(kind)) {
+        result[kind] = base;
+        continue;
+      }
+      final seen = <String>{};
+      final rules = <MockRule>[];
+      void include(MockRule rule) {
+        if (!seen.add(rule.id)) return;
+        final key = _key(kind, rule.id);
+        if (_removed.contains(key)) return;
+        rules.add(_edited[key] ?? rule);
+      }
+
+      for (final rule in added) {
+        include(rule);
+      }
+      for (final rule in base) {
+        include(rule);
+      }
+      result[kind] = rules;
+    }
+    return result;
+  }
+
+  void _rebuildState() {
+    state = _compose(ref.read(initialRulesProvider));
   }
 
   List<MockRule> rulesOf(RuleKind kind) => state[kind] ?? const [];
 
   void toggle(RuleKind kind, String id, bool enabled) {
-    _replace(kind, id, (rule) => _copy(rule, enabled: enabled));
+    final current = rulesOf(kind).where((rule) => rule.id == id).firstOrNull;
+    if (current != null) {
+      _edited[_key(kind, id)] = _copy(current, enabled: enabled);
+      _touched.add(kind);
+    }
+    _rebuildState();
     final repo = _repo;
     final dbId = int.tryParse(id);
     if (repo != null && dbId != null) {
@@ -61,7 +132,7 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
   }
 
   Future<bool> add(RuleKind kind, String pattern, {String? target}) async {
-    await _awaitSnapshot();
+    await _awaitKind(kind);
     final trimmed = pattern.trim();
     if (trimmed.isEmpty) {
       return false;
@@ -70,28 +141,20 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
       return false;
     }
     final repo = _repo;
+    final created = repo != null
+        ? await repo.add(kind, trimmed, target: target)
+        : MockRule(
+            id: '${kind.name}-user-${_sequence++}',
+            pattern: trimmed,
+            kind: kind,
+            source: RuleSource.user,
+            target: target,
+          );
+    _added[kind] = [created, ...?_added[kind]];
+    _rebuildState();
     if (repo != null) {
-      final created = await repo.add(kind, trimmed, target: target);
-      state = {
-        ...state,
-        kind: [created, ...rulesOf(kind)],
-      };
       _refreshIndexes();
-      return true;
     }
-    state = {
-      ...state,
-      kind: [
-        MockRule(
-          id: '${kind.name}-user-${_sequence++}',
-          pattern: trimmed,
-          kind: kind,
-          source: RuleSource.user,
-          target: target,
-        ),
-        ...rulesOf(kind),
-      ],
-    };
     return true;
   }
 
@@ -118,44 +181,43 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
       );
       _refreshIndexes();
     }
-    _replace(
-      kind,
-      id,
-      (rule) => MockRule(
-        id: rule.id,
+    if (current != null) {
+      _edited[_key(kind, id)] = MockRule(
+        id: current.id,
         pattern: trimmed,
-        kind: rule.kind,
-        source: rule.source == RuleSource.preset
+        kind: current.kind,
+        source: current.source == RuleSource.preset
             ? RuleSource.user
-            : rule.source,
-        enabled: rule.enabled,
-        important: rule.important,
-        group: rule.group,
-        subscriptionName: rule.subscriptionName,
-        target: target ?? rule.target,
-      ),
-    );
+            : current.source,
+        enabled: current.enabled,
+        important: current.important,
+        group: current.group,
+        subscriptionName: current.subscriptionName,
+        target: target ?? current.target,
+      );
+      _touched.add(kind);
+      _rebuildState();
+    }
   }
 
   Future<void> remove(RuleKind kind, String id) async {
-    await _awaitSnapshot();
+    await _awaitKind(kind);
     final repo = _repo;
     final dbId = int.tryParse(id);
     if (repo != null && dbId != null) {
       await repo.delete(kind, dbId);
       _refreshIndexes();
     }
-    state = {
-      ...state,
-      kind: [
-        for (final rule in rulesOf(kind))
-          if (rule.id != id) rule,
-      ],
-    };
+    final key = _key(kind, id);
+    _removed.add(key);
+    _edited.remove(key);
+    _touched.add(kind);
+    _added[kind]?.removeWhere((rule) => rule.id == id);
+    _rebuildState();
   }
 
   Future<int> clearCustom(RuleKind kind) async {
-    await _awaitSnapshot();
+    await _awaitKind(kind);
     final repo = _repo;
     final removed = repo == null
         ? rulesOf(kind).where((rule) => rule.source == RuleSource.user).length
@@ -163,18 +225,21 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     if (repo != null && removed > 0) {
       _refreshIndexes();
     }
-    state = {
-      ...state,
-      kind: [
-        for (final rule in rulesOf(kind))
-          if (rule.source != RuleSource.user) rule,
-      ],
-    };
+    for (final rule in rulesOf(kind)) {
+      if (rule.source == RuleSource.user) {
+        final key = _key(kind, rule.id);
+        _removed.add(key);
+        _edited.remove(key);
+        _touched.add(kind);
+      }
+    }
+    _added[kind]?.removeWhere((rule) => rule.source == RuleSource.user);
+    _rebuildState();
     return removed;
   }
 
   Future<int> resetPreset(RuleKind kind) async {
-    await _awaitSnapshot();
+    await _awaitKind(kind);
     final repo = _repo;
     if (repo != null && kind == RuleKind.allow) {
       final content = await rootBundle.loadString(
@@ -186,7 +251,7 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
       }
       final count = await repo.resetPresetWhitelist(entries);
       _refreshIndexes();
-      state = {...state, kind: await repo.loadKind(kind)};
+      _replaceKind(kind, await repo.loadKind(kind));
       return count;
     }
     final initial = {
@@ -197,10 +262,7 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
       for (final rule in rulesOf(kind))
         if (rule.source != RuleSource.preset) rule,
     ];
-    state = {
-      ...state,
-      kind: [...kept, ...initial.values],
-    };
+    _replaceKind(kind, [...kept, ...initial.values]);
     return initial.length;
   }
 
@@ -209,7 +271,7 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     List<String> patterns, {
     String? target,
   }) async {
-    await _awaitSnapshot();
+    await _awaitKind(kind);
     final existing = {for (final rule in rulesOf(kind)) rule.pattern};
     final repo = _repo;
     final added = <MockRule>[];
@@ -238,21 +300,19 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     if (repo != null) {
       _refreshIndexes();
     }
-    state = {
-      ...state,
-      kind: [...added.reversed, ...rulesOf(kind)],
-    };
+    _added[kind] = [...added.reversed, ...?_added[kind]];
+    _rebuildState();
     return added.length;
   }
 
-  void _replace(RuleKind kind, String id, MockRule Function(MockRule) update) {
-    state = {
-      ...state,
-      kind: [
-        for (final rule in rulesOf(kind))
-          if (rule.id == id) update(rule) else rule,
-      ],
-    };
+  void _replaceKind(RuleKind kind, List<MockRule> rules) {
+    final prefix = '${kind.name}:';
+    _replaced[kind] = rules;
+    _added[kind] = const <MockRule>[];
+    _edited.removeWhere((key, _) => key.startsWith(prefix));
+    _removed.removeWhere((key) => key.startsWith(prefix));
+    _touched.remove(kind);
+    _rebuildState();
   }
 }
 
@@ -312,25 +372,25 @@ final ruleSearchIndexProvider = Provider.family<RuleSearchIndex, RuleKind>((
   return index;
 });
 
-final filteredRulesProvider = Provider.family<List<MockRule>, RuleListFilter>(
-  (ref, filter) {
-    final rules = ref.watch(rulesOfKindProvider(filter.kind));
-    final source = filter.source;
-    final query = filter.query;
-    if (query.isEmpty) {
-      return [
-        for (final rule in rules)
-          if (source == null || rule.source == source) rule,
-      ];
-    }
-    final hits = ref.watch(ruleSearchIndexProvider(filter.kind)).match(query);
+final filteredRulesProvider = Provider.family<List<MockRule>, RuleListFilter>((
+  ref,
+  filter,
+) {
+  final rules = ref.watch(rulesOfKindProvider(filter.kind));
+  final source = filter.source;
+  final query = filter.query;
+  if (query.isEmpty) {
     return [
-      for (final index in hits)
-        if (source == null || rules[index].source == source) rules[index],
+      for (final rule in rules)
+        if (source == null || rule.source == source) rule,
     ];
-  },
-  isAutoDispose: true,
-);
+  }
+  final hits = ref.watch(ruleSearchIndexProvider(filter.kind)).match(query);
+  return [
+    for (final index in hits)
+      if (source == null || rules[index].source == source) rules[index],
+  ];
+}, isAutoDispose: true);
 
 @immutable
 class RuleListTally {

@@ -5,6 +5,7 @@ import 'package:diting_android/data/db/datasets.dart';
 import 'package:diting_android/data/db/app_database.dart';
 import 'package:diting_android/data/db/rule_backup_restore.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
+import 'package:diting_android/data/db/rule_list_cache.dart';
 import 'package:diting_android/data/db/preset_whitelist.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
 import 'package:diting_android/data/db/subscription_repository.dart';
@@ -36,8 +37,9 @@ Future<RuleBootstrap> bootstrapRules(
   await SubscriptionRepository(db).resetInterruptedImports();
 
   final repository = RuleRepository(db, sourceFile: databaseFile);
+  RuleDatabaseRecovery? restored;
   if (store != null) {
-    final restored = await RuleBackupRestorer().restore(
+    restored = await RuleBackupRestorer().restore(
       database: databaseFile,
       store: store,
       prefsContainer: dataSet.prefsContainer,
@@ -49,6 +51,9 @@ Future<RuleBootstrap> bootstrapRules(
   final recovery = RuleDatabaseRecovery.lastResult(databaseFile);
   final rebuilt =
       recovery?.status == 'rebuilt' || recovery?.detail == 'json_backup';
+  if (restored != null || opened.recovered || rebuilt) {
+    await RuleListCache(repository).deleteAll();
+  }
   if (!opened.recovered || rebuilt) {
     await seedPresetWhitelistIfNeeded(
       repository,

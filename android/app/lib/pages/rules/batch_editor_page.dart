@@ -23,6 +23,7 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
   void initState() {
     super.initState();
     _controller.addListener(_onTextChanged);
+    ref.read(rulesProvider.notifier).requestKind(_kind);
   }
 
   @override
@@ -112,7 +113,10 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
                 options: RuleKind.values,
                 value: _kind,
                 textBuilder: (kind) => kind.title(context.l10n),
-                onChanged: (kind) => setState(() => _kind = kind),
+                onChanged: (kind) {
+                  ref.read(rulesProvider.notifier).requestKind(kind);
+                  setState(() => _kind = kind);
+                },
               ),
             ],
           ),
