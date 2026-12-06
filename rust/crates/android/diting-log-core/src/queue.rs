@@ -86,10 +86,14 @@ impl Queue {
     }
 
     pub fn submit(&self, row: Vec<u8>, _now_ms: i64) -> Option<Submit> {
-        self.submit_many(vec![row], _now_ms)
+        self.enqueue([row])
     }
 
     pub fn submit_many(&self, rows: Vec<Vec<u8>>, _now_ms: i64) -> Option<Submit> {
+        self.enqueue(rows)
+    }
+
+    fn enqueue(&self, rows: impl IntoIterator<Item = Vec<u8>>) -> Option<Submit> {
         let mut inner = self.lock();
         if inner.closed {
             return None;
