@@ -51,21 +51,44 @@ pub fn document(sections: &[Section], crash: &str, exported_at: &str) -> Option<
         return None;
     }
     let rule = "=".repeat(RULE_WIDTH);
-    let mut bodies: Vec<String> = sections
+    let mut text = format!(
+        "{rule}\n{TITLE_PREFIX}{} FILE(S))\n{EXPORTED_LABEL}{exported_at}\n{rule}\n\n",
+        sections.len(),
+    );
+    let file_bytes: usize = sections
         .iter()
         .map(|section| {
-            let content = section.content.as_deref().unwrap_or(UNREADABLE);
-            format!("---- {} ----\n{content}", section.name)
+            "----  ----\n\n\n".len()
+                + section.name.len()
+                + section.content.as_deref().unwrap_or(UNREADABLE).len()
         })
-        .collect();
-    if !crash.is_empty() {
-        bodies.push(format!("{CRASH_TITLE}\n{crash}"));
+        .sum();
+    text.reserve(
+        file_bytes
+            + if crash.is_empty() {
+                0
+            } else {
+                CRASH_TITLE.len() + 1 + crash.len()
+            },
+    );
+    for (index, section) in sections.iter().enumerate() {
+        if index > 0 {
+            text.push_str("\n\n");
+        }
+        text.push_str("---- ");
+        text.push_str(&section.name);
+        text.push_str(" ----\n");
+        text.push_str(section.content.as_deref().unwrap_or(UNREADABLE));
     }
-    Some(format!(
-        "{rule}\n{TITLE_PREFIX}{} FILE(S))\n{EXPORTED_LABEL}{exported_at}\n{rule}\n\n{}",
-        sections.len(),
-        bodies.join("\n\n"),
-    ))
+    if !crash.is_empty() {
+        if !sections.is_empty() {
+            text.push_str("\n\n");
+        }
+        text.push_str(CRASH_TITLE);
+        text.push('\n');
+        text.push_str(crash);
+    }
+    Some(text)
 }
 
 #[cfg(test)]
