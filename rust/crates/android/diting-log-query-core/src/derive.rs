@@ -309,12 +309,10 @@ fn traffic_snapshot(request: &Value) -> Option<Value> {
     }))
 }
 
-pub(crate) fn cache_hotspots(request: &Value) -> Option<Value> {
-    let limit = payload::integer_or(request, "limit", 0).max(0);
-    let rows = items(request, "rows");
-    let items = rows
-        .into_iter()
-        .take(limit as usize)
+pub(crate) fn cache_hotspots(rows: &[Value], limit: i64) -> Value {
+    rows.iter()
+        .take(limit.max(0) as usize)
+        .map(payload::object)
         .map(|row| {
             json!({
                 "queryName": s(row, "domain"),
@@ -324,8 +322,7 @@ pub(crate) fn cache_hotspots(request: &Value) -> Option<Value> {
                 "hitCount": i(row, "hitCount"),
             })
         })
-        .collect::<Vec<Value>>();
-    Some(json!({ "items": items }))
+        .collect()
 }
 
 pub fn derive(request: &Value) -> Option<Value> {
@@ -339,7 +336,9 @@ pub fn derive(request: &Value) -> Option<Value> {
         "stats.requests" => stats_requests(request),
         "stats.data" => stats_data(request),
         "traffic.snapshot" => traffic_snapshot(request),
-        "cache.hotspots" => cache_hotspots(request),
+        "cache.hotspots" => Some(json!({ "items": cache_hotspots(
+            payload::list(request, "rows"), payload::integer_or(request, "limit", 0)
+        ) })),
         "overview" => crate::overview::overview(request),
         _ => None,
     }
@@ -348,6 +347,21 @@ pub fn derive(request: &Value) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cache_hotspots_keep_row_order_and_entry_point_defaults() {
+        let rows = json!([null, {"domain": "second", "hitCount": 7}, {"domain": "third"}]);
+        let standalone = derive(&json!({"name": "cache.hotspots", "rows": rows})).unwrap();
+        assert_eq!(standalone["items"], json!([]));
+        let overview = derive(&json!({"name": "overview", "cacheRows": rows})).unwrap();
+        assert_eq!(overview["cacheHotspots"].as_array().unwrap().len(), 3);
+        let limited = derive(&json!({"name": "cache.hotspots", "rows": rows, "limit": 2})).unwrap();
+        assert_eq!(limited["items"][0]["queryName"], "");
+        assert_eq!(limited["items"][1]["hitCount"], 7);
+        let overview =
+            derive(&json!({"name": "overview", "cacheRows": rows, "recentCacheLimit": 2})).unwrap();
+        assert_eq!(overview["cacheHotspots"], limited["items"]);
+    }
 
     #[test]
     fn feed_merges_and_takes() {

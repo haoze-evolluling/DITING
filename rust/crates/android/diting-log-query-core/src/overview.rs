@@ -168,10 +168,9 @@ pub(crate) fn overview(request: &Value) -> Option<Value> {
             "bootstrapAttempts": bootstrap["attempts"].as_i64().unwrap_or(0),
         },
         "recent": recent,
-        "cacheHotspots": cache_hotspots(&json!({
-            "rows": payload::list(request, "cacheRows"),
-            "limit": payload::integer_or(request, "recentCacheLimit", 5),
-        }))?["items"].clone(),
+        "cacheHotspots": cache_hotspots(
+            payload::list(request, "cacheRows"), payload::integer_or(request, "recentCacheLimit", 5)
+        ),
         "raceWinners": winners,
         "bootstrapIps": bootstrap_ips,
         "subscriptionBlocks": blocks,
