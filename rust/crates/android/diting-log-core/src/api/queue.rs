@@ -57,15 +57,7 @@ pub fn queue_take(queue: &Queue) -> Vec<u8> {
     let Some(rows) = queue.take() else {
         return vec![0];
     };
-    // One status byte, a u32 row count, and a u32 length before each row.
-    let capacity = 5 + rows.iter().map(|row| 4 + row.len()).sum::<usize>();
-    let mut writer = Writer::with_capacity(capacity);
-    writer.u8(1);
-    writer.u32(rows.len() as u32);
-    for row in &rows {
-        writer.blob(row);
-    }
-    writer.into_vec()
+    super::rows_payload(&[1], &rows)
 }
 
 pub fn queue_requeue(queue: &Queue, payload: &[u8]) -> Option<u32> {

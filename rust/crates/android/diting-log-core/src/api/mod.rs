@@ -177,7 +177,7 @@ pub fn race(payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
 
 pub fn race_batch(payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
     let rows = race_rows(payload, now_ms)?;
-    Some(rows_payload(&rows))
+    Some(rows_payload(&[], &rows))
 }
 
 pub fn race_batch_submit(queue: &Queue, payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
@@ -208,8 +208,11 @@ fn race_rows(payload: &[u8], now_ms: i64) -> Option<Vec<Vec<u8>>> {
     )
 }
 
-pub(crate) fn rows_payload(rows: &[Vec<u8>]) -> Vec<u8> {
-    let mut writer = Writer::new();
+pub(crate) fn rows_payload(prefix: &[u8], rows: &[Vec<u8>]) -> Vec<u8> {
+    // A u32 row count followed by one length-prefixed blob per row.
+    let capacity = prefix.len() + 4 + rows.iter().map(|row| 4 + row.len()).sum::<usize>();
+    let mut writer = Writer::with_capacity(capacity);
+    writer.bytes(prefix);
     writer.u32(rows.len() as u32);
     for row in rows {
         writer.blob(row);
@@ -266,7 +269,7 @@ pub fn bootstrap(payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
 
 pub fn bootstrap_batch(payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
     let rows = bootstrap_rows(payload, now_ms)?;
-    Some(rows_payload(&rows))
+    Some(rows_payload(&[], &rows))
 }
 
 pub fn bootstrap_batch_submit(queue: &Queue, payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {

@@ -61,7 +61,7 @@ fn classify_dns_batch(
 
 pub fn dns_batch(stats: &Stats, mode: LogMode, payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
     let rows = classify_dns_batch(stats, mode, payload, now_ms)?;
-    Some(super::rows_payload(&rows))
+    Some(super::rows_payload(&[], &rows))
 }
 
 pub fn dns_batch_submit(
