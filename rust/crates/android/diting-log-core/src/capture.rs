@@ -66,7 +66,12 @@ impl Session {
     }
 
     pub fn on_line(&self, line: &str) -> LineCost {
-        let cost = line.encode_utf16().count() as i64 + 1;
+        let units = if line.is_ascii() {
+            line.len()
+        } else {
+            line.chars().map(char::len_utf16).sum()
+        };
+        let cost = units as i64 + 1;
         let mut budget = self
             .budget
             .lock()
