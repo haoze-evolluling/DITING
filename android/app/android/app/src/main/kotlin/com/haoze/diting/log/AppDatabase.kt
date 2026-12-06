@@ -4,7 +4,7 @@ import android.content.Context
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
-import com.haoze.diting.core.rule.StorageContract
+import com.haoze.diting.platform.DatabaseRecoveryStore
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
@@ -23,7 +23,9 @@ internal object AppDatabase {
 
     enum class TableState { PRESENT, MISSING, ERROR }
 
-    private val connections = HashMap<String, SQLiteDatabase>()
+    private val connections = ConcurrentHashMap<String, SQLiteDatabase>()
+
+    private val checked = ConcurrentHashMap.newKeySet<String>()
 
     private val knownTables: MutableMap<SQLiteDatabase, MutableSet<String>> =
         Collections.synchronizedMap(WeakHashMap())
@@ -36,19 +38,32 @@ internal object AppDatabase {
         }
         val path = context.getDatabasePath(databaseName)
         if (!path.exists()) return Open.Absent
-        // 规则库不用 Android 默认的 corruption handler：它会在检测到损坏时直接
-        // 删库，用户只会看到规则/订阅突然消失。保留文件，交给启动自检备份后重建。
-        // 日志/全局库没有可重建的数据源，仍沿用默认处理（删库后重建空库）。
-        val handler = if (isRulesDatabase(databaseName)) {
-            DatabaseErrorHandler { db ->
-                Log.e(TAG, "corruption reported for $databaseName; file left in place")
-                DbWriteHealth.warn(TAG, "$databaseName corruption detected; file kept")
-                RuntimeEventLog.error("db", "corruption_detected", "database" to databaseName)
-                runCatching { db.close() }
+        val recovery = if (checked.add(databaseName)) {
+            DatabaseRecoveryStore.check(context.applicationContext, databaseName) {
+                closeLocked(databaseName)
             }
         } else {
-            null
+            mapOf("status" to "ok")
         }
+        if (recovery["status"] == "failed" || recovery["status"] == "unavailable") {
+            checked.remove(databaseName)
+            val cause = IllegalStateException("${recovery["detail"]}")
+            DbWriteHealth.onOpenFailure(databaseName, cause)
+            return Open.Unavailable(cause)
+        }
+        if (!path.exists()) return Open.Absent
+        // Android 默认处理器会直接删除损坏文件。所有库都禁止该行为：先保留现场，
+        // 下次打开前从已校验的快照恢复；损坏的 WAL 由检查器随主库一起处理。
+        val handler = DatabaseErrorHandler { db ->
+            Log.e(TAG, "corruption reported for $databaseName; file left in place")
+            DbWriteHealth.warn(TAG, "$databaseName corruption detected; file kept")
+            RuntimeEventLog.error("db", "corruption_detected", "database" to databaseName)
+            connections.remove(databaseName)
+            checked.remove(databaseName)
+            knownTables.remove(db)
+            runCatching { db.close() }
+        }
+        var opened: SQLiteDatabase? = null
         return runCatching {
             SQLiteDatabase.openDatabase(
                 path.path,
@@ -56,7 +71,9 @@ internal object AppDatabase {
                 SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING,
                 handler,
             ).also { db ->
+                opened = db
                 db.setBusyTimeout(BUSY_TIMEOUT_MS)
+                DatabaseSchemaRepair.repair(db, databaseName)
                 db.pragmaString("PRAGMA synchronous = NORMAL")
                 val journal = db.pragmaString("PRAGMA journal_mode")
                 Log.i(
@@ -67,6 +84,7 @@ internal object AppDatabase {
                 if (!journal.equals("wal", ignoreCase = true)) {
                     DbWriteHealth.warn(TAG, "$databaseName is not in WAL mode (journal=$journal)")
                 }
+                DatabaseRecoveryStore.backup(context.applicationContext, databaseName)
             }
         }.fold(
             onSuccess = { db ->
@@ -74,6 +92,8 @@ internal object AppDatabase {
                 Open.Ready(db)
             },
             onFailure = { error ->
+                checked.remove(databaseName)
+                runCatching { opened?.close() }
                 DbWriteHealth.onOpenFailure(databaseName, error)
                 Open.Unavailable(error)
             },
@@ -128,6 +148,8 @@ internal object AppDatabase {
                 .onFailure { DbWriteHealth.warn("AppDatabase", "close $name failed", it) }
         }
         connections.clear()
+        checked.clear()
+        knownTables.clear()
     }
 
     fun tableState(db: SQLiteDatabase, table: String): TableState {
@@ -154,8 +176,18 @@ internal object AppDatabase {
     fun hasTable(db: SQLiteDatabase, table: String): Boolean =
         tableState(db, table) == TableState.PRESENT
 
-    private fun isRulesDatabase(name: String): Boolean =
-        name == StorageContract.NORMAL_RULES ||
-            name == StorageContract.EXPRESS_RULES ||
-            name == StorageContract.SERVER_RULES
+    @Synchronized
+    fun preflight(context: Context, databaseName: String): Map<String, Any> =
+        DatabaseRecoveryStore.check(context.applicationContext, databaseName) {
+            closeLocked(databaseName)
+            checked.remove(databaseName)
+        }
+
+    private fun closeLocked(databaseName: String) {
+        connections.remove(databaseName)?.let { db ->
+            knownTables.remove(db)
+            runCatching { db.close() }
+        }
+    }
+
 }

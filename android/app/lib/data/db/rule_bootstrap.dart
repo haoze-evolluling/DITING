@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:diting_android/data/backup/backup_importer.dart';
 import 'package:diting_android/data/db/datasets.dart';
 import 'package:diting_android/data/db/app_database.dart';
+import 'package:diting_android/data/db/rule_backup_restore.dart';
+import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/db/preset_whitelist.dart';
 import 'package:diting_android/data/db/rule_repository.dart';
 import 'package:diting_android/data/db/subscription_repository.dart';
 import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/native/runtime_events.dart';
+import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -14,12 +18,13 @@ import 'package:sqflite/sqflite.dart';
 
 typedef RuleBootstrap = ({RuleRepository? repository});
 
-const _openBudget = Duration(seconds: 4);
+const _openBudget = Duration(seconds: 12);
 
 Future<RuleBootstrap> bootstrapRules(
   DataSet dataSet,
   DatasetSettings settings, {
   required int versionCode,
+  LegacyPrefsStore? store,
 }) async {
   final databaseFile = dataSet.ruleDatabase;
   final opened = await _openRuleDatabase(databaseFile);
@@ -32,13 +37,28 @@ Future<RuleBootstrap> bootstrapRules(
   await SubscriptionRepository(db).resetInterruptedImports();
 
   final repository = RuleRepository(db, sourceFile: databaseFile);
-  if (!opened.recovered) {
+  if (store != null) {
+    final restored = await RuleBackupRestorer().restore(
+      database: databaseFile,
+      store: store,
+      prefsContainer: dataSet.prefsContainer,
+      db: db,
+      importer: const BackupImporter(),
+    );
+    if (restored != null) RuleDatabaseRecovery.record(restored);
+  }
+  final recovery = RuleDatabaseRecovery.lastResult(databaseFile);
+  final rebuilt =
+      recovery?.status == 'rebuilt' || recovery?.detail == 'json_backup';
+  if (!opened.recovered || rebuilt) {
     await seedPresetWhitelistIfNeeded(
       repository,
       settings,
       versionCode: versionCode,
+      force: rebuilt,
     );
   }
+  unawaited(RuleDatabaseRecovery.backup(databaseFile));
   return (repository: repository);
 }
 
@@ -47,7 +67,10 @@ Future<({Database? database, bool recovered})> _openRuleDatabase(
 ) async {
   try {
     final db = await AppDatabase.open(fileName).timeout(_openBudget);
-    return (database: db, recovered: false);
+    return (
+      database: db,
+      recovered: RuleDatabaseRecovery.lastResult(fileName)?.recovered == true,
+    );
   } on TimeoutException {
     debugPrint('rule database open timed out: $fileName; retrying fresh');
     RuntimeEvents.error('db', 'rule.open_timeout file=$fileName');
@@ -87,9 +110,11 @@ Future<void> seedPresetWhitelistIfNeeded(
   RuleRepository repository,
   DatasetSettings settings, {
   required int versionCode,
+  bool force = false,
 }) async {
   final target = versionCode * 1000 + 2;
-  if (settings.defaultWhitelistInitialized &&
+  if (!force &&
+      settings.defaultWhitelistInitialized &&
       settings.defaultWhitelistSeededVersion == target) {
     return;
   }

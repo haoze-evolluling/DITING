@@ -6,16 +6,21 @@ extension _BackupImportApply on BackupImporter {
     BackupImportTarget target,
     DateTime now,
   ) async {
+    final db = target.database;
+    if (db != null) {
+      await db.transaction((txn) async {
+        final groupIds = <String, int>{};
+        for (final op in answer['ops'] as List? ?? const []) {
+          if (op is! Map) continue;
+          await _applyOp(txn, op, groupIds);
+        }
+      });
+    }
+    // 数据库事务失败时不能先回退用户的当前设置。
     final settings = target.settings;
     for (final write in answer['writes'] as List? ?? const []) {
       if (write is! Map) continue;
       _applyWrite(settings, target, write, now);
-    }
-    final db = target.database;
-    final groupIds = <String, int>{};
-    for (final op in answer['ops'] as List? ?? const []) {
-      if (op is! Map || db == null) continue;
-      await _applyOp(db, op, groupIds);
     }
   }
 
@@ -236,12 +241,19 @@ extension _BackupImportApply on BackupImporter {
     }
   }
 
-  Future<void> _applyOp(Database db, Map op, Map<String, int> groupIds) async {
+  Future<void> _applyOp(
+    DatabaseExecutor db,
+    Map op,
+    Map<String, int> groupIds,
+  ) async {
     switch ('${op['op']}') {
       case 'subsGroup':
-        final id = await SubscriptionRepository(db).insertGroup(
+        final id = await _insertGroup(
+          db,
           name: '${op['name']}',
-          autoUpdateEnabled: op['autoUpdateEnabled'] != false,
+          enabled: op['autoUpdateEnabled'] != false,
+          addedAt:
+              op['addedAt'] as int? ?? DateTime.now().millisecondsSinceEpoch,
         );
         groupIds['${op['name']}'] = id;
       case 'subsMirror':
@@ -252,26 +264,24 @@ extension _BackupImportApply on BackupImporter {
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
       case 'subsItem':
         final groupName = op['groupName'];
-        await SubscriptionRepository(db).insert(
-          SubscriptionRecord(
-            id: 0,
-            url: '${op['url']}',
-            name: '${op['name']}',
-            sourceType: SubscriptionSourceType.fromStorage(
-              op['sourceType'] as String?,
-            ),
-            enabled: op['enabled'] != false,
-            ruleCount: op['ruleCount'] as int? ?? 0,
-            lastUpdated: op['lastUpdated'] as int? ?? 0,
-            addedAt: op['addedAt'] as int? ?? 0,
-            importState: SubscriptionImportState.ready,
-            lastAttemptAt: 0,
-            consecutiveFailureCount: 0,
-            mirrorTemplate: op['mirrorTemplate'] as String?,
-            mirrorFallback: op['mirrorFallback'] != false,
-            groupId: groupName is String ? groupIds[groupName] : null,
-          ),
-        );
+        await db.insert('subscription', {
+          'url': '${op['url']}',
+          'name': '${op['name']}',
+          'sourceType': SubscriptionSourceType.fromStorage(
+            op['sourceType'] as String?,
+          ).storageValue,
+          'kind': subscriptionRuleKind,
+          'enabled': op['enabled'] != false ? 1 : 0,
+          'ruleCount': op['ruleCount'] as int? ?? 0,
+          'lastUpdated': op['lastUpdated'] as int? ?? 0,
+          'addedAt': op['addedAt'] as int? ?? 0,
+          'importState': SubscriptionImportState.ready.storageValue,
+          'lastAttemptAt': 0,
+          'consecutiveFailureCount': 0,
+          'mirrorTemplate': op['mirrorTemplate'] as String?,
+          'mirrorFallback': op['mirrorFallback'] != false ? 1 : 0,
+          'groupId': groupName is String ? groupIds[groupName] : null,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
       case 'ruleInsert':
         await _insertDomainRule(
           db,
@@ -304,25 +314,53 @@ extension _BackupImportApply on BackupImporter {
     }
   }
 
-  /// 先按完整身份查找已有规则：唯一索引对 NULL 不生效且
+  Future<int> _insertGroup(
+    DatabaseExecutor db, {
+    required String name,
+    required bool enabled,
+    required int addedAt,
+  }) async {
+    final existing = await db.query(
+      'subscription_group',
+      columns: ['id'],
+      where: 'name = ? COLLATE NOCASE',
+      whereArgs: [name],
+      limit: 1,
+    );
+    if (existing.isNotEmpty) return existing.first['id']! as int;
+    return db.insert('subscription_group', {
+      'name': name,
+      'autoUpdateEnabled': enabled ? 1 : 0,
+      'addedAt': addedAt,
+    });
+  }
+
   /// `INSERT OR IGNORE` 在 NULL 列上不会去重，直接插入会留下重复行。
   Future<void> _insertDomainRule(
-    Database db,
+    DatabaseExecutor db,
     String table,
     Map<String, Object?> row,
   ) async {
-    const where =
-        'pattern = ? AND important = ? AND appScope IS ? AND appInverted = ? '
-        'AND denyallow IS ? AND dnsType IS ? AND isRegex = ?';
-    final args = <Object?>[
-      row['pattern'],
-      row['important'] ?? 0,
-      row['appScope'],
-      row['appInverted'] ?? 0,
-      row['denyallow'],
-      row['dnsType'],
-      row['isRegex'] ?? 0,
-    ];
+    final clauses = <String>[];
+    final args = <Object?>[];
+    final identity = {
+      'pattern': row['pattern'],
+      'important': row['important'] ?? 0,
+      'appScope': row['appScope'],
+      'appInverted': row['appInverted'] ?? 0,
+      'denyallow': row['denyallow'],
+      'dnsType': row['dnsType'],
+      'isRegex': row['isRegex'] ?? 0,
+    };
+    for (final entry in identity.entries) {
+      if (entry.value == null) {
+        clauses.add('${entry.key} IS NULL');
+      } else {
+        clauses.add('${entry.key} = ?');
+        args.add(entry.value);
+      }
+    }
+    final where = clauses.join(' AND ');
     final existing = await db.query(
       table,
       columns: ['id'],
@@ -342,7 +380,7 @@ extension _BackupImportApply on BackupImporter {
   }
 
   Future<void> _insertRule(
-    Database db, {
+    DatabaseExecutor db, {
     required String table,
     required String sourceTable,
     required Map<String, Object?> row,
@@ -376,12 +414,15 @@ extension _BackupImportApply on BackupImporter {
     await _insertRuleSource(db, sourceTable, id);
   }
 
-  Future<void> _insertRuleSource(Database db, String table, Object? ruleId) =>
-      db.insert(table, {
-        'ruleId': ruleId,
-        'source': 'useradd',
-        'enabled': 1,
-      }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  Future<void> _insertRuleSource(
+    DatabaseExecutor db,
+    String table,
+    Object? ruleId,
+  ) => db.insert(table, {
+    'ruleId': ruleId,
+    'source': 'useradd',
+    'enabled': 1,
+  }, conflictAlgorithm: ConflictAlgorithm.ignore);
 
   static List<String> _strings(Object? value) => [
     if (value is List)

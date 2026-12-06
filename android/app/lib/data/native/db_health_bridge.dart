@@ -86,7 +86,23 @@ class DbHealthBridge {
     }
   }
 
-  /// 打开前检查规则库文件；损坏时原生侧会备份并移走整组文件。
+  /// 数据库成功打开并完成迁移后创建/更新本地一致性快照。
+  Future<Map<String, Object?>> backup(String database) async {
+    try {
+      final raw = await _channel.invokeMethod<Object?>('backup', {
+        'database': database,
+      });
+      return raw is Map
+          ? raw.cast<String, Object?>()
+          : const {'status': 'failed'};
+    } on MissingPluginException {
+      return const {'status': 'unavailable'};
+    } on PlatformException catch (error) {
+      return {'status': 'failed', 'detail': error.message};
+    }
+  }
+
+  /// 打开前检查数据库文件；损坏时原生侧会保留现场并恢复有效快照。
   Future<Map<String, Object?>> preflight(String database) async {
     final raw = await _channel.invokeMethod<Object?>('preflight', {
       'database': database,

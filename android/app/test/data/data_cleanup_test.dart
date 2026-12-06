@@ -162,6 +162,26 @@ void _dataCleanup() {
       }
     });
 
+    test('日志表缺失时跳过，不影响其余表清理', () async {
+      await main.execute('DROP TABLE dns_race_log');
+      await main.insert('dns_log', {'timestamp': 1});
+      final result = await buildService().run(CleanupAction.logs);
+      expect(result.failed, isFalse);
+      expect(result.removed, 1);
+      expect(await main.query('dns_log'), isEmpty);
+    });
+
+    test('日志删除失败如实报错，不吞掉数据库异常', () async {
+      await main.insert('dns_log', {'timestamp': 1});
+      await main.execute(
+        'CREATE TRIGGER reject_log_delete BEFORE DELETE ON dns_log '
+        "BEGIN SELECT RAISE(ABORT, 'injected delete failure'); END",
+      );
+      final result = await buildService().run(CleanupAction.logs);
+      expect(result.failed, isTrue);
+      expect(await main.query('dns_log'), hasLength(1));
+    });
+
     test('删除流量统计只清 app_traffic_daily', () async {
       await main.insert('app_traffic_daily', {
         'date': '2026-10-22',

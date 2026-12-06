@@ -1,5 +1,8 @@
 library;
 
+import 'dart:async';
+
+import 'package:diting_android/data/db/database_recovery_policy.dart';
 import 'package:diting_android/data/db/database_schema.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/db/storage_contract.dart';
@@ -19,53 +22,25 @@ class AppDatabase {
     if (kind == null) {
       throw ArgumentError.value(fileName, 'fileName', 'unknown database');
     }
-    // 规则库在打开前先自检：Android 的默认错误处理会静默删掉损坏的库。
-    // main() 已经对当前模式的库检查过，这里的缓存会让它只跑一次。
-    if (kind.isRules) {
-      await RuleDatabaseRecovery.ensureChecked(fileName);
-    }
+    // 所有库均先由原生侧做非破坏性检查；有效快照恢复后再交给 sqflite 打开。
+    final recovery = await RuleDatabaseRecovery.ensureChecked(fileName);
+    if (!recovery.canOpen) return null;
     final String path;
     try {
       path = p.join(await getDatabasesPath(), fileName);
     } on StateError {
       return null;
     }
-    if (!await databaseExists(path)) {
-      if (!create) return null;
-      return _create(path, kind);
-    }
+    final exists = await databaseExists(path);
+    if (!exists && !create) return null;
+    final statements = DatabaseSchema.statementsFor(kind);
+    Database? opened;
+    var ready = false;
     try {
       final db = await openDatabase(
         path,
         version: StorageContract.schemaVersion,
-        onConfigure: _configure,
         singleInstance: singleInstance,
-        onUpgrade: (db, from, to) async {
-          await _migrate(db, kind, from);
-          await _createIfMissing(db, DatabaseSchema.statementsFor(kind));
-        },
-      );
-      final applicationId = await _applicationId(db);
-      if (applicationId == kind.applicationId) return db;
-      debugPrint(
-        'database application id mismatch: $fileName ($applicationId)',
-      );
-      await db.close();
-      if (!create) return null;
-      await deleteDatabase(path);
-    } on DatabaseException catch (error) {
-      debugPrint('database open failed: $fileName ($error)');
-      return null;
-    }
-    return _create(path, kind);
-  }
-
-  static Future<Database?> _create(String path, DatabaseKind kind) async {
-    final statements = DatabaseSchema.statementsFor(kind);
-    try {
-      return await openDatabase(
-        path,
-        version: StorageContract.schemaVersion,
         onConfigure: _configure,
         onCreate: (db, version) async {
           for (final statement in statements) {
@@ -74,24 +49,67 @@ class AppDatabase {
           await db.execute('PRAGMA application_id = ${kind.applicationId}');
         },
         onUpgrade: (db, from, to) async {
+          // 先补表，再迁移数据，最后建立索引；v6 重复 URL 不能先建唯一索引。
+          await _createIfMissing(
+            db,
+            statements.where((sql) => sql.startsWith('CREATE TABLE ')).toList(),
+          );
           await _migrate(db, kind, from);
           await _createIfMissing(db, statements);
         },
       );
-    } on DatabaseException catch (error) {
-      debugPrint('database create failed: ${kind.fileName} ($error)');
-      try {
-        await deleteDatabase(path);
-      } on DatabaseException catch (cleanupError) {
-        debugPrint('database cleanup failed: ${kind.fileName} ($cleanupError)');
+      opened = db;
+      if (await _applicationId(db) != kind.applicationId) {
+        debugPrint('database application id mismatch: $fileName; file kept');
+        return null;
       }
+      await _repairSchema(db, kind);
+      ready = true;
+      // 规则库的快照由 bootstrap 在 JSON 恢复/预设初始化完成之后创建。
+      if (!kind.isRules) unawaited(_scheduleBackup(fileName));
+      return db;
+    } on StateError catch (error) {
+      debugPrint('database schema invalid: $fileName ($error); file kept');
       return null;
+    } on DatabaseException catch (error) {
+      debugPrint('database open failed: $fileName ($error); file kept');
+      return null;
+    } finally {
+      if (!ready) await opened?.close();
     }
   }
 
   static Future<void> _configure(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON');
     await db.execute('PRAGMA busy_timeout = 5000');
+    await db.rawQuery('PRAGMA journal_mode = WAL');
+    await db.execute('PRAGMA synchronous = NORMAL');
+  }
+
+  static Future<void> _scheduleBackup(String fileName) async {
+    // 备份桥在原生侧获取写锁并检查点 WAL；这里无需关闭正在使用的仓库连接。
+    // 快照失败只记录健康事件，不能影响已成功打开的数据库。
+    await RuleDatabaseRecovery.backup(fileName);
+  }
+
+  static Future<void> _repairSchema(Database db, DatabaseKind kind) async {
+    await db.transaction((txn) async {
+      await _createIfMissing(txn, DatabaseSchema.statementsFor(kind));
+    });
+    final missing = <String>[];
+    for (final table in DatabaseSchema.tableNamesFor(kind)) {
+      final rows = await db.query(
+        'sqlite_master',
+        columns: ['name'],
+        where: 'type = ? AND name = ?',
+        whereArgs: ['table', table],
+        limit: 1,
+      );
+      if (rows.isEmpty) missing.add(table);
+    }
+    if (missing.isNotEmpty) {
+      throw StateError('${kind.fileName} missing tables: ${missing.join(',')}');
+    }
   }
 
   static Future<int> _applicationId(Database db) async {
@@ -101,11 +119,7 @@ class AppDatabase {
 
   /// 逐版本迁移。`CREATE INDEX IF NOT EXISTS` 不会覆盖同名旧索引，
   /// 因此索引定义变化必须显式 drop 后由 [DatabaseSchema] 重建。
-  static Future<void> _migrate(
-    Database db,
-    DatabaseKind kind,
-    int from,
-  ) async {
+  static Future<void> _migrate(Database db, DatabaseKind kind, int from) async {
     if (kind == DatabaseKind.normalLogs ||
         kind == DatabaseKind.expressLogs ||
         kind == DatabaseKind.serverLogs) {
@@ -123,7 +137,8 @@ class AppDatabase {
           try {
             await db.execute('ALTER TABLE dns_log ADD COLUMN $column');
           } on DatabaseException catch (error) {
-            debugPrint('dns_log migration skipped $column: $error');
+            if (!isRecoverableSchemaError(error)) rethrow;
+            debugPrint('dns_log migration skipped existing column $column');
           }
         }
       }
@@ -142,7 +157,8 @@ class AppDatabase {
         try {
           await db.execute('DROP INDEX IF EXISTS `$name`');
         } on DatabaseException catch (error) {
-          debugPrint('schema migration skipped $name: $error');
+          if (!isRecoverableSchemaError(error)) rethrow;
+          debugPrint('schema migration skipped missing index $name');
         }
       }
     }
@@ -262,14 +278,15 @@ class AppDatabase {
   ];
 
   static Future<void> _createIfMissing(
-    Database db,
+    DatabaseExecutor db,
     List<String> statements,
   ) async {
     for (final statement in statements) {
       try {
         await db.execute(_withIfNotExists(statement));
       } on DatabaseException catch (error) {
-        debugPrint('schema patch skipped: $error');
+        if (!isRecoverableSchemaError(error)) rethrow;
+        debugPrint('schema patch skipped existing object: $error');
       }
     }
   }

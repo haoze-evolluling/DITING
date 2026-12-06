@@ -114,6 +114,7 @@ class BackupImporter {
     String content,
     BackupImportTarget target, {
     String? sourceName,
+    bool requireComplete = false,
   }) async {
     final now = DateTime.now();
     final answer = RustBackupCore.instance.importDocument({
@@ -126,6 +127,19 @@ class BackupImporter {
     final fatal = answer['fatal'];
     if (fatal != null) {
       return BackupImportResult.failed(_fatalMessage(fatal, content));
+    }
+
+    // 自动恢复必须先验证所有分组，不能把部分导入当作完整恢复。
+    if (requireComplete) {
+      for (final entry in answer['outcomes'] as List? ?? const []) {
+        final outcome = _outcome(entry);
+        if (outcome.failed) return BackupImportResult.failed(outcome.error!);
+      }
+      if ((answer['ops'] as List? ?? const []).isEmpty) {
+        return const BackupImportResult.failed(
+          'backup contains no recoverable database records',
+        );
+      }
     }
 
     try {

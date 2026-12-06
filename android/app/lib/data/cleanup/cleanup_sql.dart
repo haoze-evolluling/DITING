@@ -50,22 +50,37 @@ class CleanupDatabases {
   }
 }
 
-Future<int> deleteAllRows(DatabaseExecutor db, String table) =>
-    _guard(() => db.delete(table), 'delete $table');
+Future<int> deleteAllRows(DatabaseExecutor db, String table) async {
+  if (!await _hasTable(db, table)) return 0;
+  return db.delete(table);
+}
 
-Future<int> deleteRowsWhere(DatabaseExecutor db, String table, String where) =>
-    _guard(() => db.delete(table, where: where), 'delete $table ($where)');
+Future<int> deleteRowsWhere(
+  DatabaseExecutor db,
+  String table,
+  String where,
+) async {
+  if (!await _hasTable(db, table)) return 0;
+  return db.delete(table, where: where);
+}
 
 Future<void> clearColumn(
   DatabaseExecutor db,
   String table,
   String column,
 ) async {
-  try {
-    await db.update(table, {column: null});
-  } on DatabaseException catch (error) {
-    debugPrint('cleanup: clear $table.$column skipped ($error)');
-  }
+  if (await _hasTable(db, table)) await db.update(table, {column: null});
+}
+
+Future<bool> _hasTable(DatabaseExecutor db, String table) async {
+  final rows = await db.query(
+    'sqlite_master',
+    columns: ['name'],
+    where: 'type = ? AND name = ?',
+    whereArgs: ['table', table],
+    limit: 1,
+  );
+  return rows.isNotEmpty;
 }
 
 Future<int> deleteOrphanRows(
@@ -83,11 +98,7 @@ Future<void> resetSubscriptionImportState(
   required String table,
   required Map<String, Object?> values,
 }) async {
-  try {
-    await db.update(table, values);
-  } on DatabaseException catch (error) {
-    debugPrint('cleanup: subscription reset skipped ($error)');
-  }
+  await db.update(table, values);
 }
 
 Future<void> deleteOrphanAutoUpdateItems(
@@ -95,34 +106,18 @@ Future<void> deleteOrphanAutoUpdateItems(
   required String table,
   required String where,
 }) async {
-  try {
-    await db.delete(table, where: where);
-  } on DatabaseException catch (error) {
-    debugPrint('cleanup: auto-update orphans skipped ($error)');
-  }
+  if (await _hasTable(db, table)) await db.delete(table, where: where);
 }
 
 Future<List<({String domain, String group})>> loadPresetEntries({
   Future<String> Function()? load,
 }) async {
   final asset =
-      load ??
-      (() => rootBundle.loadString(
-        'assets/https_passthrough.txt',
-      ));
+      load ?? (() => rootBundle.loadString('assets/https_passthrough.txt'));
   try {
     return parsePresetWhitelist(await asset());
   } on FlutterError catch (error) {
     debugPrint('cleanup: preset whitelist asset unavailable ($error)');
     return const [];
-  }
-}
-
-Future<int> _guard(Future<int> Function() action, String label) async {
-  try {
-    return await action();
-  } on DatabaseException catch (error) {
-    debugPrint('cleanup: $label ignored ($error)');
-    return 0;
   }
 }

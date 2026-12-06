@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:diting_android/app/bootstrap.dart';
 import 'package:diting_android/app/initial_agreement.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
+import 'package:diting_android/app/l10n/database_recovery_strings.dart';
 import 'package:diting_android/app/l10n/ui_strings.dart';
 import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
@@ -132,16 +133,16 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     _maybeReportDbHealth();
   }
 
-  /// 启动自检发现规则库损坏并已备份重建时，明确告诉用户需要重新添加订阅；
-  /// 否则只能看到列表突然变空。
+  /// 沿用现有顶部横幅，区分有效备份恢复和无备份重建，避免错误要求重新添加订阅。
   void _maybeReportRuleRecovery() {
     if (_ruleRecoveryReported) return;
     final notices = ref.read(ruleDatabaseRecoveryProvider);
     if (notices.isEmpty) return;
     _ruleRecoveryReported = true;
+    final rebuilt = notices.any((notice) => notice.status == 'rebuilt');
     _showNotice(
-      currentL10n.ruleDatabaseRecovered,
-      level: BannerLevel.warning,
+      currentL10n.databaseRecoveryNotice(rebuilt: rebuilt),
+      level: rebuilt ? BannerLevel.warning : BannerLevel.info,
       duration: const Duration(seconds: 8),
     );
   }
@@ -185,10 +186,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     if (!mounted) return;
     final url = parseSubscriptionDeepLink(link);
     if (url == null) {
-      _showNotice(
-        currentL10n.deepLinkImportInvalid,
-        level: BannerLevel.error,
-      );
+      _showNotice(currentL10n.deepLinkImportInvalid, level: BannerLevel.error);
       return;
     }
     if (!_agreementAccepted) {
@@ -393,9 +391,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         final content = BannerHost(
           stacked: false,
           topInset: 0,
-          child: ScrollActivityScope(
-            child: child ?? const SizedBox.shrink(),
-          ),
+          child: ScrollActivityScope(child: child ?? const SizedBox.shrink()),
         );
         return ThemeCrossFade(
           child: AppSystemUi(

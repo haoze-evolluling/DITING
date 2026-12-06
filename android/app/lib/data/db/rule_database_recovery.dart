@@ -2,90 +2,130 @@ library;
 
 import 'dart:io';
 
+import 'package:diting_android/data/db/database_file_recovery.dart';
 import 'package:diting_android/data/db/storage_contract.dart';
 import 'package:diting_android/data/native/db_health_bridge.dart';
 import 'package:diting_android/data/native/runtime_events.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
 
-/// 启动前对规则库做一次自检；损坏时由原生侧备份整组文件后再让 App 重建。
-///
-/// 之所以要在任何连接打开之前做：Android 默认的 SQLite 错误处理在检测到
-/// 损坏时会直接删除数据库文件（用户只看到规则突然消失），而且主进程里
-/// sqflite / 引擎 / 导入进程共用同一个文件，必须先确认它可读。
+/// 所有数据库打开前的非破坏性检查。失败时不能继续交给默认删库处理器。
 class RuleDatabaseRecovery {
   const RuleDatabaseRecovery({
     required this.database,
     this.recovered = false,
     this.backupPath,
     this.detail,
+    this.status = 'ok',
   });
 
   final String database;
-
   final bool recovered;
-
   final String? backupPath;
-
   final String? detail;
+  final String status;
 
+  bool get canOpen =>
+      const {'ok', 'absent', 'restored', 'rebuilt'}.contains(status);
+
+  static RuleDatabaseRecovery? lastResult(String database) =>
+      _checked[database];
   static final Map<String, RuleDatabaseRecovery> _checked = {};
-
+  static final Map<String, Future<RuleDatabaseRecovery>> _checking = {};
   static final List<RuleDatabaseRecovery> _notices = [];
-
-  /// 本进程内检测到并已恢复的库。
   static List<RuleDatabaseRecovery> get notices => List.unmodifiable(_notices);
 
-  /// 同一进程内每个库只检查一次。Android 之外（单元测试/桌面）直接跳过。
+  @visibleForTesting
+  static void resetForTesting() {
+    _checked.clear();
+    _checking.clear();
+    _notices.clear();
+  }
+
   static Future<RuleDatabaseRecovery> ensureChecked(String database) async {
     final cached = _checked[database];
     if (cached != null) return cached;
-    final result = await _check(database);
-    _checked[database] = result;
+    final pending = _checking[database];
+    if (pending != null) return pending;
+    final future = _check(database);
+    _checking[database] = future;
+    try {
+      final result = await future;
+      if (result.canOpen) record(result);
+      return result;
+    } finally {
+      _checking.remove(database);
+    }
+  }
+
+  static void record(RuleDatabaseRecovery result) {
+    if (result.canOpen) _checked[result.database] = result;
     if (result.recovered) {
+      _notices.removeWhere((item) => item.database == result.database);
       _notices.add(result);
     }
-    return result;
+  }
+
+  static Future<void> backup(String database) async {
+    final kind = DatabaseKind.fromFileName(database);
+    if (kind == null) return;
+    try {
+      final ok = Platform.isAndroid
+          ? (await DbHealthBridge().backup(database))['status'] == 'ok'
+          : await const DatabaseFileRecovery().backup(
+              p.join(await getDatabasesPath(), database),
+              kind,
+            );
+      if (!ok) RuntimeEvents.error('db', 'database snapshot failed: $database');
+    } catch (error) {
+      debugPrint('database snapshot failed: $database ($error)');
+    }
   }
 
   static Future<RuleDatabaseRecovery> _check(String database) async {
     final kind = DatabaseKind.fromFileName(database);
-    if (!Platform.isAndroid || kind == null || !kind.isRules) {
-      return RuleDatabaseRecovery(database: database);
+    if (kind == null) {
+      return RuleDatabaseRecovery(database: database, status: 'failed');
     }
     try {
-      final raw = await DbHealthBridge().preflight(database);
-      final status = raw['status'] as String? ?? '';
-      if (status != 'recovered') {
-        if (status == 'failed') {
-          RuntimeEvents.error(
-            'db',
-            'rule database recovery failed: $database (${raw['detail']})',
-          );
-        }
-        return RuleDatabaseRecovery(database: database);
+      final Map<String, Object?> raw;
+      if (Platform.isAndroid) {
+        raw = await DbHealthBridge().preflight(database);
+      } else {
+        final status = await const DatabaseFileRecovery().check(
+          p.join(await getDatabasesPath(), database),
+          kind,
+        );
+        raw = {'status': status};
       }
-      final backup = raw['backup'] as String?;
-      final detail = raw['detail'] as String?;
-      RuntimeEvents.error(
-        'db',
-        'rule database recovered: $database backup=$backup problem=$detail',
-      );
+      final status = raw['status'] as String? ?? 'unavailable';
+      final recovered = status == 'restored' || status == 'rebuilt';
+      if (recovered || status == 'failed' || status == 'unavailable') {
+        RuntimeEvents.error(
+          'db',
+          'database preflight: $database $status (${raw['detail']})',
+        );
+      }
       return RuleDatabaseRecovery(
         database: database,
-        recovered: true,
-        backupPath: backup,
-        detail: detail,
+        status: status,
+        recovered: recovered,
+        backupPath: raw['backup'] as String?,
+        detail: raw['detail'] as String?,
       );
-    } catch (error, stack) {
-      debugPrint('rule database preflight failed for $database: $error\n$stack');
-      RuntimeEvents.error('db', 'rule database preflight failed: $error');
-      return RuleDatabaseRecovery(database: database);
+    } catch (error) {
+      debugPrint('database preflight failed for $database: $error');
+      return RuleDatabaseRecovery(
+        database: database,
+        status: 'unavailable',
+        detail: '$error',
+      );
     }
   }
 }
 
-/// 启动时发生过的规则库恢复；[main] 用它覆盖默认值，App 首帧后提示用户。
 final ruleDatabaseRecoveryProvider = Provider<List<RuleDatabaseRecovery>>(
   (ref) => const [],
 );

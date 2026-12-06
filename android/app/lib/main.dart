@@ -6,9 +6,11 @@ import 'package:diting_android/app/debug_probe.dart';
 import 'package:diting_android/data/errors/error_journal.dart';
 import 'package:diting_android/data/native/auto_backup_bridge.dart';
 import 'package:diting_android/data/native/runtime_events.dart';
+import 'package:diting_android/data/db/app_database.dart';
 import 'package:diting_android/data/db/datasets.dart';
 import 'package:diting_android/data/db/rule_bootstrap.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
+import 'package:diting_android/data/db/storage_contract.dart';
 import 'package:diting_android/data/db/rule_providers.dart';
 import 'package:diting_android/data/fonts/font_repository.dart';
 import 'package:diting_android/data/native/app_version.dart';
@@ -71,13 +73,18 @@ Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
   if (dataSet == DataSet.server) {
     await migrateLegacyServerData(store);
   }
-  // 在第一次打开规则库之前完成损坏自检（损坏时由原生侧备份后重建）。
-  await RuleDatabaseRecovery.ensureChecked(dataSet.ruleDatabase);
+  // 主进程可能在界面启动前已运行原生服务，启动时统一检查所有库。
+  for (final database in StorageContract.allDatabases) {
+    await RuleDatabaseRecovery.ensureChecked(database);
+  }
   _stage('dbcheck');
+  await AppDatabase.open(StorageContract.globalDatabase);
+  await AppDatabase.open(dataSet.logsDatabase);
   final rules = await bootstrapRules(
     dataSet,
     DatasetSettings(store, dataSet.prefsContainer),
     versionCode: version.code,
+    store: store,
   );
   _stage('rules');
   unawaited(AutomationBridge().reschedule());

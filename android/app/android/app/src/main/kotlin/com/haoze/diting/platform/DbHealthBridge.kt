@@ -34,6 +34,22 @@ class DbHealthBridge(private val context: Context) : MethodChannel.MethodCallHan
                     "db_health_failed",
                 )
             }
+            "backup" -> {
+                val database = call.argument<String>("database").orEmpty()
+                if (database.isBlank()) {
+                    ChannelResults.error(result, "badRequest", "missing database")
+                } else {
+                    workers.execute {
+                        ChannelResults.ship(
+                            result,
+                            runCatching {
+                                DatabaseRecoveryStore.backup(context.applicationContext, database)
+                            },
+                            "backup_failed",
+                        )
+                    }
+                }
+            }
             "preflight" -> {
                 val database = call.argument<String>("database").orEmpty()
                 if (database.isBlank()) {
@@ -43,7 +59,7 @@ class DbHealthBridge(private val context: Context) : MethodChannel.MethodCallHan
                         ChannelResults.ship(
                             result,
                             runCatching {
-                                RuleDatabasePreflight.check(context.applicationContext, database)
+                                AppDatabase.preflight(context.applicationContext, database)
                             },
                             "preflight_failed",
                         )

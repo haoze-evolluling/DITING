@@ -36,6 +36,7 @@ class RuleRepositoriesNotifier extends Notifier<Map<String, RuleRepository>> {
           dataSet.prefsContainer,
         ),
         versionCode: ref.read(appVersionProvider).code,
+        store: ref.read(legacyPrefsStoreProvider),
       );
       final repository = bootstrap.repository;
       if (repository == null || _disposed) return;
