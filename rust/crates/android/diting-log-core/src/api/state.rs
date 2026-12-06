@@ -6,15 +6,16 @@ use crate::traffic::{TickRow, Traffic};
 
 pub fn stats_snapshot(stats: &Stats) -> Vec<u8> {
     let snapshot: RequestSnapshot = stats.request_snapshot();
-    let mut writer = Writer::new();
-    for value in [
+    let counters = [
         snapshot.total,
         snapshot.passed,
         snapshot.filtered,
         snapshot.cached,
         snapshot.rewritten,
         snapshot.failed,
-    ] {
+    ];
+    let mut writer = Writer::with_capacity(std::mem::size_of_val(&counters));
+    for value in counters {
         writer.i64(value);
     }
     writer.into_vec()
@@ -22,7 +23,7 @@ pub fn stats_snapshot(stats: &Stats) -> Vec<u8> {
 
 pub fn rate_snapshot(stats: &Stats, now_ms: i64) -> Vec<u8> {
     let (tx_bps, rx_bps) = stats.rate_snapshot(now_ms);
-    let mut writer = Writer::new();
+    let mut writer = Writer::with_capacity(2 * size_of::<i64>());
     writer.i64(tx_bps);
     writer.i64(rx_bps);
     writer.into_vec()
@@ -51,7 +52,9 @@ pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
     }
 
     let outcome = traffic.on_tick_rows(date, &rows);
-    let mut writer = Writer::new();
+    let dropped_date = outcome.dropped_date.as_deref().unwrap_or("");
+    // Flags, two byte counters, date length and package count.
+    let mut writer = Writer::with_capacity(1 + 2 * 8 + 2 * 4 + dropped_date.len());
     let mut flags = 0u8;
     if outcome.flush {
         flags |= 1;
@@ -62,7 +65,7 @@ pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
     writer.u8(flags);
     writer.i64(outcome.tick_tx);
     writer.i64(outcome.tick_rx);
-    writer.string(outcome.dropped_date.as_deref().unwrap_or(""));
+    writer.string(dropped_date);
     writer.u32(outcome.dropped_packages);
     Some(writer.into_vec())
 }
