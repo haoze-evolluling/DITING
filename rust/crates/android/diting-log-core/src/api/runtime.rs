@@ -97,11 +97,18 @@ pub fn capture_line(session: &Session, payload: &[u8]) -> Option<Vec<u8>> {
 
 pub fn runtime_event_line(gate: &mut Gate, payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
     let mut reader = Reader::new(payload);
-    let time_text = reader.string()?;
+    let time_text = reader.text()?;
     let level = Level::from_tag(reader.u8()?)?;
-    let module = reader.string()?;
-    let code = reader.string()?;
+    let module = reader.text()?;
+    let code = reader.text()?;
     let count = reader.u32()? as usize;
+    if level < gate.min_level() {
+        for _ in 0..count {
+            reader.text()?;
+            reader.text()?;
+        }
+        return reader.finish().then(|| event_answer(None));
+    }
     let mut fields = Vec::with_capacity(count.min(64));
     for _ in 0..count {
         fields.push((reader.string()?, reader.string()?));
@@ -110,24 +117,21 @@ pub fn runtime_event_line(gate: &mut Gate, payload: &[u8], now_ms: i64) -> Optio
         return None;
     }
     let event = Event {
-        time_text,
+        time_text: time_text.to_owned(),
         level,
-        module,
-        code,
+        module: module.to_owned(),
+        code: code.to_owned(),
         fields,
     };
-    let mut writer = Writer::new();
-    match gate.admit(&event, now_ms) {
-        None => {
-            writer.u8(0);
-            writer.string("");
-        }
-        Some(line) => {
-            writer.u8(1);
-            writer.string(&line);
-        }
-    }
-    Some(writer.into_vec())
+    Some(event_answer(gate.admit(&event, now_ms).as_deref()))
+}
+
+fn event_answer(line: Option<&str>) -> Vec<u8> {
+    let text = line.unwrap_or_default();
+    let mut writer = Writer::with_capacity(1 + 4 + text.len());
+    writer.u8(u8::from(line.is_some()));
+    writer.string(text);
+    writer.into_vec()
 }
 
 pub fn mirror_layout() -> Vec<u8> {
