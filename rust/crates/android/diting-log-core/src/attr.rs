@@ -52,14 +52,17 @@ impl<K: std::hash::Hash + Eq + Clone, V> Lru<K, V> {
     }
 
     fn get(&mut self, key: &K) -> Option<&V> {
-        let previous = self.entries.get(key).map(|(_, stamp)| *stamp)?;
+        let (value, previous) = self.entries.get_mut(key)?;
         self.clock = self.clock.wrapping_add(1);
         let stamp = self.clock;
-        self.order.remove(&previous);
-        self.order.insert(stamp, key.clone());
-        let entry = self.entries.get_mut(key)?;
-        entry.1 = stamp;
-        Some(&entry.0)
+        let stored_key = self
+            .order
+            .remove(previous)
+            .filter(|stored| stored == key)
+            .unwrap_or_else(|| key.clone());
+        self.order.insert(stamp, stored_key);
+        *previous = stamp;
+        Some(value)
     }
 
     fn put(&mut self, key: K, value: V) {
