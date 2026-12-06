@@ -334,14 +334,10 @@ impl Gate {
         if self.last_seen.len() <= MAX_DEDUP_ENTRIES {
             return;
         }
-        let mut by_age: Vec<(String, i64)> = self
-            .last_seen
-            .iter()
-            .map(|(key, seen)| (key.clone(), *seen))
-            .collect();
-        by_age.sort_by_key(|(_, seen)| *seen);
-        let excess = by_age.len().saturating_sub(MAX_DEDUP_ENTRIES);
-        for (key, _) in by_age.into_iter().take(excess) {
+        // Each admission inserts at most one key. On ties, keep the same
+        // eviction choice as a stable sort of the map's iteration order.
+        if let Some((key, _)) = self.last_seen.iter().min_by_key(|(_, seen)| **seen) {
+            let key = key.clone();
             self.last_seen.remove(&key);
         }
     }
@@ -436,6 +432,24 @@ mod tests {
         let ev = event(Level::Info, "net", "dial.fail");
         assert!(gate.admit(&ev, 1_000).is_some());
         assert!(gate.admit(&ev, 1_000).is_some());
+    }
+
+    #[test]
+    fn pruning_tied_timestamps_evicts_the_first_oldest_entry() {
+        let mut gate = Gate::new(Level::Info, 1000);
+        for index in 0..=MAX_DEDUP_ENTRIES {
+            gate.last_seen.insert(index.to_string(), (index % 3) as i64);
+        }
+        let first = gate
+            .last_seen
+            .iter()
+            .find(|(_, seen)| **seen == 0)
+            .unwrap()
+            .0
+            .clone();
+        gate.prune(10);
+        assert_eq!(gate.last_seen.len(), MAX_DEDUP_ENTRIES);
+        assert!(!gate.last_seen.contains_key(&first));
     }
 
     #[test]
