@@ -71,7 +71,7 @@ pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
 }
 
 pub fn traffic_take(traffic: &Traffic) -> Vec<u8> {
-    let buckets = traffic.take();
+    let buckets = traffic.take_buckets();
     let mut capacity = 4; // Number of dates.
     for (date, rows) in &buckets {
         capacity += 4 + date.len() + 4; // Date string and row count.

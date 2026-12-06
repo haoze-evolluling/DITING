@@ -126,17 +126,16 @@ impl Traffic {
     }
 
     pub fn take(&self) -> Vec<(String, Bucket)> {
+        self.take_buckets()
+            .into_iter()
+            .map(|(date, bucket)| (date, bucket.into_iter().collect()))
+            .collect()
+    }
+
+    pub(crate) fn take_buckets(&self) -> Vec<(String, HashMap<String, Delta>)> {
         let mut inner = self.inner.lock().unwrap_or_else(|error| error.into_inner());
-        let drained = inner
-            .buckets
-            .drain(..)
-            .map(|(date, bucket)| {
-                let rows: Bucket = bucket.into_iter().collect();
-                (date, rows)
-            })
-            .collect();
         inner.buffered_bytes = 0;
-        drained
+        std::mem::take(&mut inner.buckets)
     }
 
     pub fn requeue(&self, failed: Vec<(String, Bucket)>) {
