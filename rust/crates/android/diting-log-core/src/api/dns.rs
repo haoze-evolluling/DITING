@@ -76,7 +76,30 @@ pub fn dns_batch_submit(
 }
 
 fn pack_dns_row(row: &DnsRow) -> Vec<u8> {
-    let mut writer = Writer::new();
+    // Three i64s, one i32, the cached flag and three optional-field tags.
+    let fixed_bytes = 3 * 8 + 4 + 1 + 3;
+    let strings = [
+        row.query_name.as_str(),
+        row.result.as_str(),
+        &row.client_ip,
+        &row.client_name,
+        &row.protocol,
+        &row.upstream_provider,
+        &row.rcode,
+        &row.cache_hit,
+    ];
+    let string_bytes: usize = strings
+        .into_iter()
+        .chain(row.message.as_deref())
+        .chain(row.package_name.as_deref())
+        .map(|text| 4 + text.len())
+        .sum();
+    let subscription_bytes = if row.block_subscription_id.is_some() {
+        8
+    } else {
+        0
+    };
+    let mut writer = Writer::with_capacity(fixed_bytes + string_bytes + subscription_bytes);
     writer.i64(row.timestamp);
     writer.string(&row.query_name);
     writer.i32(row.query_type);
