@@ -162,21 +162,15 @@ pub fn attr_uid_store(
 }
 
 pub fn attr_package_lookup(attr: &crate::attr::Attr, uid: i32) -> Vec<u8> {
-    let mut writer = Writer::new();
-    match attr.lookup_package(uid) {
-        PackageLookup::Hit(name) => {
-            writer.u8(1);
-            writer.string(&name);
-        }
-        PackageLookup::Miss => {
-            writer.u8(0);
-            writer.string("");
-        }
-        PackageLookup::NotKnown => {
-            writer.u8(2);
-            writer.string("");
-        }
-    }
+    let lookup = attr.lookup_package(uid);
+    let (status, name) = match &lookup {
+        PackageLookup::Hit(name) => (1, name.as_str()),
+        PackageLookup::Miss => (0, ""),
+        PackageLookup::NotKnown => (2, ""),
+    };
+    let mut writer = Writer::with_capacity(1 + 4 + name.len());
+    writer.u8(status);
+    writer.string(name);
     writer.into_vec()
 }
 
