@@ -53,15 +53,29 @@ pub(crate) fn write_optional_i64(writer: &mut Writer, value: Option<i64>) {
     }
 }
 
+// Validate log-only fields even when only request counters are enabled.
+fn log_text(reader: &mut Reader<'_>, mode: LogMode) -> Option<String> {
+    if mode == LogMode::Off {
+        std::str::from_utf8(reader.blob()?).ok()?;
+        Some(String::new())
+    } else {
+        reader.string()
+    }
+}
+
+fn decode_http_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<HttpInput> {
+    Some(HttpInput {
+        package_name: log_text(reader, mode)?,
+        authority: log_text(reader, mode)?,
+        protocol: log_text(reader, mode)?,
+        outcome: reader.string()?,
+        matched_rule: log_text(reader, mode)?,
+    })
+}
+
 pub fn http_event(stats: &Stats, mode: LogMode, payload: &[u8], now_ms: i64) -> Option<Vec<u8>> {
     let mut reader = Reader::new(payload);
-    let input = HttpInput {
-        package_name: reader.string()?,
-        authority: reader.string()?,
-        protocol: reader.string()?,
-        outcome: reader.string()?,
-        matched_rule: reader.string()?,
-    };
+    let input = decode_http_input(&mut reader, mode)?;
     if !reader.finish() {
         return None;
     }
@@ -89,13 +103,7 @@ pub fn http_event_batch(
     let count = reader.u32()? as usize;
     let mut inputs = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
-        inputs.push(HttpInput {
-            package_name: reader.string()?,
-            authority: reader.string()?,
-            protocol: reader.string()?,
-            outcome: reader.string()?,
-            matched_rule: reader.string()?,
-        });
+        inputs.push(decode_http_input(&mut reader, mode)?);
     }
     if !reader.finish() {
         return None;

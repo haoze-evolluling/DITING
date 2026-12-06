@@ -3,19 +3,9 @@ use crate::queue::Queue;
 use crate::row::{dns_row, DnsInput, DnsRow, LogMode};
 use crate::stats::Stats;
 
-use super::{write_optional, write_optional_i64};
+use super::{log_text, write_optional, write_optional_i64};
 
 fn decode_dns_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<DnsInput> {
-    // Stats only read the domain, result fields and cache flag. Still validate
-    // every log-only string before accepting a batch when logging is off.
-    let log_text = |reader: &mut Reader<'_>| {
-        if mode == LogMode::Off {
-            std::str::from_utf8(reader.blob()?).ok()?;
-            Some(String::new())
-        } else {
-            reader.string()
-        }
-    };
     Some(DnsInput {
         timestamp: reader.i64()?,
         domain: reader.string()?,
@@ -24,16 +14,16 @@ fn decode_dns_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<DnsInput> 
         blocked_by: reader.string()?,
         error: reader.string()?,
         cached: reader.u8()? != 0,
-        app: log_text(reader)?,
-        resolved: log_text(reader)?,
+        app: log_text(reader, mode)?,
+        resolved: log_text(reader, mode)?,
         elapsed_ms: reader.i64()?,
         ttl: reader.i64()?,
-        client_ip: log_text(reader)?,
-        client_name: log_text(reader)?,
-        protocol: log_text(reader)?,
-        upstream_provider: log_text(reader)?,
-        rcode: log_text(reader)?,
-        cache_hit: log_text(reader)?,
+        client_ip: log_text(reader, mode)?,
+        client_name: log_text(reader, mode)?,
+        protocol: log_text(reader, mode)?,
+        upstream_provider: log_text(reader, mode)?,
+        rcode: log_text(reader, mode)?,
+        cache_hit: log_text(reader, mode)?,
     })
 }
 
