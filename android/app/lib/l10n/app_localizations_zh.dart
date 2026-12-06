@@ -1458,7 +1458,7 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get ipv6ModeFooter =>
-      '自动模式仅在物理网络支持 IPv6 时启用；IPv6 优先会在域名存在 AAAA 记录时抑制 A 查询。';
+      '自动和 IPv6 优先模式均在物理网络支持 IPv6 时启用，并保留 IPv4 回退；连接地址由系统和应用选择。';
 
   @override
   String get ipv6ModeIpv4 => '仅 IPv4';

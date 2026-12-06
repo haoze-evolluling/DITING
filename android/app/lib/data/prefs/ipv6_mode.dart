@@ -9,7 +9,7 @@ enum Ipv6Mode {
   /// 物理网络支持 IPv6 时才启用，否则按 [ipv4] 处理。
   auto('auto'),
 
-  /// 物理网络支持 IPv6 时启用，并在域名存在 AAAA 时压制 A 查询。
+  /// 物理网络支持 IPv6 时启用，保留 A/AAAA，由系统和应用选择地址。
   ipv6('ipv6');
 
   const Ipv6Mode(this.storageValue);

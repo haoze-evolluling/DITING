@@ -95,7 +95,7 @@ impl Engine {
         self.block_ipv6.load(Ordering::Acquire)
     }
 
-    /// 仅影响允许 IPv6 时的 DNS 优先级：为真时对存在 AAAA 的域名压制 A。
+    /// 保留 Android 模式状态及 JNI 接口兼容性；不压制 A，地址选择由系统和应用负责。
     pub fn set_prefer_ipv6(&self, enabled: bool) {
         self.prefer_ipv6.store(enabled, Ordering::Release);
     }

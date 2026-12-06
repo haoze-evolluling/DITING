@@ -45,7 +45,7 @@
   "ipv6ModeTitle": ["IPv6", "IPv6"],
   "ipv6ModeSubtitle": ["同时作用于 VPN 接口与 DNS；自动模式仅在网络支持时启用", "Applies to both the VPN interface and DNS; Auto enables IPv6 only when the network supports it"],
   "ipv6ModeSectionTitle": ["IPv6 模式", "IPv6 mode"],
-  "ipv6ModeFooter": ["自动模式仅在物理网络支持 IPv6 时启用；IPv6 优先会在域名存在 AAAA 记录时抑制 A 查询。", "Auto enables IPv6 only when the physical network supports it; Prefer IPv6 also suppresses A answers for names that have AAAA records."],
+  "ipv6ModeFooter": ["自动和 IPv6 优先模式均在物理网络支持 IPv6 时启用，并保留 IPv4 回退；连接地址由系统和应用选择。", "Auto and Prefer IPv6 enable IPv6 when the physical network supports it and retain IPv4 fallback; the system and apps select connection addresses."],
   "ipv6ModeIpv4": ["仅 IPv4", "IPv4 only"],
   "ipv6ModeAuto": ["自动", "Auto"],
   "ipv6ModeIpv6": ["IPv6 优先", "Prefer IPv6"],

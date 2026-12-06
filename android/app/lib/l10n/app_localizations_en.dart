@@ -1523,7 +1523,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get ipv6ModeFooter =>
-      'Auto enables IPv6 only when the physical network supports it; Prefer IPv6 also suppresses A answers for names that have AAAA records.';
+      'Auto and Prefer IPv6 enable IPv6 when the physical network supports it and retain IPv4 fallback; the system and apps select connection addresses.';
 
   @override
   String get ipv6ModeIpv4 => 'IPv4 only';
