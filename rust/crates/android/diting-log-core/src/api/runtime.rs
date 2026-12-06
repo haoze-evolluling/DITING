@@ -145,8 +145,8 @@ pub fn mirror_rows(payload: &[u8]) -> Option<Vec<u8>> {
     let mut entries = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
         entries.push(MirrorEntry {
-            key: reader.string()?,
-            query_name: reader.string()?,
+            key: reader.text()?,
+            query_name: reader.text()?,
             query_type: reader.i32()?,
             query_class: reader.i32()?,
             created_at: reader.i64()?,
@@ -165,15 +165,15 @@ pub fn mirror_rows(payload: &[u8]) -> Option<Vec<u8>> {
     let mut writer = Writer::with_capacity(payload.len() + 12 * entries.len());
     writer.u32(entries.len() as u32);
     for entry in entries {
-        let row = mirror::project(entry);
+        let row = entry.into_row();
         writer.write_blob(|writer| write_mirror_row(writer, &row));
     }
     Some(writer.into_vec())
 }
 
-fn write_mirror_row(writer: &mut Writer, row: &mirror::Row) {
-    writer.string(&row.entry.key);
-    writer.string(&row.entry.query_name);
+fn write_mirror_row(writer: &mut Writer, row: &mirror::Row<&str>) {
+    writer.string(row.entry.key);
+    writer.string(row.entry.query_name);
     writer.i32(row.entry.query_type);
     writer.i32(row.entry.query_class);
     writer.i64(row.entry.created_at);

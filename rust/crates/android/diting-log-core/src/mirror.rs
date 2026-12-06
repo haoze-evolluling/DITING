@@ -5,9 +5,9 @@ pub const INTERVAL_MS: i64 = 10_000;
 pub const EMPTY_TTL_OFFSETS: &str = "";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Entry {
-    pub key: String,
-    pub query_name: String,
+pub struct Entry<T = String> {
+    pub key: T,
+    pub query_name: T,
     pub query_type: i32,
     pub query_class: i32,
     pub created_at: i64,
@@ -19,17 +19,23 @@ pub struct Entry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Row {
-    pub entry: Entry,
+pub struct Row<T = String> {
+    pub entry: Entry<T>,
     pub ttl_offsets: &'static str,
     pub response: Vec<u8>,
 }
 
 pub fn project(entry: Entry) -> Row {
-    Row {
-        entry,
-        ttl_offsets: EMPTY_TTL_OFFSETS,
-        response: Vec::new(),
+    entry.into_row()
+}
+
+impl<T> Entry<T> {
+    pub(crate) fn into_row(self) -> Row<T> {
+        Row {
+            entry: self,
+            ttl_offsets: EMPTY_TTL_OFFSETS,
+            response: Vec::new(),
+        }
     }
 }
 
