@@ -84,12 +84,12 @@ pub fn capture_plan(pid: i32, uid: i32, detailed: bool) -> Vec<u8> {
 
 pub fn capture_line(session: &Session, payload: &[u8]) -> Option<Vec<u8>> {
     let mut reader = Reader::new(payload);
-    let line = reader.string()?;
+    let line = reader.text()?;
     if !reader.finish() {
         return None;
     }
-    let cost = session.on_line(&line);
-    let mut writer = Writer::new();
+    let cost = session.on_line(line);
+    let mut writer = Writer::with_capacity(8 + 1);
     writer.i64(cost.written);
     writer.u8(if cost.rotate { 1 } else { 0 });
     Some(writer.into_vec())
