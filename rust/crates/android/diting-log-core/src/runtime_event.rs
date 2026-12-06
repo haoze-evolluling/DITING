@@ -243,13 +243,11 @@ fn render_value(text: &str) -> String {
 }
 
 pub fn format_event(event: &Event) -> String {
-    let time: String = event
+    let time = event
         .time_text
-        .chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
-        .collect();
+        .trim_matches(|c: char| c.is_control() || c.is_whitespace());
     let mut line = String::with_capacity(96);
-    line.push_str(time.trim());
+    line.extend(time.chars().map(|c| if c.is_control() { ' ' } else { c }));
     line.push(' ');
     line.push_str(event.level.as_str());
     line.push(' ');
