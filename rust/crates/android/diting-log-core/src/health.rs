@@ -50,7 +50,7 @@ pub struct HealthSnapshot {
 struct Inner {
     dropped_rows: i64,
     dropped_by_reason: [i64; 4],
-    last_drop: Option<String>,
+    last_drop: String,
     open_failures: i64,
     suppressed: i64,
     last_warn_at: i64,
@@ -81,7 +81,12 @@ impl Health {
         inner.dropped_rows = inner.dropped_rows.wrapping_add(rows as i64);
         inner.dropped_by_reason[reason.tag() as usize] =
             inner.dropped_by_reason[reason.tag() as usize].wrapping_add(rows as i64);
-        inner.last_drop = Some(format!("{table}:{}", reason.key()));
+        let last_drop = &mut inner.last_drop;
+        last_drop.clear();
+        last_drop.reserve(table.len() + 1 + reason.key().len());
+        last_drop.push_str(table);
+        last_drop.push(':');
+        last_drop.push_str(reason.key());
         warn_locked(
             &mut inner,
             format_args!("dropped {rows} row(s) from {table} ({})", reason.key()),
@@ -111,7 +116,7 @@ impl Health {
         HealthSnapshot {
             dropped_rows: inner.dropped_rows,
             dropped_by_reason: inner.dropped_by_reason,
-            last_drop: inner.last_drop.clone().unwrap_or_default(),
+            last_drop: inner.last_drop.clone(),
             open_failures: inner.open_failures,
             suppressed: inner.suppressed,
             last_cause: inner.last_cause.clone().unwrap_or_default(),
