@@ -46,10 +46,11 @@ pub fn total_bytes(files: &[Entry]) -> i64 {
 }
 
 pub fn document(sections: &[Section], crash: &str, exported_at: &str) -> Option<String> {
-    render_document(sections, crash, exported_at)
+    render_document(String::new(), sections, crash, exported_at)
 }
 
 pub(crate) fn render_document<T: std::ops::Deref<Target = str>>(
+    mut text: String,
     sections: &[Section<T>],
     crash: &str,
     exported_at: &str,
@@ -59,10 +60,13 @@ pub(crate) fn render_document<T: std::ops::Deref<Target = str>>(
         return None;
     }
     let rule = "=".repeat(RULE_WIDTH);
-    let mut text = format!(
+    use std::fmt::Write;
+    write!(
+        text,
         "{rule}\n{TITLE_PREFIX}{} FILE(S))\n{EXPORTED_LABEL}{exported_at}\n{rule}\n\n",
         sections.len(),
-    );
+    )
+    .expect("writing to a String");
     let file_bytes: usize = sections
         .iter()
         .map(|section| {

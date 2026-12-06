@@ -57,15 +57,16 @@ pub fn store_document(payload: &[u8]) -> Option<Vec<u8>> {
     if !reader.finish() {
         return None;
     }
-    let mut writer = Writer::new();
-    match store::render_document(&sections, crash, exported_at) {
-        None => writer.u8(0),
-        Some(text) => {
-            writer.u8(1);
-            writer.string(&text);
-        }
-    }
-    Some(writer.into_vec())
+    // Render after the presence flag and length slot so the response owns the text.
+    let header = "\x01\0\0\0\0";
+    let Some(text) = store::render_document(header.to_owned(), &sections, crash, exported_at)
+    else {
+        return Some(vec![0]);
+    };
+    let mut bytes = text.into_bytes();
+    let length = (bytes.len() - header.len()) as u32;
+    bytes[1..header.len()].copy_from_slice(&length.to_be_bytes());
+    Some(bytes)
 }
 
 pub fn capture_plan(pid: i32, uid: i32, detailed: bool) -> Vec<u8> {
