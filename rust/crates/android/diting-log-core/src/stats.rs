@@ -36,11 +36,15 @@ impl Stats {
     }
 
     pub fn record_dns(&self, input: &DnsInput) {
+        self.record_dns_input(input);
+    }
+
+    pub(crate) fn record_dns_input(&self, input: &DnsInput<impl std::ops::Deref<Target = str>>) {
         if is_blank(&input.domain) {
             return;
         }
         if input.query_type == 0
-            || input.blocked_by == "connection"
+            || &*input.blocked_by == "connection"
             || input.blocked_by.starts_with("firewall:")
         {
             return;

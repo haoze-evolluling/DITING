@@ -25,24 +25,24 @@ impl LogMode {
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
-pub struct DnsInput {
+pub struct DnsInput<T = String> {
     pub timestamp: i64,
-    pub domain: String,
+    pub domain: T,
     pub query_type: i32,
     pub blocked: bool,
-    pub blocked_by: String,
-    pub error: String,
+    pub blocked_by: T,
+    pub error: T,
     pub cached: bool,
-    pub app: String,
-    pub resolved: String,
+    pub app: T,
+    pub resolved: T,
     pub elapsed_ms: i64,
     pub ttl: i64,
-    pub client_ip: String,
-    pub client_name: String,
-    pub protocol: String,
-    pub upstream_provider: String,
-    pub rcode: String,
-    pub cache_hit: String,
+    pub client_ip: T,
+    pub client_name: T,
+    pub protocol: T,
+    pub upstream_provider: T,
+    pub rcode: T,
+    pub cache_hit: T,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -109,14 +109,14 @@ pub(crate) fn classify_dns_result(blocked: bool, blocked_by: &str, error: &str) 
     }
 }
 
-fn dns_message(input: &DnsInput) -> Option<String> {
+fn dns_message(input: &DnsInput<impl std::ops::Deref<Target = str>>) -> Option<String> {
     use std::fmt::Write;
 
     let fields = [
-        ("app=", input.app.as_str()),
-        ("resolved=", input.resolved.as_str()),
-        ("blocked_by=", input.blocked_by.as_str()),
-        ("error=", input.error.as_str()),
+        ("app=", input.app.as_ref()),
+        ("resolved=", input.resolved.as_ref()),
+        ("blocked_by=", input.blocked_by.as_ref()),
+        ("error=", input.error.as_ref()),
     ]
     .map(|(prefix, value)| (!is_blank(value)).then_some((prefix, value)));
     let mut capacity = 0;
@@ -151,14 +151,14 @@ pub fn dns_row(input: &DnsInput, mode: LogMode, now_ms: i64) -> Option<DnsRow> {
 }
 
 pub(crate) fn build_dns_row<'a, T: From<&'a str>>(
-    input: &'a DnsInput,
+    input: &'a DnsInput<impl std::ops::Deref<Target = str>>,
     mode: LogMode,
     now_ms: i64,
 ) -> Option<DnsRow<T>> {
     if is_blank(&input.domain) {
         return None;
     }
-    let result = dns_result(input);
+    let result = classify_dns_result(input.blocked, &input.blocked_by, &input.error);
     if mode == LogMode::BlockedAndErrors && result == DnsResult::Passed {
         return None;
     }
@@ -175,13 +175,13 @@ pub(crate) fn build_dns_row<'a, T: From<&'a str>>(
         message: dns_message(input),
         cached: input.cached,
         block_subscription_id: subscription_id(&input.blocked_by),
-        package_name: (!is_blank(&input.app)).then(|| input.app.as_str().into()),
-        client_ip: input.client_ip.as_str().into(),
-        client_name: input.client_name.as_str().into(),
-        protocol: input.protocol.as_str().into(),
-        upstream_provider: input.upstream_provider.as_str().into(),
-        rcode: input.rcode.as_str().into(),
-        cache_hit: input.cache_hit.as_str().into(),
+        package_name: (!is_blank(&input.app)).then(|| (&*input.app).into()),
+        client_ip: (&*input.client_ip).into(),
+        client_name: (&*input.client_name).into(),
+        protocol: (&*input.protocol).into(),
+        upstream_provider: (&*input.upstream_provider).into(),
+        rcode: (&*input.rcode).into(),
+        cache_hit: (&*input.cache_hit).into(),
         duration_ms: input.elapsed_ms.max(0),
         ttl: input.ttl.max(0),
     })

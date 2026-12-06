@@ -1,47 +1,29 @@
 use crate::payload::{Reader, Writer};
 use crate::queue::Queue;
-use crate::row::{
-    build_dns_row, classify_dns_result, is_blank, DnsInput, DnsResult, DnsRow, LogMode,
-};
+use crate::row::{build_dns_row, DnsInput, DnsRow, LogMode};
 use crate::stats::Stats;
 
-use super::{log_text, write_optional, write_optional_i64};
+use super::{write_optional, write_optional_i64};
 
-fn decode_dns_input(reader: &mut Reader<'_>, mode: LogMode) -> Option<DnsInput> {
-    let timestamp = reader.i64()?;
-    let domain = reader.string()?;
-    let query_type = reader.i32()?;
-    let blocked = reader.u8()? != 0;
-    let blocked_by = reader.string()?;
-    let error = reader.string()?;
-    // Filtered rows still contribute to statistics and require valid wire text.
-    let mode = if mode == LogMode::Off
-        || is_blank(&domain)
-        || (mode == LogMode::BlockedAndErrors
-            && classify_dns_result(blocked, &blocked_by, &error) == DnsResult::Passed)
-    {
-        LogMode::Off
-    } else {
-        mode
-    };
+fn decode_dns_input<'a>(reader: &mut Reader<'a>) -> Option<DnsInput<&'a str>> {
     Some(DnsInput {
-        timestamp,
-        domain,
-        query_type,
-        blocked,
-        blocked_by,
-        error,
+        timestamp: reader.i64()?,
+        domain: reader.text()?,
+        query_type: reader.i32()?,
+        blocked: reader.u8()? != 0,
+        blocked_by: reader.text()?,
+        error: reader.text()?,
         cached: reader.u8()? != 0,
-        app: log_text(reader, mode)?,
-        resolved: log_text(reader, mode)?,
+        app: reader.text()?,
+        resolved: reader.text()?,
         elapsed_ms: reader.i64()?,
         ttl: reader.i64()?,
-        client_ip: log_text(reader, mode)?,
-        client_name: log_text(reader, mode)?,
-        protocol: log_text(reader, mode)?,
-        upstream_provider: log_text(reader, mode)?,
-        rcode: log_text(reader, mode)?,
-        cache_hit: log_text(reader, mode)?,
+        client_ip: reader.text()?,
+        client_name: reader.text()?,
+        protocol: reader.text()?,
+        upstream_provider: reader.text()?,
+        rcode: reader.text()?,
+        cache_hit: reader.text()?,
     })
 }
 
@@ -55,14 +37,14 @@ fn classify_dns_batch(
     let count = reader.u32()? as usize;
     let mut inputs = Vec::with_capacity(count.min(4096));
     for _ in 0..count {
-        inputs.push(decode_dns_input(&mut reader, mode)?);
+        inputs.push(decode_dns_input(&mut reader)?);
     }
     if !reader.finish() {
         return None;
     }
 
     for input in &inputs {
-        stats.record_dns(input);
+        stats.record_dns_input(input);
     }
     if mode == LogMode::Off {
         return Some(Vec::new());
