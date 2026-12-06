@@ -1,6 +1,8 @@
 use crate::payload::{Reader, Writer};
 use crate::queue::Queue;
-use crate::row::{classify_dns_result, dns_row, is_blank, DnsInput, DnsResult, DnsRow, LogMode};
+use crate::row::{
+    build_dns_row, classify_dns_result, is_blank, DnsInput, DnsResult, DnsRow, LogMode,
+};
 use crate::stats::Stats;
 
 use super::{log_text, write_optional, write_optional_i64};
@@ -69,7 +71,7 @@ fn classify_dns_batch(
     Some(
         inputs
             .iter()
-            .filter_map(|input| dns_row(input, mode, now_ms))
+            .filter_map(|input| build_dns_row(input, mode, now_ms))
             .map(|row| pack_dns_row(&row))
             .collect(),
     )
@@ -91,23 +93,23 @@ pub fn dns_batch_submit(
     Some(super::submit_classified(queue, rows, now_ms))
 }
 
-fn pack_dns_row(row: &DnsRow) -> Vec<u8> {
+fn pack_dns_row(row: &DnsRow<&str>) -> Vec<u8> {
     // Three i64s, one i32, the cached flag and three optional-field tags.
     let fixed_bytes = 3 * 8 + 4 + 1 + 3;
     let strings = [
         row.query_name.as_str(),
         row.result.as_str(),
-        &row.client_ip,
-        &row.client_name,
-        &row.protocol,
-        &row.upstream_provider,
-        &row.rcode,
-        &row.cache_hit,
+        row.client_ip,
+        row.client_name,
+        row.protocol,
+        row.upstream_provider,
+        row.rcode,
+        row.cache_hit,
     ];
     let string_bytes: usize = strings
         .into_iter()
         .chain(row.message.as_deref())
-        .chain(row.package_name.as_deref())
+        .chain(row.package_name)
         .map(|text| 4 + text.len())
         .sum();
     let subscription_bytes = if row.block_subscription_id.is_some() {
@@ -123,13 +125,13 @@ fn pack_dns_row(row: &DnsRow) -> Vec<u8> {
     write_optional(&mut writer, row.message.as_deref());
     writer.u8(if row.cached { 1 } else { 0 });
     write_optional_i64(&mut writer, row.block_subscription_id);
-    write_optional(&mut writer, row.package_name.as_deref());
-    writer.string(&row.client_ip);
-    writer.string(&row.client_name);
-    writer.string(&row.protocol);
-    writer.string(&row.upstream_provider);
-    writer.string(&row.rcode);
-    writer.string(&row.cache_hit);
+    write_optional(&mut writer, row.package_name);
+    writer.string(row.client_ip);
+    writer.string(row.client_name);
+    writer.string(row.protocol);
+    writer.string(row.upstream_provider);
+    writer.string(row.rcode);
+    writer.string(row.cache_hit);
     writer.i64(row.duration_ms);
     writer.i64(row.ttl);
     writer.into_vec()

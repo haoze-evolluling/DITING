@@ -74,7 +74,7 @@ impl DnsResult {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct DnsRow {
+pub struct DnsRow<T = String> {
     pub timestamp: i64,
     pub query_name: String,
     pub query_type: i32,
@@ -82,13 +82,13 @@ pub struct DnsRow {
     pub message: Option<String>,
     pub cached: bool,
     pub block_subscription_id: Option<i64>,
-    pub package_name: Option<String>,
-    pub client_ip: String,
-    pub client_name: String,
-    pub protocol: String,
-    pub upstream_provider: String,
-    pub rcode: String,
-    pub cache_hit: String,
+    pub package_name: Option<T>,
+    pub client_ip: T,
+    pub client_name: T,
+    pub protocol: T,
+    pub upstream_provider: T,
+    pub rcode: T,
+    pub cache_hit: T,
     pub duration_ms: i64,
     pub ttl: i64,
 }
@@ -147,6 +147,14 @@ fn dns_message(input: &DnsInput) -> Option<String> {
 }
 
 pub fn dns_row(input: &DnsInput, mode: LogMode, now_ms: i64) -> Option<DnsRow> {
+    build_dns_row(input, mode, now_ms)
+}
+
+pub(crate) fn build_dns_row<'a, T: From<&'a str>>(
+    input: &'a DnsInput,
+    mode: LogMode,
+    now_ms: i64,
+) -> Option<DnsRow<T>> {
     if is_blank(&input.domain) {
         return None;
     }
@@ -167,13 +175,13 @@ pub fn dns_row(input: &DnsInput, mode: LogMode, now_ms: i64) -> Option<DnsRow> {
         message: dns_message(input),
         cached: input.cached,
         block_subscription_id: subscription_id(&input.blocked_by),
-        package_name: optional_text(&input.app),
-        client_ip: input.client_ip.clone(),
-        client_name: input.client_name.clone(),
-        protocol: input.protocol.clone(),
-        upstream_provider: input.upstream_provider.clone(),
-        rcode: input.rcode.clone(),
-        cache_hit: input.cache_hit.clone(),
+        package_name: (!is_blank(&input.app)).then(|| input.app.as_str().into()),
+        client_ip: input.client_ip.as_str().into(),
+        client_name: input.client_name.as_str().into(),
+        protocol: input.protocol.as_str().into(),
+        upstream_provider: input.upstream_provider.as_str().into(),
+        rcode: input.rcode.as_str().into(),
+        cache_hit: input.cache_hit.as_str().into(),
         duration_ms: input.elapsed_ms.max(0),
         ttl: input.ttl.max(0),
     })
