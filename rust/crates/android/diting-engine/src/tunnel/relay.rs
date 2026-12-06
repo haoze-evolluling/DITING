@@ -58,12 +58,11 @@ fn is_sniffable_port(port: u16) -> bool {
 }
 
 async fn peek_client(inbound: &mut mpsc::Receiver<Inbound>, timeout: Duration) -> (Vec<u8>, bool) {
-    let mut peeked = Vec::new();
-    match tokio::time::timeout(timeout, inbound.recv()).await {
-        Ok(Some(Inbound::Data(data))) => peeked.extend_from_slice(&data),
-        Ok(Some(Inbound::Eof)) | Ok(None) => return (peeked, true),
-        Err(_) => return (peeked, false),
-    }
+    let mut peeked = match tokio::time::timeout(timeout, inbound.recv()).await {
+        Ok(Some(Inbound::Data(data))) => data,
+        Ok(Some(Inbound::Eof)) | Ok(None) => return (Vec::new(), true),
+        Err(_) => return (Vec::new(), false),
+    };
     while peeked.len() < HOST_PEEK_SIZE {
         match inbound.try_recv() {
             Ok(Inbound::Data(data)) => peeked.extend_from_slice(&data),
@@ -320,6 +319,10 @@ pub async fn relay_udp(
     }
     events.push_command(Event::UdpExpire { key, generation });
 }
+
+#[cfg(test)]
+#[path = "relay_peek_tests.rs"]
+mod peek_tests;
 
 #[cfg(test)]
 mod tests {
