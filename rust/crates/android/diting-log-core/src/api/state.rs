@@ -72,7 +72,14 @@ pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
 
 pub fn traffic_take(traffic: &Traffic) -> Vec<u8> {
     let buckets = traffic.take();
-    let mut writer = Writer::new();
+    let mut capacity = 4; // Number of dates.
+    for (date, rows) in &buckets {
+        capacity += 4 + date.len() + 4; // Date string and row count.
+        for (package, _) in rows {
+            capacity += 4 + package.len() + 2 * 8; // Package string and byte counters.
+        }
+    }
+    let mut writer = Writer::with_capacity(capacity);
     writer.u32(buckets.len() as u32);
     for (date, rows) in buckets {
         writer.string(&date);
