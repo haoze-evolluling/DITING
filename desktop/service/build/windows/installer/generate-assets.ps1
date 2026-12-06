@@ -1,7 +1,4 @@
-﻿# Generates the branded images used by the Inno Setup wizard.
-# Inno picks wizard-light.png in light mode and wizard.png in dark mode.
-# Run after the app icon changes: powershell -File generate-assets.ps1
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
 $scriptDir = $PSScriptRoot
@@ -44,7 +41,6 @@ function New-WizardPanel {
   $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $bgTop, $bgBottom, 90)
   $g.FillRectangle($bg, $rect)
 
-  # Soft brand-blue glow behind the mark.
   $glowPath = New-Object System.Drawing.Drawing2D.GraphicsPath
   $glowPath.AddEllipse(44, 54, 240, 240)
   $glow = New-Object System.Drawing.Drawing2D.PathGradientBrush($glowPath)
@@ -52,7 +48,6 @@ function New-WizardPanel {
   $glow.SurroundColors = @([System.Drawing.Color]::FromArgb(0, $accent.R, $accent.G, $accent.B))
   $g.FillPath($glow, $glowPath)
 
-  # App icon (1024 px source, drawn at 128 px).
   $icon = [System.Drawing.Image]::FromFile($iconPath)
   $g.DrawImage($icon, (New-Object System.Drawing.Rectangle(100, 96, 128, 128)))
   $icon.Dispose()
@@ -83,7 +78,6 @@ function New-WizardPanel {
   $g.DrawString('本地 DNS 加速与守护', $subFont, $sub,
     (New-Object System.Drawing.RectangleF(0, 314, $w, 26)), $center)
 
-  # DNS link motif echoing the brand mark.
   $pen = New-Object System.Drawing.Pen($accent, 2)
   $g.DrawLine($pen, 134, 392, 194, 392)
   $g.FillEllipse($accentBrush, 126, 388, 8, 8)

@@ -73,7 +73,6 @@ Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
   if (dataSet == DataSet.server) {
     await migrateLegacyServerData(store);
   }
-  // 主进程可能在界面启动前已运行原生服务，启动时统一检查所有库。
   for (final database in StorageContract.allDatabases) {
     await RuleDatabaseRecovery.ensureChecked(database);
   }
@@ -117,7 +116,6 @@ Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
   );
   WidgetsBinding.instance.addPostFrameCallback((_) {
     RuntimeEvents.startup('first_frame', _startupWatch.elapsedMilliseconds);
-    // 首帧即视为本次启动成功，清零连续启动失败计数。
     AutoBackupBridge().markStartupHealthy();
   });
   runApp(

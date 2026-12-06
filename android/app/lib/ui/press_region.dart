@@ -2,9 +2,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:diting_android/ui/context.dart';
 
-/// Makes a widget pressable: tap, hover, focus and keyboard activation, with
-/// the plain state layer [overlay] paints over [fill] inside [shape]. A widget
-/// that shows those states itself leaves [overlay] null and listens.
 class PressRegion extends StatefulWidget {
   const PressRegion({
     super.key,
@@ -31,31 +28,24 @@ class PressRegion extends StatefulWidget {
   final Color? fill;
   final WidgetStateProperty<Color?>? overlay;
 
-  /// Replaces the hover of [overlay].
   final Color? hoverColor;
   final bool canRequestFocus;
   final bool excludeFromSemantics;
   final bool enableFeedback;
 
-  /// Defaults to a click cursor while [onTap] is set.
   final MouseCursor? mouseCursor;
   final Widget child;
 
-  /// Shows keyboard and remote focus only.
   static const focusOverlay = _StateOverlay(hovered: false);
 
-  /// Shows a hover and keyboard or remote focus.
   static const hoverOverlay = _StateOverlay(hovered: true);
 
-  /// [hoverOverlay] with a press too, which [Brightness] decides the look of.
   static const pressOverlay = _StateOverlay(hovered: true, pressed: true);
 
   @override
   State<PressRegion> createState() => _PressRegionState();
 }
 
-/// Resolved against the region's brightness, which [WidgetStateProperty] has no
-/// way to ask for; see [_PressRegionState._overlayColor].
 class _StateOverlay implements WidgetStateProperty<Color?> {
   const _StateOverlay({required this.hovered, this.pressed = false});
 

@@ -2,11 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 const _duration = Duration(milliseconds: 350);
 
-/// A navigation icon that crossfades to its filled variant when selected.
-///
-/// Tabler ships a `_filled` counterpart for only some icons; when [filledIcon]
-/// is null the outline stays put and the surrounding navigation theme handles
-/// the colour transition.
 class SelectedIcon extends StatelessWidget {
   const SelectedIcon({
     super.key,

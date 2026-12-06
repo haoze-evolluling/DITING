@@ -4,64 +4,33 @@
 
 precision highp float;
 
-// Uniform order must match what _LiquidGlassLayer writes in lib/ui/liquid_glass.dart.
-// Texture size.
 uniform vec2 uSize;
-// Glass coords (dp from top left) of FlutterFragCoord: origin, then scale per unit.
 uniform vec4 uFrame;
-// Glass coords of the texture's pixels.
 uniform vec4 uSample;
-// First and last readable pixel centers; a capture also holds other panes.
 uniform vec4 uClamp;
-// Dp per device pixel, and the frost sigma already baked into the texture.
 uniform vec2 uTexels;
-// As uSample/uClamp for the haze-blurred capture, plus the haze share.
 uniform vec4 uHazeSample;
 uniform vec4 uHazeClamp;
 uniform float uHaze;
-// Straight alpha: an even scrim over all the pane reads that the texture leaves
-// out. It tints a mean of texels as it would each, so it is laid over what the
-// samples come to.
 uniform vec4 uVeil;
-// Width, height, bevel width, frost sigma.
 uniform vec4 uShape;
-// Corner radii: top left, top right, bottom right, bottom left.
 uniform vec4 uCorners;
-// Clip superellipse per corner, 3 values each in uCorners order (n, J, arc radius
-// for the top/bottom octant then the side octant, then both arc centers). n 0 = sharp.
 uniform vec4 uCurves[12];
-// Rim refraction depth, saturation, brightness. Negative depth = raised lens.
 uniform vec3 uOptics;
-// Straight alpha.
 uniform vec4 uTint;
-// Rim highlight top/bottom, its fade distance in dp, end darkening.
 uniform vec3 uLight;
-// Glow center, strength, tint thickening over darker (negative: lighter) content.
 uniform vec4 uGlow;
-// Glow reach in dp, and its share spread over the whole pane.
 uniform vec2 uGlowSpread;
-// Rim line darkening, chromatic split distance in dp, and the edge frost sigma.
 uniform vec3 uEdge;
-// Highlight share in a kRimTail-long tail, end falloff, added as light not screen.
 uniform vec4 uRim;
-// Above 0.5, uProfile replaces the corner shape; above 1.5, uPills replace it.
 uniform float uOutlined;
-// Outline distance from center at 64 even turns, 4 per vector, first toward +x.
 uniform vec4 uProfile[16];
-// Menu highlight (LiquidGlassRim): per-turn light, then per-band ends and shares.
 uniform vec4 uShineTurns[2];
 uniform vec4 uShineLit[2];
 uniform vec4 uShineEnds[3];
 uniform vec4 uShineShares[3];
-// Pills in rows, each from the left, as GooSurface in lib/ui/goo.dart lays
-// them out: center and half size each, in glass coordinates.
 uniform vec4 uPills[6];
-// How many of uPills there are, then how far apart each flows into the one
-// before it, from the second on, 0 across rows; then, above 0, the corner
-// radius of the first, no pill then but a rounded rectangle.
 uniform vec4 uGoo[2];
-// Each pill's superellipse along its long sides, as uCurves holds a corner's
-// octant: n, J and the arc's radius, then the arcs' centers two to a vector.
 uniform vec4 uPillCurves[6];
 uniform vec4 uPillCenters[3];
 uniform sampler2D uTexture;
@@ -71,26 +40,16 @@ out vec4 fragColor;
 const vec3 kLuma = vec3(0.2126, 0.7152, 0.0722);
 const float kTau = 6.28318530718;
 const float kTurns = 64.0;
-// Below ~64 taps a swirl shows over sharp text; a uniform-derived count costs as
-// much as 96 constant taps, so narrower frosts use their own constant.
 const int kFrostTaps = 64;
 const float kGoldenAngle = 2.39996322973;
-// 1.2x the engine reach (sigma - 0.5) * sqrt(3), fitted to a Vogel disc.
 const float kFrostReach = 2.07846096908;
-// Measured on iOS 27: dark line width in dp and its max channel take-off.
 const float kLine = 0.67;
 const float kLineCap = 0.298;
-// Max gap between the engine's superellipse corner and a circular one, as a
-// share of the radius (the engine reaches 1.8%).
 const float kCornerGap = 0.03;
-// How far in dp a lens's ends darken in from the rim.
 const float kEndShade = 3.0;
-// Chromatic split reach in dp from the rim, and where it starts closing.
 const float kPartReach = 10.0;
 const float kPartHold = 7.0;
-// Measured on iOS 27 controls: how far in dp the highlight's tail reaches.
 const float kRimTail = 4.5;
-// At this frost width (dp) the backdrop luma is read once, like a haze.
 const float kSteadyFrost = 8.0;
 
 vec4 veiled(vec4 color) {
@@ -144,7 +103,6 @@ vec4 frostDisc64(vec2 center, vec2 reach, float falloff) {
   FROST_DISC(kFrostTaps)
 }
 
-// Engine Gaussian for a frost sigma in device pixels beyond the texture.
 vec4 sampleFrosted(vec2 point, float frost) {
   vec2 sigma = frost / uSample.zw;
   sigma = sqrt(max(sigma * sigma - uTexels.y * uTexels.y, vec2(0.0)));
@@ -165,8 +123,6 @@ vec4 sampleFrosted(vec2 point, float frost) {
   return frostDisc64(center, reach, falloff);
 }
 
-// Taps sit a frost sigma apart so a glyph passing under one point cannot flicker
-// the tint; a haze or a wide frost is blurred enough to read once.
 vec4 sampleBehind(vec2 point) {
   if (uHaze > 0.0) {
     return sampleHaze(point);
@@ -194,9 +150,6 @@ vec2 roundedBoxNormal(vec2 p, vec2 halfSize, float radius) {
   return n * vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
 }
 
-// Inset inside one octant of the engine's rounded superellipse, in the octant's
-// frame (impeller/geometry/round_superellipse_param.cc): superellipse of half
-// side a up to J, then a circular arc. Exact only within a few dp of the curve.
 float octantInset(vec2 point, float a, vec4 curve, vec2 center) {
   vec2 fromCenter = point - center;
   vec2 toJoint = curve.yz - center;
@@ -211,8 +164,6 @@ float octantInset(vec2 point, float a, vec4 curve, vec2 center) {
   return a * (1.0 - norm) / max(length(slope), 1e-4);
 }
 
-// Picks the corner's octant as the engine lays it out when all corners are alike;
-// octants part along the diagonal through where their arcs meet.
 float cornerInset(vec2 p, vec2 halfSize) {
   vec2 side = step(0.0, p);
   vec4 along = mix(
@@ -241,7 +192,6 @@ float cornerInset(vec2 p, vec2 halfSize) {
   return octantInset(vec2(q.y, q.x - c), halfSize.y, across, centers.zw);
 }
 
-// Accumulates one profile sample at turn u and its slope, Catmull-Rom (Keys).
 void addTurn(float u, float index, float radius, inout vec2 sum) {
   float x = u - index;
   x -= kTurns * floor(x / kTurns + 0.5);
@@ -255,8 +205,6 @@ void addTurn(float u, float index, float radius, inout vec2 sum) {
   sum += radius * vec2(weight.x, weight.y * sign(x));
 }
 
-// Distance inward from a star-shaped outline and its outward normal, taken where
-// the point's direction from the center meets the outline so both stay steady.
 void outlineGeometry(vec2 p, out float inset, out vec2 normal) {
   float len = max(length(p), 1e-3);
   float turn = atan(p.y, p.x) / kTau;
@@ -279,9 +227,6 @@ void outlineGeometry(vec2 p, out float inset, out vec2 normal) {
   normal = gradient / stretch;
 }
 
-// How far inside a pill of the engine's superellipse a point lies, q taken
-// from its center and its long sides along x. Its ends are the circles an
-// octant whose side is its radius makes.
 float pillInset(vec2 q, vec2 halfSize, vec4 curve, vec2 center) {
   float c = halfSize.x - halfSize.y;
   if (q.y + c < q.x) {
@@ -290,10 +235,6 @@ float pillInset(vec2 q, vec2 halfSize, vec4 curve, vec2 center) {
   return octantInset(vec2(q.x, q.y + c), halfSize.x, curve, center);
 }
 
-// The distance inward from pills flowing together and its outward normal,
-// both blended by a polynomial smooth minimum of the pills' own. The edge
-// keeps to the superellipse of the nearest pill within traced of its rim, as
-// the outline drawn on the CPU does where they do not flow together.
 void gooGeometry(
   vec2 p,
   float traced,
@@ -352,7 +293,6 @@ void gooGeometry(
   edge = max(inset - max(lost - (nearest - d), 0.0), 0.0);
 }
 
-// The highlight's bands over depths a to b in from the rim, on average.
 float shineAcross(float a, float b) {  float sum = 0.0;
   float start = 0.0;
   for (int i = 0; i < 3; i++) {
@@ -367,7 +307,6 @@ float shineAcross(float a, float b) {  float sum = 0.0;
   return sum / max(b - a, 1e-4);
 }
 
-// Highlight brightness a turn from vertical, laid out as the fallback sweep does.
 float shineAround(float turn) {
   vec4 startTurns = uShineTurns[0];
   vec4 lastTurns = uShineTurns[1];
@@ -394,10 +333,6 @@ void main() {
   vec2 centered = point - halfSize;
   float inset;
   vec2 normal;
-  // Inset shared by the line and the highlight. The pane is clipped to the
-  // engine's superellipse, which sits up to half a dp inside its circular corners;
-  // the optics read deeper than that inset holds, so they keep the circles. Only
-  // the band the line and highlight can reach is computed.
   float edge;
   bool lit = uEdge.x > 0.0 || uRim.w > 0.0 || uLight.x > 0.0;
   float traced = max(
@@ -432,13 +367,9 @@ void main() {
   float rise = 1.0 - clamp(inset / bevel, 0.0, 1.0);
   vec2 shift;
   if (lens) {
-    // On iOS 27 a raised lens reads outward along its normal: nothing at the rim,
-    // full depth a bevel in, easing off toward the middle.
     shift = normal * -uOptics.x * smoothstep(0.0, bevel, inset)
         * (1.0 - smoothstep(bevel, halfMinor, inset));
   } else {
-    // Circular bevel profile for small panes: flat at the face, steepening toward
-    // the rim so the outermost band shows content squeezed and mirrored.
     float depth = min(uOptics.x, halfMinor) * (1.0 - sqrt(1.0 - rise * rise));
     shift = -normal * depth;
   }
@@ -446,9 +377,6 @@ void main() {
   float frost = uShape.w + uEdge.z * rise * rise;
   vec4 base = sampleFrosted(point + shift, frost);
   if (uEdge.y > 0.0 && inset < kPartReach) {
-    // iOS 27 splits red from blue along the normal's mirror image: across it at
-    // the sides, along it at the corners. The cover is the widest channel since
-    // over clear glass one channel shows past the others.
     vec2 part = normal.yx * 0.5 * uEdge.y
         * (0.6 + 0.4 * abs(normal.y) * max(1.0 - inset / kPartHold, 0.0))
         * (1.0 - smoothstep(kPartHold, kPartReach, inset));
@@ -484,11 +412,6 @@ void main() {
   float coverage = alpha * (1.0 - cover) + cover;
   vec3 glass = color * alpha * (1.0 - cover) + uTint.rgb * cover;
 
-  // iOS lights the top and bottom just inside the line; the tab bar fades it
-  // around the rounded ends, squaring the normal's upward part. All screened
-  // toward white, so a pale tint would clip into a flat white ring. The tail
-  // reads the circular inset: it reaches past the edge inset and moves too slowly
-  // for the difference to show.
   float within = max(edge - kLine, 0.0);
   float facing;
   if (lens) {
@@ -504,9 +427,6 @@ void main() {
   float shine = min(uLight.x * facing * mix(band, tail, uRim.x), 1.0);
   glass += (vec3(coverage) - (1.0 - uRim.z) * glass) * shine;
 
-  // iOS 27 draws its outline just outside the bounds, where the pane cannot draw,
-  // so the outermost pixels are used here. The dock keeps the line as faint all
-  // around as along the top, since darker sides read as brackets.
   float line = clamp((kLine - edge) / uTexels.x + 0.5, 0.0, 1.0);
   float across = abs(normal.x);
   float darken = mix(uEdge.x, uRim.w, across * across * across);
@@ -522,7 +442,6 @@ void main() {
   glass += uGlow.z * coverage
       * mix(exp(-dot(toGlow, toGlow) / reach), 1.0, uGlowSpread.y);
 
-  // A pixel the rim crosses takes the bands it covers, weighted by coverage.
   if (uShineLit[0].x > 0.0 && edge < uShineEnds[2].w + uTexels.x) {
     float turn = atan(abs(centered.x), abs(centered.y));
     float pixel = 0.5 * uTexels.x;

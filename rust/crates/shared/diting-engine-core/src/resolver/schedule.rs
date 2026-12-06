@@ -14,7 +14,6 @@ use tokio::time::Instant as TokioInstant;
 
 use super::{elapsed_ns, now_ns, plain, Inner, RaceEvent, NO_PROVIDER};
 
-/// 系统 DNS 兜底单台超时与整体预算。本地网关通常几毫秒内响应。
 const SYSTEM_ATTEMPT_TIMEOUT: Duration = Duration::from_millis(700);
 const SYSTEM_TOTAL_TIMEOUT: Duration = Duration::from_millis(1500);
 
@@ -25,7 +24,6 @@ struct Attempt {
 }
 
 impl Attempt {
-    /// 先借用错误记录调度结果，再移动应答，避免保存成功结果时复制字节。
     fn schedule_result(
         self,
         schedule: &mut Schedule,
@@ -47,7 +45,6 @@ pub(crate) async fn resolve(
     inner: &Arc<Inner>,
     query: &[u8],
 ) -> (Result<Vec<u8>, String>, Option<RaceEvent>) {
-    // 上一轮上游全部失败后，优先走当前网络下发的 DNS，避免每条查询都等满 5 秒。
     let mut system_tried = false;
     if inner.system_dns.is_degraded(now_ns()) {
         system_tried = true;
@@ -140,8 +137,6 @@ async fn system_lookup(inner: &Arc<Inner>, query: &[u8]) -> Option<Vec<u8>> {
         .flatten()
 }
 
-/// 权重参与排序：有效分数 = 实测分数 / 权重，权重越高越先被选中。
-/// 权重为 0 视为 1，与配置默认值一致。
 fn weighted_score(score_ns: i64, weight: i64) -> i64 {
     score_ns / weight.max(1)
 }
@@ -385,7 +380,6 @@ fn finish(
             if race.error_message.is_empty() {
                 return (Ok(Vec::new()), Some(race));
             }
-            // 调用方与竞速日志都需独立持有错误；只在失败返回时保留这一份复制。
             (Err(race.error_message.clone()), Some(race))
         }
     }
@@ -426,7 +420,6 @@ mod tests {
         assert_eq!(weighted_score(100, 1), 100);
         assert_eq!(weighted_score(100, 2), 50);
         assert_eq!(weighted_score(100, 0), 100, "zero weight means default");
-        // 权重更高的上游在排序中分数更低，因而更靠前。
         assert!(weighted_score(100, 4) < weighted_score(100, 1));
     }
 

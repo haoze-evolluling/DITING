@@ -124,7 +124,6 @@ where
                     .next()
                     .ok_or_else(|| "缺少 -token 的取值".to_string())?;
             }
-            // 旧版自启注册表项遗留参数：等价于后台启动。
             "-minimized" | "--minimized" => {
                 if cli.command == Command::Version {
                     cli.command = Command::Run;

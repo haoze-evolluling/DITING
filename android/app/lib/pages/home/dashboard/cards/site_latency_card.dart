@@ -40,8 +40,6 @@ class _SiteLatencyCardState extends ConsumerState<SiteLatencyCard> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _autoRan) return;
       _autoRan = true;
-      // 冷启动首帧后立即并发探测会和用户第一次滑动争抢资源，
-      // 稍作延迟并在滑动结束后再自动测速。
       _autoProbeTimer = Timer(
         const Duration(milliseconds: 1500),
         () => ScrollActivityGate.whenIdle(() {

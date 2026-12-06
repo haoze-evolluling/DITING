@@ -89,7 +89,6 @@ internal object NetInfoProbe {
     )
 }
 
-/** 是否由 Wi-Fi / 蜂窝 / 以太网承载。 */
 internal fun NetworkCapabilities.hasPhysicalTransport(): Boolean =
     hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
         hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||

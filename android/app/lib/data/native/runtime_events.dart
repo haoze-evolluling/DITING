@@ -13,8 +13,6 @@ abstract final class RuntimeEvents {
     int level = RuntimeEventLevel.info,
     Map<String, Object?> fields = const {},
   }) {
-    // 运行日志是纯诊断通道：宿主未初始化（如单元测试）或通道不可用时，
-    // 记录失败不能反过来打断业务逻辑。
     unawaited(
       _bridge
           .appendEvent(

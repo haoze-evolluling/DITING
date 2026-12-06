@@ -71,10 +71,6 @@ function NavItem({
   );
 }
 
-/**
- * 侧栏底部的运行状态卡：顶栏不再重复展示 DNS 状态 / 实时链路 / QPS，
- * 三项指标集中在这里，按「运行 → 接管 → 链路」顺序纵向排列。
- */
 function RuntimeStatusCard() {
   const status = useStatus();
   const connected = useLiveStore((state) => state.connected);

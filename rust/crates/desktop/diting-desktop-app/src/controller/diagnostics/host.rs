@@ -1,4 +1,3 @@
-/// 清理用户输入里的协议、端口、路径与凭据，得到裸主机名。
 pub fn sanitize(input: &str) -> String {
     let mut value = input.trim();
     if value.is_empty() {
@@ -59,7 +58,6 @@ pub fn is_ip_literal(value: &str) -> bool {
         .all(|c| c.is_ascii_digit() || c.is_ascii_hexdigit() || c == ':' || c == '.')
 }
 
-/// 校验用于解析的域名，返回去掉末尾点的小写形式。
 pub fn validate_domain(input: &str) -> Result<String, String> {
     let host = sanitize(input);
     if host.is_empty() {
@@ -81,7 +79,6 @@ pub fn validate_domain(input: &str) -> Result<String, String> {
     Ok(domain)
 }
 
-/// 网络诊断目标：域名或 IP 都可以，返回可直接交给系统工具的主机名。
 pub fn validate_target(input: &str) -> Result<String, String> {
     let host = sanitize(input);
     if host.is_empty() {

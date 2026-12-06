@@ -3,7 +3,6 @@ package com.haoze.diting.log
 import android.database.sqlite.SQLiteDatabase
 import com.haoze.diting.core.rule.StorageContract
 
-/** 原生进程独立启动时也能修复被部分创建/误删的表和索引。 */
 internal object DatabaseSchemaRepair {
     private val logTables = listOf(
         "CREATE TABLE IF NOT EXISTS dns_log (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, timestamp INTEGER NOT NULL, queryName TEXT NOT NULL, queryType INTEGER NOT NULL, result TEXT NOT NULL, message TEXT, cached INTEGER NOT NULL, blockSubscriptionId INTEGER, packageName TEXT, clientIp TEXT NOT NULL DEFAULT '', clientName TEXT NOT NULL DEFAULT '', protocol TEXT NOT NULL DEFAULT '', upstreamProvider TEXT NOT NULL DEFAULT '', rcode TEXT NOT NULL DEFAULT '', cacheHit TEXT NOT NULL DEFAULT '', durationMs INTEGER NOT NULL DEFAULT 0, ttl INTEGER)",
@@ -55,7 +54,6 @@ internal object DatabaseSchemaRepair {
     )
 
     fun repair(db: SQLiteDatabase, name: String) {
-        // 旧 schema 的数据迁移仍由 Dart 负责，不能拿新索引直接修补旧列。
         if (db.version < 7) return
         val statements = when (name) {
             StorageContract.NORMAL_LOGS, StorageContract.EXPRESS_LOGS,

@@ -122,7 +122,6 @@ impl ConnectionLimiter {
             return true;
         }
         let config = state.config;
-        // 已有 UID 直接补充/消费，避免 contains_key 后再查一次同一桶。
         if let Some(bucket) = state.buckets.get_mut(&uid) {
             return bucket.allow(kind, config, now_ns);
         }

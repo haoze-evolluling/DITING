@@ -138,7 +138,6 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 type WriteOptions = Omit<RequestOptions, "method" | "body">;
 
-/** POST 简写：请求体可省略，认证与查询参数按需透传。 */
 function post<T>(path: string, body?: unknown, options: WriteOptions = {}): Promise<T> {
   return request<T>(path, { ...options, method: "POST", body });
 }
@@ -166,14 +165,12 @@ export const api = {
   changePassword: (username: string, oldPassword: string, newPassword: string) =>
     post<void>("/api/v1/auth/password", { username, oldPassword, newPassword }),
 
-  // 登录页背景：GET 供登录页在未认证时读取，写入需有效会话
   loginBackground: () =>
     request<Background>("/api/v1/auth/background", { auth: false }),
   setLoginBackground: (input: BackgroundInput) =>
     post<Background>("/api/v1/auth/background", input),
   resetLoginBackground: () => del<Background>("/api/v1/auth/background"),
 
-  // 主界面背景：只对已登录用户可见，GET 与写入都需有效会话
   appBackground: () => request<Background>("/api/v1/app/background"),
   setAppBackground: (input: BackgroundInput) =>
     post<Background>("/api/v1/app/background", input),
@@ -183,7 +180,6 @@ export const api = {
   serviceStatus: () => request<ServiceStatus>("/api/v1/service/status"),
   adapters: () => request<AdapterInfo[]>("/api/v1/adapters"),
 
-  // 配置备份
   exportConfig: () =>
     downloadFile("/api/v1/config/export", "DITING-config.json"),
   importConfig: (content: string) =>
@@ -202,7 +198,6 @@ export const api = {
   portAutofix: (startDns: boolean) =>
     post<PortCheckResult>("/api/v1/portcheck/autofix", { startDNS: startDns }),
 
-  // 网络诊断
   diagnoseQuery: (domain: string, qtype: string) =>
     post<DiagnosticQueryResult>("/api/v1/diagnostics/query", { domain, qtype }),
   diagnoseUpstreams: (domain: string, attempts: number) =>
@@ -237,7 +232,6 @@ export const api = {
       `DITING-querylog.${format}`,
     ),
 
-  // 解析缓存
   cacheStats: () => request<CacheStats>("/api/v1/cache/stats"),
   cacheEntries: (query = "", limit = 100) =>
     request<CacheEntriesResponse>("/api/v1/cache/entries", {
@@ -254,7 +248,6 @@ export const api = {
   dumpCache: () => post<CachePersistStatus>("/api/v1/cache/dump"),
   loadCache: () => post<CachePersistStatus>("/api/v1/cache/load"),
 
-  // 上游解析
   upstreamConfig: () => request<ResolverConfig>("/api/v1/upstream"),
   configureUpstream: (patch: Partial<ResolverConfig>) =>
     post<void>("/api/v1/upstream/configure", patch),
@@ -268,7 +261,6 @@ export const api = {
   parseStamp: (stamp: string) =>
     post<StampParseResult>("/api/v1/upstream/stamp", { stamp }),
 
-  // 规则与拦截
   filterStats: () => request<FilterStats>("/api/v1/filter/stats"),
   filterConfig: () => request<FilterConfig>("/api/v1/filter/config"),
   updateFilterConfig: (patch: Partial<FilterConfig>) =>
@@ -304,7 +296,6 @@ export const api = {
     schedules?: Record<string, BlockingSchedule[]>;
   }) => post<BlockedServicesResponse>("/api/v1/filter/services", patch),
 
-  // DNS 高级与隐私
   configureDns64: (patch: { enabled: boolean; prefixes: string[] }) =>
     post<void>("/api/v1/dns/dns64/configure", patch),
   configureUnqualified: (blockUnqualified: boolean) =>
@@ -325,7 +316,6 @@ export const api = {
   configureEcs: (patch: Partial<ECSConfig>) =>
     post<void>("/api/v1/dns/ecs/configure", patch),
 
-  // 域名重写与区文件
   rewriteRules: () => request<RewriteRule[]>("/api/v1/dns/rewrite/rules"),
   addRewriteRule: (rule: RewriteRule) =>
     post<void>("/api/v1/dns/rewrite/rules", rule),
@@ -346,7 +336,6 @@ export const api = {
   testZone: (origin: string, content: string, ttl: number) =>
     post<ZoneTestResponse>("/api/v1/dns/zone/test", { origin, content, ttl }),
 
-  // 安全搜索与安全浏览
   safeSearchConfig: () =>
     request<SafeSearchConfig>("/api/v1/safesearch/config"),
   configureSafeSearch: (patch: {
@@ -361,11 +350,9 @@ export const api = {
     parentalEnabled?: boolean;
     timeoutMs?: number;
     cacheSize?: number;
-    // 服务端请求结构体按 camelCase 推导为 cacheTtlSeconds。
     cacheTtlSeconds?: number;
   }) => post<SafeBrowsingResponse>("/api/v1/filter/safebrowsing", patch),
 
-  // 局域网与客户端
   lanStatus: () => request<LanStatus>("/api/v1/dns/lan"),
   configureLan: (allowLAN: boolean, configureFirewall: boolean) =>
     post<void>("/api/v1/dns/lan/configure", { allowLAN, configureFirewall }),
@@ -390,7 +377,6 @@ export const api = {
       burst: patch.burst,
       ipv4Prefix: patch.ipv4Prefix,
       ipv6Prefix: patch.ipv6Prefix,
-      // 状态接口返回 exemptIPs，但请求结构体按 camelCase 推导为 exemptIps。
       exemptIps: patch.exemptIPs,
     }),
   setClientAlias: (ip: string, name: string) =>
@@ -402,7 +388,6 @@ export const api = {
     groups?: ClientGroup[];
   }) => post<void>("/api/v1/clients/groups", patch),
 
-  // Web 远程管理
   webStatus: () => request<WebStatus>("/api/v1/web/status"),
   configureWeb: (patch: {
     enabled: boolean;
@@ -412,7 +397,6 @@ export const api = {
   configureWebFirewall: (enable: boolean) =>
     post<void>("/api/v1/web/firewall", { enable }),
 
-  // 加密 DNS
   encryptedStatus: () =>
     request<EncryptedDNSStatus>("/api/v1/encrypted/dns/status"),
   configureEncryptedDns: (patch: Record<string, unknown>) =>

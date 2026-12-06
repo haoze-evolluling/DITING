@@ -36,7 +36,6 @@ export function SafeSearchCard() {
     setEnabled(config.data.enabled);
     setDisabled(new Set(config.data.disabled));
     setTtl(config.data.ttl);
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

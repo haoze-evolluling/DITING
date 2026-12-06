@@ -1,12 +1,3 @@
-//! 订阅原文 → 规则库的原地导入。
-//!
-//! 解析、去重与 SQL 生成沿用 `diting-rule-store-core` 的强类型计划，计划不再经过
-//! JSON/FFI/sqflite 通道，而是由本模块在同一个事务里直接执行：
-//!
-//! * 规则对象直接进入 SQL 绑定参数，没有中间 `serde_json::Value` 树；
-//! * 内容未变化时只做一次纯解析核对哈希，不打开写事务；
-//! * 所有写入在一个事务内完成，失败或被删除时整体回滚，不留半套规则；
-//! * 提交前重新读取订阅的启用状态，避免导入期间用户切换开关被旧值覆盖。
 
 use std::time::Duration;
 
@@ -23,8 +14,6 @@ use serde_json::{json, Map, Value};
 
 use crate::probe::{flag, integer, text};
 
-/// 与 Dart `ruleSetHashSeed` / `ruleSetHashPrime` 一致（FNV-1a，32 位，
-/// 按 UTF-16 code unit 计算，非 BMP 字符会拆成代理对）。
 const HASH_SEED: u32 = 0x811c9dc5;
 const HASH_PRIME: u32 = 0x01000193;
 
@@ -44,8 +33,6 @@ pub fn run(request: &Value) -> Result<Value, String> {
     let known_hash = text(request, "knownHash");
     let max_version = integer(request, "maxVersionRules").unwrap_or(60000).max(0) as usize;
 
-    // 内容未变化时不做任何写库动作：先用一次纯解析核对哈希，
-    // 避免「服务器返回 200 但正文相同」的订阅白白重写整张表。
     if let Some(known) = known_hash.as_deref() {
         if document_hash(&document, chunk_lines) == known {
             return Ok(json!({
@@ -72,7 +59,6 @@ pub fn run(request: &Value) -> Result<Value, String> {
         .transaction()
         .map_err(|error| error.to_string())?;
 
-    // 上次导入若中途退出，暂存来源可能仍有残留；先清掉再重新写入。
     let cleanup = remove_source_plan(&staging);
     execute_steps(&transaction, &cleanup.steps)?;
     sweep_orphans(&transaction, &cleanup.orphans)?;
@@ -92,9 +78,6 @@ pub fn run(request: &Value) -> Result<Value, String> {
 
     let hash = import.hash();
 
-    // 订阅可能在导入期间被删除或切换了开关，以提交时的状态为准。
-    // 只有「确实查不到这一行」才当作删除；读库失败（例如库损坏）必须报错，
-    // 否则调用方会把损坏误报成「订阅不存在 / 规则库不可用」。
     let current = match transaction.query_row(
         "SELECT enabled FROM subscription WHERE id = ?1",
         [subscription_id],
@@ -129,11 +112,6 @@ pub fn run(request: &Value) -> Result<Value, String> {
     }))
 }
 
-/// Android 独立进程入口：请求里的订阅原文以文件传递（正文可达数 MB，
-/// Binder 事务装不下），结果同样写到文件，避免大 JSON 回传。
-///
-/// 返回的只是给 Kotlin 确认用的短 JSON：写结果文件成功时 `{"ok": true}`，
-/// 无法读原文或写结果时带上 `error`。
 pub fn run_request(payload: &[u8]) -> Value {
     let mut request: Value = match serde_json::from_slice(payload) {
         Ok(value) => value,
@@ -275,7 +253,6 @@ fn add_count(counts: &mut Map<String, Value>, key: &str, value: i64) {
     *entry = json!(entry.as_i64().unwrap_or(0) + value);
 }
 
-/// 只做解析与哈希，不生成任何 SQL；用于在写库前判断内容是否变化。
 fn document_hash(text: &str, chunk_lines: usize) -> String {
     let mut stream = StreamParse::new(text.to_string(), chunk_lines);
     let mut state = HASH_SEED;
@@ -297,8 +274,6 @@ fn hash_lines(mut state: u32, lines: &[String]) -> u32 {
     state
 }
 
-/// 与 Dart `canonicalRules` 相同的顺序：屏蔽、允许、重写、URL 屏蔽、
-/// URL 允许、元素隐藏、脚本、参数清洗。
 fn canonical_lines(chunk: &CategorizedRules) -> Vec<String> {
     let mut lines = Vec::new();
     for rule in &chunk.block_rules {
@@ -450,7 +425,6 @@ fn execute_step(transaction: &Transaction, step: &PlanStep<'_>) -> Result<Option
     }
 }
 
-/// 分页删除没有来源关联的孤儿规则，直到整表扫不到为止。
 fn sweep_orphans(transaction: &Transaction, specs: &[OrphanSpec]) -> Result<(), String> {
     for spec in specs {
         loop {

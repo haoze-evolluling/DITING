@@ -83,8 +83,6 @@ pub(crate) async fn run(
     shutdown: impl std::future::Future<Output = ()>,
 ) -> Result<(), String> {
     let prepared = prepare_storage(cli, true)?;
-    // 单实例保护：旧版登录自启项或手动重复启动时，第二个进程必须在自愈、
-    // 端口绑定之前退出，否则会把第一个实例正在生效的系统 DNS 接管还原掉。
     let _instance_lock = acquire_instance_lock(&prepared.background_dir)?;
     let config = prepared.config.clone();
     let db = prepared.db.clone();
@@ -92,7 +90,6 @@ pub(crate) async fn run(
     let manager =
         platform_backend::dns_manager(Arc::clone(&state), diting_desktop_api::version::VERSION);
 
-    // 启动前清理上次异常退出的残留接管状态。
     let restorer = ManagerRestorer(Arc::clone(&manager));
     match state.check_and_self_heal(Some(&restorer)).await {
         Ok(true) => println!("[自愈] 已恢复上次残留的 DNS 接管配置"),
@@ -138,8 +135,6 @@ pub(crate) async fn run(
         println!("[IPC] 管理 API 已监听: http://{address}");
     }
 
-    // 开机时网卡和 DHCP 可能晚于服务就绪：首轮立即尝试，之后在有限时间内
-    // 退避重试。等待期间保持 IPC 可用，并允许服务停止信号直接取消。
     let mut shutdown = Box::pin(shutdown);
     let mut shutdown_requested = false;
     if config.takeover.auto_takeover_on_start {
@@ -167,7 +162,6 @@ pub(crate) async fn run(
             eprintln!("[存储] 数据库检查点失败: {error}");
         }
     }
-    // 停止进程时还原系统 DNS，避免网卡继续指向已停止的本地解析服务。
     if manager.is_takeover_active() {
         if let Err(error) = manager.restore().await {
             eprintln!("[接管] 还原系统 DNS 失败: {error}");
@@ -181,7 +175,6 @@ fn acquire_instance_lock(directory: &Path) -> Result<std::fs::File, String> {
     let path = directory.join("diting.lock");
     let file = std::fs::OpenOptions::new()
         .create(true)
-        // 实例锁只用于文件锁，不需要截断已有内容。
         .truncate(false)
         .read(true)
         .write(true)

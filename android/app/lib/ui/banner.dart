@@ -15,7 +15,6 @@ import 'package:material_ui/material_ui.dart';
 
 part 'banner_view.dart';
 
-// iOS 27's notification banner as the simulator showed it in the foreground.
 const _actionMinDuration = Duration(seconds: 6);
 const _queuedHold = Duration(milliseconds: 3150);
 const _maxBuffered = 8;
@@ -43,7 +42,6 @@ enum BannerLevel {
     error => const Duration(seconds: 6),
   };
 
-  /// The banner's fill, or null for the plain surface or glass.
   Color? fillOf(ColorScheme colorScheme) => switch (this) {
     info => null,
     success => colorScheme.successContainer,
@@ -91,10 +89,6 @@ class _BannerMessage {
       text == other.text && level == other.level;
 }
 
-/// Shows banners over [child]: one at a time when not [stacked], as iOS
-/// does, else a column of up to [_stackedMaxVisible]. Once every slot is
-/// taken, the oldest banner leaves when it has shown for [_queuedHold] and
-/// the next drops in.
 class BannerHost extends StatefulWidget {
   const BannerHost({
     super.key,
@@ -105,8 +99,6 @@ class BannerHost extends StatefulWidget {
 
   final bool stacked;
 
-  /// What the app keeps clear below the safe area at the top, such as a
-  /// window's own header and the page's app bar.
   final double topInset;
 
   final Widget child;
@@ -140,8 +132,6 @@ class BannerHostState extends State<BannerHost> {
   Iterable<_BannerEntry> get _visibleEntries =>
       _entries.where((entry) => entry.visible);
 
-  /// A banner with [onTap] runs it when tapped, as an iOS notification
-  /// opens what it tells of.
   void show(
     String text, {
     BannerLevel level = BannerLevel.info,
@@ -215,7 +205,6 @@ class BannerHostState extends State<BannerHost> {
         }
         return;
       }
-      // A lone banner's successor waits until it has risen off the screen.
       if (!stacked && _entries.isNotEmpty) {
         return;
       }

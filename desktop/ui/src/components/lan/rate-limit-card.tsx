@@ -25,7 +25,6 @@ export function RateLimitCard() {
     if (!status.data?.rateLimit) return;
     setDraft({ ...status.data.rateLimit, exemptIPs: [...status.data.rateLimit.exemptIPs] });
     setExempt(joinLines(status.data.rateLimit.exemptIPs));
-    // 仅在服务端配置实际变化时重置草稿，避免状态轮询覆盖正在编辑的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rateLimitKey]);
 

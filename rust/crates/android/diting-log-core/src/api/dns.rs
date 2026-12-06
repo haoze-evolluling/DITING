@@ -76,7 +76,6 @@ pub fn dns_batch_submit(
 }
 
 fn pack_dns_row(row: &DnsRow<&str>) -> Vec<u8> {
-    // Three i64s, one i32, the cached flag and three optional-field tags.
     let fixed_bytes = 3 * 8 + 4 + 1 + 3;
     let strings = [
         row.query_name.as_str(),
@@ -181,7 +180,6 @@ mod tests {
     fn off_mode_rejects_invalid_log_text_before_counting_the_batch() {
         let stats = Stats::new();
         let mut payload = two_row_batch();
-        // Replace the final empty cache-hit string with one invalid UTF-8 byte.
         *payload.last_mut().unwrap() = 1;
         payload.push(0xff);
         assert_eq!(dns_batch(&stats, LogMode::Off, &payload, 7), None);

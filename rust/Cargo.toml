@@ -1,6 +1,5 @@
 [workspace]
 members = [
-    # 平台无关：桌面端与 Android 共用
     "crates/shared/diting-bootstrap-core",
     "crates/shared/diting-cert-core",
     "crates/shared/diting-config-core",
@@ -29,7 +28,6 @@ members = [
     "crates/shared/diting-telemetry-core",
     "crates/shared/diting-upstream-core",
 
-    # Android 专用（隧道引擎、UI 内核与合并原生库）
     "crates/android/diting-agent-core",
     "crates/android/diting-app-update-core",
     "crates/android/diting-backup-core",
@@ -58,7 +56,6 @@ members = [
     "crates/android/diting-subscription-core",
     "crates/android/diting-vpn-config-core",
 
-    # 桌面服务专用
     "crates/desktop/diting-desktop-api",
     "crates/desktop/diting-desktop-app",
     "crates/desktop/diting-desktop-core",
@@ -71,7 +68,6 @@ members = [
     "crates/desktop/diting-rewrite-core",
     "crates/desktop/diting-stamp-core",
 
-    # 测试、语料与迁移验证
     "crates/dev/diting-corpus",
     "crates/dev/diting-mitm-spike",
     "crates/dev/diting-netstack-spike",
@@ -79,10 +75,6 @@ members = [
 ]
 resolver = "2"
 
-# Keep source locations and backtraces for workspace code without the full variable/type debug
-# information duplicated across rlibs, static libraries and FFI libraries. Incremental compilation
-# and debug assertions keep their defaults; third-party dependencies do not need debug information
-# during ordinary development. Use Cargo profile overrides when full debugger inspection is needed.
 [profile.dev]
 debug = 1
 
@@ -95,11 +87,6 @@ debug = 1
 [profile.test.package."*"]
 debug = 0
 
-# The crates are delivered as shared libraries inside the APK, so strip symbols and optimize the
-# bundled artifact for size: one LTO partition (fat LTO) plus `opt-level = "s"`. `strip = "symbols"`
-# keeps the dynamic symbols the JNI/`dart:ffi` entry points need. `panic` deliberately stays
-# `unwind` (the default) because the FFI layer relies on `catch_unwind` to turn a kernel panic into
-# an error return instead of aborting the whole process.
 [profile.release]
 strip = "symbols"
 lto = true

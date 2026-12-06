@@ -124,8 +124,6 @@ class RuntimeLogService : Service() {
             while (capturing && generation.get() == token) {
                 runCatching { Thread.sleep(intervalMs) }
                 if (!capturing || generation.get() != token) return@Thread
-                // 不能用 /proc/<pid>：release 构建下同 UID 的兄弟进程不可见，
-                // 会把仍在运行的目标进程误判为已退出并立刻结束抓取。
                 if (!ProcessLiveness.isAlive(this@RuntimeLogService, pid)) {
                     targetGone = true
                     runCatching { process.destroy() }
@@ -239,7 +237,6 @@ class RuntimeLogService : Service() {
     companion object {
         private const val TAG = "RuntimeLogService"
         private const val CHANNEL_ID = "channel_runtime_log"
-        // 2003 已被简洁模式 VPN 常驻通知占用，这里改用 2004 避免跨进程覆盖。
         private const val NOTIFICATION_ID = 2004
         private const val ACTION_STOP = "com.haoze.diting.action.STOP_RUNTIME_LOG"
         private const val EXTRA_TARGET_PID = "target_pid"

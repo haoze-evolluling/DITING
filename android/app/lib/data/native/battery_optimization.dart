@@ -25,7 +25,6 @@ Future<BatteryOptimizationState> readBatteryOptimization() async {
 
 Future<BatteryOptimizationState> requestBatteryOptimization() async {
   try {
-    // 平台侧会等待用户从系统设置页返回后再回传授权状态。
     final granted = await const MethodChannel(platformChannelName)
         .invokeMethod<bool>('requestIgnoreBatteryOptimizations');
     if (granted == null) {

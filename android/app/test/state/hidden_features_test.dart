@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 简洁模式默认隐藏的三类卡片，直接由分类清单推导，避免测试里再抄一份键名。
 Set<String> _expectedSimpleDefaults() => hiddenKeysOfCategories(
   simpleModeHiddenCategoryIds,
   l10n: lookupAppL10n(const Locale('zh')),

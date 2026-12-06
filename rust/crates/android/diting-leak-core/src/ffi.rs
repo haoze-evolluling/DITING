@@ -1,7 +1,3 @@
-// FFI boundary: the raw-pointer contract is uniform here - handles come from the matching
-// `*_new` (or are null), payload buffers stay readable for their length, and out-buffers are
-// released by the caller with the matching `*_free_bytes` - so it is documented once per module
-// instead of repeating a `# Safety` section on every entry point.
 #![allow(clippy::missing_safety_doc)]
 
 use serde_json::{json, Value};

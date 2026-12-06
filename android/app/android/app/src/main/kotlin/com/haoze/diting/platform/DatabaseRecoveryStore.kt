@@ -22,10 +22,6 @@ internal sealed interface Inspection {
     data class Unavailable(val detail: String) : Inspection
 }
 
-/**
- * 快照在 WAL 写锁内复制主库与 WAL，再在副本上完成检查点；不依赖 VACUUM INTO。
- * 只有确认损坏才隔离文件组。锁/IO/未来 schema/错误应用标识均不能触发重建。
- */
 internal object DatabaseRecoveryStore {
     private const val TAG = "DatabaseRecoveryStore"
     private const val BACKUP_DIR = "database-backups"
@@ -61,8 +57,6 @@ internal object DatabaseRecoveryStore {
                     is Inspection.Corrupt -> inspection.detail
                 }
                 closeConnections()
-                // 文件替换不能与正在使用旧 inode 的连接同时发生。其他 app 进程无法
-                // 在这里安全关闭，保守等待其退出；同进程非缓存连接也必须先关闭。
                 if (inUse(context, file)) {
                     return@withLock mapOf("status" to "unavailable", "detail" to "database still in use; restart required")
                 }
@@ -96,7 +90,6 @@ internal object DatabaseRecoveryStore {
                 RuntimeEventLog.error("db", "database_restored", "database" to database, "damaged" to quarantine.absolutePath)
                 return mapOf("status" to "restored", "backup" to quarantine.absolutePath, "snapshot" to candidate.absolutePath, "detail" to problem)
             }
-            // 所有副本均不通过校验，完整保留原件后才清理活动路径。
             deleteGroup(file)
             RuntimeEventLog.error("db", "database_rebuild_required", "database" to database, "damaged" to quarantine.absolutePath)
             return mapOf("status" to "rebuilt", "backup" to quarantine.absolutePath, "detail" to "$problem; no valid snapshot")
@@ -137,8 +130,6 @@ internal object DatabaseRecoveryStore {
             source = openReadWrite(file)
             source.beginTransactionNonExclusive()
             try {
-                // WAL 写锁阻止新增提交/重置 WAL。即使另一个检查点正在更新主库，
-                // 完整 WAL 的重放也会覆盖为同一提交版本，不会遗漏已提交记录。
                 val wal = File(file.path + "-wal")
                 if (file.length() + (if (wal.isFile) wal.length() else 0L) > MAX_SNAPSHOT_BYTES) return false
                 copy(file, staging)
@@ -151,14 +142,12 @@ internal object DatabaseRecoveryStore {
                 candidate.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null).use { cursor ->
                     if (!cursor.moveToFirst() || cursor.getInt(0) != 0 || cursor.getLong(1) != cursor.getLong(2)) return false
                 }
-                // 副本转为 rollback 模式，后续只读校验不会再创建 WAL/SHM。
                 candidate.disableWriteAheadLogging()
             }
             deleteSidecars(staging)
             if (inspect(staging, expectedId) !is Inspection.Valid) return false
             val current = File(directory, "current.sqlite")
             val previous = File(directory, "previous.sqlite")
-            // 先复制 current，不能先移走唯一的有效备份。
             if (current.isFile && inspect(current, expectedId) is Inspection.Valid) copy(current, previous)
             replace(staging, current)
             return true
@@ -193,7 +182,6 @@ internal object DatabaseRecoveryStore {
                     if (!cursor.moveToFirst() || !cursor.getString(0).equals("ok", true)) return Inspection.Corrupt("quick_check failed")
                 }
                 db.rawQuery("PRAGMA application_id", null).use { cursor ->
-                    // 错误应用标识不是物理损坏，不得自动回退/删除外来库。
                     if (!cursor.moveToFirst() || cursor.getInt(0) != expectedId) return Inspection.Unavailable("application id mismatch")
                 }
                 if (db.version > SCHEMA_VERSION) return Inspection.Unavailable("unsupported schema version")
@@ -270,7 +258,6 @@ internal object DatabaseRecoveryStore {
         }
     }
 
-    // 轮换时复制 previous 会更新其 mtime，不能按文件时间判断数据新旧。
     private fun candidates(file: File) = listOf(File(directory(file), "current.sqlite"), File(directory(file), "previous.sqlite"))
     private fun directory(file: File) = File(file.parentFile, "$BACKUP_DIR/${file.name}")
     private fun applicationId(database: String): Int? = when (database) {

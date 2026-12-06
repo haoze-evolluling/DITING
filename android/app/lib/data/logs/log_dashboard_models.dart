@@ -188,7 +188,6 @@ class LogRecentRequest {
   final String resultLabel;
   final LogRowStatus status;
 
-  /// 该请求归属的包名；界面用应用名称替换展示，缺失时保持 [meta] 原样。
   final String? packageName;
 
   @override

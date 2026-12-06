@@ -7,9 +7,7 @@ use crate::AppRuntime;
 
 #[derive(Debug, Clone, Default)]
 pub struct ImportOutcome {
-    /// 备份中实际恢复的配置分节数量。
     pub sections: usize,
-    /// 配置已保存但 DNS 监听器未能按新配置重启时的提示。
     pub restart_warning: Option<String>,
 }
 
@@ -50,7 +48,6 @@ impl AppRuntime {
         Ok(outcome)
     }
 
-    /// 导入后重启监听器以应用新的监听地址或加密 DNS 配置，失败时返回提示而不回滚配置。
     async fn restart_dns_after_import(&self) -> Option<String> {
         let takeover = self
             .platform()

@@ -5,8 +5,6 @@ use std::sync::{Arc, RwLock};
 pub const SYSTEM_DNS_PORT: u16 = 53;
 pub const DEGRADED_WINDOW_NS: i64 = 5_000_000_000;
 
-/// 当前物理网络下发的 DNS。仅在配置的上游全部失败后作为兜底使用，
-/// 避免把每一次查询都泄露给运营商解析器。
 #[derive(Clone, Default)]
 pub struct SystemDns {
     servers: Arc<RwLock<Vec<SocketAddr>>>,
@@ -36,7 +34,6 @@ impl SystemDns {
             .is_empty()
     }
 
-    /// 最近一轮上游全部失败后，后续查询优先走系统 DNS，避免每次都等满上游超时。
     pub fn is_degraded(&self, now_ns: i64) -> bool {
         !self.is_empty() && now_ns < self.degraded_until_ns.load(Ordering::Acquire)
     }

@@ -15,11 +15,6 @@ impl Engine {
         self.start_standalone_with_local(port, 0)
     }
 
-    /// 同时启动局域网监听与（可选的）仅回环本机监听。
-    ///
-    /// 本机接管走 `nat OUTPUT` 的 REDIRECT，Linux 会把它改成发往
-    /// `127.0.0.1:<local_port>`；应答源地址必须同样是 `127.0.0.1`，conntrack
-    /// 才能还原回原始 DNS 服务器，所以本机监听必须单独绑定回环地址。
     pub fn start_standalone_with_local(
         self: &Arc<Self>,
         port: u16,
@@ -101,7 +96,6 @@ impl Engine {
             .map(|server| server.port())
     }
 
-    /// 本机接管监听端口；未开启时为 `None`。
     pub fn standalone_local_port(&self) -> Option<u16> {
         self.local_server
             .lock()

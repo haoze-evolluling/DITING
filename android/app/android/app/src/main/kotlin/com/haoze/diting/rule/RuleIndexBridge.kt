@@ -13,13 +13,6 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * 规则索引编译入口。
- *
- * 编译会读规则库并调用 native 索引内核，属于重活，放到 `:ruleimport` 进程执行：
- * 导入与索引共用单线程 worker，串行访问同一个规则库（Rust bundled SQLite 的导入
- * 结束后才轮到 Android SQLite 的索引编译），不会出现两套 SQLite 同时打开。
- */
 class RuleIndexBridge(
     private val context: Context,
     messenger: BinaryMessenger,
@@ -43,7 +36,6 @@ class RuleIndexBridge(
                 }
                 executor.execute {
                     val ok = refreshInRuleProcess(dataset)
-                    // 编译结束后再回复，让 Dart 侧可以先刷新索引再通知引擎重载。
                     mainHandler.post { runCatching { result.success(ok) } }
                 }
             }

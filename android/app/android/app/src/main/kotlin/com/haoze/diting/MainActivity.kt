@@ -49,8 +49,6 @@ class MainActivity : FlutterActivity() {
     private var deepLinkBridge: DeepLinkBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // “正常启动”以进入主界面、渲染出首帧为准；首帧后由 Dart 调 markStartupHealthy 清零。
-        // 先计数再走 super，这样 Flutter 引擎初始化阶段的崩溃也能被算进连续失败。
         val attempts = CrashGuard.recordLaunch(applicationContext)
         super.onCreate(savedInstanceState)
         if (attempts > 3) {

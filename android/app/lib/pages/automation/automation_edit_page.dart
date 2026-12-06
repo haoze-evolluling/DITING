@@ -62,7 +62,6 @@ class _AutomationEditPageState extends ConsumerState<AutomationEditPage> {
     _name.text = rule.name;
     _priority.text = '${rule.priority}';
     _match = rule.match;
-    // 旧版本的 state 触发没有原生实现，编辑时归入手动触发。
     _trigger =
         rule.triggerType == AutomationSpec.triggerSchedule ||
             rule.triggerType == AutomationSpec.triggerNetwork

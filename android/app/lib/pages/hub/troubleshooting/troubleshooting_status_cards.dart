@@ -12,8 +12,6 @@ import 'package:diting_android/widgets/app_snack.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 录制开关与详细模式。只监听运行日志状态，
-/// 状态变化时仅重建这张卡片，不会牵动下方的事件列表。
 class RecordingSettingsCard extends ConsumerStatefulWidget {
   const RecordingSettingsCard({super.key});
 
@@ -167,8 +165,6 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
   }
 }
 
-/// 本地数据库写入健康度。独立消费 provider，避免 DB 探测结果
-/// 触发整个故障排查视图重建。
 class DbHealthStatusCard extends ConsumerStatefulWidget {
   const DbHealthStatusCard({super.key});
 

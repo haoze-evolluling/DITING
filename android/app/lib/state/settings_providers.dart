@@ -154,7 +154,6 @@ class ForegroundBackgroundNotifier extends Notifier<ForegroundBackgroundState> {
     state = state.copyWith(ipv6Mode: mode);
     _settings(ref).dataset.setIpv6Mode(mode);
     _bump(ref);
-    // 隧道运行中立即热切换；未运行时新值随下一次启动下发。
     unawaited(requestVpnIpv6ModeUpdate(mode.storageValue));
   }
 

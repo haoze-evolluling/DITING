@@ -5,8 +5,6 @@ class PowerNotifier extends Notifier<PowerState> {
 
   static const Duration _launchTimeout = Duration(seconds: 30);
 
-  /// 原生 start() 只代表启动意图已受理，数据面进程建立隧道存在延迟。
-  /// 这段窗口内保持启动/运行态并继续轮询，避免一次“未运行”读数把首页降级。
   static const Duration _serviceReadyTimeout = Duration(seconds: 10);
 
   bool _disposed = false;
@@ -54,7 +52,6 @@ class PowerNotifier extends Notifier<PowerState> {
   }
 
   Future<void> syncStatus() async {
-    // 启动后 700ms 的延迟回调可能在页面/容器销毁后才触发，这里先拦一次。
     if (_disposed) return;
     final mode = ref.read(workModeProvider);
     final express = mode == AppWorkMode.express;
@@ -80,7 +77,6 @@ class PowerNotifier extends Notifier<PowerState> {
       final active = status.running || status.reclaiming;
       final failed = status.error != null && !status.running;
       if (_awaitingService && !active && !starting && !failed) {
-        // 数据面尚未发布状态：保持当前状态并继续轮询，由就绪窗口兜底。
         _ensureStatsPolling();
         return;
       }
@@ -212,7 +208,6 @@ class PowerNotifier extends Notifier<PowerState> {
     final controller = express
         ? ref.read(expressVpnControllerProvider)
         : ref.read(vpnControllerProvider);
-    // 简洁模式只接管 DNS：不携带分流、代理、检查与应用管控参数。
     final request = express
         ? VpnStartRequest(dnsConfig: config.encode(settings))
         : await _fullTunnelRequest(settings, config);
@@ -236,13 +231,11 @@ class PowerNotifier extends Notifier<PowerState> {
     Timer(const Duration(milliseconds: 700), syncStatus);
   }
 
-  /// 启动受理后开一个就绪窗口：期间数据面可能尚未写入状态，不能据此判失败。
   void _awaitServiceReady() {
     _awaitingService = true;
     _readyTimer?.cancel();
     _readyTimer = Timer(_serviceReadyTimeout, () {
       if (_disposed) return;
-      // 窗口结束仍未确认运行：按原生现状收敛，避免永久停在启动/运行。
       _awaitingService = false;
       syncStatus();
     });

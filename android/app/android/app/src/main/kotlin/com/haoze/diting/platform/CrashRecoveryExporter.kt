@@ -9,10 +9,6 @@ import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-/**
- * 连续启动失败后，把崩溃日志与现有自动备份打成一个 ZIP 写入系统下载目录，
- * 方便用户在不进应用的情况下取走排查和恢复数据。
- */
 internal object CrashRecoveryExporter {
     private const val TAG = "CrashRecoveryExporter"
     private const val MIME_ZIP = "application/zip"

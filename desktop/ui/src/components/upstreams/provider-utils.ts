@@ -1,6 +1,5 @@
 import type { ProviderConfig } from "../../lib/types";
 
-/** 去掉分隔符后校验证书公钥指纹；空字符串表示未固定。 */
 export function validatePin(pin: string | undefined): string | null {
   const cleaned = (pin ?? "").replace(/[:\s]/g, "");
   if (!cleaned) return null;
@@ -9,7 +8,6 @@ export function validatePin(pin: string | undefined): string | null {
     : "证书指纹需为 64 位十六进制（SHA-256）";
 }
 
-/** 校验 DoH URL：必须是带主机名的绝对 http(s) 地址。 */
 export function validateDohUrl(url: string): string | null {
   const value = url.trim();
   if (!value) return "请填写 DoH URL";
@@ -25,7 +23,6 @@ export function validateDohUrl(url: string): string | null {
   return host ? null : "DoH URL 缺少主机名";
 }
 
-/** 校验 DoT / 传统 DNS 的 host[:port] 服务器地址。 */
 export function validateServer(server: string): string | null {
   const value = server.trim();
   if (!value) return "请填写服务器地址";
@@ -37,7 +34,6 @@ export function validateServer(server: string): string | null {
   return host ? null : "服务器地址缺少主机名";
 }
 
-/** 路径为空或为 `/` 时补成 `/dns-query`，与服务端规范化保持一致。 */
 export function normalizeDohUrl(raw: string): string {
   const value = raw.trim();
   if (!value) return "";
@@ -67,7 +63,6 @@ export function normalizeProvider(provider: ProviderConfig): ProviderConfig {
     id: provider.id.trim(),
     protocol,
     server: provider.server.trim(),
-    // 非 DoH 协议不保留 URL，避免切换协议后遗留无效地址。
     url: protocol === "DOH" ? normalizeDohUrl(provider.url) : "",
     weight: Number.isFinite(weight) && weight >= 1 ? Math.trunc(weight) : 1,
     pin: (provider.pin ?? "").trim(),

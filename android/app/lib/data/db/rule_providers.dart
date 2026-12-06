@@ -87,11 +87,8 @@ class InitialRulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     return _emptyRules();
   }
 
-  /// 暂停分页加载。规则列表页不可见时调用，避免在其它页面继续做
-  /// 全量计数、筛选和搜索索引计算。
   void pause() => _paused = true;
 
-  /// 恢复分页加载；未处于暂停状态时为空操作。
   void resume() {
     if (!_paused) return;
     _paused = false;

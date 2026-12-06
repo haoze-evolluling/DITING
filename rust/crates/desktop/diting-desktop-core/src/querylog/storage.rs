@@ -6,14 +6,11 @@ use super::reader;
 use super::types::{Config, Record, SearchQuery, SearchResult};
 use super::writer::Writer;
 
-/// 查询日志的持久化后端。文件后端保持旧行为，桌面 SQLite 模式注入数据库实现。
 pub trait QueryLogStorage: Send + Sync {
     fn append(&self, record: Record) -> bool;
 
-    /// SQLite 等权威后端返回完整结果；文件后端返回 `None`，由 `QueryLog` 合并内存环。
     fn search(&self, query: &SearchQuery) -> Option<SearchResult>;
 
-    /// 文件后端在内存环之后继续搜索旧记录；数据库后端不需要。
     fn search_older(
         &self,
         query: &SearchQuery,
@@ -21,12 +18,9 @@ pub trait QueryLogStorage: Send + Sync {
         mem_oldest: i64,
     ) -> (Vec<Record>, i64);
 
-    /// 启动时回填内存环与 24 小时统计。
     fn recent(&self, since_ms: i64, limit: usize) -> Vec<Record>;
 
     fn configure(&self, config: &Config);
-    /// 把已入队但尚未落库的记录刷入持久化后端（异步写入后端使用）。
-    /// 同步后端无需实现；默认空操作。
     fn flush(&self) {}
     fn clear(&self) -> io::Result<()>;
     fn close(&self) -> io::Result<()>;

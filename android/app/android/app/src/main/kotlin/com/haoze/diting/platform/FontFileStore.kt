@@ -3,11 +3,6 @@ package com.haoze.diting.platform
 import android.content.Context
 import java.io.File
 
-/**
- * 自定义字体文件的导入校验、落盘与删除。
- *
- * 字体只按内容摘要存到应用私有目录，避免文件名冲突；删除时也只允许操作该目录。
- */
 internal class FontFileStore(private val context: Context) {
 
     fun save(bytes: ByteArray): File {

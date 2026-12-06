@@ -17,7 +17,6 @@ class ScheduleWork(context: Context, params: WorkerParameters) : Worker(context,
             runCatching { context.sendBroadcast(Intent(AutomationContract.ACTION_SCHEDULE_TICK)) }
                 .onFailure { Log.w(TAG, "发送定时到点广播失败", it) }
         }
-        // 到点兜底：精确闹钟被系统丢弃时，由 WorkManager 补一次求值。
         if (dueAtMs > 0L && dueAtMs <= now) {
             runCatching { AutomationEngine.evaluate(context, "schedule") }
                 .onFailure { Log.w(TAG, "求值定时自动化失败", it) }

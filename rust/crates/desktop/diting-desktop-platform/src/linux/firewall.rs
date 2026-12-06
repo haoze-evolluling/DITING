@@ -184,7 +184,6 @@ async fn configure_iptables_rule(
     let binary = iptables_binary(protocol);
     let port_arg = port.to_string();
     if enable {
-        // -C 先探测，避免重复追加规则；-A 必须检查退出码，否则失败会被当成成功。
         if let Ok(output) = executor
             .run(
                 binary,
@@ -247,7 +246,6 @@ async fn configure_nft_rule(
     enable: bool,
 ) -> PlatformResult<()> {
     if !enable {
-        // 只删除本端口的规则，绝不能删除整张表（会连带移除 53 端口等规则）。
         let output = match executor
             .run("nft", &["-a", "list", "table", "inet", NFT_TABLE])
             .await

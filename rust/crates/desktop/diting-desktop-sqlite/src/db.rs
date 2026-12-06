@@ -94,7 +94,6 @@ impl SqliteDb {
             .map(|_| ())
     }
 
-    /// 读取 `meta` 表中的键值；键不存在时返回 `None`。
     pub fn meta_get(&self, key: &str) -> Option<String> {
         self.read(|connection| {
             connection
@@ -107,7 +106,6 @@ impl SqliteDb {
         .flatten()
     }
 
-    /// 写入或覆盖 `meta` 表中的键值。
     pub fn meta_set(&self, key: &str, value: &str) -> Result<(), String> {
         self.write(|connection| {
             connection.execute(

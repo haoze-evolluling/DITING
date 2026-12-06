@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import com.haoze.diting.dataplane.DataPlaneState
 
-/** 一次隧道启动的完整参数集合，普通模式与简洁模式共用。 */
 internal data class TunnelStartArgs(
     val dnsConfig: String,
     val proxyJson: String,
@@ -19,20 +18,10 @@ internal data class TunnelStartArgs(
     val inspectionEnabled: Boolean,
 )
 
-/**
- * 记录最近一次启动参数，供磁贴/小组件/自动化冷启动与 VpnReclaimer 重连使用。
- *
- * 两种模式各自使用自己的偏好容器（普通 `dns_vpn_prefs`、简洁 `express_vpn_prefs`），
- * 因此需要记忆的字段完全一致。
- */
 internal class VpnStartConfigStore(
     private val mode: DataPlaneState.Mode,
     private val prefsName: String,
 ) {
-    /**
-     * 最近启动参数单独落一个只由 `:dataplane` 进程写的文件。
-     * [prefsName] 同时保存用户设置（主进程写），不能混用。
-     */
     private val startPrefsName = prefsName + "_start"
 
     fun remember(context: Context, args: TunnelStartArgs) {
@@ -51,17 +40,12 @@ internal class VpnStartConfigStore(
             .apply()
     }
 
-    /** 只更新「最近一次 DNS 配置」，供运行中下发配置的路径使用。 */
     fun rememberConfig(context: Context, dnsConfig: String) {
         context.getSharedPreferences(startPrefsName, Context.MODE_PRIVATE).edit()
             .putString(KEY_LAST_DNS_CONFIG, dnsConfig)
             .apply()
     }
 
-    /**
-     * 最近一次启动参数：优先读跨进程状态（数据面进程写入，永远是内存里的最新值），
-     * 数据面没在跑或还没发布过时回退到磁盘偏好（冷启动场景）。
-     */
     fun current(context: Context): TunnelStartArgs? =
         DataPlaneState.startConfig(context, mode)?.let(::fromMap)
             ?: fromPrefs(context)
@@ -104,7 +88,6 @@ internal class VpnStartConfigStore(
 
     private fun fromPrefs(context: Context): TunnelStartArgs? {
         val current = context.getSharedPreferences(startPrefsName, Context.MODE_PRIVATE)
-        // 旧版本把启动参数写在设置文件里，升级后回退读取一次。
         val prefs = if (current.contains(KEY_LAST_DNS_CONFIG)) {
             current
         } else {

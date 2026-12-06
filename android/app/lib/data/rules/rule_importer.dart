@@ -81,7 +81,6 @@ class RuleImportSummary {
   );
 }
 
-/// 订阅原文直通入库的结果。
 class RuleDocumentImport {
   const RuleDocumentImport({
     required this.summary,
@@ -96,18 +95,14 @@ class RuleDocumentImport {
   final String hash;
   final bool unchanged;
 
-  /// 导入期间订阅被删除，规则已随事务回滚。
   final bool deleted;
 
-  /// 用于版本快照的规范化规则行；超过上限时为空。
   final List<String> versionRules;
   final bool versionSkipped;
 }
 
 String subscriptionSourceTag(int subscriptionId) => 'sub_$subscriptionId';
 
-/// 导入期间的暂存来源。引擎与规则列表都只认 `sub_*` / 自定义来源，
-/// 因此暂存行在原子切换前不会生效。
 String subscriptionStagingTag(int subscriptionId) =>
     'staging_sub_$subscriptionId';
 
@@ -142,9 +137,6 @@ class RuleImporter {
     final now = DateTime.now().millisecondsSinceEpoch;
     final counts = <String, int>{};
 
-    // 每批规则一次 FFI 调用即可拿到全部 family 的 SQL 计划，
-    // 避免按 family 反复序列化同一批规则。
-    // 订阅不再区分收录类型，解析器识别出的所有 family 都入库。
     final body = <String, Object?>{
       'blockRules': [for (final rule in parsed.blockRules) _ruleJson(rule)],
       'allowRules': [for (final rule in parsed.allowRules) _ruleJson(rule)],
@@ -171,7 +163,6 @@ class RuleImporter {
       'ipRules': [for (final rule in parsed.ipRules) _ipJson(rule)],
     };
 
-    // 分片导入仍会在主 isolate 上做 FFI 解析与写库，逐片让出给滑动帧。
     await ScrollActivityGate.whenIdleAsync();
     final plan = RustRuleStoreCore.instance.plan({
       'op': 'import',
@@ -201,12 +192,6 @@ class RuleImporter {
     );
   }
 
-  /// 把订阅原文整个交给 Rust：解析、生成规则表语句、写入暂存并原子切换，
-  /// 全部在同一个事务里完成。Dart 只负责调用与结果映射。
-  ///
-  /// Android 上写入在独立进程执行（Rust 的 bundled SQLite 与主进程的 Android
-  /// SQLite 只有跨进程文件锁才能正确协调同一个 WAL 库）；其他平台与单元测试
-  /// 仍走后台 isolate + FFI。
   Future<RuleDocumentImport> importDocument(
     String document, {
     required String source,
@@ -321,8 +306,6 @@ class RuleImporter {
     });
   }
 
-  /// 把暂存来源原子切换到正式来源：同一事务内删除旧关联、
-  /// 复制暂存关联并清理暂存行，失败时旧规则原样保留。
   Future<void> commitStaging(
     String staging,
     String source, {
@@ -371,8 +354,6 @@ class RuleImporter {
     }
   }
 
-  /// 一个解析分片的所有 family 在同一个事务内写入，减少提交次数；
-  /// 任一 family 失败时整片回滚，不会留下半套规则。
   Future<Map<String, int>> _runPlan(List batches) async {
     final counts = <String, int>{};
     if (batches.isEmpty) return counts;

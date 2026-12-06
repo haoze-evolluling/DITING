@@ -209,9 +209,6 @@ fn parse_cosmetic_line(line: &str, original: &str) -> Option<CategorizedLine> {
         .iter()
         .any(|marker| line.contains(marker))
     {
-        // Extended CSS (`#?#`) and style rules (`#$#`) need a script/CSS
-        // runtime DITING does not have; counting them as unsupported is
-        // better than emitting invalid CSS selectors.
         return Some(CategorizedLine::unsupported());
     }
     let is_exception = line.contains("#@#");

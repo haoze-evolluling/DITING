@@ -471,7 +471,6 @@ mod tests {
         assert!(!engine.check("allowed.example", 1, "kids").blocked);
         assert!(engine.check("other.example", 1, "kids").blocked);
 
-        // Identical group update must skip rebuild and keep the exact snapshot Arc.
         engine.set_groups(groups);
         let after_snapshot = Arc::clone(&engine.inner.matchers.read().unwrap());
         assert!(Arc::ptr_eq(&initial_snapshot, &after_snapshot));

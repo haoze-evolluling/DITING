@@ -209,12 +209,6 @@ internal object ServerRootScript {
         while read line; do :; done
     """.trimIndent()
 
-    /**
-     * 进程异常退出后残留 Private DNS 关闭状态的兜底恢复。
-     *
-     * 只处理状态文件里记录的原值；规则本身由下一次 [build] 脚本复用并覆盖，
-     * 这里不额外操作 iptables，避免误删仍在运行的另一个进程的规则。
-     */
     fun recover(previousPrivateDns: String, stateFile: String): String {
         val value = when (previousPrivateDns) {
             "off", "opportunistic", "hostname" -> previousPrivateDns

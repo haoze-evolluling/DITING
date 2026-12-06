@@ -1,7 +1,5 @@
 part of 'subscriptions_page.dart';
 
-/// 批量更新与卡片内进度条共用的进度条外观与进出场动画：
-/// 结束后先补满 100%，停留片刻再整体淡出。
 class _UpdateProgressBar extends StatefulWidget {
   const _UpdateProgressBar({
     required this.progress,
@@ -57,7 +55,6 @@ class _UpdateProgressBarState extends State<_UpdateProgressBar>
 
   @override
   Widget build(BuildContext context) {
-    // 新一轮更新会把进度清零；此时整条还处于隐藏状态，直接归零避免倒退动画。
     final stepDuration = widget.progress < _lastProgress
         ? Duration.zero
         : const Duration(milliseconds: 220);
@@ -128,7 +125,6 @@ class _SubscriptionUpdateBanner extends ConsumerWidget {
   }
 }
 
-/// 单条更新时卡片内部的进度条，只在对应订阅上显示。
 class _CardUpdateProgress extends ConsumerWidget {
   const _CardUpdateProgress({required this.entryId});
 

@@ -5,7 +5,6 @@ use std::time::{Duration, Instant};
 use diting_desktop_app::AppRuntime;
 use diting_desktop_platform::traits::{AdapterScanner, DnsManager};
 
-/// 开机时网络可能晚于服务就绪，给常见 DHCP/Wi-Fi 建链留出足够的恢复时间。
 const AUTO_TAKEOVER_MAX_WAIT: Duration = Duration::from_secs(5 * 60);
 const AUTO_TAKEOVER_INITIAL_DELAY: Duration = Duration::from_secs(1);
 const AUTO_TAKEOVER_MAX_DELAY: Duration = Duration::from_secs(15);
@@ -75,11 +74,6 @@ where
     }
 }
 
-/// 开机等待网络就绪并完成自动接管。
-///
-/// 首次立即尝试，之后在 `AUTO_TAKEOVER_MAX_WAIT` 内退避重试。每次尝试都会
-/// 重新确认自动接管仍启用且 DNS 正在运行，避免用户关闭接管或停止解析后又被
-/// 后台流程重新写入系统 DNS。
 pub(crate) async fn run(
     runtime: Arc<AppRuntime>,
     scanner: Arc<dyn AdapterScanner>,

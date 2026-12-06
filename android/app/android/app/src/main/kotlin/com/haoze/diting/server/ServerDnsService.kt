@@ -28,13 +28,6 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
-/**
- * 服务器模式的进程内 DNS 服务。
- *
- * 与普通/简洁模式共用同一个 Rust 内核：启动 [Engine]、应用同一份 DNS 配置、
- * 装载同一套规则快照，并把日志写进服务器模式自己的日志库。对局域网提供 DNS
- * 由内核的 standalone 监听完成，不再拉起独立的 Rust 进程。
- */
 class ServerDnsService : Service() {
     private val worker = singleThreadExecutor("diting-server-engine")
 
@@ -59,33 +52,27 @@ class ServerDnsService : Service() {
     @Volatile
     private var lastError: String? = null
 
-    /** 本次启动的 Root 偏好；不能在这里反向读跨进程状态（会拿到上一次的值）。 */
     @Volatile
     private var preferRootSetting: Boolean = false
 
-    /** 本次启动是否同时接管本机 DNS，以及是否拒绝 853。 */
     @Volatile
     private var localTakeoverSetting: Boolean = false
 
     @Volatile
     private var blockDotSetting: Boolean = true
 
-    /** 本机接管是否真正生效；Root 不可用或规则安装失败时为 false。 */
     @Volatile
     private var localTakeoverActive: Boolean = false
 
-    /** 内核是否支持 `ip6tables nat`；不支持时本机 IPv6 DNS 无法被重定向。 */
     @Volatile
     private var ipv6NatActive: Boolean = false
 
-    /** 本机接管生效、但当前网络走 IPv6 DNS 且内核无法重定向时为 true。 */
     @Volatile
     private var localIpv6Bypass: Boolean = false
 
     @Volatile
     private var ipv6CheckAt: Long = 0L
 
-    /** 上一次按 VPN 变化重装规则的 UID 与时间，失败后限频重试。 */
     @Volatile
     private var vpnRefreshUid: Int = Int.MIN_VALUE
 
@@ -177,8 +164,6 @@ class ServerDnsService : Service() {
                 stopInternal(stopSelf = true)
                 return
             }
-            // 上一次进程若在 Private DNS 已关闭后异常退出，这里先恢复原值；
-            // 存活的重定向脚本会被 reconcile 跳过。
             ServerPortRedirect.reconcile(this)
             val current = Engine()
             engine = current
@@ -234,7 +219,6 @@ class ServerDnsService : Service() {
         }
     }
 
-    /** 启动参数优先；缺失时回退到已保存的偏好。 */
     private fun flag(intent: Intent?, extra: String, fallback: Boolean): Boolean =
         intent?.getBooleanExtra(extra, fallback) ?: fallback
 
@@ -258,7 +242,6 @@ class ServerDnsService : Service() {
 
     private fun configureEngine(current: Engine, config: String) {
         current.applyDNSConfig(config)
-        // 日志模式复用普通模式页面写入的 dns_log_mode，服务器数据集同一份偏好。
         val logMode = getSharedPreferences(RuleDataset.SERVER.prefsName(), MODE_PRIVATE)
             .getString(KEY_LOG_MODE, DnsLogWriter.MODE_ALL)
             ?: DnsLogWriter.MODE_ALL
@@ -387,12 +370,6 @@ class ServerDnsService : Service() {
         }
     }
 
-    /**
-     * 运行期间 VPN 应用连上或断开时重装规则。
-     *
-     * 代理类 VPN 自己的上游 DNS 也走本机 socket，必须按 UID 放行；否则它的查询
-     * 会被重定向回内核，内核的上游查询又进入 VPN 隧道，两边互相重定向直到超时。
-     */
     private fun refreshVpnExemption() {
         if (!preferRootSetting || !localTakeoverSetting || !localTakeoverActive) return
         if (!ServerProcessState.running) return
@@ -418,14 +395,6 @@ class ServerDnsService : Service() {
         }
     }
 
-    /**
-     * 刷新“本机接管生效、但 IPv6 DNS 绕过”的提示状态。
-     *
-     * 内核没有 `ip6tables nat` 时只能重定向 IPv4 DNS；若当前网络下发了
-     * IPv6 DNS，Android 会优先走 IPv6，这部分查询既不接管也不进日志。
-     * 这里只更新状态供界面提示，不封禁 IPv6 DNS——netd 会把 ICMP 拒绝
-     * 当作内部错误，可能持续选中被拒的服务器导致整机解析中断。
-     */
     private fun refreshLocalIpv6Bypass() {
         if (!localTakeoverActive) {
             if (localIpv6Bypass) {
@@ -570,7 +539,6 @@ class ServerDnsService : Service() {
             val config = dnsConfig?.takeIf { it.isNotBlank() }
                 ?: ServerPreference.lastDnsConfig(context)
             if (config.isNullOrBlank()) return false
-            // 运行状态与启动偏好都由 :dataplane 进程负责落盘；主进程只下发 Intent。
             val intent = Intent(context, ServerDnsService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_PREFER_ROOT, preferRoot)

@@ -1,8 +1,6 @@
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shows [message] as an iOS-style banner when a [BannerHost] is above
-/// [context], and reports whether it did.
 bool showAppBanner(
   BuildContext context,
   String message, {

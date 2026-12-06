@@ -97,7 +97,6 @@ class ParsedIpRule {
     this.isAllow = false,
   });
 
-  /// 单个公网 IP，或 `1.2.3.0/24` 形式的 CIDR。
   final String cidr;
   final String rawLine;
   final bool isAllow;

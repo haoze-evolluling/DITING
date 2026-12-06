@@ -123,7 +123,6 @@ pub(crate) fn submit_classified(queue: &Queue, rows: Vec<Vec<u8>>, now_ms: i64) 
 }
 
 fn pack_http_row(row: &HttpRow<&str>) -> Vec<u8> {
-    // Timestamp, three required string lengths and three optional-field tags.
     let fixed_bytes = 8 + 3 * 4 + 3;
     let capacity = fixed_bytes
         + row.package_name.len()
@@ -208,7 +207,6 @@ fn race_rows(payload: &[u8], now_ms: i64) -> Option<Vec<Vec<u8>>> {
 }
 
 pub(crate) fn rows_payload(prefix: &[u8], rows: &[Vec<u8>]) -> Vec<u8> {
-    // A u32 row count followed by one length-prefixed blob per row.
     let capacity = prefix.len() + 4 + rows.iter().map(|row| 4 + row.len()).sum::<usize>();
     let mut writer = Writer::with_capacity(capacity);
     writer.bytes(prefix);

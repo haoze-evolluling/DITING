@@ -33,8 +33,6 @@ pub struct DNSConfig {
     pub block_any: bool,
     #[serde(rename = "blockANYMode")]
     pub block_any_mode: String,
-    /// 服务重启（含开机自启）时是否自动恢复上次的解析状态。
-    /// 由管理端启动/停止解析时自动维护，不面向用户展示。
     pub auto_start: bool,
 }
 
@@ -125,7 +123,6 @@ pub struct TakeoverConfig {
     pub state_file_path: String,
 }
 
-/// 登录页与主界面共用的背景设置结构：来源类型、图片地址、不透明度与模糊度。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct LoginBgConfig {
@@ -137,7 +134,6 @@ pub struct LoginBgConfig {
     pub updated_at: i64,
 }
 
-/// 背景来源：`preset` 使用随前端产物发布的内置图片，其余取值与登录背景一致。
 pub const BACKGROUND_PRESET_URL: &str = "/backgrounds/default.jpg";
 pub const BACKGROUND_PRESET_KIND: &str = "preset";
 
@@ -146,7 +142,6 @@ impl Default for LoginBgConfig {
         Self {
             kind: BACKGROUND_PRESET_KIND.to_string(),
             url: BACKGROUND_PRESET_URL.to_string(),
-            // 登录页左侧还叠着一层深色渐变，图片本身需要足够不透明才看得清
             opacity: 90,
             blur: 0,
             updated_at: 0,
@@ -155,7 +150,6 @@ impl Default for LoginBgConfig {
 }
 
 impl LoginBgConfig {
-    /// 主界面背景的默认值：卡片本身已经半透明，图片可以比登录页更显眼一些。
     pub fn app_default() -> Self {
         Self {
             opacity: 55,
@@ -163,12 +157,9 @@ impl LoginBgConfig {
         }
     }
 
-    /// 归一化到合法区间；`preset` 与 `none` 的地址由来源类型唯一确定，丢弃残留的旧地址。
     pub fn normalize(&mut self) {
         self.opacity = self.opacity.clamp(0, 100);
         self.blur = self.blur.clamp(0, 20);
-        // 旧版本把「从未设置过」持久化为 none（updatedAt 为 0），迁移到内置图片；
-        // 用户主动选过「纯色」的记录带非零 updatedAt，保持不变。
         if self.kind == "none" && self.updated_at == 0 {
             self.kind = BACKGROUND_PRESET_KIND.to_string();
         }
@@ -193,7 +184,6 @@ pub struct WebConfig {
     #[serde(deserialize_with = "de_session_timeout")]
     pub session_timeout: DurationValue,
     pub background: LoginBgConfig,
-    /// 主界面背景，与登录背景各自独立配置。
     pub app_background: LoginBgConfig,
 }
 

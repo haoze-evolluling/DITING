@@ -53,7 +53,6 @@ internal object VpnRouteConfig {
         return VpnEstablishResult(fd, clat)
     }
 
-    /** 物理网络是否只能在 CLAT 之上提供 IPv4。 */
     fun clatDetected(context: Context): Boolean = runCatching {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
         NetworkTopology.currentPhysicalLink(manager)?.let(NetworkTopology::clatOnly) == true

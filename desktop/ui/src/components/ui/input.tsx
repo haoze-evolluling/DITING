@@ -7,7 +7,6 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   trailing?: React.ReactNode;
 }
 
-/** 输入框：聚焦时底色由 surface-2 提到 surface，同时边框转强调色并带一圈柔光环。 */
 const inputShell =
   "motion-surface rounded-control border border-border bg-surface-2 hover:border-border-strong focus:border-accent focus:bg-surface focus:ring-3 focus:ring-ring/25 focus:outline-none";
 

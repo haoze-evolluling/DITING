@@ -21,13 +21,11 @@ import { LoadingState } from "../ui/loading";
 import { Segmented } from "../ui/segmented";
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-// 服务端请求体上限 4 MiB，base64 会放大约 1/3，这里给 JSON 字段留出余量。
 const MAX_ENCODED_LENGTH = 3_600_000;
 const MAX_IMAGE_EDGE = 2560;
 const MAX_URL_LEN = 2048;
 const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 
-/** 两个范围的读写接口与查询键分开，但表单逻辑完全一致。 */
 const scopes = {
   login: {
     queryKey: ["login-background"],
@@ -86,7 +84,6 @@ function readAsDataUrl(file: File): Promise<string> {
   });
 }
 
-/** 将过大的位图降采样并重新编码，避免 Base64 后超过管理 API 的请求体上限。 */
 async function prepareImage(file: File): Promise<string> {
   const original = await readAsDataUrl(file);
   if (original.length <= MAX_ENCODED_LENGTH) return original;

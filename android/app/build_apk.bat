@@ -2,34 +2,6 @@
 setlocal EnableDelayedExpansion
 title DITING Flutter APK Build Tool
 
-:: APK build script.
-::
-:: Must go through `flutter build apk`; calling gradlew directly would produce an
-:: APK with no Dart code inside.
-::
-:: Modes:
-::   [1] Debug   + debug key   - cannot upgrade-install over a release build
-::   [2] Debug   + release key - same signature as release, installable over it
-::   [3] Release + arm64       - phones / tablets (default)
-::   [4] Release + x86_64      - Android emulator only
-::   [5] Clean                  - remove build cache and outputs
-::
-:: Rust artifact ABI per mode: all modes ship the merged libditing_native.so
-:: built by python rust\build_android.py, which this script runs before every build:
-:: [1]/[2] build both ABIs (ARM devices AND the x86_64 emulator), [3] arm64 only,
-:: [4] x86_64 only. Installing [3]/[4] on the wrong device fails with
-:: "app not installed / package incompatible".
-:: All debug builds share one output name (app-debug.apk), so the artifact on
-:: disk always comes from the LAST build - check the "ABIs in package" lines.
-::
-:: Release builds pass `--split-debug-info=build\symbols`, which moves the Dart
-:: AOT symbol/debug metadata out of libapp.so into build\symbols\*.symbols: the
-:: APK shrinks by ~1 MB with zero change to the compiled code. Keep those
-:: .symbols files to symbolicate release crash reports; losing them only makes
-:: stack traces unreadable, it does not change app behaviour.
-::
-:: NOTE: intentionally pure ASCII; cmd.exe parses batch files in the OEM code
-:: page. Chinese docs live in docs/development/android-build-environment.md.
 
 cd /d "%~dp0"
 
@@ -39,7 +11,6 @@ if errorlevel 1 goto ERR_NO_FLUTTER_BIN
 where python >nul 2>&1
 if errorlevel 1 goto ERR_NO_PYTHON
 
-:: Version name comes from pubspec.yaml so the archive name always matches.
 set "APP_VERSION_NAME=unknown"
 for /f "tokens=2 delims=: " %%A in ('findstr /b "version:" pubspec.yaml') do set "APP_VERSION_NAME=%%A"
 for /f "tokens=1 delims=+" %%B in ("!APP_VERSION_NAME!") do set "APP_VERSION_NAME=%%B"
@@ -62,7 +33,6 @@ echo.
 set "BUILD_CHOICE="
 set /p "BUILD_CHOICE=Enter choice [1/2/3/4/5/0] (default: 3): "
 
-:: Default is Release: debug APKs start noticeably slower (JIT).
 if "%BUILD_CHOICE%"=="" set "BUILD_CHOICE=3"
 if "%BUILD_CHOICE%"=="1" goto SET_DEBUG_DEBUGKEY
 if "%BUILD_CHOICE%"=="2" goto SET_DEBUG_RELEASEKEY
@@ -90,11 +60,8 @@ echo [SUCCESS] Clean finished. Build cache and APK outputs removed.
 pause
 goto CHOOSE_BUILD_TYPE
 
-:: Each mode sets BUILD_TYPE, BUILD_TYPE_NAME, FLUTTER_ARGS, APK_DIR, APK_NAME
-:: and DEVICE_SCOPE; one shared code path does the build.
 
 :SET_DEBUG_DEBUGKEY
-:: Debug builds bundle both ABIs so one APK runs everywhere.
 set "BUILD_TYPE=debug"
 set "BUILD_TYPE_NAME=Debug (Debug Key)"
 set "FLUTTER_ARGS=build apk --debug -PsignDebugWithRelease=false"
@@ -129,7 +96,6 @@ set "DEVICE_SCOPE=arm64-only: will NOT run on the x86_64 emulator"
 goto START_BUILD
 
 :SET_RELEASE_X64
-:: -PditingAbi=x86_64 makes build.gradle.kts package the x86_64 libraries only.
 if not exist "android\key.properties" goto ERR_NO_KEYSTORE
 set "BUILD_TYPE=release"
 set "BUILD_TYPE_NAME=Release (x86_64, Release Key, EMULATOR)"
@@ -154,9 +120,6 @@ if defined IS_EMULATOR_BUILD (
     echo.
 )
 
-rem The Rust artifacts (one merged library plus the server launcher) are what the app loads;
-rem without them the APK builds but the matching mode fails at runtime. The Gradle build also
-rem checks jniLibs per variant; this is the convenience path.
 echo [INFO] Building Rust libraries: python rust\build_android.py --abi %RUST_ABI%
 echo.
 call python "%~dp0..\..\rust\build_android.py" --abi %RUST_ABI%
@@ -177,13 +140,11 @@ for %%F in ("%FOUND_APK%") do echo [INFO] Size: %%~zF bytes
 echo [INFO] Target scope: %DEVICE_SCOPE%
 echo [INFO] ABIs in package:
 python -c "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);L=sorted({n.split('/')[1] for n in z.namelist() if n.startswith('lib/')});N=sorted({n.split('/')[1] for n in z.namelist() if n.startswith('lib/') and n.endswith('libditing_native.so')});print('       Native lib ABIs: '+', '.join(L));print('       Merged native ABI: '+(', '.join(N) if N else 'MISSING'));print('       .so count: '+str(len([n for n in z.namelist() if n.startswith('lib/') and n.endswith('.so')])))" "%FOUND_APK%" 2>nul
-rem Versioned archive from copy*ApkWithVersion in android/app/build.gradle.kts.
 set "VERSIONED_APK=%CD%\build\app\outputs\apk\versioned\%BUILD_TYPE%\DITING-%BUILD_TYPE%-v%APP_VERSION_NAME%.apk"
 if exist "!VERSIONED_APK!" echo [INFO] Versioned APK: !VERSIONED_APK!
 echo ================================================================
 echo.
 
-:: Signer certificate fingerprint.
 set "BUILD_TOOLS=%LOCALAPPDATA%\Android\Sdk\build-tools"
 if exist "%BUILD_TOOLS%" (
     for /f "delims=" %%D in ('dir /b /o:-n "%BUILD_TOOLS%" 2^>nul') do (
@@ -197,7 +158,6 @@ if exist "%BUILD_TOOLS%" (
 :SIGNED_SHOWN
 goto SUCCESS_EXIT
 
-:: Error handlers
 :ERR_NO_FLUTTER
 echo.
 echo [ERROR] Not a Flutter project root (pubspec.yaml not found).

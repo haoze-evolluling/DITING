@@ -14,7 +14,6 @@ import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:go_router/go_router.dart';
 
-/// 单页功能入口的路由：配置、网络工具、搜索、服务器等。
 abstract final class ConfigPaths {
   static const userAgents = '/config/user-agents';
 }
@@ -132,7 +131,6 @@ List<RouteBase> searchRoutes() => [
   ),
 ];
 
-/// 服务器模式保留的专属模块入口。
 abstract final class ServerPaths {
   static const settings = '/server/settings';
 }

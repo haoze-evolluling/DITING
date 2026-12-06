@@ -106,7 +106,6 @@ impl Logs {
         self.sink.read().map(|sink| sink.is_some()).unwrap_or(false)
     }
 
-    /// 是否有 sink 真正想要这批日志。无锁读取，供热路径在构造日志行之前短路。
     pub fn wants(&self) -> bool {
         self.wanted.load(Ordering::Acquire)
     }
@@ -316,7 +315,6 @@ pub fn race_batch_payload(events: &[RaceEvent]) -> Vec<u8> {
                 + event.error_message.len()
         })
         .sum();
-    // 每行固定字段 35 字节，五个字符串长度前缀各 4 字节。
     let mut out = Vec::with_capacity(4 + events.len() * 55 + strings);
     push_u32(&mut out, events.len() as u32);
     for event in events {
@@ -348,7 +346,6 @@ pub fn bootstrap_batch_payload(events: &[BootstrapEvent]) -> Vec<u8> {
                 + event.error_message.len()
         })
         .sum();
-    // 每行固定字段 10 字节，五个字符串长度前缀各 4 字节。
     let mut out = Vec::with_capacity(4 + events.len() * 30 + strings);
     push_u32(&mut out, events.len() as u32);
     for event in events {

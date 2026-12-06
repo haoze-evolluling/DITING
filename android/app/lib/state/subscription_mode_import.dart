@@ -1,15 +1,10 @@
 part of 'subscription_providers.dart';
 
-/// 每种模式各自使用独立的规则库，这里取「另一个模式」的数据集。
-///
-/// 服务器模式没有唯一的「另一个模式」，默认取普通模式；需要导入简洁模式时
-/// 由服务器订阅页单独选择数据源。
 final otherModeDataSetProvider = Provider<DataSet>((ref) {
   final current = ref.watch(activeDataSetProvider);
   return current == DataSet.express ? DataSet.normal : DataSet.express;
 });
 
-/// 只读取另一个模式已经导入的订阅，不创建数据库。
 final otherModeSubscriptionsProvider = FutureProvider<List<SubscriptionEntry>>((
   ref,
 ) async {
@@ -42,7 +37,6 @@ class SubscriptionModeImporter {
 
   final Ref _ref;
 
-  /// 把另一个模式的订阅复制到当前模式，同名分组会自动创建。
   Future<ModeImportResult> importEntries(
     Iterable<SubscriptionEntry> entries,
   ) async {

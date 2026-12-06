@@ -28,7 +28,6 @@ void main() {
     await tester.pump();
     expect(find.text('已复制'), findsOneWidget);
 
-    // The banner sits above the page and the page still answers taps.
     await tester.tap(find.text('触发'));
     await tester.pump();
     expect(find.text('已复制'), findsOneWidget);

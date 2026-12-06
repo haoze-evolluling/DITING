@@ -31,7 +31,6 @@ export function CacheConfigCard() {
     if (!config.data) return;
     setDraft({ ...config.data });
     setExclude(joinLines(config.data.excludePatterns));
-    // 仅在服务端配置实际变化时重置草稿，避免轮询覆盖正在编辑的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

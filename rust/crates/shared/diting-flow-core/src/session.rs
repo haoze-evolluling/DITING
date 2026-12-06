@@ -29,7 +29,6 @@ impl FlowStatus {
     }
 }
 
-/// 传输层协议：热路径用 `Tcp`/`Udp` 零分配；FFI JSON 透传未知协议时落到 `Other`。
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum FlowProtocol {
     Tcp,
@@ -61,8 +60,6 @@ impl fmt::Display for FlowProtocol {
     }
 }
 
-/// 流端点地址：数据面热路径直接存 `V4`/`V6`，创建与拷贝零堆分配；
-/// 仅 FFI JSON 传入非标准地址字符串时落到 `Other`。
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum FlowAddr {
     V4(Ipv4Addr),
@@ -168,7 +165,6 @@ pub struct Snapshot<'a> {
     pub sessions: Vec<&'a FlowSession>,
 }
 
-/// 持有所有权的快照，供调用方在释放表锁之后再做排序、截断和 JSON 序列化。
 #[derive(Clone, Debug)]
 pub struct OwnedSnapshot {
     pub base_seq: u64,
@@ -209,8 +205,6 @@ impl OwnedSnapshot {
     }
 }
 
-/// 少量结果只选择索引，不对全部拥有字符串的记录做稳定排序。
-/// 原位置参与选择，之后按原顺序移动记录，保留相同序列号的稳定次序。
 fn select_snapshot_items(mut items: Vec<FlowSession>, cap: usize) -> Vec<FlowSession> {
     if items.len() < 256 || cap == 0 || cap > items.len() / 4 {
         items.sort_by_key(|session| session.seq);
@@ -345,7 +339,6 @@ impl FlowTable {
         self.by_key.clear();
     }
 
-    /// 锁内只做最小扫描拷贝，把排序与 JSON 序列化留给调用方释放锁之后再做。
     pub fn collect_since(&self, since_seq: u64) -> (u64, Vec<FlowSession>) {
         if self.next_seq <= since_seq {
             return (self.next_seq, Vec::new());

@@ -4,7 +4,6 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 订阅正文超过上限时向用户确认，调用方可能已经从页面离开。
 Future<bool> confirmLargeSubscription(
   BuildContext? context,
   int byteLength,
@@ -56,7 +55,6 @@ Future<String?> askSubscriptionGroupName(
   );
 }
 
-/// 本地订阅保存的是 content:// 地址，展示时取最后一段作为文件名。
 String subscriptionFileNameOf(String uri) {
   final segment = Uri.tryParse(uri)?.pathSegments.lastOrNull ?? uri;
   return segment.isEmpty ? uri : segment;

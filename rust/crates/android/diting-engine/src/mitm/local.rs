@@ -64,8 +64,6 @@ pub fn blocked_response() -> Response<ResponseBody> {
     )
 }
 
-/// 路径规则命中时返回 204 空响应：脚本、图片和 XHR 会安静地失败，
-/// 不会把一段 403 文本当成资源内容，也更接近 BlockAds 的行为。
 pub fn no_content_response() -> Response<ResponseBody> {
     Response::builder()
         .status(StatusCode::NO_CONTENT)

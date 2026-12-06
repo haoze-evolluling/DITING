@@ -22,10 +22,7 @@ impl TcpKey {
 pub struct TcpFlow {
     pub key: TcpKey,
     pub(crate) handle: SocketHandle,
-    /// 上行数据按块排队。块的所有权直接在 smoltcp 的 socket 缓冲与流任务之间移动，
-    /// 不再逐字节 `push_back`（旧实现一个字节一次环绕判断，并且取走时还要整段再拷一次）。
     recv: VecDeque<Vec<u8>>,
-    /// `recv` 里的总字节数，随出入队维护，避免每次判断容量都遍历所有块。
     buffered: usize,
     pub(crate) state: tcp::State,
     pub(crate) may_recv: bool,
@@ -34,8 +31,6 @@ pub struct TcpFlow {
     pub(crate) eof_reported: bool,
     pub(crate) last_active: Instant,
     pub(crate) closed: bool,
-    /// 上行信用窗口：按字节记账，只有上游真正写走后才归还，
-    /// 让客户端 TCP 窗口随上游速度收缩，而不是在本地无限确认后 abort。
     pub(crate) upload: Option<Arc<Semaphore>>,
     pub rx_bytes: u64,
     pub tx_bytes: u64,
@@ -69,7 +64,6 @@ impl TcpFlow {
         self.recv.push_back(chunk);
     }
 
-    /// 背压回退：把已取出的块按原顺序放回队首，O(1)，不再逐字节倒灌。
     pub(crate) fn push_chunk_front(&mut self, chunk: Vec<u8>) {
         if chunk.is_empty() {
             return;
@@ -78,7 +72,6 @@ impl TcpFlow {
         self.recv.push_front(chunk);
     }
 
-    /// 取走全部待上行数据：只有一个块时直接移出所有权，多块才合并。
     pub(crate) fn take_data(&mut self) -> Vec<u8> {
         self.buffered = 0;
         match self.recv.len() {

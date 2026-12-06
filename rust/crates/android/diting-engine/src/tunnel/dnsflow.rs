@@ -84,7 +84,6 @@ pub fn take_frame(buffer: &mut Vec<u8>) -> Option<Vec<u8>> {
     Frames::new(buffer).next()
 }
 
-// Keep each query owned across await, but move the unconsumed tail only once per batch.
 struct Frames<'a> {
     buffer: &'a mut Vec<u8>,
     consumed: usize,
@@ -168,7 +167,6 @@ mod tests {
         assert_eq!(take_frame(&mut buffer), Some(b"x".to_vec()));
     }
 
-    // The former per-frame drain is an independent oracle for the batch cursor.
     fn reference_take_frame(buffer: &mut Vec<u8>) -> Option<Vec<u8>> {
         loop {
             if buffer.len() < 2 {
@@ -209,7 +207,7 @@ mod tests {
         wire.extend([0, 0]);
         wire.extend(framed(&vec![7; MAX_FRAME]));
         wire.extend(framed(b"last"));
-        wire.extend([0, 3, b'x']); // Keep the incomplete final frame.
+        wire.extend([0, 3, b'x']);
         for split in 0..=wire.len() {
             let mut expected = Vec::new();
             let mut actual = Vec::new();

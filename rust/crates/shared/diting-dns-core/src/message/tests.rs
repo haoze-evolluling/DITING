@@ -169,14 +169,13 @@ fn extract_preserves_mixed_address_order_authority_and_deduplication() {
         (TYPE_A, 13, &[]),
         (TYPE_AAAA, 14, &ipv6),
         (TYPE_AAAA, 15, &[]),
-        (TYPE_A, 16, &[5, 6, 7, 8]), // Authority records remain included.
+        (TYPE_A, 16, &[5, 6, 7, 8]),
     ];
     let mut wire = header(0x1234, 0x8180, 1, 5, 1, 1);
     wire.extend_from_slice(&question("example.com.", TYPE_A));
     for &(rrtype, ttl, address) in records {
         wire.extend_from_slice(&record("example.com.", rrtype, ttl, address));
     }
-    // Additional addresses remain excluded from the inspected answers.
     wire.extend_from_slice(&record("example.com.", TYPE_A, 17, &[9, 9, 9, 9]));
     let extracted = extract(&wire).expect("valid mixed response");
     assert_eq!(extracted.question_name, "example.com.");

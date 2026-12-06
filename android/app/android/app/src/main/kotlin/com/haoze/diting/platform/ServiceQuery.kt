@@ -11,14 +11,12 @@ import android.os.Messenger
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 
-/** 一次绑定式服务查询的结果。 */
 internal sealed interface ServiceReply {
     data class Data(val bundle: Bundle) : ServiceReply
     data object NotBound : ServiceReply
     data object Timeout : ServiceReply
 }
 
-/** 绑定失败时的文案，由调用方按服务命名。 */
 internal class ServiceBindErrors(
     val noBinder: String,
     val disconnected: String,
@@ -26,12 +24,6 @@ internal class ServiceBindErrors(
     val nullBinding: String,
 )
 
-/**
- * 绑定 [service]、发送 [what] 并等待一条回复，随后立即解绑。
- *
- * 回复经主线程 [Messenger] 分发，因此只能在后台线程调用；[onError] 把错误文案
- * 转成与服务约定的回复 Bundle。
- */
 internal fun queryService(
     context: Context,
     service: Class<*>,

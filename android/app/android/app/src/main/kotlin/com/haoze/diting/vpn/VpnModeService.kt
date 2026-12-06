@@ -4,12 +4,6 @@ import android.content.Context
 import android.content.Intent
 import com.haoze.diting.engine.Engine
 
-/**
- * 普通/简洁两种服务的共享门面，差异只在 [profile]。
- *
- * 各服务的 companion object 实现本接口，调用点仍可写
- * `DitingVpnService.startIntent(...)`。
- */
 internal interface VpnModeService {
     val profile: VpnModeProfile
 

@@ -53,7 +53,6 @@ pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
 
     let outcome = traffic.on_tick_rows(date, &rows);
     let dropped_date = outcome.dropped_date.as_deref().unwrap_or("");
-    // Flags, two byte counters, date length and package count.
     let mut writer = Writer::with_capacity(1 + 2 * 8 + 2 * 4 + dropped_date.len());
     let mut flags = 0u8;
     if outcome.flush {
@@ -72,11 +71,11 @@ pub fn traffic_on_tick(traffic: &Traffic, payload: &[u8]) -> Option<Vec<u8>> {
 
 pub fn traffic_take(traffic: &Traffic) -> Vec<u8> {
     let buckets = traffic.take_buckets();
-    let mut capacity = 4; // Number of dates.
+    let mut capacity = 4;
     for (date, rows) in &buckets {
-        capacity += 4 + date.len() + 4; // Date string and row count.
+        capacity += 4 + date.len() + 4;
         for (package, _) in rows {
-            capacity += 4 + package.len() + 2 * 8; // Package string and byte counters.
+            capacity += 4 + package.len() + 2 * 8;
         }
     }
     let mut writer = Writer::with_capacity(capacity);

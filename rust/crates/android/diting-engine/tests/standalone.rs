@@ -382,12 +382,10 @@ fn local_takeover_listener_only_binds_loopback() {
     assert_eq!(answer[0..2], [0, 22]);
     assert_eq!(answer[answer.len() - 4..], [5, 6, 7, 8]);
 
-    // 局域网的任意地址监听与本机接管监听相互独立，查询互不影响。
     let lan_answer = udp_query(lan_port, &query_wire("lan.test", 23)).expect("lan answer");
     assert_eq!(lan_answer[0..2], [0, 23]);
     assert_eq!(upstream.count(), 2);
 
-    // 本机接管端口不能通过非回环地址访问，避免把接管入口暴露给局域网。
     let local_ip = local_ipv4().expect("host address");
     let socket = UdpSocket::bind("0.0.0.0:0").expect("bind remote client");
     socket
@@ -406,7 +404,6 @@ fn local_takeover_listener_only_binds_loopback() {
     assert_eq!(engine.standalone_local_port(), None);
 }
 
-/// 取一张可路由到公网的真实网卡地址，不发送任何网络请求。
 fn local_ipv4() -> Option<std::net::Ipv4Addr> {
     let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
     socket.connect("192.0.2.1:53").ok()?;

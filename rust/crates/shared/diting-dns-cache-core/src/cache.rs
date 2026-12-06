@@ -96,7 +96,6 @@ struct Shard {
 }
 
 impl Shard {
-    /// 移除 `lru_seq` 最小的条目，返回是否真的移除了条目。
     fn evict_lru(&mut self) -> bool {
         let victim = self
             .entries

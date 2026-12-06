@@ -92,9 +92,6 @@ void _ruleDataSets() {
       );
     });
 
-    // 服务器配置读取订阅投影时使用的就是这条独立连接；关闭它之后，
-    // 规则仓库持有的共享连接必须仍然能执行查询，否则后续规则写入会抛
-    // database_closed。
     final projection = await AppDatabase.open(
       StorageContract.serverRulesDatabase,
       create: false,

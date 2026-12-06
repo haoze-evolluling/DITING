@@ -112,7 +112,6 @@ fn validate_conditional_routes(
     Ok(out)
 }
 
-/// 校验传统 DNS / DoT 的 `host[:port]` 服务器地址。
 fn validate_host_port(server: &str) -> Result<(), String> {
     let value = server.trim();
     if value.is_empty() {
@@ -135,8 +134,6 @@ fn validate_host_port(server: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// 校验并规范化 DoH URL：必须是带主机名的绝对 http(s) 地址。
-/// 路径为空或为 `/` 时补成 `/dns-query`，与运行期实际请求保持一致。
 fn normalize_doh_url(url: &str) -> Result<String, String> {
     let value = url.trim();
     if value.is_empty() {
@@ -173,7 +170,6 @@ fn normalize_doh_url(url: &str) -> Result<String, String> {
     }
 }
 
-/// 规范化单个上游配置；校验失败时返回带前缀的提示。
 fn normalize_provider(provider: &ProviderConfig, prefix: &str) -> Result<ProviderConfig, String> {
     let id = provider.id.trim().to_string();
     if id.is_empty() {
@@ -190,7 +186,6 @@ fn normalize_provider(provider: &ProviderConfig, prefix: &str) -> Result<Provide
     };
     let server = provider.server.trim().to_string();
     let url = provider.url.trim().to_string();
-    // 运行期按协议只读取其中一个字段：DoH 用 URL，DoT/PLAIN 用服务器地址。
     let url = if protocol == "DOH" {
         normalize_doh_url(&url).map_err(|error| format!("{prefix}上游 {id}: {error}"))?
     } else {
@@ -280,7 +275,6 @@ impl AppRuntime {
                 let validated = validate_providers(&providers, &mut seen, "回退", true)?;
                 upstream.fallback_providers = validated;
             } else if set_providers {
-                // 只更新主链路时，仍要保证回退链路没有与新的主链路上游同名。
                 if let Some(conflict) = upstream
                     .fallback_providers
                     .iter()
@@ -338,7 +332,6 @@ impl AppRuntime {
     }
 
     pub async fn test_upstream(&self, request: TestUpstreamRequest) -> TestUpstreamResponse {
-        // 测试必须走与实际配置相同的规范化与校验，否则会出现“测试通过、保存后失效”。
         let config = ProviderConfig {
             id: "upstream-test".to_string(),
             protocol: if request.protocol.trim().is_empty() {
@@ -361,8 +354,6 @@ impl AppRuntime {
         };
         let protocol = config.protocol;
 
-        // 连通性测试不能依赖系统 DNS：桌面端接管后系统 DNS 指向本机自身，
-        // 未配置 Bootstrap 时探测 DoT/DoH 会陷入解析死锁（os error 11001）。
         let bootstrap = self.with_config(|config| probe_bootstrap(&config.upstream.bootstrap));
         let resolver = DesktopResolver::new();
         resolver.configure(
@@ -401,7 +392,6 @@ impl AppRuntime {
     }
 }
 
-/// 探测用的 Bootstrap 始终启用：优先使用当前配置，未配置时回退到内置服务器。
 fn probe_bootstrap(config: &BootstrapConfig) -> BootstrapSettings {
     let servers = if config.enabled && !config.servers.is_empty() {
         config.servers.clone()
@@ -508,7 +498,6 @@ mod tests {
         .unwrap();
         assert_eq!(dot.server, "dns.alidns.com:853");
 
-        // DoT/PLAIN 只认服务器地址，只填 URL 必须被拒绝。
         let dot_without_server = normalize_provider(
             &ProviderConfig {
                 id: "dot".to_string(),
@@ -520,7 +509,6 @@ mod tests {
         );
         assert!(dot_without_server.is_err());
 
-        // DoH 只认 URL，只填服务器地址必须被拒绝（运行期会丢弃该上游）。
         let doh_without_url = normalize_provider(
             &ProviderConfig {
                 id: "doh".to_string(),
@@ -587,7 +575,6 @@ mod tests {
             normalize_doh_url("https://dns.alidns.com/").unwrap(),
             "https://dns.alidns.com/dns-query"
         );
-        // 自定义路径按原样保留。
         assert_eq!(
             normalize_doh_url("https://example.com/resolve").unwrap(),
             "https://example.com/resolve"

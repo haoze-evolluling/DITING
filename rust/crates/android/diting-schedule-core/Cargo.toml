@@ -9,6 +9,4 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-# The boundary is JSON like the subscription kernel: the app hands over a plan/records and gets
-# `{due, nextDueAt, windowActive}` back.
 serde_json = "1"

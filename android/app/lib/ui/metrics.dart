@@ -20,11 +20,8 @@ const listRowMinHeight = 56.0;
 const listRowVerticalPadding = 10.0;
 const listTwoLineRowVerticalPadding = 10.0;
 
-/// A row's leading glyph slot: its center 12 past the inset, the title 40.
 const listLeadingSlotWidth = 24.0;
 
-/// How tall a `ListRow` stands around a title and an optional subtitle this
-/// tall, by default padded as one line or two.
 double listRowExtent({
   required double titleHeight,
   double? subtitleHeight,

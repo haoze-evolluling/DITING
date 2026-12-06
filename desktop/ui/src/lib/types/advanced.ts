@@ -12,9 +12,6 @@ export interface SafeBrowsingConfig {
   cacheTTLSeconds: number;
 }
 
-// ---------------------------------------------------------------------------
-// 加密 DNS
-// ---------------------------------------------------------------------------
 
 export interface CertConfig {
   source: string;
@@ -81,9 +78,6 @@ export interface EncryptedDNSStatus {
   certExpired: boolean;
 }
 
-// ---------------------------------------------------------------------------
-// 域名重写与区文件
-// ---------------------------------------------------------------------------
 
 export interface RewriteRecord {
   type: string;
@@ -140,9 +134,6 @@ export interface ZoneTestResponse {
   error?: string;
 }
 
-// ---------------------------------------------------------------------------
-// 安全搜索与安全浏览
-// ---------------------------------------------------------------------------
 
 export interface SafeBrowsingStats {
   cacheHits: number;
@@ -160,9 +151,6 @@ export interface SafeBrowsingResponse {
   blockMode: string;
 }
 
-// ---------------------------------------------------------------------------
-// Web 远程管理
-// ---------------------------------------------------------------------------
 
 export interface WebStatus {
   enabled: boolean;

@@ -16,10 +16,6 @@ pub(crate) enum IpCandidate {
     Rule(ParsedIpRule),
 }
 
-/// 识别 `1.2.3.4`、`1.2.3.0/24`、`||1.2.3.4^` 这类单行 IP 规则。
-///
-/// 私网、回环、过宽网段返回 `Ignored`，避免它们继续被当作域名规则；
-/// 只有公网地址才产生可下发的 IP 规则。
 pub(crate) fn parse_ip_rule(value: &str, original: &str, is_allow: bool) -> IpCandidate {
     let Some(candidate) = ip_literal_candidate(value) else {
         return IpCandidate::NotIp;
@@ -128,7 +124,6 @@ fn is_public_blockable_v4(address: Ipv4Addr) -> bool {
     {
         return false;
     }
-    // 0.0.0.0/8、CGNAT 100.64.0.0/10 与广播地址都不适合作为拦截目标。
     if octets[0] == 0 || (octets[0] == 100 && (octets[1] & 0xC0) == 64) {
         return false;
     }
@@ -143,7 +138,6 @@ fn is_public_blockable_v6(address: Ipv6Addr) -> bool {
     {
         return false;
     }
-    // Unique local address（fc00::/7）与 IPv4 映射地址同样跳过。
     let octets = address.octets();
     !(octets[0] & 0xfe == 0xfc || address.to_ipv4_mapped().is_some())
 }

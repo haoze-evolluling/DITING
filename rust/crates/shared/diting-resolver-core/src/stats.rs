@@ -120,7 +120,6 @@ pub struct Snapshot {
     pub rtt_var_ns: i64,
     pub fail_rate: f64,
     pub failure_count: u32,
-    /// 累计失败次数（不会因成功而清零），用于状态展示。
     pub total_failures: u64,
     pub last_failure_ns: i64,
     pub last_success_ns: i64,

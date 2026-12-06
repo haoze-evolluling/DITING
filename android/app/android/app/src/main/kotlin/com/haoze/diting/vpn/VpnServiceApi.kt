@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import com.haoze.diting.dataplane.DataPlaneState
 
-/** 两种模式的静态门面：报文构造、状态查询与通知刷新。 */
 internal object VpnServiceApi {
     const val EXTRA_DNS_CONFIG = "dns_config"
     const val EXTRA_OUTBOUND_PROXY = "outbound_proxy"
@@ -48,7 +47,6 @@ internal object VpnServiceApi {
         runCatching { context.startService(reloadIntent(context, profile)) }
     }
 
-    /** 运行中切换 IPv6 模式；未运行时忽略，新值随下次启动参数下发。 */
     fun requestIpv6Mode(context: Context, profile: VpnModeProfile, mode: String) {
         if (mode.isBlank() || !DataPlaneState.isRunning(context, profile.runtime.mode)) return
         val intent = Intent(context, profile.serviceClass)

@@ -67,7 +67,6 @@ enum BackupGroup {
   }
 }
 
-/// 自动备份写入结果：应用私有目录内的备份文件。
 class AutoBackupWriteOutcome {
   const AutoBackupWriteOutcome.saved(this.itemCount, this.fileName)
     : empty = false,

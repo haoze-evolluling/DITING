@@ -15,7 +15,6 @@ class RuntimeLogStatusNotifier extends AsyncNotifier<RuntimeLogStatus> {
 
   Future<RuntimeLogStatus> refresh() async {
     final next = await ref.read(runtimeLogBridgeProvider).status();
-    // 状态未变化时不通知监听者，避免轮询带动界面重建。
     if (ref.mounted && state.value != next) state = AsyncData(next);
     return next;
   }

@@ -48,7 +48,6 @@ internal object DnsLookupProbe {
     private fun isIpLiteral(value: String): Boolean = ProbeNative.isIpLiteral(value)
 
     private fun tunnelLookup(context: Context, host: String, ipv4: Boolean): Map<String, Any?> {
-        // 引擎在 :dataplane 进程里，这里通过绑定查询转交；本方法运行在诊断线程上。
         val startedAt = System.nanoTime()
         val outcome = DataPlaneClient.call(
             context,

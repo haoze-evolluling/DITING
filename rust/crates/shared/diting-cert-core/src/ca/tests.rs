@@ -227,8 +227,6 @@ fn dns_names_follow_the_old_wildcard_rule() {
 fn load_rejects_a_foreign_subject() {
     let generated = CertAuthority::generate(NOW).expect("generate");
     let cert = generated.authority.ca_certificate();
-    // Same-length rewrite of the subject CN keeps the DER parseable while the
-    // issuer still names the original CA.
     const FOREIGN_CN: &[u8] = b"DITING HTTPS Inspection Root CB";
     let needle = CA_COMMON_NAME.as_bytes();
     let mut der = cert.to_der().unwrap();

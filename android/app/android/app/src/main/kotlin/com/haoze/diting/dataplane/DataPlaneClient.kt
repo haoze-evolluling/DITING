@@ -10,13 +10,6 @@ import com.haoze.diting.platform.ServiceReply
 import com.haoze.diting.platform.queryService
 import org.json.JSONObject
 
-/**
- * 主进程侧的实时查询客户端。
- *
- * **必须在后台线程调用**：绑定回调分发到主线程，在主线程上等待会死锁。
- * 每次调用按需绑定 [DataPlaneQueryService]，拿到结果立即解绑；没有数据面在跑时
- * 直接返回「不可用」，不会为了回答查询把 `:dataplane` 拉起来。
- */
 object DataPlaneClient {
     private const val TAG = "DataPlaneClient"
     private const val DEFAULT_TIMEOUT_MS = 5_000L

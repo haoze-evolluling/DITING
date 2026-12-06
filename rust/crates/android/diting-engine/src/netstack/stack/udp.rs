@@ -18,7 +18,6 @@ impl Netstack {
         self.datagrams.pop_front()
     }
 
-    /// 同 `tcp_write_now`：入队不 poll，调用方统一 poll。
     pub fn udp_send_now(
         &mut self,
         local: IpEndpoint,

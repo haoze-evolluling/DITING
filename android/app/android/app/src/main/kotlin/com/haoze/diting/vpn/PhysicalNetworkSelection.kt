@@ -14,7 +14,6 @@ internal data class PhysicalNetwork(
         get() = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }
 
-/** VPN 成为 activeNetwork 后，不能再靠 allNetworks 的枚举顺序决定物理出口。 */
 internal object PhysicalNetworkSelection {
     fun select(candidates: Collection<PhysicalNetwork>, active: Network?): PhysicalNetwork? {
         val physical = candidates.filter {

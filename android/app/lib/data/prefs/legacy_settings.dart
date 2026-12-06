@@ -15,16 +15,11 @@ part 'legacy_settings_sites.dart';
 part 'legacy_settings_appearance.dart';
 part 'legacy_settings_dataset.dart';
 
-/// 存储读写基类：只提供容器内的存取工具，不决定作用域。
-///
-/// 每个子类的 [container] 是它的默认容器：全局设置固定为
-/// [LegacySettings.uiContainer]，数据集设置由工作模式决定。
 abstract class _SettingsAccess {
   _SettingsAccess(this._store);
 
   final LegacyPrefsStore _store;
 
-  /// 该实例默认写入/读取的偏好容器。
   String get container;
 
   String? _string(String container, String key) {
@@ -91,25 +86,16 @@ String _encodeSet(Set<String> values) => jsonEncode(values.toList()..sort());
 
 double _clampedOpacity(double value) => value.clamp(0.1, 1.0);
 
-/// 全局设置：跨普通、简洁、服务器模式共享。
-///
-/// 这里只放与应用外观、通知、备份等与工作模式无关的键，以及确实需要三种
-/// 模式共用一份值的开关。模式级配置（上游、缓存、Bootstrap、日志保留、
-/// 订阅自动更新等）一律通过 [dataset] 访问，容器由当前工作模式决定。
 class LegacySettings extends _SettingsAccess {
-  // 需要同时把 store 交给 dataset，无法改成 super 参数。
   // ignore: use_super_parameters
   LegacySettings(LegacyPrefsStore store, {String? dnsContainer})
     : dataset = DatasetSettings(store, dnsContainer ?? uiContainer),
       super(store);
 
-  /// 当前工作模式的数据集设置。
   final DatasetSettings dataset;
 
-  /// 数据集容器（兼容旧调用点，等同 `dataset.container`）。
   String get dnsContainer => dataset.container;
 
-  /// 读取全局容器里的原始值（未封装键或跨模式共享键）。
   Object? globalValue(String key) => _store.read(uiContainer, key);
 
   @override

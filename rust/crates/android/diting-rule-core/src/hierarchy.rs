@@ -6,8 +6,6 @@ fn is_unset(value: &Option<String>) -> bool {
     value.as_deref().is_none_or(str::is_empty)
 }
 
-/// 不带任何修饰或通配形式的域名规则按后缀匹配：`qq.com` 同时覆盖
-/// `wechat.qq.com`。只要规则带有会改变匹配语义的字段，就不视为可继承。
 pub fn is_plain_domain_rule(rule: &ParsedRule) -> bool {
     !rule.is_wildcard
         && !rule.is_regex
@@ -17,7 +15,6 @@ pub fn is_plain_domain_rule(rule: &ParsedRule) -> bool {
         && is_unset(&rule.dns_type)
 }
 
-/// 仅检查严格上级域名（至少多一级标签），规则自身不算冗余。
 pub fn has_strict_ancestor(pattern: &str, contains: impl Fn(&str) -> bool) -> bool {
     let mut rest = pattern;
     while let Some(dot) = rest.find('.') {
@@ -32,7 +29,6 @@ pub fn has_strict_ancestor(pattern: &str, contains: impl Fn(&str) -> bool) -> bo
     false
 }
 
-/// 普通规则与 important 规则在不同优先级层匹配，所以父域名只覆盖同层的子域名。
 #[derive(Default)]
 pub struct PlainAncestors {
     normal: HashSet<String>,
@@ -82,8 +78,6 @@ impl PlainAncestors {
     }
 }
 
-/// 移除已被同一 importance 层级的普通父域名规则覆盖的屏蔽规则。
-/// 返回保留的规则与被判为冗余的规则数。
 pub fn drop_covered_block_rules(rules: Vec<ParsedRule>) -> (Vec<ParsedRule>, u32) {
     let mut ancestors = PlainAncestors::default();
     for rule in &rules {

@@ -81,8 +81,6 @@ class RuleRepository {
     for (final kind in RuleKind.values) {
       int? beforeId;
       while (true) {
-        // 大规则集分页加载时，每页都可能在主 isolate 上做 FFI 转换，
-        // 逐页等待滑动结束（或页面重新可见）后再继续，避免滚动掉帧。
         await ScrollActivityGate.whenIdleAsync();
         if (beforePage != null) await beforePage();
         final page = await _loadKindPage(
@@ -335,8 +333,6 @@ class RuleRepository {
           rule: {'pattern': entry.domain, 'group': entry.group},
           now: now,
         );
-        // 订阅规则与预设可能指向同一域名；唯一索引对 NULL appScope 不生效，
-        // 因此必须先按身份查询，避免每次重置都插入一条重复规则。
         final existing = await txn.query(
           tables.table,
           columns: ['id'],

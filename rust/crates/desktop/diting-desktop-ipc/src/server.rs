@@ -185,7 +185,6 @@ impl Server {
     }
 
     pub fn verify_token(&self, token: &str, remote: SocketAddr, headers: &HeaderMap) -> bool {
-        // 每个请求都会走这里，只从配置里取需要的两项，而不是整份 `Config` 克隆。
         let (configured, matches) = self.runtime.with_config(|config| {
             let auth = &config.ipc.auth_token;
             (!auth.is_empty(), auth == token)

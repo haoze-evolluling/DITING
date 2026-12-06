@@ -11,8 +11,6 @@ fn corpus() -> (Vec<Row>, String) {
     let mut rows = Vec::new();
     let mut document_expected = String::new();
     for line in CORPUS.split_terminator('\n') {
-        // Checkouts may hand us CRLF; the corpus is line-oriented, so drop the
-        // trailing `\r` exactly like the parser drops it from parsed documents.
         let line = line.strip_suffix('\r').unwrap_or(line);
         let mut fields = line.splitn(3, '\t');
         let hex = fields.next().expect("hex field");

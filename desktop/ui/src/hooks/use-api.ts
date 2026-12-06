@@ -44,7 +44,6 @@ type AuthedQueryOptions<T> = Omit<UseQueryOptions<T>, "queryKey" | "queryFn" | "
   enabled?: boolean;
 };
 
-/** 管理 API 查询：未登录时不请求，失败只重试一次。 */
 function useAuthedQuery<T>(
   queryKey: readonly unknown[],
   queryFn: () => Promise<T>,

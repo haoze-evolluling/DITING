@@ -151,7 +151,6 @@ pub fn parse_document(text: &str) -> CategorizedRules {
         badfiltered += ip_rules.remove_keys(&badfilter_keys);
     }
 
-    // badfilter 处理完再按域名层级去重，避免被 badfilter 移除的父域名误伤子域名。
     let (block_rules, hierarchy_duplicates) = drop_covered_block_rules(block_rules.into_values());
     duplicates += hierarchy_duplicates;
 

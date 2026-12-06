@@ -12,16 +12,6 @@ import com.haoze.diting.core.rule.RuleSnapshotStore
 import com.haoze.diting.platform.mainThreadHandler
 import com.haoze.diting.platform.singleThreadExecutor
 
-/**
- * 规则导入专用进程（`:ruleimport`）。
- *
- * 规则导入由 Rust 的 bundled SQLite 直接写库，而主进程同时用 Android 系统
- * SQLite（sqflite 与引擎）打开同一个 WAL 规则库。两套 SQLite 在同一进程里
- * 不共享锁表，只有跨进程的文件锁才能让它们正确协调，因此导入必须放在这里。
- *
- * 绑定即用：主进程的 [com.haoze.diting.platform.RuleImportBridge] 绑定后发送
- * 请求，本服务在后台线程调用 JNI，原文与结果都通过缓存文件传递。
- */
 class RuleImportService : Service() {
     companion object {
         private const val TAG = "RuleImportService"
@@ -64,11 +54,6 @@ class RuleImportService : Service() {
         super.onDestroy()
     }
 
-    /**
-     * 规则索引编译放在 `:ruleimport`：和导入共用同一个进程，避免主进程在
-     * 导入后还要编译大规则集。导入（Rust bundled SQLite）与索引（Android
-     * SQLite）串行执行——本服务是单线程 worker——不会同时打开同一个库。
-     */
     private fun runIndexRefresh(datasetName: String?, replyTo: Messenger?) {
         val dataset = runCatching { RuleDataset.valueOf(datasetName.orEmpty()) }
             .getOrDefault(RuleDataset.NORMAL)
@@ -93,7 +78,6 @@ class RuleImportService : Service() {
         } else {
             runCatching { RuleImportNative.callOrThrow(request.toByteArray(Charsets.UTF_8)) }
                 .fold(
-                    // 结果正文已经由内核写到 resultPath，这里只回一个成功标记。
                     onSuccess = { true to null },
                     onFailure = { failure ->
                         Log.w(TAG, "rule import failed", failure)

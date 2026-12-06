@@ -1,19 +1,11 @@
-# ====================================================================
-# Android & Gradle Build Outputs
-# ====================================================================
 .gradle/
 .kotlin/
 *.apk
 *.ap_
 *.aab
-# Go 隧道引擎 AAR 已删除（阶段 5）：Android 端只有 Rust 的合并库 libditing_native.so。
-# 保留 *.aar 兜底，防止旧的构建产物被误提交。
 *.aar
 
-# Rust 内核：cargo 构建目录与构建后拷入 app 的 .so 都是产物，不入库
-# （生成方式见 rust/README.md：python rust/build_android.py）。
 rust/target/
-# JVM JNI 冒烟测试的 class 产物（python rust/verify.py --smoke）
 rust/tools/log-smoke/out/
 rust/tools/rule-index-smoke/out/
 rust/tools/outbound-proxy-smoke/out/
@@ -23,9 +15,6 @@ rust/tools/engine-smoke/out/
 rust/tools/tun-spike-smoke/out/
 android/app/android/app/src/main/jniLibs/
 
-# ====================================================================
-# Flutter / Pub Workspace Build Outputs
-# ====================================================================
 .dart_tool/
 .flutter-plugins-dependencies
 .pub-cache/
@@ -37,36 +26,20 @@ coverage/
 app.*.symbols
 app.*.map.json
 
-# ====================================================================
-# Service Build Outputs
-# ====================================================================
 desktop/service/build/bin/
 node_modules/
 
-# 构建期自动下载的本地工具（Inno Setup 等），不入库。
 desktop/.tools/
 
-# 桌面管理端：Vite 构建产物不入库（服务编译时嵌入为 Web 管理页）。
 desktop/ui/dist/
 
-# Flutter tool may generate this registrant under the pub-workspace root when
-# `flutter analyze` runs. The real Android registrant lives in
-# android/app/android/app/src/main/java/io/flutter/plugins/.
 android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 
-# ====================================================================
-# Local Configuration & SDK
-# ====================================================================
 local.properties
 
-# ====================================================================
-# Keystores & Signing Credentials
-# ====================================================================
 *.keystore
 *.jks
 *.p12
-# 唯一例外：证书导入单测的 PKCS#12 素材（口令公开，非真实凭据）。
-# 它需保持由真实 OpenSSL 3.x 默认参数导出，才能持续覆盖解析兼容性。
 !rust/crates/desktop/diting-desktop-core/tests/data/dns-lan.p12
 keystore/
 DITING-keystore/
@@ -74,24 +47,15 @@ secrets/
 keystore.properties
 signing.properties
 
-# ====================================================================
-# Python Cache & Bytecode
-# ====================================================================
 __pycache__/
 *.py[cod]
 *$py.class
 
-# ====================================================================
-# IDEs, Editors & Developer Tools
-# ====================================================================
-# IntelliJ IDEA / Android Studio
 *.iml
 .idea/
 
-# VS Code
 .vscode/
 
-# AI Coding Assistants & Environments
 .workbuddy/
 .workbuddy-ai/
 .trae/
@@ -100,25 +64,17 @@ __pycache__/
 .agents/
 .codex/
 
-# ====================================================================
-# OS & System Files
-# ====================================================================
 .DS_Store
 Thumbs.db
 ehthumbs.db
 desktop.ini
 
-# ====================================================================
-# Temporary Files & Backups
-# ====================================================================
 .tmp/
 *.tmp
 *.bak
 LearningObjects/
 screenshots/
-# adb 真机验收时抓的截图，只作本地证据，不进仓库
 .adb-shots/
 
-# 本地排障用的临时抓取（截图、拉取的数据库/备份样本）
 .tmp-test/
 .tmp_verify/

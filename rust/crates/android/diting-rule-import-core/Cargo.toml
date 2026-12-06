@@ -8,12 +8,8 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-# 解析订阅原文并生成与 Dart 侧完全一致的规则表计划。
 diting-rule-core = { path = "../diting-rule-core" }
 diting-rule-store-core = { path = "../diting-rule-store-core" }
-# 原地执行计划：避免把 SQL 与数十万条绑定参数经 FFI 和 sqflite 通道送回 Dart。
 rusqlite = { version = "0.36", features = ["bundled"] }
 serde_json = "1"
-# Android 上导入在独立进程执行（跨进程文件锁才能与主进程的 SQLite 协调），
-# 由 Kotlin 侧通过 JNI 调用。
 jni = "0.22"

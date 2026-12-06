@@ -2,33 +2,6 @@
 setlocal
 title DITING EXE Build
 
-:: Build the DITING Windows EXE installer (Inno Setup 7).
-::
-:: Usage:
-::   build_exe.bat                    Release EXE installer (default)
-::   build_exe.bat -v 1.4.4 --clean
-::   build_exe.bat -b debug
-::   build_exe.bat --skip-ui
-::
-:: All arguments are forwarded to desktop\toolbox\core\build_manager.py with
-:: target "exe". The pipeline runs:
-::   desktop/ui (Vite/React) -> diting-service.exe (Rust) -> Inno Setup installer.
-:: Only the final installer is kept, in desktop\service\build\bin.
-::
-:: Requirements:
-::   - Python 3.10+ on PATH
-::   - Node.js 20+ and npm on PATH (desktop/ui build; skip with --skip-ui)
-::   - Rust (cargo) on PATH: diting-service is compiled from rust/crates/desktop/diting-desktop-service
-::   - MSVC C++ build tools for the default Rust MSVC toolchain
-::   - Inno Setup 7 (ISCC) for the EXE target; downloaded automatically into
-::     desktop\.tools when missing, so no manual install is required
-::
-:: This script only builds; it never installs or launches anything. To run the
-:: desktop service from source instead, use:
-::   cd rust && cargo run -p diting-desktop-service -- -run
-::
-:: Intentionally pure ASCII: cmd.exe parses batch files in the OEM code page.
-:: Chinese notes live in README.md.
 
 pushd "%~dp0"
 
@@ -41,8 +14,6 @@ if errorlevel 1 goto ERR_NO_PYTHON
 where cargo >nul 2>&1
 if errorlevel 1 goto ERR_NO_CARGO
 
-:: Rust's default Windows toolchain links with MSVC, which ships with Visual
-:: Studio (not just the Build Tools installer shell). vswhere is the supported probe.
 set "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 set "HAS_MSVC="
 if exist "%VSWHERE%" (

@@ -59,8 +59,6 @@ impl DotClient {
             }
         }
 
-        // DoT 服务器或中间网络偶发在握手后直接关闭连接，重试一次即可恢复；
-        // 证书校验、DNS 报文错误等确定性失败不重试。
         let mut last_error = String::new();
         for attempt in 0..=DOT_RETRY_LIMIT {
             let outcome = match self.dial(dialer, host, port).await {
@@ -173,7 +171,6 @@ impl DotClient {
     }
 }
 
-/// DoT 服务器或中间网络偶发在握手后直接关闭连接时的可重试错误。
 fn retryable_transport(error: &str) -> bool {
     let error = error.to_ascii_lowercase();
     [

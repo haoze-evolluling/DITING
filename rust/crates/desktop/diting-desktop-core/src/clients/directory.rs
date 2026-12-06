@@ -41,7 +41,6 @@ struct StatEntry {
     query_count: u64,
 }
 
-/// 查询热路径只读的配置快照，仅在 `configure()` 时整体替换。
 struct ConfigSnapshot {
     enabled: bool,
     enable_rdns: bool,
@@ -50,9 +49,6 @@ struct ConfigSnapshot {
     groups: GroupResolver,
 }
 
-/// 客户端活跃统计的后台聚合器：
-/// 热路径只往无锁有界通道塞 `(IpAddr, seen_ms)`，绝不抢全局写锁；
-/// 后台任务按批聚合后发布只读 `Arc` 快照，冷路径（UI/诊断）也可按需立即排空。
 struct StatsAggregator {
     rx: Mutex<mpsc::Receiver<(IpAddr, i64)>>,
     table: Mutex<HashMap<IpAddr, StatEntry>>,
@@ -100,8 +96,6 @@ impl StatsAggregator {
                 }
             }
             Err(mpsc::error::TrySendError::Full(item)) => {
-                // 无 tokio 运行时（同步单测）时现场排空，避免丢事件；
-                // 线上后台聚合器在跑时队列打满宁可丢弃统计，也不阻塞 DNS 热路径。
                 if !self.started.load(Ordering::Acquire) {
                     self.drain_now();
                     let _ = tx.try_send(item);

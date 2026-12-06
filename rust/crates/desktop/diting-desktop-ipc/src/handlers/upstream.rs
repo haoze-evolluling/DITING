@@ -40,8 +40,6 @@ pub async fn handle_test(server: &Server, ctx: &Ctx<'_>) -> Resp {
         Ok(request) => request,
         Err(response) => return response,
     };
-    // 探测本身执行成功（HTTP 200），失败原因属于结果数据，不应走错误响应，
-    // 否则前端会丢弃失败时的延迟等字段。
     let result = server.runtime().test_upstream(request).await;
     ok(result)
 }

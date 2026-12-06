@@ -18,7 +18,7 @@ from typing import Dict, List
 
 try:
     from .inno_setup import find_iscc
-except ImportError:  # 兼容以脚本方式单独运行
+except ImportError:
     from inno_setup import find_iscc
 
 _CACHE_TTL = 60.0

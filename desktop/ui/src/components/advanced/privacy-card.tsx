@@ -51,7 +51,6 @@ export function PrivacyCard() {
   useEffect(() => {
     if (!serverDraft) return;
     setDraft(serverDraft);
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

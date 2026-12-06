@@ -10,7 +10,6 @@ import 'package:sqflite/sqflite.dart';
 typedef CleanupRuleDatabase = ({DataSet dataSet, Database db});
 
 extension CleanupRuleDatabaseMain on CleanupRuleDatabase {
-  /// 普通数据集即历史“主库”，预设白名单只在主库落种子。
   bool get isMain => dataSet == DataSet.normal;
 }
 
@@ -30,7 +29,6 @@ class CleanupDatabases {
 
   Future<Database?> get app => of(StorageContract.globalDatabase);
 
-  /// 规则库按数据集标注返回，调用方无需靠路径或缓存反推主库。
   Future<List<CleanupRuleDatabase>> ruleDatabases() async {
     final databases = <CleanupRuleDatabase>[];
     for (final dataSet in DataSet.values) {

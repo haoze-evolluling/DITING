@@ -13,16 +13,6 @@ import java.io.FileOutputStream
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * 数据面运行状态的跨进程契约。
- *
- * 只有 `:dataplane` 进程写；任何进程都可以读。状态落在
- * `filesDir/dataplane/state-<mode>.json`，原子替换，读取时校验 pid 仍存活，
- * 因此不会出现「进程已死但界面显示运行中」的僵尸状态。
- *
- * 为什么不用 SharedPreferences：多进程下每个进程各有一份缓存，两个进程写同一个
- * key 会互相覆盖，跨进程读取也可能拿到旧值。
- */
 object DataPlaneState {
     const val ACTION_CHANGED = "com.haoze.diting.dataplane.STATE_CHANGED"
 
@@ -57,7 +47,6 @@ object DataPlaneState {
         "reclaiming",
     )
 
-    /** 进程内监听器，由广播驱动；只在注册进程生效。 */
     private val listeners = CopyOnWriteSet<() -> Unit>()
     private var receiverRegistered = false
 
@@ -68,12 +57,8 @@ object DataPlaneState {
         startConfig: Map<String, Any?>? = null,
     ) {
         val app = context.applicationContext
-        // 读取旧状态、合并 startConfig、写回必须是一个整体：统计心跳线程与
-        // 主线程可能同时发布，分开做会把刚写进去的 startConfig 覆盖回旧值。
         val changed = synchronized(writeLock) {
             val previous = read(app, mode)
-            // startConfig 是增量：只覆盖本次给出的字段，其余沿用上一次的值，
-            // 这样状态迁移（例如只更新 preferRoot）不会丢掉最近一次 DNS 配置。
             val mergedStart = readStartConfig(app, mode).orEmpty() + startConfig.orEmpty()
             val envelope = buildEnvelope(mode, detail, mergedStart)
             writeLocked(app, mode, envelope)
@@ -84,7 +69,6 @@ object DataPlaneState {
         }
     }
 
-    /** 只刷新统计/速率：不触发广播，避免 1Hz 广播。 */
     fun publishStats(context: Context, mode: Mode, detail: Map<String, Any?>) {
         val app = context.applicationContext
         synchronized(writeLock) {
@@ -93,12 +77,6 @@ object DataPlaneState {
         }
     }
 
-    /**
-     * 对外状态。
-     *
-     * 文件里的 `running` 是写入时刻的快照；如果数据面进程已经被杀，这里把
-     * 运行相关字段折算成 false，避免界面读到「僵尸运行中」。
-     */
     fun detail(context: Context, mode: Mode): Map<String, Any?> {
         val app = context.applicationContext
         val envelope = read(app, mode)
@@ -112,7 +90,6 @@ object DataPlaneState {
         return raw
     }
 
-    /** 流量速率；数据面没在跑时返回全零，并保留 `running` 语义。 */
     fun rates(context: Context, mode: Mode): Map<String, Any?> {
         val detail = detail(context, mode)
         @Suppress("UNCHECKED_CAST")
@@ -128,7 +105,6 @@ object DataPlaneState {
     fun startConfig(context: Context, mode: Mode): Map<String, Any?>? =
         readStartConfig(context.applicationContext, mode)
 
-    /** 是否真的在运行：pid 存活才算。 */
     fun isRunning(context: Context, mode: Mode): Boolean {
         val app = context.applicationContext
         return isLiveEnvelope(app, read(app, mode))
@@ -137,14 +113,12 @@ object DataPlaneState {
     private fun isLiveEnvelope(context: Context, envelope: Map<String, Any?>): Boolean {
         if (envelope[KEY_RUNNING] != true) return false
         val pid = (envelope[KEY_PID] as? Number)?.toInt() ?: return false
-        // 注意：这里不能用 /proc/<pid>，release 构建下同 UID 的兄弟进程互相不可见。
         return pid > 0 && ProcessLiveness.isAlive(context, pid)
     }
 
     fun isRunning(context: Context, vararg modes: Mode): Boolean =
         modes.any { isRunning(context, it) }
 
-    /** 清除某个模式的状态（只在确认数据面进程结束、且不会马上重写时使用）。 */
     fun clear(context: Context, mode: Mode) {
         val app = context.applicationContext
         synchronized(writeLock) {
@@ -212,8 +186,6 @@ object DataPlaneState {
     private fun read(context: Context, mode: Mode): Map<String, Any?> {
         val file = stateFile(context, mode)
         if (!file.isFile) return emptyMap()
-        // 不做 mtime/size 缓存：状态每秒都会刷新，而同一秒内「长度相同、内容不同」
-        // 的两次写入会让缓存命中旧值，宁可多读一个 1~2 KB 的小文件。
         return runCatching {
             JSONObject(file.readText(Charsets.UTF_8)).toMap()
         }.onFailure {
@@ -227,7 +199,6 @@ object DataPlaneState {
         return map.takeIf { it.isNotEmpty() }
     }
 
-    /** 调用方必须持有 [writeLock]。 */
     private fun writeLocked(context: Context, mode: Mode, envelope: Map<String, Any?>) {
         runCatching {
             val directory = File(context.filesDir, DIR).apply { mkdirs() }
@@ -246,7 +217,6 @@ object DataPlaneState {
                 }
             }
         }.onFailure {
-            // 状态文件写失败不应影响数据面本身；读取方会退回「未运行」。
             Log.w(TAG, "write state failed for ${mode.wire}", it)
         }
     }

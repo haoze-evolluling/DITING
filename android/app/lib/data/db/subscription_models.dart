@@ -38,8 +38,6 @@ enum SubscriptionSourceType {
       value == local.storageValue ? local : remote;
 }
 
-/// 订阅导入不再区分收录类型：每一行规则都由解析器自动识别。
-/// 该值只用于兼容仍带 `kind` 列的旧数据库与备份文件。
 const subscriptionRuleKind = 'domain';
 
 enum SubscriptionImportState {

@@ -101,8 +101,6 @@ impl AppRuntime {
     }
 
     pub async fn configure_lan(&self, request: ConfigureLANRequest) -> Result<(), ControllerError> {
-        // 快照当前配置与运行状态：监听重启失败时必须完整回滚，否则会出现
-        // 「配置已写成 0.0.0.0:53、监听却已停止」的半生效状态。
         let previous = self.config();
         let was_running = self.is_dns_running();
         self.update_config(|config| {
@@ -164,7 +162,6 @@ impl AppRuntime {
         }
     }
 
-    /// 回滚局域网配置并尽力恢复原监听；返回需要附加到错误信息中的说明。
     async fn restore_lan_config(
         &self,
         previous: &Config,
@@ -185,7 +182,6 @@ impl AppRuntime {
         if let Err(error) = self.start_dns_checked().await {
             return Some(format!("按原配置恢复 DNS 监听失败: {error}"));
         }
-        // start/stop 会改写自动恢复标记，这里恢复为快照值。
         self.persist_auto_start(previous.dns.auto_start);
         if takeover {
             if let Err(error) = self.enable_takeover().await {

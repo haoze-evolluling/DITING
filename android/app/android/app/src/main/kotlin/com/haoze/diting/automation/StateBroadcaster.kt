@@ -19,8 +19,6 @@ object StateBroadcaster {
 
     private fun broadcastInternal(context: Context) {
         val workMode: String = DataPlaneControl.workMode(context)
-        // 运行状态跨进程存放在 :dataplane 写入的状态文件里，主进程的静态字段
-        // 在这里没有意义。
         val stateMode = when {
             workMode == DataPlaneControl.WORK_MODE_SERVER -> DataPlaneState.Mode.SERVER
             workMode == DataPlaneControl.WORK_MODE_EXPRESS -> DataPlaneState.Mode.EXPRESS

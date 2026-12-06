@@ -2,7 +2,6 @@ package com.haoze.diting.platform
 
 import java.util.Collections
 
-/** Only cache pure configuration parsing, never counters or preference reads. */
 internal class NotificationStatsItemsCache(
     private val parse: (String, Boolean, Boolean) -> List<String>,
 ) {
@@ -23,7 +22,6 @@ internal class NotificationStatsItemsCache(
         ) {
             return cached.items
         }
-        // A single immutable entry bounds memory and makes sharing safe across readers.
         val items = Collections.unmodifiableList(ArrayList(parse(raw, hasRaw, legacySpeed)))
         entry = Entry(raw, hasRaw, legacySpeed, items)
         return items

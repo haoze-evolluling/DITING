@@ -12,8 +12,6 @@ class _BannerEntry {
   int get id => message.id;
 }
 
-/// Drops straight in from above the screen and rises straight back out, or
-/// in a [stacked] column drops into a slot it opens and fades as it closes it.
 class _Banner extends StatefulWidget {
   const _Banner({
     super.key,
@@ -80,7 +78,6 @@ class _BannerState extends State<_Banner> with TickerProviderStateMixin {
     }
   }
 
-  /// A spring stops within its tolerance of the end; this lands on the end.
   void _settle(
     AnimationController controller, {
     required double from,
@@ -199,8 +196,6 @@ class _BannerState extends State<_Banner> with TickerProviderStateMixin {
       animation: _motion,
       builder: (_, child) {
         final drop = _drop.value;
-        // Lerps the top from a banner's height above the screen, which is
-        // unknown until layout, to its rest.
         return Positioned(
           top: widget.top * drop + _drag.value,
           left: (widget.areaWidth - widget.width) / 2,

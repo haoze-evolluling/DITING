@@ -22,10 +22,6 @@ class MockFeatureCard {
   bool get isFixed => featureKey == null;
 }
 
-/// 功能中心分类的稳定标识。
-///
-/// 卡片与分类标题随语言变化，按标题判断分类并不可靠；简洁模式的默认隐藏
-/// 规则与升级迁移一律用这里的 [id] 判断。
 enum FeatureCategoryId { dns, rules, network, advanced, data, interface_ }
 
 class MockFeatureCategory {
@@ -286,10 +282,6 @@ class MockHiddenFeature {
   final String route;
 }
 
-/// 依赖全隧道的功能卡片。
-///
-/// 简洁模式只接管 DNS，这些入口既不会产生数据也无法生效，因此直接从功能中心
-/// 与「隐藏功能」里移除，而不是留一个打不开或永远为空的入口。
 const tunnelOnlyFeatureKeys = <String>{
   'app_rules',
   'flow_view',
@@ -299,7 +291,6 @@ const tunnelOnlyFeatureKeys = <String>{
   'outbound_proxy',
 };
 
-/// 只在服务器模式出现的模块。
 const serverOnlyFeatureKeys = <String>{'server_settings'};
 
 List<MockHiddenFeature> mockHiddenFeatures(
@@ -358,17 +349,12 @@ List<MockFeatureCategory> visibleFeatureCategories({
   return result;
 }
 
-/// 简洁模式默认收进「隐藏功能」的分类：应用与网络、高级与诊断、数据与维护。
 const simpleModeHiddenCategoryIds = <FeatureCategoryId>{
   FeatureCategoryId.network,
   FeatureCategoryId.advanced,
   FeatureCategoryId.data,
 };
 
-/// 给定分类下所有卡片的隐藏键。
-///
-/// 隐藏键与语言无关，因此这里只借用 [l10n] 构造分类清单：任何语言的同一分类
-/// 得到的键集合都相同。
 Set<String> hiddenKeysOfCategories(
   Set<FeatureCategoryId> categoryIds, {
   required AppL10n l10n,

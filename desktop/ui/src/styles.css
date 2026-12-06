@@ -3,7 +3,6 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ============ 语义色 ============ */
 :root {
   --bg: #edf1f7;
   --surface: #ffffff;
@@ -34,7 +33,6 @@
   --dot: rgba(26, 49, 82, 0.11);
   --ring: rgba(47, 123, 246, 0.32);
 
-  /* 毛玻璃：卡片 / 顶栏侧栏 / 浮层三档，模糊半径与不透明度分开控制 */
   --glass-card-fill: 74%;
   --glass-card-blur: 10px;
   --glass-bar-fill: 78%;
@@ -46,7 +44,6 @@
   --glass-sheen: rgba(255, 255, 255, 0.7);
   --band-fill: 58%;
 
-  /* 页面环境光：给玻璃提供可透出的底色，随强调色变化 */
   --ambient-accent: 15%;
   --ambient-violet: 12%;
 
@@ -146,7 +143,6 @@
   --ring: rgba(232, 176, 75, 0.38);
 }
 
-/* ============ 语义色映射 ============ */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -175,25 +171,12 @@
   --font-mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 }
 
-/* ============ 设计规范：圆角 / 字号 / 间距 ============ */
-/*
- * 圆角按「角色」选，不按尺寸选，避免同一层级出现多种圆角：
- *   rounded-chip    行内标签、代码标签、Segmented 滑块
- *   rounded-control 按钮、输入、选择、导航项、菜单项、图标容器
- *   rounded-panel   卡片内嵌面板、提示块、表格外框、弹层
- *   rounded-card    Card、Dialog、Sheet
- */
 @theme {
   --radius-chip: 6px;
   --radius-control: 8px;
   --radius-panel: 12px;
   --radius-card: 16px;
 
-  /*
-   * 字号覆盖 Tailwind 默认档位，整体按桌面管理端的密度收紧：
-   * 正文 8 档（10 → 15px），展示 6 档（17 → 40px）。
-   * 不要写 text-[Npx] 任意值，新增文字一律从下表取值。
-   */
   --text-micro: 10px;
   --text-2xs: 10.5px;
   --text-xs: 11.5px;
@@ -209,7 +192,6 @@
   --text-6xl: 32px;
   --text-7xl: 40px;
 
-  /* 间距：页面区块、卡片内边距、内嵌面板各自唯一取值 */
   --spacing-section: 0.875rem;
   --spacing-page: 1.75rem;
   --spacing-card-x: 1.25rem;
@@ -285,9 +267,7 @@
   }
 }
 
-/* ============ 毛玻璃与氛围层 ============ */
 @layer components {
-  /* 卡片：半透明表面 + 轻模糊 + 顶部内高光，层次靠「透」而不是靠更重的阴影 */
   .card-glass {
     background-color: color-mix(in oklab, var(--surface) var(--glass-card-fill), transparent);
     border-color: var(--glass-edge);
@@ -298,26 +278,22 @@
       inset 0 1px 0 var(--glass-sheen);
   }
 
-  /* 顶栏、侧栏：常驻外壳，模糊略强，滚动内容从下方经过时能看出通透感 */
   .glass-bar {
     background-color: color-mix(in oklab, var(--surface) var(--glass-bar-fill), transparent);
     backdrop-filter: blur(var(--glass-bar-blur)) saturate(var(--glass-saturate));
     -webkit-backdrop-filter: blur(var(--glass-bar-blur)) saturate(var(--glass-saturate));
   }
 
-  /* 弹窗、抽屉、下拉、提示：浮在内容之上，不透明度更高以保证可读性 */
   .glass-float {
     background-color: color-mix(in oklab, var(--surface) var(--glass-float-fill), transparent);
     backdrop-filter: blur(var(--glass-float-blur)) saturate(var(--glass-saturate));
     -webkit-backdrop-filter: blur(var(--glass-float-blur)) saturate(var(--glass-saturate));
   }
 
-  /* 卡片底部的信息带 / 弹层页脚：与卡片同色系但更沉一档 */
   .card-band {
     background-color: color-mix(in oklab, var(--surface-2) var(--band-fill), transparent);
   }
 
-  /* 主界面背景图：铺满外壳并固定，不随内容滚动 */
   .app-wallpaper {
     position: absolute;
     inset: 0;
@@ -328,7 +304,6 @@
     background-repeat: no-repeat;
   }
 
-  /* 可读性蒙版：随主题取色，压住背景图的对比度，避免卡片文字发灰 */
   .app-wallpaper-scrim {
     position: absolute;
     inset: 0;
@@ -337,11 +312,6 @@
     background: color-mix(in oklab, var(--bg) 62%, transparent);
   }
 
-  /*
-   * 页面环境光：铺在应用外壳最底层，不随内容滚动，
-   * 卡片透出的底色始终一致。必须挂在带 isolate 的外壳里，
-   * 否则 z-index:-1 会沉到 body 背景之下而不可见。
-   */
   .ambient-backdrop {
     position: absolute;
     inset: 0;
@@ -365,11 +335,9 @@
   .app-canvas {
     position: relative;
     isolation: isolate;
-    /* 预留滚动条宽度，避免长短页面切换时内容横向抖动 */
     scrollbar-gutter: stable;
   }
 
-  /* 分区内多行卡片之间的间距（分区本身用 space-y-page） */
   .mt-section {
     margin-top: var(--spacing-section);
   }
@@ -385,7 +353,6 @@
     pointer-events: none;
   }
 
-  /* 主状态卡顶部的强调色薄雾，叠在玻璃之上而不是覆盖它 */
   .card-sheen {
     background-image: linear-gradient(
       180deg,
@@ -422,15 +389,6 @@
     letter-spacing: -0.01em;
   }
 
-  /*
-   * 卡片宽度以 25% 为基本单位。
-   * - card-grid-2：宽窗口 2 × 50%，与四等分网格共用同一套列轨道
-   * - card-grid-4：宽窗口 4 × 25%（1024px 起为 2 × 50%）
-   * - card-grid-3-1：主卡跨 3 条轨道 = 75%，辅卡占第 4 条轨道 = 25%
-   * 三个网格在 1280px 以上都使用相同的 4 列轨道，确保 75/25、50/50
-   * 与 25% 指标卡的分界线完全对齐。
-   * 窄于 1024px 时统一单列，避免卡片被挤压导致内容溢出。
-   */
   .card-grid-2,
   .card-grid-4,
   .card-grid-3-1 {
@@ -478,11 +436,6 @@
     }
   }
 
-  /*
-   * 拆分后的整行卡片：用于字段较多、默认高度较低的设置卡，
-   * 使其独占整行横向铺开，避免与高位卡片并排后留下半行空白。
-   * 选择器权重高于上面的 `> *` 规则，可在宽窗口覆盖 50% 分栏。
-   */
   .card-grid-2 > .card-grid-full,
   .card-grid-4 > .card-grid-full,
   .card-grid-3-1 > .card-grid-full {

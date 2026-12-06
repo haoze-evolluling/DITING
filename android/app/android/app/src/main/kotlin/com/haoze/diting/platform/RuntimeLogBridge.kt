@@ -21,7 +21,6 @@ class RuntimeLogBridge(private val context: Context) : MethodChannel.MethodCallH
         private const val PREFS = "diting_runtime_log"
         private const val KEY_DETAILED = "detailed"
 
-        // 事件日志最终会落盘；写到独立线程，避免 Dart 侧上报时阻塞平台主线程。
         private val eventWriter = singleThreadExecutor("diting-runtime-events")
 
         fun restore(context: Context) {

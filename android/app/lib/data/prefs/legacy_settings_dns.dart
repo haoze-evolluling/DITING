@@ -1,7 +1,5 @@
 part of 'legacy_settings.dart';
 
-/// 全局 DNS/网络开关：这些键三种模式共用一份，固定写在
-/// [LegacySettings.uiContainer]，不随工作模式切换。
 extension LegacyDnsSettings on LegacySettings {
   bool get vpnRunning =>
       _bool(LegacySettings.uiContainer, 'vpn_running', false);
@@ -106,7 +104,6 @@ extension LegacyDnsSettings on LegacySettings {
     value,
   );
 
-  /// 返回一份指向简洁模式数据集设置的视图。
   LegacySettings forExpress() =>
       LegacySettings(_store, dnsContainer: LegacySettings.expressContainer);
 }

@@ -49,7 +49,6 @@ impl Consumer {
 
 impl Drop for Consumer {
     fn drop(&mut self) {
-        // 断言失败时也关闭并回收线程，避免失败测试留下永久等待者。
         self.queue.close();
         if let Some(thread) = self.thread.take() {
             if !std::thread::panicking() {

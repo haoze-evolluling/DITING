@@ -16,13 +16,6 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.UUID
 
-/**
- * 主进程与 `:ruleimport` 进程之间的导入桥。
- *
- * Dart 把订阅原文写成缓存文件后调用 `import`；这里绑定独立进程的服务，
- * 只通过 Binder 传请求 JSON（小），结果由服务写到 [resultPath] 文件后再读回，
- * 因此几 MB 的订阅正文不会走 Binder 事务。
- */
 class RuleImportBridge(private val context: Context) : MethodChannel.MethodCallHandler {
     companion object {
         const val CHANNEL = "com.haoze.diting/rule_import"

@@ -58,7 +58,6 @@ export function Topbar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <Menu className="h-4 w-4" />
           </button>
           <img src="/icon.webp" alt="" className="h-6 w-6 rounded-control md:hidden" />
-          {/* 顶栏只承载「当前在哪」：运行状态指标已集中在侧栏底部状态卡 */}
           <span className="hidden min-w-0 items-center gap-2 text-base font-medium text-text md:flex">
             {current ? <current.icon className="h-4 w-4 shrink-0 text-text-3" /> : null}
             <span className="truncate">{current?.label ?? "谛听"}</span>

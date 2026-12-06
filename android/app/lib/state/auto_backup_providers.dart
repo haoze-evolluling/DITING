@@ -83,7 +83,6 @@ class AutoBackupActions {
 
   void setRetentionDays(int days) {
     _ref.read(legacySettingsProvider).setAutoBackupRetentionDays(days);
-    // 新保留期立即生效，不必等到下一次自动备份才清理旧文件。
     unawaited(_ref.read(autoBackupBridgeProvider).purge());
     _bump();
   }
@@ -98,7 +97,6 @@ final autoBackupActionsProvider = Provider<AutoBackupActions>(
   AutoBackupActions.new,
 );
 
-/// 自动备份只在应用进程内触发：启动、回到前台或到期计时器。
 class AutoBackupRunner {
   AutoBackupRunner(this._ref);
 
@@ -121,7 +119,6 @@ class AutoBackupRunner {
     return backupNow();
   }
 
-  /// 把一份自动备份合并恢复回本机。
   Future<BackupImportResult> restore(AutoBackupEntry entry) async {
     final read = await _ref.read(autoBackupBridgeProvider).read(entry.name);
     if (!read.isOk) {
@@ -134,7 +131,6 @@ class AutoBackupRunner {
         .importText(read.content!, sourceName: entry.name);
   }
 
-  /// 恢复最近一次自动备份；没有备份时返回失败结果供页面提示。
   Future<BackupImportResult> restoreLatest() async {
     final entries = await _ref.read(autoBackupBridgeProvider).list();
     if (entries.isEmpty) {
@@ -179,13 +175,11 @@ final autoBackupBridgeProvider = Provider<AutoBackupBridge>(
   (ref) => AutoBackupBridge(),
 );
 
-/// 自动备份文件的现状（数量、体积、最近一次时间），用于设置页展示。
 final autoBackupInfoProvider = FutureProvider<AutoBackupInfo>((ref) {
   ref.watch(legacySettingsRevisionProvider);
   return ref.watch(autoBackupBridgeProvider).info();
 });
 
-/// 应用私有目录中的全部自动备份，按时间从新到旧排列。
 final autoBackupHistoryProvider = FutureProvider<List<AutoBackupEntry>>((ref) {
   ref.watch(legacySettingsRevisionProvider);
   return ref.watch(autoBackupBridgeProvider).list();

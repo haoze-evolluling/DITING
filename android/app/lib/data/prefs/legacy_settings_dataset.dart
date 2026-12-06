@@ -1,10 +1,5 @@
 part of 'legacy_settings.dart';
 
-/// 模式级设置：容器由当前工作模式决定。
-///
-/// 普通模式使用 `dns_vpn_prefs`，简洁模式使用 `diting_express_prefs`，
-/// 服务器模式使用 `diting_server_prefs`。这三类键只属于当前数据集，
-/// 不跨模式共享；全局设置见 [LegacySettings]。
 class DatasetSettings extends _SettingsAccess {
   DatasetSettings(super.store, this.container);
 
@@ -32,7 +27,6 @@ class DatasetSettings extends _SettingsAccess {
   void setResolutionModeRaw(String storageValue) =>
       _store.putString(container, 'dns_resolution_mode', storageValue);
 
-  /// 读取数据集容器里的原始值（迁移、备份等未封装键使用）。
   Object? rawValue(String key) => _store.read(container, key);
 
   Ipv6Mode get ipv6Mode =>

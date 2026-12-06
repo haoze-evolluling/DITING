@@ -11,7 +11,6 @@ import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 服务器模式专属的监听、启动保活与运行信息模块。
 class ServerSettingsPage extends ConsumerWidget {
   const ServerSettingsPage({super.key});
 
@@ -47,7 +46,6 @@ class ServerSettingsPage extends ConsumerWidget {
                       : context.l10n.serverSettingsRootBody,
                 ),
                 value: config.listen.root,
-                // 监听身份属于配置：服务运行时也允许修改，重启后生效。
                 onChanged: (value) => _saveListen(
                   context,
                   ref,
@@ -74,7 +72,6 @@ class ServerSettingsPage extends ConsumerWidget {
                   context,
                   ref,
                   config,
-                  // 本机接管依赖 Root 授权；开启时自动打开 Root 模式。
                   root: value ? true : null,
                   localTakeover: value,
                   active: status.active,

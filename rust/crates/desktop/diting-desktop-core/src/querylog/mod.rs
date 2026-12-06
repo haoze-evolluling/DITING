@@ -131,17 +131,13 @@ impl QueryLog {
             return ring_result(memory, mem_total, &query);
         }
         if !storage.is_persistent() {
-            // 未启用落盘（或后端不可写）时，内存环就是唯一数据源。
             return ring_result(memory, mem_total, &query);
         }
-        // SQLite 后端由后台线程异步落库，检索前先刷入已入队记录，
-        // 否则刚发生的查询会在日志页短暂甚至长期不可见。
         storage.flush();
         if let Some(result) = storage.search(&query) {
             if result.total > 0 || mem_total == 0 {
                 return result;
             }
-            // 存储为空但内存有记录（写入失败或队列被丢弃），退回内存结果。
             return ring_result(memory, mem_total, &query);
         }
         if query.offset + query.limit < mem_total {
@@ -223,8 +219,6 @@ impl QueryLog {
             )
         };
         if remove_files {
-            // 先清后端再清内存：后端清空会丢弃待写队列，避免旧记录在清空后
-            // 又被后台线程写回；失败时保留内存数据并返回错误。
             storage.clear()?;
         }
         ring.clear();
@@ -557,7 +551,6 @@ mod tests {
         assert_eq!(result.total, 0);
     }
 
-    /// 模拟 SQLite 后端关闭落盘时的情况：append 不写入，search 返回空结果。
     struct EmptyStorage;
 
     impl QueryLogStorage for EmptyStorage {

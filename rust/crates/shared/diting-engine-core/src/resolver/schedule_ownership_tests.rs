@@ -20,7 +20,6 @@ fn plan(strategy: Strategy, scenario: usize) -> PlanInput {
     }
 }
 
-// 原路径保存成功结果时复制字节，再借用原始 Result 通知调度器。
 fn original_result(
     schedule: &mut Schedule,
     attempt: &Attempt,

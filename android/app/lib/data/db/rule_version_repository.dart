@@ -112,8 +112,6 @@ class RuleVersionRepository {
     return rows.isEmpty ? null : rows.first;
   }
 
-  /// 只读取版本元数据。保留策略的判断不需要 `rules_json`，
-  /// 避免每次导入都把历史版本的完整规则正文反序列化一遍。
   Future<List<_VersionMeta>> _metadata(String groupId, {int limit = 50}) async {
     await ensureTable();
     final rows = await _db.query(

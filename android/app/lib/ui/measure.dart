@@ -101,8 +101,6 @@ class Measure {
 }
 
 extension ListRowHeightContext on BuildContext {
-  /// The least a row stands, so one that drops its padding still stands as
-  /// tall as a padded line of its title.
   double get listRowHeight =>
       MeasureScope.of(this).listRowHeight(ListTextScope.of(this));
 }

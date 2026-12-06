@@ -16,7 +16,6 @@ fn net_with_flows(count: u16) -> Netstack {
     net
 }
 
-// 优化前的实现：逐轮比较数据、流顺序及一次性 EOF/关闭标记。
 fn original_take(net: &mut Netstack) -> Vec<FlowOutput> {
     let mut output = Vec::new();
     for flow in net.tcp.values_mut() {
@@ -70,7 +69,6 @@ fn reused_batches_match_original_data_order_and_lifecycle() {
             assert_eq!(actual.buffered(), reference.buffered());
             assert_eq!(actual.eof_reported, reference.eof_reported);
         }
-        // 和栈线程一样逐个移动块，然后保留容器分配。
         for item in output.drain(..) {
             drop(item);
         }

@@ -108,8 +108,6 @@ pub(crate) fn parse_resolvectl_dns(output: &str) -> HashMap<String, Vec<String>>
     result
 }
 
-/// resolvectl 在 D-Bus 不可用时仍可能以 0 退出，只输出错误文本，
-/// 因此检测后端不能只看退出码，必须排除这些错误输出。
 pub(crate) fn resolvectl_status_usable(text: &str) -> bool {
     if text.is_empty() {
         return false;
@@ -121,8 +119,6 @@ pub(crate) fn resolvectl_status_usable(text: &str) -> bool {
         && !lower.contains("no such file")
 }
 
-/// `nmcli con show` 只接受 GENERAL/连接字段，`IP4.DNS` 不是合法字段。
-/// 因此先取活动连接与设备映射，再逐个读取连接的 `ipv4.dns/ipv6.dns` 属性。
 async fn servers_from_nmcli(executor: &dyn CommandExecutor) -> HashMap<String, Vec<String>> {
     let output = match executor
         .run(
@@ -164,8 +160,6 @@ async fn servers_from_nmcli(executor: &dyn CommandExecutor) -> HashMap<String, V
     result
 }
 
-/// nmcli 的 terse 模式（`-t`）用 `:` 分隔字段，并把值中的 `:` 转义为 `\:`。
-/// 直接 `split(':')` 会截断 IPv6 地址，因此必须按转义规则解析。
 pub(crate) fn split_terse_fields(line: &str) -> Vec<String> {
     let mut fields = Vec::new();
     let mut current = String::new();
@@ -189,8 +183,6 @@ pub(crate) fn split_terse_fields(line: &str) -> Vec<String> {
     fields
 }
 
-/// 解析 `nmcli -t -f ipv4.dns,ipv6.dns con show <name>` 的输出。
-/// 属性值可能包含 IPv6 地址和多值逗号列表，因此只在第一个 `:` 处切分。
 pub(crate) fn parse_nmcli_dns_properties(output: &str) -> Vec<String> {
     let mut servers = Vec::new();
     for line in output.lines() {
@@ -333,16 +325,12 @@ pub(crate) fn write_resolv_conf_original(content: &str) -> io::Result<()> {
     )
 }
 
-/// 仅备份仍指向真实解析器的配置。若文件已被本服务接管（全是回环地址），
-/// 再次接管时不能覆盖首次备份，否则还原后会指向一个已经停止的解析器。
 pub(crate) fn should_preserve_resolv_conf(content: &str) -> bool {
     parse_resolv_conf(content)
         .iter()
         .any(|server| !crate::netutil::is_loopback_or_local_ip(server))
 }
 
-/// 记录 /etc/resolv.conf 原本是否为符号链接及其目标，供还原时恢复原形态。
-/// 记录只写一次：后续接管时 resolv.conf 已被替换为普通文件。
 pub(crate) fn record_resolv_conf_symlink() -> io::Result<()> {
     let record = backup_path_for(RESOLV_CONF_SYMLINK_RECORD);
     if files::file_exists(&record) {
@@ -365,7 +353,6 @@ pub(crate) fn clear_resolv_conf_symlink_record() {
     let _ = files::remove_file_if_exists(&backup_path_for(RESOLV_CONF_SYMLINK_RECORD));
 }
 
-/// 还原 /etc/resolv.conf：优先恢复原来的符号链接形态，其次写入备份内容。
 pub(crate) fn restore_resolv_conf(content: &str) -> PlatformResult<()> {
     if let Some(target) = recorded_resolv_conf_symlink() {
         if Path::new(&target).is_file() {

@@ -11,9 +11,6 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * 普通/简洁两种模式桥接的公共实现，差异由 [profile] 和 [applyDnsConfig] 决定。
- */
 internal abstract class VpnBridgeBase(
     protected val activity: Activity,
     messenger: BinaryMessenger,
@@ -29,7 +26,6 @@ internal abstract class VpnBridgeBase(
         channel.setMethodCallHandler(this)
     }
 
-    /** 把 DNS 配置热应用到当前模式的数据面；返回错误文案或 null。 */
     protected abstract fun applyDnsConfig(config: String): String?
 
     protected open fun handleUpdateIpv6Mode(call: MethodCall, result: MethodChannel.Result) {
@@ -96,14 +92,12 @@ internal abstract class VpnBridgeBase(
     }
 
     private fun stop() {
-        // 服务在 :dataplane 进程；运行标记由服务自己落盘。
         if (DataPlaneState.isRunning(activity, profile.runtime.mode)) {
             val sent = runCatching {
                 activity.startService(VpnServiceApi.stopIntent(activity, profile))
             }.isSuccess
             if (sent) return
         }
-        // 后台启动限制会让 startService 抛异常；直接 stopService 仍会走 onDestroy 的清理。
         runCatching { activity.stopService(Intent(activity, profile.serviceClass)) }
     }
 

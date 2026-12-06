@@ -6,10 +6,6 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 
-/**
- * 部分 ROM（如 HyperOS）从系统设置页返回的瞬间尚未把“忽略电池优化”同步给
- * PowerManager，立即读取会得到旧值。这里在有限时间内短间隔轮询，等待状态稳定。
- */
 internal object BatteryOptimizationProbe {
 
     private const val POLL_INTERVAL_MS = 100L
@@ -22,7 +18,6 @@ internal object BatteryOptimizationProbe {
         return power.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    /** 优先直达本应用的忽略电池优化页，不支持时退回系统列表页。 */
     fun requestIntent(context: Context): Intent {
         val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
             .setData(Uri.parse("package:${context.packageName}"))

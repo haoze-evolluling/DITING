@@ -31,7 +31,6 @@ pub struct UpstreamInfo {
     pub avg_latency_ms: f64,
     #[serde(skip_serializing_if = "is_false")]
     pub pin_set: bool,
-    /// 运行期未能构建（例如地址/证书指纹非法）时给出原因，供界面提示。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skipped_reason: Option<String>,
 }
@@ -40,7 +39,6 @@ fn is_false(value: &bool) -> bool {
     !*value
 }
 
-/// 从运行期跳过条目（`provider {id}: {reason}`）中取出指定上游的原因。
 fn skipped_reason_for(skipped: &[String], id: &str) -> Option<String> {
     let prefix = format!("provider {id}:");
     skipped.iter().find_map(|entry| {
@@ -191,7 +189,6 @@ impl AppRuntime {
 
         let stats: std::collections::HashMap<String, _> =
             self.resolver.provider_stats().into_iter().collect();
-        // 运行期构建失败的条目形如 `provider {id}: {reason}`。
         let skipped = self.resolver.skipped();
         let now_ns = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -369,7 +366,6 @@ impl AppRuntime {
                 .restore_single(&request.adapter_id)
                 .await
                 .map_err(|error| ControllerError::new(error.to_string()))?;
-            // 仍有其他网卡被接管时保持开机恢复，全部还原后才关闭。
             if !manager.is_takeover_active() {
                 self.persist_auto_takeover(false);
             }
@@ -418,7 +414,6 @@ impl AppRuntime {
             .flush_dns_cache()
             .await
             .map_err(|error| ControllerError::new(error.to_string()))?;
-        // 紧急恢复是用户的明确意图，重启后不再自动重新接管。
         self.persist_auto_takeover(false);
         Ok(if healed {
             EmergencyRestoreResponse {

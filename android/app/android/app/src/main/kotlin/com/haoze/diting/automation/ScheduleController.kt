@@ -43,7 +43,6 @@ object ScheduleController {
         prefs(appContext).edit().remove(AutomationContract.KEY_NEXT_DUE_AT_MS).apply()
     }
 
-    /** 按数据库中的规则重新计算并安排下一次定时。 */
     @Synchronized
     fun syncNext(context: Context) {
         val appContext: Context = context.applicationContext

@@ -4,10 +4,6 @@ import 'dart:convert';
 
 import 'package:diting_android/data/server/server_models.dart';
 
-/// 把服务器配置映射成内核的 `DnsConfig` 文档。
-///
-/// 这里是服务器模式与普通/简洁模式共用 Rust 内核的关键：上游调度、缓存、
-/// Bootstrap、阻断响应都交给内核解析，不再维护第二套 DNS 配置格式。
 String encodeServerDnsConfig(ServerConfig config) {
   final upstream = config.upstream;
   final cache = config.cache;

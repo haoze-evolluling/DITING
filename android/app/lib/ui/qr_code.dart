@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'qr_matrix.dart';
 
-/// Dark modules on white whatever the theme: camera apps read an inverted code
-/// poorly, and the quiet zone the standard asks for is part of the white.
 class QrCodeView extends StatelessWidget {
   final String data;
   final double size;

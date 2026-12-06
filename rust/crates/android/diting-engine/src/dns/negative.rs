@@ -11,8 +11,6 @@ struct Entry {
     error: String,
 }
 
-/// 上游与系统 DNS 都失败后的短暂负缓存。应用在故障期会成倍重试，
-/// 缓存几秒可以避免每次重试都把六台上游重新打满。
 #[derive(Default)]
 pub struct NegativeCache {
     entries: Mutex<HashMap<Vec<u8>, Entry>>,

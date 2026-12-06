@@ -77,8 +77,6 @@ export function TrafficChart({
   const { allowChart, chartDuration } = useMotion();
   const gradientId = `traffic-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
-  // 仅在首屏数据就绪后播放一次绘制动画；后续轮询刷新不再重播，
-  // 避免每 15 秒整张曲线从头重绘造成闪动。
   useEffect(() => {
     if (!allowChart || points.length === 0) return;
     const timer = window.setTimeout(() => setAnimatedOnce(true), 800);

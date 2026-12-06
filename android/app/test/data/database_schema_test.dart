@@ -140,7 +140,6 @@ void main() {
       )) {
         await legacy.execute(statement);
       }
-      // 还原 v6 的唯一性约束：(url, kind) 而非仅 url。
       await legacy.execute('DROP INDEX `index_subscription_url`');
       await legacy.execute(
         'CREATE UNIQUE INDEX `index_subscription_url_kind` '

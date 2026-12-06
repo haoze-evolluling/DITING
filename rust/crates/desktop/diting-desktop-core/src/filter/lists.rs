@@ -104,7 +104,6 @@ impl RuleEngine {
         }
     }
 
-    /// 单条订阅失败不影响其余订阅继续刷新；返回是否发生变化与第一个错误。
     async fn refresh_many(&self, ids: Vec<String>) -> (bool, Option<FilterError>) {
         let mut changed = false;
         let mut first_error = None;

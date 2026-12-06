@@ -29,7 +29,6 @@ internal object DownloadFolderWriter {
     fun write(context: Context, name: String, mime: String, bytes: ByteArray): DownloadWrite =
         writeStream(context, name, mime) { it.write(bytes) }
 
-    /** 流式写入下载目录，避免把大文件（如崩溃恢复 ZIP）整体读入内存。 */
     fun writeStream(
         context: Context,
         name: String,
@@ -72,7 +71,6 @@ internal object DownloadFolderWriter {
             DownloadWrite(true, "${Environment.DIRECTORY_DOWNLOADS}/$written", null)
         } catch (error: Throwable) {
             runCatching { resolver.delete(uri, null, null) }
-            // 交给 writeStream 统一退回私有目录，保持原有降级行为。
             throw error
         }
     }

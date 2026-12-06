@@ -2,10 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useUIStore, type MotionLevel } from "../stores/ui";
 
-/**
- * 页面级动效时长（秒），与 styles/motion.css 的 --motion-fast / --motion-base
- * 保持同一量级；CSS 负责组件级动画，这里只维护 Motion 驱动的时间轴，避免两处漂移。
- */
 export const MOTION_PAGE_TIMING = {
   standard: { enter: 0.18, exit: 0.11 },
   rich: { enter: 0.24, exit: 0.14 },
@@ -124,10 +120,6 @@ export function useMotion() {
   );
 }
 
-/**
- * 把窗口可见性同步到 <html data-visibility>，用于暂停常驻循环动画，
- * 避免应用最小化/切到后台时仍持续占用合成器。
- */
 export function useDocumentVisibility(): void {
   useEffect(() => {
     const root = document.documentElement;
@@ -140,10 +132,6 @@ export function useDocumentVisibility(): void {
   }, []);
 }
 
-/**
- * 仅在 enabled=true（丰富档）时以 requestAnimationFrame 缓动数值。
- * 低档位与页面隐藏时零定时器和零 rAF 开销；高频更新自动节流防抖动。
- */
 export function useAnimatedNumber(
   target: number | undefined,
   enabled: boolean,
@@ -210,10 +198,6 @@ export function useAnimatedNumber(
   return display;
 }
 
-/**
- * 实时查询流新行高亮节流：
- * 当每秒涌入大量请求（高 QPS 突发）时自动跳过逐行动画，避免 DOM 与合成层抖动。
- */
 export function useThrottledRowFlash(
   topKey: string | undefined,
   enabled: boolean,

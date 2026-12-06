@@ -20,13 +20,6 @@ import 'package:sqflite/sqflite.dart';
 const _configKey = 'server_config_json';
 const _migratedKey = 'server_legacy_migrated';
 
-/// 把旧服务器模式（独立 Rust 进程 + `files/server/server.db`）的数据搬到
-/// 普通模式那套偏好与规则库。
-///
-/// 只迁移配置与订阅定义：配置文件原样转成新的 `ServerConfig` JSON，订阅写成
-/// 规则库里的 `subscription` 行。旧查询日志按约定直接丢弃，旧数据库与镜像
-/// 文件在迁移成功后删除。规则正文不迁移（旧格式已不再支持），下次订阅更新
-/// 会重新导入。
 Future<void> migrateLegacyServerData(LegacyPrefsStore store) async {
   if (store.read(LegacySettings.serverContainer, _migratedKey) == '1') return;
   try {
@@ -43,7 +36,6 @@ Future<void> migrateLegacyServerData(LegacyPrefsStore store) async {
       await _cacheDnsConfig(config);
       _discardLegacyData(serverDir);
     }
-    // 内核日志写入器只写已存在的库；提前建库让开机自启也能落日志。
     await AppDatabase.open(StorageContract.serverLogsDatabase);
     store.putString(LegacySettings.serverContainer, _migratedKey, '1');
   } catch (error) {
@@ -134,7 +126,6 @@ Future<void> _migrateSubscriptions(List<ServerFilterList> lists) async {
   }
 }
 
-/// 让开机自启不必等到用户手动启动过一次才有可用的内核配置。
 Future<void> _cacheDnsConfig(ServerConfig config) async {
   try {
     await const MethodChannel(
@@ -142,8 +133,7 @@ Future<void> _cacheDnsConfig(ServerConfig config) async {
     ).invokeMethod<void>('cache_dns_config', {
       'dnsConfig': encodeServerDnsConfig(config),
     });
-  } on MissingPluginException {
-    // 非 Android 环境（测试、桌面）没有该通道。
+  } on MissingPluginException { // ignore: empty_catches
   } on PlatformException catch (error) {
     debugPrint('legacy server dns config cache failed: ${error.message}');
   }

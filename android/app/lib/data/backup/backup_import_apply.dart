@@ -16,7 +16,6 @@ extension _BackupImportApply on BackupImporter {
         }
       });
     }
-    // 数据库事务失败时不能先回退用户的当前设置。
     final settings = target.settings;
     for (final write in answer['writes'] as List? ?? const []) {
       if (write is! Map) continue;
@@ -335,7 +334,6 @@ extension _BackupImportApply on BackupImporter {
     });
   }
 
-  /// `INSERT OR IGNORE` 在 NULL 列上不会去重，直接插入会留下重复行。
   Future<void> _insertDomainRule(
     DatabaseExecutor db,
     String table,

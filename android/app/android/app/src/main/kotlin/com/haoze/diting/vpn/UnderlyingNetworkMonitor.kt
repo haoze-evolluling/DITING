@@ -11,22 +11,15 @@ import android.util.Log
 import com.haoze.diting.engine.Engine
 import com.haoze.diting.platform.mainThreadHandler
 
-/**
- * 跟踪 VPN 底层的物理网络：把当前网络下发的 DNS 交给引擎做兜底，
- * 并在切换时告知系统 underlying network，避免沿用手抓网络留下的解析链路。
- */
 internal class UnderlyingNetworkMonitor(
     context: Context,
     private val service: VpnService,
-    /** 网络/DNS 变化时回调；第二个参数表示旧连接是否必须下线；networkKey=0 表示断网。 */
     private val onChanged: (State, Boolean) -> Unit,
 ) {
     data class State(
         val networkKey: Long,
         val dnsServers: List<String>,
-        /** 当前链路是否具备可路由 IPv6；地址/路由变化时 IPv6 策略需要重算。 */
         val routableIpv6: Boolean,
-        /** 当前链路是否只在 CLAT 上提供 IPv4；决定隧道是否必须保留 IPv6。 */
         val clatOnly: Boolean,
     )
 
@@ -44,7 +37,6 @@ internal class UnderlyingNetworkMonitor(
 
     val currentState: State? get() = lastState
 
-    /** Builder.establish 会替换 VPN 配置，热切 TUN 后重新声明底层出口。 */
     fun rebind() {
         boundNetwork = null
         lastNetwork?.let(::bindUnderlying)
@@ -57,7 +49,6 @@ internal class UnderlyingNetworkMonitor(
             .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
             .build()
         val cb = object : ConnectivityManager.NetworkCallback() {
-            // 等 capabilities 和 link 回调齐全再选出口，避免回调内同步查询读到旧快照。
             override fun onAvailable(network: Network) = Unit
 
             override fun onLost(network: Network) {
@@ -87,7 +78,6 @@ internal class UnderlyingNetworkMonitor(
             Log.w(TAG, "ConnectivityManager unavailable; system DNS fallback stays static")
             return
         }
-        // 同步读取仅用于启动快照；后续完全使用系统回调携带的状态。
         manager.allNetworks.forEach { network ->
             manager.getNetworkCapabilities(network)?.let { capabilities[network] = it }
             manager.getLinkProperties(network)?.let { links[network] = it }
@@ -120,7 +110,6 @@ internal class UnderlyingNetworkMonitor(
         )
         if (selected == null) {
             if (lastState == null) return
-            // 断网必须清除旧出口和比较基线；同一 Network 恢复时也要重新建连。
             runCatching { service.setUnderlyingNetworks(null) }
                 .onFailure { Log.w(TAG, "clear underlying networks failed", it) }
             lastNetwork = null
@@ -145,9 +134,6 @@ internal class UnderlyingNetworkMonitor(
         lastNetwork = physical
         lastLink = link
         lastValidated = selected.validated
-        // networkKey 参与相等判断：即使新老网络下发的 DNS 相同，切换本身也要通知引擎。
-        // IPv6 可用性与 CLAT 形态同样参与比较：同一网络原地获得/失去 IPv6 时，
-        // 也必须让上层重算策略，否则隧道与 DNS 会停在旧形态。
         val state = State(
             networkKey = physical.networkHandle,
             dnsServers = dnsServersOf(link),
@@ -183,10 +169,6 @@ internal class UnderlyingNetworkMonitor(
     }
 }
 
-/**
- * 把当前物理网络状态写入引擎；网络切换后重置上游健康度与加密连接池，
- * 并下线旧链路上的所有数据面连接，避免继续复用已失效的 socket。
- */
 internal fun UnderlyingNetworkMonitor.State.applyTo(engine: Engine, networkChanged: Boolean) {
     engine.setSystemDns(dnsServers.joinToString("\n"))
     engine.resetResolverHealth()

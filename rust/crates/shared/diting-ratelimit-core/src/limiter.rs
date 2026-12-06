@@ -199,7 +199,6 @@ impl RateLimiter {
 
         let key = state.bucket_key(address);
         let now_ns = i128::from(now_ns);
-        // Existing clients are the hot path: refill and consume through the same lookup.
         if let Some(bucket) = state.buckets.get_mut(&key) {
             return bucket.allow(now_ns);
         }

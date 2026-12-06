@@ -80,7 +80,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
         finishBatchItem(index, targets.length);
       }
     } finally {
-      // 先把进度补满，停留片刻后由进度条自身淡出，避免提前完成时闪一下消失。
       finishBatchProgress(targets.length, lastMessage: _summarize(results));
       if (ref.mounted) {
         _invalidateEntries();
@@ -88,12 +87,10 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     }
   }
 
-  /// 按 id 批量更新，供从其他模式导入后拉取规则正文使用。
   Future<void> updateIds(
     Iterable<int> ids, {
     LargeSubscriptionConfirmer? confirmLarge,
   }) async {
-    // 导入发生在页面退出之后，若此时正在批量更新，等当前批次结束再接手。
     while (state.isBusy) {
       if (!ref.mounted) {
         return;
@@ -124,8 +121,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     try {
       return await _runOne(entry, confirmLarge);
     } on RuleImportException catch (error, stack) {
-      // 原生内核已经明确报错（最常见的是规则库损坏/读不出来）。把真实原因
-      // 同时写进运行日志和订阅状态，不再伪装成「订阅不存在」。
       debugPrint(
         'subscription import rejected for ${entry.url}: $error\n$stack',
       );
@@ -156,8 +151,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     }
   }
 
-  /// 导入抛错时订阅会停在 `importing`，界面就一直转圈。这里尽力写回失败
-  /// 状态；连状态都写不进去（例如库已损坏）时只能放弃，但不再掩盖原因。
   Future<void> _markFailedQuietly(int id, String message) async {
     try {
       final repository = await ref.read(subscriptionRepositoryProvider.future);
@@ -230,7 +223,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
           );
         }
         if (imported.deleted) {
-          // 导入期间订阅被删除，Rust 已回滚；没有可写回的状态。
           return SubscriptionFetchResult.failed(
             currentL10n.subscriptionDeletedDuringUpdate,
             requestedUrl: entry.url,
@@ -368,7 +360,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     }
     final source = subscriptionSourceTag(entry.id);
     final staging = subscriptionStagingTag(entry.id);
-    // 解析、写库与原子切换都在 Rust 的同一个事务里完成。
     final imported = await importer.importDocument(
       text ?? utf8.decode(bytes ?? Uint8List(0)),
       source: source,
@@ -379,8 +370,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
       now: DateTime.now().millisecondsSinceEpoch,
       maxVersionRules: maxVersionSnapshotRules,
     );
-    // 订阅在导入期间被删除时 Rust 已回滚本次写入；由调用方区分提示，
-    // 不能当成「规则库不可用」。
     if (imported.deleted || imported.unchanged) {
       return imported;
     }

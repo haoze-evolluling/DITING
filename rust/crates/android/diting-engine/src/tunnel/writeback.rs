@@ -38,7 +38,6 @@ impl WriteBacklog {
         entry.data.len() - entry.at > MAX_PENDING_WRITE
     }
 
-    /// 事件已持有缓冲所有权，空积压时直接接收，省去中转分配与复制。
     pub(crate) fn enqueue_owned(
         &mut self,
         key: TcpKey,
@@ -75,8 +74,6 @@ impl WriteBacklog {
     }
 
     pub fn flush_all(&mut self, net: &mut Netstack) {
-        // `entries` 与 `net` 是两个不同的字段，`iter_mut` 可以直接借用，
-        // 不必每轮循环先收集一份 key 列表。
         for (key, entry) in self.entries.iter_mut() {
             flush(key, entry, net);
         }
@@ -101,8 +98,6 @@ impl Drop for WriteBacklog {
     }
 }
 
-/// 把积压的数据塞进 smoltcp 的发送缓冲。**不** poll：发送由会话循环在一批写完之后统一做，
-/// 否则一次 `flush` 里每写一块就要遍历一遍整个 socket 表。
 fn flush(key: &TcpKey, entry: &mut Entry, net: &mut Netstack) {
     let before = entry.at;
     while entry.at < entry.data.len() {
@@ -112,8 +107,6 @@ fn flush(key: &TcpKey, entry: &mut Entry, net: &mut Netstack) {
             entry.at += written;
             continue;
         }
-        // 发送缓冲满了：发一次包腾出窗口再重试。腾不出来说明对端窗口也满了，
-        // 剩下的留到下一轮；此时 smoltcp 自己有定时器，循环不会被无限占用。
         if !net.poll_transmit(now) {
             break;
         }

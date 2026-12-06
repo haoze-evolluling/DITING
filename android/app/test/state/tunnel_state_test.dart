@@ -184,13 +184,11 @@ void _powerGuard() {
       async.flushMicrotasks();
       expect(c.read(powerProvider), PowerState.running);
 
-      // 数据面进程尚未发布状态：status 仍是 running=false。
       async.elapse(const Duration(seconds: 2));
       expect(controller.startCalls, 1);
       expect(c.read(powerProvider), PowerState.running);
       expect(c.read(legacySettingsProvider).vpnRunning, isTrue);
 
-      // 数据面就绪后正常确认运行。
       controller.statusValue = const VpnStatus(running: true, persisted: true);
       async.elapse(const Duration(seconds: 4));
       expect(c.read(powerProvider), PowerState.running);
@@ -299,7 +297,6 @@ void _expressMode() {
 
       final request = express.lastRequest!;
       final settings = c.read(legacySettingsProvider);
-      // 简洁模式只接管 DNS：不携带分流、代理、检查与应用管控参数。
       expect(request.bypassLan, isTrue);
       expect(request.ipv6Mode, Ipv6Mode.ipv4.storageValue);
       expect(request.routeAddress, isEmpty);

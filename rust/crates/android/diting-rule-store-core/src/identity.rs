@@ -4,8 +4,6 @@ use serde_json::{json, Value};
 
 use crate::probe::text;
 
-/// 修饰符里空串与缺省语义相同，统一折叠为 `None`，
-/// 让身份键与引擎 `is_set` 的判断保持一致。
 pub(crate) fn non_empty(value: Option<String>) -> Option<String> {
     value.filter(|value| !value.is_empty())
 }
@@ -89,8 +87,6 @@ pub fn predicate(name: &str, package: &str) -> (String, Vec<Value>) {
     }
 }
 
-/// 全局域名规则的身份列。`true` 表示可空列，比较时必须使用 `IS`，
-/// 让 NULL 与 NULL 也视为相等（与唯一索引的语义保持一致）。
 pub const DOMAIN_IDENTITY_COLUMNS: [(&str, bool); 7] = [
     ("pattern", false),
     ("important", false),
@@ -101,8 +97,6 @@ pub const DOMAIN_IDENTITY_COLUMNS: [(&str, bool); 7] = [
     ("isRegex", false),
 ];
 
-/// 生成带表别名、可放入集合 SQL 的身份比较子句。
-/// 与 [`identity`] 使用同一组列，避免批量导入与逐条写入的去重键漂移。
 pub fn domain_identity_sql(left: &str, right: &str) -> String {
     DOMAIN_IDENTITY_COLUMNS
         .iter()
@@ -198,8 +192,6 @@ pub fn identity(
     if flavor == Flavor::Global {
         where_parts.push(String::from("appInverted = ?"));
         args.push(json!(i32::from(app_inverted)));
-        // denyallow 会改变匹配语义，必须参与去重键，否则
-        // `||a.com^$denyallow=x` 与 `||a.com^$denyallow=y` 会被合并。
         match non_empty(text(rule, "denyallow")) {
             Some(denyallow) => {
                 where_parts.push(String::from("denyallow = ?"));

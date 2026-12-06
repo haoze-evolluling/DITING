@@ -28,5 +28,4 @@ object ChannelResults {
     }
 }
 
-/** 异常转可展示文案：优先 message，缺失时退回类名。 */
 internal fun Throwable.reason(): String = message ?: javaClass.simpleName

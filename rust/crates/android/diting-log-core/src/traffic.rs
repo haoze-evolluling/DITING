@@ -106,8 +106,6 @@ impl Traffic {
 
         inner.buffered_bytes = inner.buffered_bytes.wrapping_add(added_bytes);
         outcome.flush = inner.buffered_bytes > FLUSH_THRESHOLD_BYTES;
-        // 持续淘汰最旧的日期桶，直到真正回落到上限以内；只删一个桶时，
-        // 若剩余量仍超限，缓冲会一直顶在阈值之上。
         while inner.buffered_bytes > MAX_BUFFERED_BYTES && inner.buckets.len() > 1 {
             let (date, dropped) = inner.buckets.remove(0);
             let dropped_bytes = dropped

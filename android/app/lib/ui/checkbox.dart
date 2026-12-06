@@ -3,8 +3,6 @@ import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A checkbox that fills and draws its mark as it turns, with a round press
-/// answer under the box.
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({
     super.key,
@@ -20,7 +18,6 @@ class AppCheckbox extends StatelessWidget {
   static const _target = 48.0;
   static const _box = 18.0;
 
-  /// What the tap target leaves on each side of the drawn box.
   static const edgeInset = (_target - _box) / 2;
   static const _pressRadius = _target / 2 - 4;
   static const _duration = Duration(milliseconds: 150);

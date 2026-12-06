@@ -2,11 +2,8 @@ library;
 
 import 'package:diting_android/data/db/kernel_core.dart';
 
-/// `DRI1` 的小端序表示。
 const _payloadMagic = 0x31495244;
 
-/// 订阅原文导入内核：解析、规则表写入与事务提交全部在 Rust 内完成，
-/// 规则计划不再以 JSON 形式经 FFI 与 sqflite 通道往返。
 class RustRuleImportCore {
   RustRuleImportCore._(this._core);
 

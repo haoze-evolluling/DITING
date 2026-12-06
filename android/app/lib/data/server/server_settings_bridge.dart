@@ -8,17 +8,8 @@ import 'package:diting_android/data/vpn/dns_config_builder.dart';
 import 'package:diting_android/data/vpn/provider_store.dart';
 import 'package:diting_android/data/vpn/rust_dns_config_core.dart';
 
-/// 旧版服务器配置一次性补写进服务器数据集容器的写入标记。
-///
-/// 迁移后复用普通模式的配置页，但在服务器模式下这些页面写入的是服务器
-/// 数据集容器 `diting_server_prefs`，与服务器首页读取的是同一份设置。
 const serverSettingsBridgedKey = 'server_settings_bridged';
 
-/// 用当前数据集的配置派生服务器展示用的 [ServerConfig]。
-///
-/// 上游、缓存、Bootstrap、阻断响应、过滤开关、日志保留都来自配置页写入
-/// 当前数据集容器的同一份偏好（服务器模式下即 `diting_server_prefs`）；
-/// 监听端口、启动项、订阅列表等服务器专属字段仍沿用 [stored]。
 ServerConfig serverConfigFromSettings({
   required LegacySettings settings,
   required ServerConfig stored,
@@ -56,9 +47,6 @@ ServerConfig serverConfigFromSettings({
   );
 }
 
-/// 把旧版 `server_config_json` 一次性搬进普通模式偏好。
-///
-/// 只补写缺失的键：用户已经在普通模式里改过的项保持原值。
 void seedServerSettingsFromConfig(
   LegacySettings settings,
   ServerConfig config,

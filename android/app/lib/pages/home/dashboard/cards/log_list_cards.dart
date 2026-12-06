@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 
 String _figure(int? value) => value == null ? '—' : dashboardCount(value);
 
-/// 日志元信息里可能带 `app=<包名>`（或其他位置的包名），展示时换成应用名称。
 String _recentMeta(LogRecentRequest row, Map<String, String> labels) {
   final packageName = row.packageName;
   if (packageName == null || packageName.isEmpty) return row.meta;

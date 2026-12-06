@@ -1,4 +1,3 @@
-/** 把多行文本转换为去重后的非空条目。 */
 export function parseLines(value: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
@@ -11,7 +10,6 @@ export function parseLines(value: string): string[] {
   return out;
 }
 
-/** 把逗号或换行分隔的输入转换为去重后的非空条目。 */
 export function parseList(value: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];

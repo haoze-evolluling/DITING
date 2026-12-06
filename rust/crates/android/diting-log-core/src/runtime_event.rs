@@ -332,8 +332,6 @@ impl Gate {
         if self.last_seen.len() <= MAX_DEDUP_ENTRIES {
             return;
         }
-        // Each admission inserts at most one key. On ties, keep the same
-        // eviction choice as a stable sort of the map's iteration order.
         if let Some((key, _)) = self.last_seen.iter().min_by_key(|(_, seen)| **seen) {
             let key = key.clone();
             self.last_seen.remove(&key);

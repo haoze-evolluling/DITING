@@ -4,7 +4,6 @@ import 'package:diting_android/data/backup/backup_importer.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 恢复备份前的确认框。返回 `true` 表示用户确认恢复。
 Future<bool> showBackupRestoreConfirm(
   BuildContext context, {
   required String title,
@@ -31,7 +30,6 @@ Future<bool> showBackupRestoreConfirm(
   return confirmed ?? false;
 }
 
-/// 展示一次导入/恢复的结果明细。
 Future<void> showBackupImportResultDialog(
   BuildContext context, {
   required String title,

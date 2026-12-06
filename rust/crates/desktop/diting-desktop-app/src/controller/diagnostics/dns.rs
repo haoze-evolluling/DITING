@@ -19,7 +19,6 @@ pub struct ParsedReply {
     pub answers: Vec<ParsedAnswer>,
 }
 
-/// 解析查询类型名称，同时返回展示用的大写名称。
 pub fn parse_qtype(input: &str) -> Result<(u16, String), String> {
     let name = input.trim().to_ascii_uppercase();
     let name = if name.is_empty() {
@@ -174,7 +173,6 @@ fn format_rdata(rdata: &RData) -> String {
     }
 }
 
-/// 把监听地址折算为可直连的回环地址。
 pub fn local_endpoint(listen: &str) -> Option<SocketAddr> {
     let trimmed = listen.trim();
     let text = if let Some(rest) = trimmed.strip_prefix("0.0.0.0:") {

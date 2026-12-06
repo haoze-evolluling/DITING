@@ -9,19 +9,13 @@ import 'package:diting_android/ui/press_sparkle.dart';
 
 part 'card_surface_render.dart';
 
-/// How a surface shows that it is held down.
 enum PressLook {
-  /// Lays [CardSurface.inkColor] over the fill while held and, on Android,
-  /// sends a sparkle out from where the press landed.
   ink,
 
-  /// Tints the whole surface, as iOS 27 tints a held button.
   tint,
   none,
 }
 
-/// The fill, press highlight, focus ring and hit area of a card, laid out as a
-/// button: no smaller than [minimum], centred in a [tapTarget] it may grow to.
 class CardSurface extends SingleChildRenderObjectWidget {
   const CardSurface({
     super.key,
@@ -57,13 +51,10 @@ class CardSurface extends SingleChildRenderObjectWidget {
   final BorderSide side;
   final BorderSide previousSide;
 
-  /// Runs from the previous fill and side to the current ones.
   final Animation<double> transition;
 
-  /// How far the press highlight shows, from 0 to 1.
   final Animation<double> pressed;
 
-  /// Laid over the fill while a pointer rests on an interactive surface.
   final Color hover;
 
   final PressSparkles? sparkles;
@@ -77,7 +68,6 @@ class CardSurface extends SingleChildRenderObjectWidget {
   final bool interactive;
   final bool selected;
 
-  /// Lays the child out to fill the surface, for a background behind it.
   final bool childFills;
   final bool clipsChild;
   final VoidCallback? onTap;

@@ -8,5 +8,4 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-# The only caller is the Kotlin app, so the boundary is JNI and the payloads are fixed layouts.
 jni = "0.22"

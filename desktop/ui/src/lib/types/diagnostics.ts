@@ -12,7 +12,6 @@ export interface DiagnosticQueryResult {
   rcode: number;
   rcodeName: string;
   elapsedMs: number;
-  /** `local` 表示经由本机 DNS 监听，`upstream` 表示直连上游。 */
   source: "local" | "upstream" | string;
   answers: DiagnosticAnswer[];
   message?: string;

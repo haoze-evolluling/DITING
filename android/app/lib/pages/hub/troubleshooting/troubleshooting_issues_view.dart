@@ -43,10 +43,6 @@ AppErrorCode? issueErrorDefinition(RuntimeEvent event) {
   return match == null ? null : AppErrorCatalog.find(match.group(1)!);
 }
 
-/// 运行事件视图。
-///
-/// 事件列表使用懒加载 sliver：只有可见行会被构建/布局，
-/// 避免进入页面或状态刷新时一次性构建全部事件。
 class TroubleshootingIssuesView extends ConsumerWidget {
   const TroubleshootingIssuesView({
     super.key,

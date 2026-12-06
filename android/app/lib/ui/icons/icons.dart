@@ -9,5 +9,4 @@ export 'brand_glyphs.dart';
 export 'selected_icon.dart';
 export 'site_icon.dart';
 
-/// The default square side for an icon, matching Tabler's 24x24 canvas.
 const appIconSize = 24.0;

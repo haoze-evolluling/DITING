@@ -20,15 +20,11 @@ class ServerStatus {
   final bool starting;
   final bool stopping;
 
-  /// 进程意外退出后正在按退避策略自动重启。
   final bool restarting;
   final bool root;
 
-  /// Root 下是否同时接管了本机 DNS（无需 VPN）。
   final bool localTakeover;
 
-  /// 本机接管已生效，但当前网络的 IPv6 DNS 无法被重定向（内核缺少
-  /// IPv6 NAT），这部分查询会绕过接管与日志。
   final bool localTakeoverIpv6Bypass;
   final int port;
   final int pid;

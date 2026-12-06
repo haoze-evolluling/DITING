@@ -1,7 +1,6 @@
 import 'package:diting_android/state/log_refresh_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Attaches live log polling while the page is visible and detaches it on exit.
 mixin LogPollingMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   LogLiveRefreshNotifier? _logRefresh;
   bool _polling = false;

@@ -28,10 +28,8 @@ enum SubscriptionAddMethod { remote, local, otherMode }
 class SubscriptionEditPage extends ConsumerStatefulWidget {
   const SubscriptionEditPage({super.key, this.subscriptionId, this.prefillUrl});
 
-  /// 编辑已有订阅时传入；为空表示新增。
   final int? subscriptionId;
 
-  /// 深链导入等场景下预填的订阅地址。
   final String? prefillUrl;
 
   @override

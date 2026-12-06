@@ -156,7 +156,6 @@ class SubscriptionRepository {
         if (resetValidators) ...{
           'httpEtag': null,
           'httpLastModified': null,
-          // 规则集合可能随 URL 变化，旧哈希不再可信。
           'ruleSetHash': null,
         },
       },
@@ -325,9 +324,6 @@ class SubscriptionRepository {
     _changed();
   }
 
-  /// 导入状态在写库前就落盘；若上次更新被系统杀掉（清理后台、闪退），
-  /// 订阅会永久停在 `importing`，列表上的进度条会一直转。启动或切换模式时
-  /// 恢复为 ready，让用户重新触发更新。
   Future<void> resetInterruptedImports() async {
     try {
       final changed = await _db.update(

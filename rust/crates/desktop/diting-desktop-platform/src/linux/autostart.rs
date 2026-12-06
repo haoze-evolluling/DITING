@@ -122,7 +122,6 @@ pub(crate) fn parse_desktop_exec(content: &str) -> String {
     String::new()
 }
 
-/// 必须显式带上 `-run`：服务二进制默认命令是打印版本号，登录后不会常驻。
 fn desktop_entry(exec_path: &str) -> String {
     format!(
         "[Desktop Entry]\nType=Application\nName=谛听 DNS\nExec={} -run\nHidden=false\nNoDisplay=false\nX-GNOME-Autostart-enabled=true\n",

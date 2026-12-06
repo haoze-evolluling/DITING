@@ -8,7 +8,6 @@ const labels = {
   upstream: { dirty: "存在未保存的修改", clean: "配置已与运行服务同步" },
 } as const;
 
-/** 配置卡片底部：左侧提示草稿状态，右侧保存按钮。 */
 export function SaveFooter({
   dirty,
   valid = true,

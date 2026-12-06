@@ -129,7 +129,6 @@ class BackupImporter {
       return BackupImportResult.failed(_fatalMessage(fatal, content));
     }
 
-    // 自动恢复必须先验证所有分组，不能把部分导入当作完整恢复。
     if (requireComplete) {
       for (final entry in answer['outcomes'] as List? ?? const []) {
         final outcome = _outcome(entry);

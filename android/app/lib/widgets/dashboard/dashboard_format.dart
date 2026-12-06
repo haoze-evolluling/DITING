@@ -1,9 +1,5 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 
-/// Shared number/byte formatting for dashboard and log surfaces.
-///
-/// Traffic totals use decimal units (1000), while memory figures use binary
-/// units (1024); keep the two helpers separate so the unit base stays explicit.
 String dashboardPercent(double ratio) {
   final rounded = (ratio.clamp(0.0, 1.0) * 1000).round() / 10;
   return rounded % 1 == 0 ? '${rounded.toInt()}%' : '$rounded%';

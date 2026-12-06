@@ -21,9 +21,6 @@ pub fn millis(value: u64) -> smoltcp::time::Duration {
     smoltcp::time::Duration::from_millis(value)
 }
 
-/// 把 IP 地址写成网络字节序，返回实际长度（4 或 16）。
-///
-/// 每个入站流都会调用一次，所以写成调用方提供的栈缓冲，避免一次堆分配。
 pub fn address_bytes_into(address: smoltcp::wire::IpAddress, out: &mut [u8; 16]) -> usize {
     match address {
         smoltcp::wire::IpAddress::Ipv4(address) => {

@@ -3,9 +3,6 @@ use std::process::Command;
 
 fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default());
-    // Product version single source of truth: `desktop/service/VERSION`. Locate the repository
-    // root by marker rather than by a fixed number of parent hops, so the crate can move within
-    // the workspace without silently falling back to `dev`.
     let version_file = manifest
         .ancestors()
         .find(|root| {

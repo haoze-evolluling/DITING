@@ -21,7 +21,6 @@ pub use settings::{
 };
 pub use trust::os_trust;
 
-/// 校验证书公钥指纹：允许 `AA:BB:…` 形式，去掉分隔符后必须为 64 位十六进制。
 pub fn validate_pin(text: &str) -> Result<(), String> {
     diting_engine_core::resolver::pin::parse_pin(text).map(|_| ())
 }
@@ -32,7 +31,6 @@ impl BootstrapSink for SilentBootstrap {
     fn bootstrap(&self, _event: &BootstrapEvent) {}
 }
 
-/// 加密上游全部失败后，用 Bootstrap 明文服务器再查一次；Bootstrap 通常就近且可达。
 const BOOTSTRAP_FALLBACK_TIMEOUT: Duration = Duration::from_secs(2);
 
 pub struct ResolverSet {
@@ -103,8 +101,6 @@ impl ResolverSet {
             }
         }
 
-        // 所有加密上游（含备用上游）都失败时，退回到 Bootstrap 明文 DNS，
-        // 避免网络封锁 853/443 时整机解析直接返回 SERVFAIL。
         if outcome.is_err() {
             if let Some(fallback) = &self.bootstrap_fallback {
                 if let Ok((result, event)) =
@@ -375,7 +371,6 @@ impl Drop for DesktopResolver {
     }
 }
 
-/// 把 Bootstrap 服务器转成一个纯明文的后备 Resolver；IP 字面量无需再次引导解析。
 fn bootstrap_fallback_resolver(
     settings: &ResolverSettings,
     deps: ResolverDeps,
@@ -447,7 +442,6 @@ fn dns_config(settings: &ResolverSettings, providers: &[ProviderSettings]) -> Dn
             nx_domain_ns: 0,
         },
         cache: CacheConfig::default(),
-        // Desktop sizes its cache from `CacheSettings`; `Resolver::configured` ignores this field.
         cache_max_entries: 0,
         bootstrap: BootstrapJson {
             enabled: settings.bootstrap.enabled,
@@ -503,7 +497,6 @@ fn engine_provider(
         }
         _ => Protocol::Plain,
     };
-    // 运行期各协议只使用一个字段；缺失时明确跳过，避免构建出空主机的上游。
     let missing = match protocol {
         Protocol::Doh => provider.url.trim().is_empty(),
         _ => provider.server.trim().is_empty(),

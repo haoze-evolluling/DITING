@@ -67,7 +67,6 @@ pub(crate) fn apply_cli_overrides(config: &mut Config, cli: &Cli) {
         config.dns.tcp_addresses = vec![v4, v6];
     }
     if cli.web_port > 0 {
-        // 只改端口，保留已持久化的监听网段（如启用局域网访问后的 0.0.0.0）。
         config.web.listen_port = i32::from(cli.web_port);
         config.ipc.listen_address = with_port(&config.ipc.listen_address, cli.web_port);
     }

@@ -138,7 +138,6 @@ impl DesktopCache {
         self.cache.config().enabled
     }
 
-    /// 热路径开关：只取一个 bool，不克隆整份 `CacheSettings`（含 `mode` 与 `Vec<String>`）。
     pub fn stale_fallback_enabled(&self) -> bool {
         self.settings
             .read()

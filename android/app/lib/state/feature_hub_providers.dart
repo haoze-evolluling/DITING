@@ -9,29 +9,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const hiddenFeaturesContainer = LegacySettings.uiContainer;
 
-/// 普通模式（以及服务器模式）的隐藏集合，沿用历史键名。
 const hiddenFeaturesKey = 'hidden_features_set';
 
-/// 简洁模式的隐藏集合：与普通模式各存一份，互不影响。
 const simpleModeHiddenFeaturesKey = 'hidden_features_set_simple';
 
-/// 简洁模式默认隐藏值的写入标记。
-///
-/// 键不存在表示「还没给这个模式写过默认值」：新装与升级安装都会命中，
-/// 保证升级后也执行一次；写入后即置位，之后用户手动恢复的卡片不会再被覆盖。
 const simpleModeHiddenSeededKey = 'hidden_features_simple_defaults_seeded';
 
-/// 按工作模式选择隐藏集合所在的键。
-///
-/// 服务器模式与普通模式共用同一套功能中心，隐藏集合也共用。
 String hiddenFeaturesKeyFor(AppWorkMode mode) => mode == AppWorkMode.express
     ? simpleModeHiddenFeaturesKey
     : hiddenFeaturesKey;
 
-/// 当前工作模式下不属于该模式的卡片键。
-///
-/// 功能中心与「隐藏功能」页都按它过滤；两处共用同一份规则，避免功能中心
-/// 已移除的入口还能从「隐藏功能」里恢复。
 Set<String> excludedFeatureKeysFor(AppWorkMode mode) => {
   if (!mode.hasTunnelFeatures) ...tunnelOnlyFeatureKeys,
   if (mode != AppWorkMode.server) ...serverOnlyFeatureKeys,
@@ -62,9 +49,6 @@ class HiddenFeatureKeysNotifier extends Notifier<Set<String>> {
 
   void resetAll() => _write(const {});
 
-  /// 首次使用简洁模式时写入默认隐藏的分类。
-  ///
-  /// 与已有内容取并集：用户此前手动隐藏的卡片保持隐藏，默认隐藏的三类一并加入。
   Set<String> _seedSimpleModeDefaults(
     LegacyPrefsStore store,
     Set<String> stored,

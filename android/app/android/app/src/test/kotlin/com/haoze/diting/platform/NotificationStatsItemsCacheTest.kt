@@ -53,7 +53,6 @@ class NotificationStatsItemsCacheTest {
             cache.get("total", true, false)
             throw AssertionError("expected parser failure")
         } catch (_: IllegalStateException) {
-            // Preserve the failure and retry the same input next time.
         }
         assertEquals(listOf("total"), cache.get("total", true, false))
         assertEquals(2, calls)
@@ -71,7 +70,6 @@ class NotificationStatsItemsCacheTest {
             (items as MutableList<String>).clear()
             throw AssertionError("expected immutable output")
         } catch (_: UnsupportedOperationException) {
-            // Other readers must continue seeing the original parse result.
         }
         assertSame(items, cache.get("total", true, false))
     }

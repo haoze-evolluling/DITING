@@ -45,12 +45,10 @@ pub(super) unsafe fn with_handle_mut<T, R>(
     Some(run(&mut *(handle as *mut T)))
 }
 
-/// Boxes a value and returns its pointer as the JVM-visible handle.
 pub(super) fn new_handle<T>(create: impl FnOnce() -> T) -> jlong {
     guarded(|| Some(Box::into_raw(Box::new(create())) as jlong)).unwrap_or(0)
 }
 
-/// Releases a handle produced by `new_handle`; the null handle is ignored.
 pub(super) unsafe fn free_handle<T>(handle: jlong) {
     if handle == 0 {
         return;
@@ -82,7 +80,6 @@ pub(super) fn guarded<T>(value: impl FnOnce() -> Option<T>) -> Option<T> {
     catch_unwind(AssertUnwindSafe(value)).ok().flatten()
 }
 
-/// Runs an FFI body, swallowing panics so they never cross the C ABI boundary.
 pub(super) fn guarded_void(run: impl FnOnce()) {
     let _ = catch_unwind(AssertUnwindSafe(run));
 }

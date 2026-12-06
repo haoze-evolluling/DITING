@@ -8,10 +8,8 @@ precision highp float;
 
 #include <flutter/runtime_effect.glsl>
 
-// TODO(antrob): Put these in a more logical order (e.g. separate consts vs varying, etc)
 
 layout(location = 0) uniform vec4 u_color;
-// u_alpha, u_sparkle_alpha, u_blur, u_radius_scale
 layout(location = 1) uniform vec4 u_composite_1;
 layout(location = 2) uniform vec2 u_center;
 layout(location = 3) uniform float u_max_radius;

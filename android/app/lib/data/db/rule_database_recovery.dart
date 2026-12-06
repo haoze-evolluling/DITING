@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-/// 所有数据库打开前的非破坏性检查。失败时不能继续交给默认删库处理器。
 class RuleDatabaseRecovery {
   const RuleDatabaseRecovery({
     required this.database,

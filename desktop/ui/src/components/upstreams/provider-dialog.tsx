@@ -97,7 +97,6 @@ export function ProviderDialog({
       toast.error(idError ?? endpointError ?? pinError ?? "请完善上游配置");
       return;
     }
-    // 父组件可能因重名等原因拒绝本次提交，此时保持对话框打开。
     if (onSubmit(normalizeProvider(draft)) === false) return;
     onOpenChange(false);
   };

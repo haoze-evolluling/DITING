@@ -16,16 +16,9 @@ import com.haoze.diting.platform.mainThreadHandler
 import com.haoze.diting.tile.QuickSettingsTileUpdater
 import com.haoze.diting.watchdog.VpnReclaimer
 
-/**
- * 普通模式与简洁模式共用的 VpnService。
- *
- * 子类只提供 [modeProfile]；普通模式建全隧道，简洁模式只把 DNS 查询路由进 TUN。
- * 规则库、日志库与偏好容器由 profile 注入，通知、回收与启停流程保持一致。
- */
 internal abstract class FullTunnelVpnService : VpnService() {
     protected abstract fun modeProfile(): VpnModeProfile
 
-    /** 惰性求值：抽象成员在构造期尚未由子类赋值。 */
     private val profile: VpnModeProfile by lazy(LazyThreadSafetyMode.NONE) { modeProfile() }
 
     private val runtime: VpnRuntime get() = profile.runtime
@@ -35,10 +28,8 @@ internal abstract class FullTunnelVpnService : VpnService() {
     private var dataPlane: EngineDataPlane? = null
     private var networkMonitor: UnderlyingNetworkMonitor? = null
 
-    /** 本次会话的启动参数；运行中切换 IPv6 模式时同步更新。 */
     private var startArgs: TunnelStartArgs? = null
 
-    /** 当前已生效的 IPv6 形态；null 表示会话尚未建立。 */
     private var appliedIpv6: Ipv6Plan? = null
 
     private var appliedClat = false
@@ -58,7 +49,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
     @Volatile
     private var tunnelGeneration = 0
 
-    /** 本次会话的单调时钟起点；0 表示未运行，用于每 3 小时的定时重启。 */
     @Volatile
     private var sessionStartedElapsed = 0L
 
@@ -68,7 +58,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
             active = { runtime.isRunning && !stopping },
             onTick = {
                 VpnModeNotification.refresh(this, profile)
-                // 统计/速率每秒写一次状态文件，但只在状态变化时广播。
                 runtime.publish(this, broadcast = false)
                 maybeAutoRestart()
             },
@@ -130,8 +119,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         try {
             startTunnel(args)
         } catch (t: Throwable) {
-            // onStartCommand 抛出的任何异常都会被 ActivityThread 升级成
-            // “Unable to start service” 并直接杀进程，这里降级为受控的失败清理。
             Log.e(profile.logTag, "tunnel start failed", t)
             fail(tunnelGeneration, "隧道启动失败：${t.message ?: t.javaClass.simpleName}")
         }
@@ -175,8 +162,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
             return
         }
         tun = pfd
-        // 尽早固定 fd：之后任何并发清理（拓扑变化重建、旧会话异常退出）都可能关闭这个
-        // PFD，那时再读 pfd.fd 会抛 IllegalStateException("Already closed") 并杀死进程。
         val tunFd = try {
             pfd.fd
         } catch (t: IllegalStateException) {
@@ -205,8 +190,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
             val logMode = getSharedPreferences(profile.settingsPrefs, MODE_PRIVATE)
                 .getString(KEY_LOG_MODE, DnsLogWriter.MODE_ALL)
                 ?: DnsLogWriter.MODE_ALL
-            // https_bypass_rules 是全局 UI 设置，两种模式共用 dns_vpn_prefs；
-            // 只有 dns_log_mode 等模式级设置走 profile.settingsPrefs。
             val httpsBypassRules = getSharedPreferences(VpnRuntime.NORMAL_PREFS, MODE_PRIVATE)
                 .getStringSet(KEY_HTTPS_BYPASS_RULES, null)
                 .orEmpty()
@@ -236,7 +219,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
 
         networkMonitor = UnderlyingNetworkMonitor(this, this) { state, networkChanged ->
             state.applyTo(rustEngine, networkChanged)
-            // 链路属性（含 IPv6 可用性与 CLAT 形态）变化时按当前模式重算策略。
             if (state.networkKey != 0L) {
                 startArgs?.let { reapplyIpv6Policy(it, "network", state) }
             }
@@ -285,12 +267,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         )
     }
 
-    /**
-     * 用户在运行中修改 IPv6 模式。
-     *
-     * 新值写入记忆参数（重连/冷启动沿用）并立即重算；未运行时只更新记忆参数，
-     * 下一次启动自然生效。
-     */
     @Synchronized
     private fun updateIpv6Mode(raw: String?) {
         if (raw.isNullOrBlank()) return
@@ -314,12 +290,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         applyIpv6Policy(args, Ipv6Mode.fromWire(args.ipv6Mode), reason, state)
     }
 
-    /**
-     * 按当前物理网络重新求值 IPv6 策略。
-     *
-     * 只有接口形态（是否注入 IPv6、是否 CLAT）变化才重建 TUN；单纯 DNS 语义
-     * （block/prefer）切换直接下发引擎开关，不中断会话。
-     */
     @Synchronized
     private fun applyIpv6Policy(
         args: TunnelStartArgs,
@@ -328,7 +298,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         state: UnderlyingNetworkMonitor.State? = networkMonitor?.currentState,
     ) {
         val engine = engine ?: return
-        // 简洁模式只接管 DNS，其引擎从不设置 block/prefer，保持既有行为。
         if (profile.dnsOnly || stopping || !runtime.isRunning) return
         val clat = state?.clatOnly ?: VpnRouteConfig.clatDetected(this)
         val plan = Ipv6Policy.resolve(
@@ -348,7 +317,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         switchTunnel(args, mode, plan, clat, reason)
     }
 
-    /** 重建 TUN：先建新接口，再热切引擎会话；失败时回滚到旧接口。 */
     @Synchronized
     private fun switchTunnel(
         args: TunnelStartArgs,
@@ -420,7 +388,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         )
     }
 
-    /** 会话换 fd 后旧监护线程会按代际退出，这里重新挂一个。 */
     private fun attachGuard(engine: Engine) {
         val generation = ++tunnelGeneration
         worker = TunnelRunner.guard(
@@ -517,12 +484,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         LogRetention.stop()
     }
 
-    /**
-     * 失败清理只对发起失败的那一代会话生效。
-     *
-     * 旧会话的隧道线程可能在新的 startTunnel 已经换上新 fd 之后才报错回调；
-     * 若不加代际校验，这里会关掉新会话的 PFD，让启动流程读到已关闭的描述符。
-     */
     @Synchronized
     private fun fail(generation: Int, message: String) {
         if (generation != tunnelGeneration) {
@@ -543,10 +504,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
         stopSelf()
     }
 
-    /**
-     * 每满 3 小时原地重建一次隧道；[teardown] + [startTunnel] 在同一同步块内，
-     * 前台服务与通知保持不变，不发布中间态所以界面不会闪断。
-     */
     @Synchronized
     private fun maybeAutoRestart() {
         if (sessionStartedElapsed <= 0L) return
@@ -607,7 +564,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
 
         const val KEY_HTTPS_BYPASS_RULES = "https_bypass_rules"
 
-        /** 隧道连续运行满 3 小时后原地重建一次。 */
         const val AUTO_RESTART_INTERVAL_MS = 3L * 60L * 60L * 1000L
     }
 }

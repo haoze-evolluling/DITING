@@ -36,7 +36,6 @@ fn assert_pending<F: Future>(future: Pin<&mut F>) {
 fn concurrent_requests_share_one_upstream_response_and_provider() {
     let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
     socket.set_nonblocking(true).unwrap();
-    // 引擎的 runtime 必须在异步上下文之外构建及销毁。
     let engine = configured_engine(&socket);
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()

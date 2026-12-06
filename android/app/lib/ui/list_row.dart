@@ -10,8 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 enum ListRowAlignment { center, top }
 
-/// A row laid out as an iOS 27 inset grouped cell, without ink, focus or
-/// semantics: the card or row around it answers presses.
 class ListRow extends StatelessWidget {
   const ListRow({
     super.key,
@@ -30,8 +28,6 @@ class ListRow extends StatelessWidget {
   final Widget title;
   final Widget? subtitle;
 
-  /// Measured by its intrinsic width, so it cannot hold a LayoutBuilder: laid
-  /// out to measure, an AnimatedSize under it would restart every frame.
   final Widget? trailing;
   final EdgeInsetsGeometry padding;
   final double? horizontalTitleGap;
@@ -54,7 +50,6 @@ class ListRow extends StatelessWidget {
     final leading = this.leading;
     final subtitle = this.subtitle;
     final trailing = this.trailing;
-    // IconTheme.merge without the element it would add.
     final iconTheme =
         context.dependOnInheritedWidgetOfExactType<IconTheme>()?.data ??
         const IconThemeData.fallback();
@@ -178,8 +173,6 @@ class _RenderListRow extends RenderBox
   static const _minTrailingWidth = 32.0;
   static const _maxSideHeight = 56.0;
 
-  /// A trailing control keeps its natural width, but never squeezes the title
-  /// below this.
   static const _minTitleWidth = 48.0;
 
   RenderBox? get _leading => childForSlot(_Slot.leading);
@@ -337,7 +330,6 @@ class _RenderListRow extends RenderBox
         .offset;
   }
 
-  // The title is laid out, not measured: a LayoutBuilder has no intrinsics.
   Size _layoutTrailing(
     RenderBox trailing,
     ChildLayouter layoutChild,

@@ -11,9 +11,6 @@ pub(crate) const MAX_LIST_BYTES: usize = 50 * 1024 * 1024;
 const USER_AGENT: &str = "DITING-DNS-Engine/1.0";
 const TIMEOUT: Duration = Duration::from_secs(15);
 
-/// reqwest 以 `rustls-no-provider` 编译，默认构造的 `Client::builder()` 依赖
-/// 进程级 provider。订阅请求已改用预配置 TLS，这里仍只安装一次 ring provider，
-/// 供其它默认构造与测试使用。
 fn ensure_crypto_provider() {
     static INSTALL: Once = Once::new();
     INSTALL.call_once(|| {
@@ -21,26 +18,16 @@ fn ensure_crypto_provider() {
     });
 }
 
-/// 订阅拉取与引擎的出站连接共用同一套平台信任库。
-///
-/// 不能用 `add_root_certificate` 追加根证书：reqwest 的 rustls 后端在 Android
-/// 上不支持「平台校验器 + 额外根证书」，`Client::build()` 会直接返回 builder
-/// error。这里改为预配置一份与引擎一致的 rustls `ClientConfig`：Android 读取
-/// 系统 CA 目录，桌面端读取原生证书，并补充内置 ISRG 根，绕开
-/// `rustls-platform-verifier` 在 Android 上的限制。
 fn tls_config() -> rustls::ClientConfig {
     static CONFIG: OnceLock<rustls::ClientConfig> = OnceLock::new();
     CONFIG
         .get_or_init(|| {
             let trust = crate::resolver::os_trust();
-            // 未启用 HTTP/2，只声明 HTTP/1.1。
             (*trust.client_config(&[b"http/1.1"])).clone()
         })
         .clone()
 }
 
-/// reqwest 的 `Display` 只输出错误大类（例如 `builder error`），
-/// 这里把 `source()` 链一并拼上，避免底层原因被吞掉。
 fn transport_message(error: &reqwest::Error) -> String {
     let mut message = error.to_string();
     let mut source = std::error::Error::source(error);

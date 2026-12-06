@@ -20,7 +20,6 @@ impl Engine {
     }
 
     pub fn record_flow(&self, key: FlowKey, app: &str, domain: &str, status: FlowStatus) {
-        // 与仓库其它地方一致：中毒的锁照常使用内部值，否则这条连接记录会被静默丢掉。
         self.flows
             .lock()
             .unwrap_or_else(|error| error.into_inner())

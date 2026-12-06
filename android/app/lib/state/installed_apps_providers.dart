@@ -58,7 +58,6 @@ final installedAppListProvider = Provider<List<InstalledApp>?>((ref) {
   return ref.watch(installedAppsProvider).value?.apps;
 });
 
-/// 包名 → 应用名称。应用清单尚未加载或包名已卸载时由调用方回退到包名本身。
 final appLabelMapProvider = Provider<Map<String, String>>((ref) {
   ref.watch(appLocaleProvider);
   final apps = ref.watch(installedAppListProvider) ?? const <InstalledApp>[];

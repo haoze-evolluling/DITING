@@ -145,7 +145,6 @@ extension _BackupExportSnapshot on BackupExporter {
           {
             'url': row.url,
             'name': row.name,
-            // 订阅已不再区分收录类型，备份仍保留该字段以兼容旧格式。
             'kind': subscriptionRuleKind,
             'sourceType': row.sourceType.storageValue,
             'enabled': row.enabled,

@@ -97,23 +97,17 @@ pub struct FilterList {
     pub last_status: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub last_error: String,
-    /// 订阅分组名；空串表示未分组。服务器模式用它做订阅页筛选。
     #[serde(skip_serializing_if = "String::is_empty")]
     pub group: String,
-    /// 收录类型：`all`、`domain` 或 `hosts`，只影响下载正文的筛选。
-    /// 缺省为 `all`，保持旧订阅与桌面模式的原有行为。
     #[serde(default = "default_list_kind", skip_serializing_if = "is_all_kind")]
     pub kind: String,
-    /// 来源：`remote` 网络订阅或 `local` 本地文件。
     #[serde(
         default = "default_source_type",
         skip_serializing_if = "is_remote_source"
     )]
     pub source_type: String,
-    /// 镜像模板原始值，仅用于界面展示。
     #[serde(skip_serializing_if = "String::is_empty")]
     pub mirror_template: String,
-    /// 已经按模板展开的镜像地址；下载时优先请求它。
     #[serde(skip_serializing_if = "String::is_empty")]
     pub mirror_url: String,
     #[serde(default = "default_true")]
@@ -208,7 +202,6 @@ pub struct FilterConfig {
     #[serde(deserialize_with = "de_filter_lists")]
     pub lists: Vec<FilterList>,
     pub update_interval_hours: i32,
-    /// 是否按 `update_interval_hours` 自动刷新订阅；服务器进程定时读取。
     #[serde(default = "default_true")]
     pub auto_update: bool,
     pub data_dir: String,

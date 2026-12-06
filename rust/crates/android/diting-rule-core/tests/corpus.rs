@@ -160,7 +160,6 @@ fn corpus_keeps_the_awkward_patterns() {
 ",
     ));
     let block = patterns(&parsed.block_rules);
-    // `||example.com^` 已覆盖这些普通子域名，层级去重后只剩父域名。
     assert!(block.contains(&"example.com"));
     assert!(!block.contains(&"ads.example.com"));
     assert!(!block.contains(&"tracker.example.com"));

@@ -13,7 +13,6 @@ export function useLogout(): () => Promise<void> {
     try {
       await api.logout();
     } catch {
-      // A stale session is cleared locally regardless of the server response.
     }
     useAuthStore.getState().clear();
     useLiveStore.getState().reset();

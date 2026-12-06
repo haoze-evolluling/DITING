@@ -99,7 +99,6 @@ function AboutCard() {
   );
 }
 
-/** 锚点目录：高亮当前视口所在的分区，点击平滑滚动到对应分区。 */
 function SectionDirectory() {
   const [active, setActive] = useState<string>(sections[0].id);
 
@@ -123,8 +122,6 @@ function SectionDirectory() {
   }, []);
 
   return (
-    // 吸顶时保持透明外框，只让胶囊自身带底色与边框：宽度随内容收拢，
-    // 不再通栏铺满，避免出现一条没有内容支撑的白条。
     <nav aria-label="设置分区" className="sticky top-3 z-20 mb-6 flex">
       <div className="glass-float inline-flex max-w-full gap-0.5 overflow-x-auto rounded-control border border-border p-1 shadow-[var(--shadow-card)]">
         {sections.map((section) => (

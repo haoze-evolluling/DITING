@@ -11,8 +11,6 @@ use super::collect_snapshot_servers;
 pub(crate) async fn apply(executor: &dyn CommandExecutor) -> PlatformResult<()> {
     if let Ok(content) = dnsstate::read_resolv_conf() {
         if dnsstate::should_preserve_resolv_conf(&content) {
-            // 只在首次接管时写备份：重复接管时 resolv.conf 已是回环地址，
-            // 覆盖备份会导致还原后指向一个已停止的解析器。
             if !dnsstate::backup_exists("resolv.conf") {
                 dnsstate::write_backup_content("resolv.conf", &content).map_err(|error| {
                     PlatformError::message(format!("备份 resolv.conf 失败: {error}"))
@@ -42,13 +40,11 @@ pub(crate) async fn restore(
 ) -> PlatformResult<()> {
     let content = restore_content(adapters);
     dnsstate::restore_resolv_conf(&content)?;
-    // 备份必须在还原成功后清理，否则下次接管会复用旧快照而错过新的 DNS 配置。
     dnsstate::clear_backup("resolv.conf");
     let _ = std::fs::remove_file(Path::new(RESOLV_CONF_ORIGINAL_PATH));
     flush(executor).await
 }
 
-/// 还原内容优先级：数据目录备份 → 接管前原始文件 → 快照服务器 → 现有非回环服务器。
 fn restore_content(adapters: &[AdapterState]) -> String {
     if let Ok(content) = dnsstate::read_backup_content("resolv.conf") {
         if dnsstate::should_preserve_resolv_conf(&content) {
@@ -75,8 +71,6 @@ fn restore_content(adapters: &[AdapterState]) -> String {
 
 pub(crate) async fn flush(executor: &dyn CommandExecutor) -> PlatformResult<()> {
     if dnsstate::command_exists("resolvectl") {
-        // 尽力而为：systemd-resolved 未运行（例如 WSL 或非 systemd 系统）时，
-        // resolvectl 会因 D-Bus 不可用而失败，不应中断接管/还原。
         let _ = executor.run("resolvectl", &["flush-caches"]).await;
     }
     Ok(())

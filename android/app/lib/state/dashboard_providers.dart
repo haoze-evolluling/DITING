@@ -14,7 +14,6 @@ export 'package:diting_android/state/polling_notifier.dart'
 
 final visibleDashboardWidgetsProvider = Provider<List<DashboardWidget>>((ref) {
   final widgets = ref.watch(dashboardWidgetsProvider);
-  // 网速卡片依赖全隧道流量统计；简洁模式只接管 DNS，不显示它。
   if (ref.watch(workModeProvider).hasTunnelFeatures) return widgets;
   return [
     for (final widget in widgets)

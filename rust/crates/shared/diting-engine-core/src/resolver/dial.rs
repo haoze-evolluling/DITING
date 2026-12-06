@@ -19,7 +19,6 @@ pub fn connect_timeout() -> Duration {
     Duration::from_nanos(TUNING.connect_timeout_ns.max(1) as u64)
 }
 
-/// 网络交接瞬间（Wi-Fi ↔ 蜂窝）会短暂出现无路由，稍等后重试即可恢复。
 const TRANSIENT_RETRIES: u32 = 2;
 const TRANSIENT_DELAY: Duration = Duration::from_millis(150);
 

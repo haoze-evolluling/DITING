@@ -270,7 +270,6 @@ impl AuthManager {
         (false, 0)
     }
 
-    /// 鉴权路径只需要一个布尔，不必为此克隆 `SessionInfo` 的 3 个 `String`。
     pub fn is_authenticated(&self, token: &str) -> bool {
         if token.is_empty() {
             return false;
@@ -479,8 +478,6 @@ impl AuthManager {
         Ok((username, hash, salt))
     }
 
-    /// 仅用于本机管理页的“忘记密码”：无需旧密码即可替换凭据，
-    /// 同时清空会话与失败计数，避免重置后仍被临时锁定。
     pub fn reset_password(&self, new_password: &str) -> Result<(String, String, String), String> {
         if new_password.chars().count() < 4 {
             return Err("新密码长度不能少于 4 位字符".to_string());

@@ -1,7 +1,6 @@
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Centered loading state for a page: spinner plus a short label.
 class PageLoading extends StatelessWidget {
   const PageLoading({super.key, required this.label});
 

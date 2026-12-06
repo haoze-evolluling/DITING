@@ -54,8 +54,6 @@ class _RulesPageState extends ConsumerState<RulesPage>
     WidgetsBinding.instance.addPostFrameCallback((_) => _bindRouteMotion());
   }
 
-  /// 规则集可能很大，分页加载期间每页都会触发全量计数与筛选。
-  /// 页面被覆盖、返回上一级或应用退到后台时暂停，回到页面后再继续。
   void _syncRuleLoading() {
     if (!mounted) return;
     final notifier = ref.read(initialRulesProvider.notifier);

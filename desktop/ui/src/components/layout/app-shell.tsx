@@ -17,10 +17,6 @@ import { PageSuspense } from "./route-suspense";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 
-/**
- * 外壳底层的背景层：环境光 + 可选背景图 + 可读性蒙版。
- * 图片固定在视口上不随内容滚动；蒙版随主题取色，保证卡片上方的文字对比度。
- */
 function AppBackdrop() {
   const background = useAppBackground().data;
   const { isOff } = useMotion();
@@ -70,11 +66,6 @@ function ConnectionBanner() {
   );
 }
 
-/**
- * 冻结本实例首次渲染时拿到的路由元素。
- * React Router 的 context 是实时的，若不冻结，退场中的旧页面会被渲染成新页面。
- * 该组件以 pathname 为 key 挂载，因此每个路由实例只持有自己的 outlet。
- */
 function FrozenOutlet() {
   const element = useOutlet();
   const [node] = useState(element);
@@ -91,13 +82,10 @@ export function AppShell() {
     stagger: allowStagger,
   });
 
-  // 派生状态：仅在路由真正变化时记录当时的错峰资格，
-  // 避免动画档位切换导致当前页面卡片重播入场。
   if (routeState.path !== location.pathname) {
     setRouteState({ path: location.pathname, stagger: allowStagger });
   }
 
-  // 全局快捷键：Ctrl / Cmd + K 打开命令面板。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -115,14 +103,12 @@ export function AppShell() {
     mainRef.current?.scrollTo({ top: 0 });
   };
 
-  // 无页面动效的档位没有退场回调，直接随路由重置滚动位置。
   useEffect(() => {
     if (!allowPageEnter) scrollToTop();
   }, [location.pathname, allowPageEnter]);
 
   return (
     <div className="relative isolate flex h-full bg-bg">
-      {/* 环境光与背景图铺在外壳最底层：不随内容滚动，玻璃卡片透出的底色始终一致 */}
       <AppBackdrop />
       <RouteProgress />
       <Sidebar />

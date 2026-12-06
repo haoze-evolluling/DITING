@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/shape.dart';
 
-/// A pill that fills with [value], or runs two lines along itself while [value]
-/// is null.
 class CommonLinearProgress extends StatefulWidget {
   const CommonLinearProgress({
     super.key,

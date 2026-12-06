@@ -94,7 +94,6 @@ impl Session {
         !self.stop.load(Ordering::Acquire)
     }
 
-    /// 网络切换后立即中止所有数据面连接（TCP/UDP），让应用在新链路上重建。
     pub fn abort_all(&self) {
         self.events.push_command(Event::AbortAll);
     }
@@ -110,7 +109,6 @@ impl Session {
         self.link.close();
         self.events.close();
         self.egress.close();
-        // 栈线程自己持有流任务表，退出时会 `abort_all`，这里只需等它结束。
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }

@@ -48,7 +48,6 @@ export function LoginPage() {
     window.location.hostname,
   );
   const loginBackground = useLoginBackground().data;
-  // 配置尚未读到或读取失败时先按内置图片显示，避免首屏闪一下深色再切到图片。
   const backdrop = loginBackground?.type === "none" ? null : loginBackground ?? { url: PRESET_BACKGROUND_URL, opacity: 90, blur: 0 };
 
   if (token && !expired) return <Navigate to="/" replace />;

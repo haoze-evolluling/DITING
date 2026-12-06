@@ -44,7 +44,6 @@ export function UpstreamPage() {
     if (!config.data) return;
     setMode(config.data.mode);
     setProviders(config.data.providers.map((provider) => ({ ...provider })));
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

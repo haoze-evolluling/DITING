@@ -34,8 +34,6 @@ impl Default for Limits {
     fn default() -> Self {
         Self {
             mtu: 1400,
-            // 收窗口翻倍以提升高 RTT 下的上行吞吐；同时把并发上限减半，
-            // 最坏内存占用仍与原先持平。
             max_tcp_flows: 2048,
             max_udp_bindings: 2048,
             tcp_rx_bytes: 64 * 1024,
@@ -113,13 +111,6 @@ impl Netstack {
         self.iface.any_ip()
     }
 
-    /// 收一个入站包。
-    ///
-    /// 取所有权而不是 `&[u8]`：调用方（收包线程）手里本来就是这个 `Vec`，借用再复制一遍
-    /// 纯属为了绕开借用检查器。解析借用在上面的 `match` 结束时就释放，之后可以安全 move。
-    ///
-    /// 这里**不** poll：`Interface::poll` 会遍历整个 SocketSet（上限 4096），把它放在每个包上
-    /// 等于每包一次全表扫描。调用方在消化完一批事件后统一 poll 一次即可。
     pub fn ingress(&mut self, packet: Vec<u8>, now: Instant) {
         self.stats.packets_in += 1;
         self.stats.bytes_in += packet.len() as u64;
@@ -159,11 +150,6 @@ impl Netstack {
         self.collect();
     }
 
-    /// poll 一次并报告是否真的发出了包。
-    ///
-    /// 写回队列一次可能积压几百 KB，而单个 socket 的发送缓冲只有 32 KB；
-    /// 写不进去时用它发一次包腾出窗口再重试，否则积压会一直留在队列里，
-    /// 而 `poll_delay` 看不到队列，循环就会白白空等一个超时周期。
     pub fn poll_transmit(&mut self, now: Instant) -> bool {
         let before = self.device.pending_tx();
         self.iface.poll(now, &mut self.device, &mut self.sockets);
@@ -171,7 +157,6 @@ impl Netstack {
         self.device.pending_tx() > before
     }
 
-    /// 逐个取走出站包，避免每轮收集一次 `Vec`。
     pub fn take_egress(&mut self) -> Option<Vec<u8>> {
         let packet = self.device.tx_pop()?;
         self.stats.packets_out += 1;

@@ -9,5 +9,4 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-# The boundary is JSON like the other kernels: the engine/Dart increments and snapshots.
 serde_json = "1"

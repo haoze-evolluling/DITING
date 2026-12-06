@@ -33,7 +33,6 @@ export interface LoginResult {
   expiresAt: number;
 }
 
-/** 背景来源：preset 为随前端产物发布的内置图片。 */
 export type BackgroundType = "preset" | "none" | "custom" | "url";
 
 export interface Background {
@@ -51,10 +50,8 @@ export interface BackgroundInput {
   blur: number;
 }
 
-/** 背景作用范围：登录页与主界面各自独立配置。 */
 export type BackgroundScope = "login" | "app";
 
-/** 内置默认背景图的地址，与 Rust 侧 BACKGROUND_PRESET_URL 保持一致。 */
 export const PRESET_BACKGROUND_URL = "/backgrounds/default.jpg";
 
 export interface MetaInfo {
@@ -77,7 +74,6 @@ export interface UpstreamInfo {
   failureCount: number;
   avgLatencyMs: number;
   pinSet?: boolean;
-  /** 运行期未能构建该上游时的原因（地址或证书指纹非法等）。 */
   skippedReason?: string;
 }
 
@@ -366,9 +362,6 @@ export interface StreamEvent<T = unknown> {
   data: T;
 }
 
-// ---------------------------------------------------------------------------
-// 上游解析
-// ---------------------------------------------------------------------------
 
 export interface ProviderConfig {
   id: string;
@@ -409,9 +402,6 @@ export interface StampParseResult {
   protoName?: string;
 }
 
-// ---------------------------------------------------------------------------
-// 规则与拦截
-// ---------------------------------------------------------------------------
 
 export interface BlockingSchedule {
   id: string;
@@ -524,9 +514,6 @@ export interface CheckHostResult {
   };
 }
 
-// ---------------------------------------------------------------------------
-// 局域网与客户端
-// ---------------------------------------------------------------------------
 
 export interface LanStatus {
   allowLAN: boolean;
@@ -573,9 +560,6 @@ export interface ECSConfig {
   customSubnet: string;
 }
 
-// ---------------------------------------------------------------------------
-// 配置备份
-// ---------------------------------------------------------------------------
 
 export interface ConfigImportResult {
   sections: number;

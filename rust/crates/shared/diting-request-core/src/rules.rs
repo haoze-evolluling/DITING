@@ -2,11 +2,8 @@ use diting_go_compat::text::{go_lower, go_trim_space};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MatchScope {
-    /// Pattern already contains a scheme, matched against `scheme://host/path`.
     Url,
-    /// Pattern is `host/path`, matched against `host/path`.
     HostPath,
-    /// Pattern is a path only, matched against the request path.
     Path,
 }
 
@@ -50,8 +47,6 @@ pub fn normalize(kind: &str, pattern: &str) -> Option<Rule> {
     } else if lowered.starts_with('/') {
         (MatchScope::Path, lowered)
     } else {
-        // `||domain/path^` is stored without the leading `||` and without the
-        // scheme; match it against `host/path` so both http and https work.
         let stripped = lowered.strip_prefix('*').unwrap_or(&lowered);
         (MatchScope::HostPath, stripped.to_string())
     };
@@ -72,10 +67,6 @@ pub fn normalize_all(rules: &[(String, String)]) -> Vec<Rule> {
         .collect()
 }
 
-/// Prefix match with the AdGuard-style `*` wildcard. A pattern without `*`
-/// is a plain prefix (the URL rules the importer extracts are already
-/// anchored at their start). With `*`, each literal segment must appear in
-/// order after the anchored first segment.
 fn pattern_matches(pattern: &str, haystack: &str) -> bool {
     if !pattern.contains('*') {
         return haystack.starts_with(pattern);

@@ -32,8 +32,6 @@ impl Pipeline {
     }
 
     pub async fn execute(&self, ctx: &mut DnsContext) {
-        // Entered stages are always a prefix of this immutable list. Keep only its length:
-        // the borrowed pipeline already keeps every stage alive across the async calls.
         let mut entered = 0;
         for stage in &self.stages {
             entered += 1;

@@ -6,7 +6,6 @@ use diting_dns_cache_core::Cache;
 
 use super::persist::{self, PersistStatus};
 
-/// 缓存落盘后端。文件后端保持旧行为，桌面 SQLite 模式注入数据库实现。
 pub trait CachePersistence: Send + Sync {
     fn save(&self, cache: &Cache, config: &CacheConfig) -> Result<PersistStatus, String>;
     fn load(&self, cache: &Cache, config: &CacheConfig) -> Result<usize, String>;
@@ -67,7 +66,6 @@ mod tests {
         let cache = Cache::new(KernelConfig::default());
         let persistence = FileCachePersistence::new();
         assert!(persistence.location(&config).contains("cache.json"));
-        // 空路径回退到数据目录
         config.persist_path.clear();
         assert!(FileCachePersistence::path_for(&config).ends_with("cache.json"));
         let _ = cache;

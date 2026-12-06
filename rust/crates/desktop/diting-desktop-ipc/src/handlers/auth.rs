@@ -88,7 +88,6 @@ pub fn handle_setup(server: &Server, ctx: &Ctx<'_>) -> Resp {
     }
 }
 
-/// 本机“忘记密码”入口：只允许回环地址与可信来源重置，成功后直接签发会话。
 pub fn handle_reset_password(server: &Server, ctx: &Ctx<'_>) -> Resp {
     if let Err(response) = ctx.require_method(&[Method::POST], "method not allowed") {
         return response;
@@ -145,7 +144,6 @@ pub fn handle_password(server: &Server, ctx: &Ctx<'_>) -> Resp {
     }
 }
 
-/// 局域网远程修改背景需要验证管理员密码，避免未授权的远程端替换全局背景图片。
 fn background_permission(
     server: &Server,
     ctx: &Ctx<'_>,
@@ -192,7 +190,6 @@ fn decode_data_url(url: &str) -> Result<Option<Vec<u8>>, String> {
     Ok(Some(bytes))
 }
 
-/// 背景的读写与图片下载按作用范围共用同一套逻辑，登录页与主界面仅配置与存储互相独立。
 fn handle_background_impl(server: &Server, ctx: &Ctx<'_>, scope: BackgroundScope) -> Resp {
     let event = match scope {
         BackgroundScope::Login => "background",
@@ -200,7 +197,6 @@ fn handle_background_impl(server: &Server, ctx: &Ctx<'_>, scope: BackgroundScope
     };
     match *ctx.method {
         Method::GET => {
-            // 主界面背景只对已登录用户可见；登录页背景必须允许未认证读取，否则登录页无从显示。
             if scope == BackgroundScope::App && !verified(server, ctx) {
                 return unauthorized("未授权：读取主界面背景需要登录");
             }

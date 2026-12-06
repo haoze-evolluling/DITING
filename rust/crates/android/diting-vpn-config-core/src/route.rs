@@ -75,7 +75,6 @@ pub fn route_plan(
 ) -> Value {
     let enable_ipv6 = clat || tunnel_ipv6;
 
-    // 纯 DNS 模式只把虚拟 DNS 地址放进隧道，其余流量继续走物理网络。
     let mut blocks = if dns_only {
         Vec::new()
     } else {

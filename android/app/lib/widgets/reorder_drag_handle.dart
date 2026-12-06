@@ -3,7 +3,6 @@ library;
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The grip affordance shared by reorderable list rows.
 class ReorderDragHandle extends StatelessWidget {
   const ReorderDragHandle({
     super.key,

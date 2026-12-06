@@ -61,10 +61,6 @@ List<GlobalSearchEntry> _extraCommands(AppL10n l10n) => [
   ),
 ];
 
-/// 构建全局搜索索引。
-///
-/// [excludedKeys] 是当前工作模式下不可用的卡片键（见 `excludedFeatureKeysFor`），
-/// 与功能中心使用同一份过滤规则，避免搜到本模式不存在的入口。
 List<GlobalSearchEntry> buildGlobalSearchIndex(
   AppL10n l10n, {
   Set<String> excludedKeys = const {},

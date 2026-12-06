@@ -1,7 +1,3 @@
-// FFI boundary: the raw-pointer contract is uniform here - handles come from the matching
-// `*_new` (or are null), payload buffers stay readable for their length, and out-buffers are
-// released by the caller with the matching `*_free_bytes` - so it is documented once per module
-// instead of repeating a `# Safety` section on every entry point.
 #![allow(clippy::missing_safety_doc)]
 
 use serde_json::{json, Value};
@@ -66,10 +62,6 @@ pub extern "C" fn diting_rule_import_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
-/// # Safety
-///
-/// `pointer` must come from [`diting_rule_import_core_alloc`] with the same `size`,
-/// and must not be freed twice.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_import_core_free(pointer: *mut u8, size: usize) {
     if pointer.is_null() || size == 0 {
@@ -80,10 +72,6 @@ pub unsafe extern "C" fn diting_rule_import_core_free(pointer: *mut u8, size: us
     )));
 }
 
-/// # Safety
-///
-/// `text` must point to `len` readable bytes (or be null with `len == 0`), and
-/// `out_len` must be a writable `usize` that stays valid for the duration of the call.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_import_core_call(
     text: *const u8,

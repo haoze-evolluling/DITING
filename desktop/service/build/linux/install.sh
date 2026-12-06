@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# ============================================================================
-#   谛听 (DITING) Linux 端安装脚本
-#
-#   将纯 Rust 的 diting-service 单二进制安装为 systemd 系统服务，
-#   创建数据目录与默认配置，并注册开机自启。需以 root 身份运行。
-#
-#   用法:
-#     sudo ./install.sh [--bin /path/to/diting-service] [--port 53] [--web-port 15353] [--no-start]
-# ============================================================================
 
 set -euo pipefail
 
@@ -32,7 +23,17 @@ while [ $# -gt 0 ]; do
         --web-port) WEB_PORT="$2"; shift 2 ;;
         --no-start) AUTO_START=0; shift ;;
         -h|--help)
-            sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            cat <<'USAGE'
+============================================================================
+  谛听 (DITING) Linux 端安装脚本
+
+  将纯 Rust 的 diting-service 单二进制安装为 systemd 系统服务，
+  创建数据目录与默认配置，并注册开机自启。需以 root 身份运行。
+
+  用法:
+    sudo ./install.sh [--bin /path/to/diting-service] [--port 53] [--web-port 15353] [--no-start]
+============================================================================
+USAGE
             exit 0 ;;
         *) echo "[错误] 未知参数: $1" >&2; exit 1 ;;
     esac
@@ -113,7 +114,6 @@ WantedBy=multi-user.target
 EOF
 fi
 
-# 模板单元使用固定 ExecStart，这里统一写入安装时选定的端口。
 sed -i "s|^ExecStart=.*|ExecStart=${EXEC_START}|" "$UNIT_PATH"
 
 echo "[4/6] 写入环境文件 /etc/default/diting"

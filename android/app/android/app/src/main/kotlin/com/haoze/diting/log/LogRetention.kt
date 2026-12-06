@@ -14,7 +14,6 @@ internal object LogRetention {
 
     private const val INITIAL_DELAY_MS = 30 * 1000L
 
-    /** 按日志库分别持有清理任务：两种模式的日志库互相独立，各自按自己的策略清理。 */
     private val executors = HashMap<String, ScheduledExecutorService>()
 
     @Synchronized

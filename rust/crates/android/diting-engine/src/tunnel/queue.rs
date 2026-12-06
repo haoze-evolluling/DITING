@@ -17,7 +17,6 @@ pub enum Event {
     Write(TcpKey, Vec<u8>, Option<Arc<Semaphore>>),
     CloseWrite(TcpKey),
     Abort(TcpKey),
-    /// 网络切换：旧链路上的所有流已必然失效，全部中止，让应用在新链路上重建。
     AbortAll,
     Datagram {
         local: IpEndpoint,
@@ -30,13 +29,9 @@ pub enum Event {
     },
 }
 
-/// 入站包与控制命令队列：
-/// 读包路径和协程写回路径均走无锁有界环形缓冲；只有在消费者真的挂起休眠时才拿条件变量唤醒，
-/// 消除原本每包一次 `Mutex + notify_one` 的串行化开销。
 pub struct Events {
     packets: BoundedRing<Vec<u8>>,
     commands: BoundedRing<Event>,
-    /// 极端突发下控制命令（Write/CloseWrite/Abort/UdpExpire）超过环形上限时的冷路径兜底。
     overflow: Mutex<VecDeque<Event>>,
     overflow_len: AtomicUsize,
     prefer_packet: AtomicBool,
@@ -186,7 +181,6 @@ impl Events {
 
     #[inline]
     fn wake(&self) {
-        // 与消费者 `sleeping.store(true, SeqCst)` 构成全序配对，确保绝不丢唤醒。
         atomic::fence(Ordering::SeqCst);
         if self.sleeping.load(Ordering::Relaxed) {
             let _guard = self
@@ -198,7 +192,6 @@ impl Events {
     }
 }
 
-/// 出站包队列（单生产者：栈线程；单消费者：TUN 写线程）。
 pub struct Egress {
     packets: BoundedRing<Vec<u8>>,
     dropped: AtomicU64,
@@ -269,8 +262,6 @@ impl Egress {
         self.wait_cv.notify_all();
     }
 
-    /// 写线程只在有包或关闭时唤醒，空闲时不需要定期检查超时。
-    /// 与 pop 一样先取已有包，关闭后仍可取走已排队的数据。
     pub(crate) fn wait(&self) -> Option<Vec<u8>> {
         loop {
             if let Some(packet) = self.packets.try_pop() {
@@ -297,7 +288,6 @@ impl Egress {
                 .wait(guard)
                 .unwrap_or_else(|error| error.into_inner());
             self.sleeping.store(false, Ordering::Relaxed);
-            // 条件变量允许虚假唤醒，重新检查队列，不能因此结束写线程。
         }
     }
 
@@ -380,7 +370,6 @@ mod tests {
     #[test]
     fn egress_wake_elision_never_misses_a_wakeup() {
         let total = 2_000usize;
-        // 唤醒测试不能依赖消费者抢在队满前获调度；溢出行为由独立测试覆盖。
         let egress = Arc::new(Egress::new(total));
         let producer = Arc::clone(&egress);
         let handle = std::thread::spawn(move || {
@@ -397,7 +386,6 @@ mod tests {
             let packet = loop {
                 let remaining = deadline.saturating_duration_since(std::time::Instant::now());
                 assert!(!remaining.is_zero(), "producer must wake consumer");
-                // 条件变量允许提前/虚假唤醒；不能把一次短暂的 None 当成超时。
                 if let Some(packet) = egress.pop(remaining) {
                     assert!(
                         std::time::Instant::now() < deadline,

@@ -156,7 +156,6 @@ export function ZoneCard() {
     setEnabled(config.data.enabled);
     setTtl(config.data.ttl);
     setZones(config.data.zones.map((zone) => ({ ...zone })));
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

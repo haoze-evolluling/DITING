@@ -7,7 +7,6 @@ import 'package:diting_android/data/errors/error_journal.dart';
 String appErrorMessage(AppL10n l10n, AppErrorCode definition) =>
     '${definition.title(l10n)} · ${l10n.errorCodeLabel(definition.code)}';
 
-/// 业务层统一出口：原始异常进入受控日志，返回值保证不含异常正文。
 String presentAppError(
   Object error, {
   String domain = 'UI',

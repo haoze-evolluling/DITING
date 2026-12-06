@@ -314,7 +314,6 @@ def build_pipeline(
 
         installer_stem = f"DITING-{build_type.lower()}-v{version}"
         installer_path = os.path.join(bin_dir, installer_stem + ".exe")
-        # ISCC 与 Inno 脚本都接受正斜杠路径；统一转换可避免反斜杠被预处理器吞掉。
         cmd_inno = [
             iscc,
             "--quiet-progress",

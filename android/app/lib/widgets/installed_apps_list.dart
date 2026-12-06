@@ -35,8 +35,6 @@ class InstalledAppRow extends StatelessWidget {
   }
 }
 
-/// Slivers for an installed-app list: an optional header and search field,
-/// the loading/error state, the filtered rows, and an optional footer.
 List<Widget> installedAppsSlivers({
   required AsyncValue<InstalledAppsSnapshot> snapshot,
   required List<InstalledApp> apps,

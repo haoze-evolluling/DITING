@@ -182,7 +182,6 @@ export function ScheduleCard() {
     if (!schedule.data) return;
     setEnabled(schedule.data.enabled);
     setSchedules(schedule.data.schedules.map((item) => ({ ...item })));
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scheduleKey]);
 

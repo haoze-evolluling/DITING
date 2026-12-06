@@ -11,10 +11,6 @@ struct Rule {
     cidr: String,
 }
 
-/// DNS 解析后的 IP/CIDR 补充拦截。
-///
-/// 订阅里的 IP 规则无法在域名阶段匹配，只能在拿到 A/AAAA 记录后
-/// 再按最长前缀判断。规则数量通常很少，线性扫描即可。
 #[derive(Debug, Default)]
 pub struct IpRuleStore {
     rules: Vec<Rule>,
@@ -51,8 +47,6 @@ impl IpRuleStore {
         self.rules.len()
     }
 
-    /// 任意一个解析地址命中屏蔽规则就拦截；允许规则按最长前缀优先，
-    /// 前缀相同时允许规则胜出。
     pub fn blocked<'a>(&self, ips: impl Iterator<Item = &'a str>) -> Option<String> {
         for text in ips {
             let Ok(address) = text.trim().parse::<IpAddr>() else {

@@ -5,9 +5,7 @@ use crate::netstack::flow::{FlowOutput, TcpFlow, TcpKey};
 
 use super::Netstack;
 
-/// `expire_idle` 的最小间隔。
 const EXPIRE_INTERVAL: Duration = Duration::from_secs(1);
-/// 从 smoltcp 环形缓冲搬入 `TcpFlow` 时每次取的最大字节数。
 const RECV_CHUNK: usize = 4096;
 
 #[cfg(test)]
@@ -37,7 +35,6 @@ impl Netstack {
         output
     }
 
-    /// 栈线程复用批次容器；块的所有权、流顺序与 EOF 状态仍按原路径转移。
     pub(crate) fn collect_tcp_output_into(&mut self, output: &mut Vec<FlowOutput>) {
         output.clear();
         for flow in self.tcp.values_mut() {
@@ -58,8 +55,6 @@ impl Netstack {
         }
     }
 
-    /// 把数据放进某个流的发送缓冲；**不** poll，调用方在批量写完后统一 poll。
-    /// 写回队列一次 `flush` 可能连写几十块，逐块 poll 等于逐块全表扫描。
     pub fn tcp_write_now(&mut self, key: &TcpKey, data: &[u8], now: Instant) -> usize {
         let Some(flow) = self.tcp.get_mut(key) else {
             return 0;
@@ -98,10 +93,6 @@ impl Netstack {
         }
     }
 
-    /// 中止所有 TCP 流（网络切换时旧链路上的连接已必然失效）。
-    ///
-    /// 这里只调用 `abort()` 而**不**立即 `remove`：下一次 `poll` 会走 smoltcp 的
-    /// CLOSED 分支给客户端发 RST，随后 `collect_tcp` 再摘掉 socket。
     pub fn abort_all_tcp(&mut self) {
         let sockets = &mut self.sockets;
         for flow in self.tcp.values_mut() {
@@ -111,7 +102,6 @@ impl Netstack {
         }
     }
 
-    /// Relay 流的上行信用窗口；由会话线程在流打开时挂上。
     pub(crate) fn set_upload_gate(
         &mut self,
         key: &TcpKey,
@@ -122,8 +112,6 @@ impl Netstack {
         }
     }
 
-    /// 内部通道一时腾不出位置时，把已取出的数据按原顺序放回队首，
-    /// 等下一次 poll 再投递；eof 标记同样延后。
     pub fn tcp_requeue(&mut self, key: &TcpKey, data: Vec<u8>, eof: bool) {
         let Some(flow) = self.tcp.get_mut(key) else {
             return;
@@ -134,8 +122,6 @@ impl Netstack {
         }
     }
 
-    /// 空闲流回收。`tcp_idle` 是 300 秒，而这里原来每轮事件批次都要全表扫一遍
-    /// （上限 2048）并分配一个 `Vec`；改成每秒最多一次，且复用 scratch。
     pub fn expire_idle(&mut self, now: Instant) {
         if self.next_expire.is_some_and(|next| now < next) {
             return;
@@ -185,7 +171,6 @@ impl Netstack {
         let tcp = &mut self.tcp;
         let limits = self.limits;
         let stats = &mut self.stats;
-        // 搬运用中转缓冲：所有流复用同一块栈缓冲，不再每个 4KiB 造一个 `Vec`。
         let mut scratch = [0u8; RECV_CHUNK];
 
         for flow in tcp.values_mut() {
@@ -205,8 +190,6 @@ impl Netstack {
                     | tcp::State::Closed
             );
 
-            // 只有拿到上行信用才继续从 smoltcp 搬数据；信用耗尽时收包缓冲
-            // 会自然填满并关小 TCP 窗口，把压力交还给发送端。
             let mut budget = flow
                 .upload
                 .as_ref()
@@ -218,7 +201,6 @@ impl Netstack {
                 match socket.recv_slice(&mut scratch[..want]) {
                     Ok(0) => break,
                     Ok(read) => {
-                        // 一块数据只付一次分配，块的所有权之后直接交给流任务。
                         flow.push_chunk(scratch[..read].to_vec());
                         flow.rx_bytes += read as u64;
                         drained += read;
@@ -235,7 +217,6 @@ impl Netstack {
                 }
             }
 
-            // 没有信用窗口的流（拦截/DNS）保留溢出保护。
             if flow.upload.is_none() && flow.buffered() > limits.flow_buffer_bytes {
                 socket.abort();
                 flow.clear_recv();

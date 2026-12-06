@@ -18,7 +18,6 @@ pub fn read_u32(wire: &[u8], offset: usize) -> Option<u32> {
     Some(u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
 }
 
-/// 读取域名之后固定 10 字节的资源记录头；越界返回 `None`。
 pub fn read_record_header(wire: &[u8], offset: usize) -> Option<RecordHeader> {
     Some(RecordHeader {
         rrtype: read_u16(wire, offset)?,

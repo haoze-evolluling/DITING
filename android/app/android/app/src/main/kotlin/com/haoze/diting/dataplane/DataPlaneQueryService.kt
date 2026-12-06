@@ -18,15 +18,6 @@ import com.haoze.diting.vpn.VpnModeProfile
 import com.haoze.diting.vpn.VpnServiceApi
 import org.json.JSONObject
 
-/**
- * 数据面进程内的实时查询服务。
- *
- * 只处理「必须拿到运行中引擎实例」的请求（连接流、经内核解析、应用 DNS 配置、
- * 暂停状态、刷新通知）。状态轮询走 [DataPlaneState] 的状态文件，不经过这里。
- *
- * 主进程侧的 [DataPlaneClient] 按需绑定、拿到结果即解绑；服务本身不做常驻工作，
- * 也不会因为被绑定而额外启动一个数据面进程（客户端先检查状态）。
- */
 class DataPlaneQueryService : Service() {
     private val worker = singleThreadExecutor("diting-dataplane-query")
 
@@ -46,7 +37,6 @@ class DataPlaneQueryService : Service() {
     override fun onBind(intent: Intent?): IBinder = messenger.binder
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // 只支持绑定式调用；被显式 start 时立即退出，避免常驻。
         stopSelf(startId)
         return START_NOT_STICKY
     }
@@ -117,7 +107,6 @@ class DataPlaneQueryService : Service() {
             DataPlaneState.Mode.EXPRESS -> VpnModeProfile.EXPRESS.runtime.engine
             DataPlaneState.Mode.SERVER -> ServerDnsService.engineForDiagnostics()
         } ?: return "数据面未运行"
-        // 暂停值由主进程（UI/自动化）提供，避免数据面进程读到过期的偏好缓存。
         if (args.has("pausedUntil") || args.has("allowlistOnly")) {
             engine.setBlockPause(args.optLong("pausedUntil", 0L))
             engine.setAllowlistOnly(args.optBoolean("allowlistOnly", false))

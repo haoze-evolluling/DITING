@@ -10,7 +10,6 @@ function readSystemDark(): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
-/** 供 React 树外的组件（如 Toaster）读取解析后的深浅色。 */
 export function useIsDark(): boolean {
   const theme = useUIStore((state) => state.theme);
   const [systemDark, setSystemDark] = useState<boolean>(readSystemDark);

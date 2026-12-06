@@ -24,7 +24,6 @@ export function RebindCard() {
     if (!config) return;
     setEnabled(config.enabled);
     setDomains(joinLines(config.allowedDomains));
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

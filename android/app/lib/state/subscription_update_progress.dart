@@ -20,17 +20,13 @@ class SubscriptionUpdateState {
   final Set<int> updatingIds;
   final bool updatingAll;
 
-  /// 整批更新中的总进度，0~1。
   final double progress;
 
-  /// 当前正在处理的订阅序号（从 1 开始）与批次总数。
   final int currentIndex;
   final int totalCount;
 
-  /// 批量更新进度条是否可见。更新结束后会保持一小段时间，补满再淡出。
   final bool progressVisible;
 
-  /// 单条更新时，卡片内进度条所属的订阅 id 与进度。
   final int? cardProgressId;
   final double cardProgress;
   final bool cardProgressVisible;
@@ -70,8 +66,6 @@ class SubscriptionUpdateState {
   );
 }
 
-/// 批量更新与单条更新共用的进度推进逻辑：下载阶段用真实字节进度，
-/// 导入阶段用随时间收敛的曲线补齐，结束后保持可见再交给 UI 淡出。
 mixin SubscriptionProgressController on Notifier<SubscriptionUpdateState> {
   Timer? _ticker;
   Timer? _dismissTimer;
@@ -90,7 +84,6 @@ mixin SubscriptionProgressController on Notifier<SubscriptionUpdateState> {
     _cardResetTimer?.cancel();
   }
 
-  /// 下载器每读到一块正文就回报一次字节进度；总量未知（<= 0）时忽略。
   void reportDownloadProgress(int received, int total) {
     if (total <= 0 || (_singleId == null && !state.updatingAll)) {
       return;
@@ -141,7 +134,6 @@ mixin SubscriptionProgressController on Notifier<SubscriptionUpdateState> {
     );
   }
 
-  /// 整批结束后把进度补满并保持可见，稍后由 UI 淡出。
   void finishBatchProgress(int total, {String? lastMessage}) {
     _stopTicker();
     if (!ref.mounted) {
@@ -183,7 +175,6 @@ mixin SubscriptionProgressController on Notifier<SubscriptionUpdateState> {
     );
   }
 
-  /// 单条更新结束后把卡片进度补满并保持可见，稍后再淡出并清理。
   void finishCardProgress(int id) {
     _stopTicker();
     _singleId = null;

@@ -8,7 +8,6 @@ import android.util.Log
 import com.haoze.diting.platform.mainThreadHandler
 import com.haoze.diting.platform.singleThreadExecutor
 
-/** 默认网络类型变化时触发 network 类型自动化规则。 */
 object AutomationNetworkObserver {
     private const val TAG = "AutomationNetworkObserver"
     private const val KEY_LAST_NETWORK_TYPE = "network_last_type"

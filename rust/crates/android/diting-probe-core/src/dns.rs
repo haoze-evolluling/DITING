@@ -296,7 +296,6 @@ mod tests {
         let mut no_qr = build_reply(0, &[]);
         no_qr[2] &= 0x7F;
         assert_eq!(parse_server_reply(&no_qr, true), Reply::Invalid);
-        // QR 位在 flags 字节（wire[2]），事务 ID 高字节（wire[0]）不参与判断。
         let mut low_id = build_reply(0, &[]);
         low_id[0] = 0x01;
         assert_eq!(parse_server_reply(&low_id, true), Reply::Ok(Vec::new()));

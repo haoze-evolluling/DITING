@@ -71,10 +71,6 @@ impl Engine {
         Ok(())
     }
 
-    /// 换用新的链路重建 TUN 会话，但保留连接日志、流表与查询计数。
-    ///
-    /// 与 [Self::start_full] 不同，热切换不会清零本次运行的统计：物理网络切换
-    /// 或 IPv6 策略在运行中改变时，用户看到的运行数据应当保持连续。
     pub fn restart_full(self: &Arc<Self>, fd: i32) -> crate::error::EngineResult<()> {
         let link = TunFd::open(fd, DEFAULT_TUN_MTU).map_err(|error| {
             EngineError::state(format!("RestartFull: dup TUN fd {fd} failed: {error}"))
@@ -87,8 +83,6 @@ impl Engine {
         link: Arc<dyn PacketLink>,
     ) -> crate::error::EngineResult<()> {
         let mut slot = self.full.lock().unwrap_or_else(|error| error.into_inner());
-        // 旧会话必须先停：两个 Session 同时读 TUN 会争抢同一批报文。
-        // 整个换槽过程持锁，避免并发的 start_full 在中间插入后又被覆盖。
         if let Some(session) = slot.take() {
             session.stop();
         }
@@ -117,10 +111,6 @@ impl Engine {
         self.stop_traffic_ticker();
     }
 
-    /// 网络切换后立即下线旧链路上的所有数据面连接。
-    ///
-    /// 引擎持有的上游 socket 在切换后不会收到 RST，`write` 会一直挂起；这里主动
-    /// 中止所有 TCP/UDP 流，应用会收到 RST 并在新链路上重新建连。
     pub fn reset_data_plane(&self) {
         let slot = self.full.lock().unwrap_or_else(|error| error.into_inner());
         if let Some(session) = slot.as_ref() {

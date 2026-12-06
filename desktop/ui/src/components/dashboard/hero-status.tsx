@@ -16,8 +16,6 @@ function QpsSparkline({ qps }: { qps: number }) {
   const qpsRef = useRef(qps);
   qpsRef.current = qps;
 
-  // 按秒推进历史，而不是按数值变化推进：
-  // 空闲时 QPS 长期为 0，按值触发会让走势图停在原地。
   useEffect(() => {
     const append = () => {
       if (document.hidden) return;
@@ -118,7 +116,6 @@ export function HeroStatus({
   const activeUpstreams = upstreams.filter((upstream) => upstream.active).length;
   const takeover = status?.takeover;
 
-  // 首屏状态未就绪时保留卡片外壳与操作区，仅数据区显示加载指示。
   if (loading && !status) {
     return (
       <Card className="card-sheen relative flex min-h-[248px] flex-col">

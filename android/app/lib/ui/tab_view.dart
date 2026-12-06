@@ -45,12 +45,11 @@ class CommonTabController extends ChangeNotifier {
     _index = value;
     if (duration != null && duration > Duration.zero) {
       _indexIsChangingCount += 1;
-      notifyListeners(); // Because the value of indexIsChanging may have changed.
+      notifyListeners();
       _animationController!
           .animateTo(_index.toDouble(), duration: duration, curve: curve!)
           .whenCompleteOrCancel(() {
             if (_animationController != null) {
-              // don't notify if we've been disposed
               _indexIsChangingCount -= 1;
               notifyListeners();
             }
@@ -133,9 +132,6 @@ class _CommonTabBarViewState extends State<CommonTabBarView> {
   int _scrollUnderwayCount = 0;
   bool _debugHasScheduledValidChildrenCountCheck = false;
 
-  // If the CommonTabBarView is rebuilt with a new tab controller, the caller should
-  // dispose the old one. In that case the old controller's animation will be
-  // null and should not be accessed.
   bool get _controllerIsValid => _controller?.animation != null;
 
   void _updateTabController() {
@@ -213,8 +209,6 @@ class _CommonTabBarViewState extends State<CommonTabBarView> {
         viewportFraction: widget.viewportFraction,
       );
     }
-    // While a warp is under way, we stop updating the tab page contents.
-    // This is tracked in https://github.com/flutter/flutter/issues/31269.
     if (widget.children != oldWidget.children && _warpUnderwayCount == 0) {
       _updateChildren();
     }
@@ -227,7 +221,6 @@ class _CommonTabBarViewState extends State<CommonTabBarView> {
     }
     _controller = null;
     _pageController?.dispose();
-    // We don't own the _controller Animation, so it's not disposed here.
     super.dispose();
   }
 
@@ -242,7 +235,7 @@ class _CommonTabBarViewState extends State<CommonTabBarView> {
   void _handleTabControllerAnimationTick() {
     if (_scrollUnderwayCount > 0 || !_controller!.indexIsChanging) {
       return;
-    } // This widget is driving the controller's animation.
+    }
 
     if (_controller!.index != _currentIndex) {
       _currentIndex = _controller!.index;
@@ -286,26 +279,19 @@ class _CommonTabBarViewState extends State<CommonTabBarView> {
     final int previousIndex = _controller!.previousIndex;
     assert((_currentIndex! - previousIndex).abs() > 1);
 
-    // initialPage defines which page is shown when starting the animation.
-    // This page is adjacent to the destination page.
     final int initialPage = _currentIndex! > previousIndex
         ? _currentIndex! - 1
         : _currentIndex! + 1;
 
     setState(() {
-      // Needed for `RenderSliverMultiBoxAdaptor.move` and kept alive children.
-      // For motivation, see https://github.com/flutter/flutter/pull/29188 and
-      // https://github.com/flutter/flutter/issues/27010#issuecomment-486475152.
       _childrenWithKey = List<Widget>.of(_childrenWithKey, growable: false);
       final Widget temp = _childrenWithKey[initialPage];
       _childrenWithKey[initialPage] = _childrenWithKey[previousIndex];
       _childrenWithKey[previousIndex] = temp;
     });
 
-    // Make a first jump to the adjacent page.
     _jumpToPage(initialPage);
 
-    // Jump or animate to the destination page.
     if (duration == Duration.zero) {
       _jumpToPage(_currentIndex!);
     } else {
@@ -331,7 +317,6 @@ class _CommonTabBarViewState extends State<CommonTabBarView> {
     );
   }
 
-  // Called when the PageView scrolls
   bool _handleScrollNotification(ScrollNotification notification) {
     if (_warpUnderwayCount > 0 || _scrollUnderwayCount > 0) {
       return false;

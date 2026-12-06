@@ -6,8 +6,6 @@
   <meta name="color-scheme" content="dark light">
   <title>谛听 (DITING) 开发者桌面工具箱</title>
   <script>
-    // 首帧主题引导：在样式表加载前同步确定主题并直接涂抹根元素底色，
-    // 消除「窗口已显示但样式尚未加载」这一帧的闪白。
     (function () {
       var BG = { dark: '#131316', light: '#F5F4F0' };
       var FG = { dark: '#E9E8E4', light: '#1A1A1C' };
@@ -21,7 +19,7 @@
         return theme;
       };
       var saved = null;
-      try { saved = localStorage.getItem('diting_theme_mode'); } catch (e) { /* 忽略 */ }
+      try { saved = localStorage.getItem('diting_theme_mode'); } catch (e) {}
       window.__applyTheme(saved === 'light' || saved === 'dark' ? saved : 'dark');
     })();
   </script>
@@ -29,7 +27,6 @@
 </head>
 <body>
   <div class="app-layout">
-    <!-- 侧边导航栏 -->
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-bar"></div>
@@ -55,9 +52,7 @@
       </div>
     </aside>
 
-    <!-- 主界面区域 -->
     <main class="main-content">
-      <!-- 1. DNS 调试诊断 -->
       <section class="tab-pane active" id="pane-dns">
         <header class="pane-header">
           <h2>DNS 调试与性能压测工具</h2>
@@ -127,7 +122,6 @@
         </div>
       </section>
 
-      <!-- 2. 代码规模扫描 -->
       <section class="tab-pane" id="pane-scanner">
         <header class="pane-header">
           <h2>源文件规模与大文件扫描</h2>
@@ -186,7 +180,6 @@
         </div>
       </section>
 
-      <!-- 3. Logo 工坊 -->
       <section class="tab-pane" id="pane-logo">
         <header class="pane-header">
           <h2>品牌 Logo 矢量生成与多规格导出</h2>
@@ -236,14 +229,12 @@
         </div>
       </section>
 
-      <!-- 4. 统一版本管理 -->
       <section class="tab-pane" id="pane-version">
         <header class="pane-header">
           <h2>版本号维护</h2>
           <p class="desc">Android 客户端的版本字面量位于 <code>android/app/pubspec.yaml</code>，与桌面端版本互不影响。</p>
         </header>
 
-        <!-- 4.1 Android 客户端版本 -->
         <div class="card form-card">
           <div class="card-title">Android 客户端版本（独立产品线）</div>
           <p class="hint-text">
@@ -284,7 +275,6 @@
         </div>
       </section>
 
-      <!-- 底部流式终端自适应抽屉控制台 -->
       <footer class="terminal-container collapsed" id="terminal-section">
         <div class="terminal-bar">
           <div class="terminal-title">

@@ -11,7 +11,6 @@ import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
 import { ConfirmDialog } from "../ui/confirm-dialog";
 import { InfoRow } from "../ui/info-row";
 
-// 服务端请求体上限 4 MiB，JSON 字符串转义会略微放大，这里留出余量。
 const MAX_BACKUP_BYTES = 3 * 1024 * 1024;
 const BACKUP_FORMAT = "diting-desktop-backup";
 

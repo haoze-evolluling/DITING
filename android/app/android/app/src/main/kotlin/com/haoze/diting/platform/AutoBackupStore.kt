@@ -7,10 +7,6 @@ import java.io.FileOutputStream
 import java.io.OutputStream
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * 自动备份的私有存储。备份文件写在 filesDir/auto-backups，只有本应用可读；
- * 崩溃恢复包再由 [CrashRecoveryExporter] 复制到系统下载目录。
- */
 internal class AutoBackupStore(private val context: Context) {
 
     companion object {

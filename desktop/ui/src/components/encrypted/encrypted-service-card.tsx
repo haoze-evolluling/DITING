@@ -37,7 +37,6 @@ export function EncryptedServiceCard() {
 
   useEffect(() => {
     if (status.data) setDraft({ ...status.data.config });
-    // 仅在服务端配置实际变化时重置草稿，避免状态轮询覆盖正在编辑的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

@@ -53,7 +53,6 @@ void _editor() {
   Finder inDialog(Finder matching) =>
       find.descendant(of: find.byType(AlertDialog), matching: matching);
 
-  /// The protocol row is a popup: tap the current value, then pick the target.
   Future<void> chooseProtocol(
     WidgetTester tester,
     String current,

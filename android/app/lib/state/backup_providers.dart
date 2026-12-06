@@ -113,7 +113,6 @@ class BackupActions {
     }
   }
 
-  /// 把全部分组写入应用私有目录，供每日自动备份与崩溃恢复包使用。
   Future<AutoBackupWriteOutcome> exportToAutoBackup(
     Set<BackupGroup> groups,
   ) async {

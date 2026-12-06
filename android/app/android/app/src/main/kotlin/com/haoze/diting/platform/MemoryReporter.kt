@@ -4,7 +4,6 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Debug
 
-/** 读取进程与系统的内存占用快照，供设置页展示。 */
 internal object MemoryReporter {
 
     fun snapshot(context: Context): Map<String, Any> {

@@ -62,11 +62,6 @@ pub fn start(engine: Arc<Engine>, port: u16) -> EngineResult<Standalone> {
     )
 }
 
-/// 只监听回环的本机接管端口。
-///
-/// `nat OUTPUT` 的 REDIRECT 在 OUTPUT 链里把目的地址改成 `127.0.0.1`，所以
-/// 应答必须从 `127.0.0.1` 发出才能被 conntrack 还原；监听在 `0.0.0.0` 时
-/// 内核会按目的地址选择源地址（例如网关/隧道地址），客户端会当作非法应答丢弃。
 pub fn start_local(engine: Arc<Engine>, port: u16) -> EngineResult<Standalone> {
     start_on(
         engine,

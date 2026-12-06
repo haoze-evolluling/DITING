@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Large (4x3): header, hero blocked figure, two inset metric tiles and a compact mode footer.
-     Tuned for a 4:3 board so the footer stays inside the card instead of being clipped. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"

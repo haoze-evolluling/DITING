@@ -26,7 +26,6 @@ export function EcsCard() {
     setEnabled(config.enabled);
     setStripECS(config.stripECS);
     setCustomSubnet(config.customSubnet);
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

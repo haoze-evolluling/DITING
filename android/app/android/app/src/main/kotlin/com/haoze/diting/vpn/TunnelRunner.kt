@@ -9,7 +9,6 @@ import com.haoze.diting.engine.SocketProtector
 import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.platform.reason
 
-/** TUN 会话线程：装载规则快照、启动引擎并监护会话，普通与简洁模式共用。 */
 internal object TunnelRunner {
     private const val SESSION_POLL_MS = 200L
 
@@ -40,7 +39,6 @@ internal object TunnelRunner {
                     return@Thread
                 }
             }
-            // 规则装载可能较慢；期间用户已停止隧道时不要再把引擎拉起来。
             if (isStopping()) return@Thread
             engine.startFull(tunFd.toLong(), object : SocketProtector {
                 override fun protect(fd: Long): Boolean = protect(fd.toInt())
@@ -51,12 +49,6 @@ internal object TunnelRunner {
         }
     }, threadName).also { it.start() }
 
-    /**
-     * 只为已经在运行的会话续挂监护线程。
-     *
-     * IPv6 策略热切换已由服务同步重建会话，这里不再装载规则或调用 startFull，
-     * 只负责会话异常退出时的收尾。
-     */
     fun guard(
         engine: Engine,
         eventDomain: String,

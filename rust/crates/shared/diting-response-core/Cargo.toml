@@ -10,5 +10,4 @@ crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
 diting-ffi-core = { path = "../diting-ffi-core" }
-# The request/answer crosses the dart:ffi boundary as JSON, matching the other UI-side kernels.
 serde_json = "1"

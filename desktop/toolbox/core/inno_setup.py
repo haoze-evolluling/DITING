@@ -19,7 +19,7 @@ from typing import Callable, List, Optional
 
 try:
     from .paths import INNO_SETUP_DIR, TOOLS_DIR
-except ImportError:  # 兼容以脚本方式单独运行
+except ImportError:
     from paths import INNO_SETUP_DIR, TOOLS_DIR
 
 INNO_VERSION = "7.1.1"
@@ -77,7 +77,7 @@ def _download(url: str, dest: str, on_log: Optional[Callable[[str, str], None]])
                 shutil.copyfileobj(response, handle)
             os.replace(part, dest)
             return True
-        except Exception as exc:  # 网络错误重试，最终失败交由调用方处理
+        except Exception as exc:
             _log(on_log, "warn", f"下载失败: {exc}")
             try:
                 if os.path.exists(part):

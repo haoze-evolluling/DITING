@@ -4,10 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/**
- * 应用内通知动作入口：不导出，也不受“允许外部自动化控制”开关影响，
- * 避免通知栏的暂停按钮被其它应用伪造。
- */
 class AutomationPauseReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val appContext: Context = context.applicationContext

@@ -8,7 +8,6 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 
 internal object NetworkTopology {
-    /** Android 464XLAT 使用的固定 CLAT 地址（192.0.0.4/29）。 */
     const val CLAT_ADDRESS = "192.0.0.4"
 
     fun currentPhysicalLink(manager: ConnectivityManager): LinkProperties? =
@@ -24,17 +23,12 @@ internal object NetworkTopology {
                 !address.isMulticastAddress
         }
 
-    /** 有可用 IPv6 地址和单播默认路由；直连网段不能证明 IPv6 外网可达。 */
     fun hasRoutableIpv6(link: LinkProperties): Boolean =
         hasGlobalIpv6(link) && link.routes.any { route ->
             val address = route.destination.address
             address is Inet6Address && route.isDefaultRoute && route.type == RouteInfo.RTN_UNICAST
         }
 
-    /**
-     * 物理网络是否只在 CLAT 之上提供 IPv4：有全局 IPv6、没有原生 IPv4，
-     * 且存在 NAT64 前缀或 192.0.0.4/29 / v4- 虚拟接口。
-     */
     fun clatOnly(link: LinkProperties): Boolean {
         if (!hasGlobalIpv6(link)) return false
         val nativeIpv4 = link.linkAddresses.any { linkAddress ->

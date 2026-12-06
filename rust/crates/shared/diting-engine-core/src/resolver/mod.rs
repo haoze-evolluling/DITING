@@ -63,7 +63,6 @@ pub(crate) struct Provider {
     pub port: String,
     pub doh_uri: Option<Uri>,
     pub pin: Option<[u8; 32]>,
-    /// 调度权重：权重越大，在并发/智能选择中排序越靠前。0 视作 1。
     pub weight: i64,
     pub stats: Arc<ProviderStats>,
 }
@@ -208,7 +207,6 @@ impl Resolver {
         }
     }
 
-    /// 网络切换后丢弃旧链路上的连接与健康度，让下一轮查询重新探测。
     pub fn reset_health(&self) {
         self.inner.system_dns.clear_degraded();
         self.inner.dial.bootstrap().reset();

@@ -63,17 +63,13 @@ pub struct ParsedScriptletRule {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ParsedRemoveParamRule {
-    /// A domain, a `host/path` prefix, or `*` for every request.
     pub pattern: String,
-    /// Empty removes every query parameter; `/.../` is a regex; otherwise
-    /// the exact parameter name.
     pub param: String,
     pub raw_line: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ParsedIpRule {
-    /// A single public IP, or a masked CIDR such as `1.2.3.0/24`.
     pub cidr: String,
     pub raw_line: String,
     pub is_allow: bool,

@@ -8,7 +8,6 @@
     <link rel="icon" type="image/webp" href="/icon.webp" />
     <title>谛听 DITING</title>
     <script>
-      // React 挂载前同步应用主题 / 强调色 / 动效档位，避免启动闪白与满配动效闪帧
       (function () {
         try {
           var raw = localStorage.getItem("diting.desktop.ui");
@@ -26,9 +25,7 @@
           } else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             root.dataset.motion = "off";
           }
-        } catch (error) {
-          /* 存储损坏时回退到默认外观 */
-        }
+        } catch (error) {}
       })();
     </script>
   </head>

@@ -33,7 +33,6 @@ Future<RuleBootstrap> bootstrapRules(
     return (repository: null);
   }
 
-  // 上次更新被系统中断时订阅会留在 importing，先把状态恢复正常。
   await SubscriptionRepository(db).resetInterruptedImports();
 
   final repository = RuleRepository(db, sourceFile: databaseFile);

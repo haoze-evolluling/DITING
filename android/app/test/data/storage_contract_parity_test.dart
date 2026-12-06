@@ -50,9 +50,6 @@ void main() {
   });
 }
 
-/// 按对象名在所有 Kotlin 源文件中定位，返回该对象的正文。
-///
-/// `StorageContract` 曾被合并进 `RuleSnapshotStore.kt`，因此不能依赖固定文件路径。
 String _kotlinObjectSource(String objectName) {
   var directory = Directory.current;
   for (var depth = 0; depth < 6; depth++) {

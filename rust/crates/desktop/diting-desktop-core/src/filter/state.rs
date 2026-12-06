@@ -259,7 +259,6 @@ impl Inner {
             )
         };
 
-        // 本地文件直接读路径；远程订阅先试镜像，失败且允许回退时再请求原始地址。
         let mut targets: Vec<(String, bool)> = Vec::new();
         if !is_local && !mirror_url.is_empty() {
             targets.push((mirror_url, false));
@@ -361,8 +360,6 @@ impl Inner {
     }
 }
 
-/// 按订阅「收录类型」筛选正文：hosts 只保留以 IP 开头的映射行，
-/// domain 只保留普通规则行，避免同一条订阅在两种类型间互相污染。
 fn filter_text_by_kind<'a>(text: &'a str, kind: &str) -> std::borrow::Cow<'a, str> {
     if kind != "hosts" && kind != "domain" {
         return std::borrow::Cow::Borrowed(text);

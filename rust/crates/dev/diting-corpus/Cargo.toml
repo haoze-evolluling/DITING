@@ -8,7 +8,6 @@ publish = false
 [lib]
 crate-type = ["lib"]
 
-# `cargo run -p diting-corpus --bin gen-corpus` regenerates the fixtures.
 [[bin]]
 name = "gen-corpus"
 path = "src/bin/gen_corpus.rs"
@@ -16,8 +15,6 @@ path = "src/bin/gen_corpus.rs"
 [dependencies]
 serde_json = "1"
 
-# The producers whose output is frozen. Each one is the implementation that replaced the Go code, so
-# a fixture change here means a semantic change in the engine, not in the test.
 diting-dns-cache-core = { path = "../../shared/diting-dns-cache-core" }
 diting-dns-core = { path = "../../shared/diting-dns-core" }
 diting-dns-wire = { path = "../../shared/diting-dns-wire" }
@@ -35,6 +32,5 @@ smoltcp = { version = "0.14", default-features = false, features = [
     "socket-udp",
 ] }
 
-# The gzip/deflate leg of the MITM corpus and the async packet reader the injection path uses.
 async-compression = { version = "0.4", features = ["tokio", "gzip", "deflate", "zlib"] }
 tokio = { version = "1", features = ["rt", "macros", "io-util"] }

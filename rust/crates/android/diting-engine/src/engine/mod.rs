@@ -99,8 +99,6 @@ pub struct Engine {
     total_queries: AtomicU64,
     blocked_queries: AtomicU64,
     server: Mutex<Option<Standalone>>,
-    /// 仅监听回环的本机接管端口；nat OUTPUT 的 REDIRECT 目标必须与
-    /// 监听地址一致，应答源地址才会被 conntrack 正常还原。
     local_server: Mutex<Option<Standalone>>,
     running: AtomicBool,
     attribution: Attribution,
@@ -297,10 +295,6 @@ impl Engine {
         self.runtime.handle().block_on(future)
     }
 
-    /// 构造一行 DNS 日志。
-    ///
-    /// 参数是闭包而不是 `LogRow`：DNS 每查询至少要造 2~3 个 `String`，而 `Logs::push` 的第一件事
-    /// 就是「没有 sink 直接丢」。没有 sink 时连行对象都不构造。
     pub fn log_row(&self, build: impl FnOnce() -> LogRow) {
         if !self.logs.wants() {
             return;

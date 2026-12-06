@@ -41,7 +41,6 @@ impl AutoStartManager for WindowsAutoStart {
         if enable {
             let exe = std::env::current_exe()
                 .map_err(|error| PlatformError::message(format!("获取执行路径失败: {error}")))?;
-            // 必须显式带上 -run：服务二进制默认命令是打印版本号，不会常驻。
             let value = format!("\"{}\" -run", exe.display());
             let status = unsafe { write_string(key, RUN_VALUE_NAME, &value) };
             unsafe { RegCloseKey(key) };

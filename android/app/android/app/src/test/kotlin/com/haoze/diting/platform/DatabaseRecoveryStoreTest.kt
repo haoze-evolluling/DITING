@@ -69,7 +69,6 @@ class DatabaseRecoveryStoreTest {
         assertEquals("damaged-wal", File(archive, "$database-wal").readText())
         assertEquals("damaged-shm", File(archive, "$database-shm").readText())
         assertEquals("damaged-journal", File(archive, "$database-journal").readText())
-        // 原生服务先发现损坏时，后续 Flutter 检查仍能收到 rebuilt。
         assertEquals("rebuilt", DatabaseRecoveryStore.check(context, database)["status"])
     }
 

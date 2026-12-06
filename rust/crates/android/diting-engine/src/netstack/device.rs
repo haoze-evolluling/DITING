@@ -22,7 +22,6 @@ impl IpDevice {
         self.rx.push_back(packet);
     }
 
-    /// 逐个取走出站包，避免每轮把整个队列收集成 `Vec`。
     pub fn tx_pop(&mut self) -> Option<Vec<u8>> {
         self.tx.pop_front()
     }

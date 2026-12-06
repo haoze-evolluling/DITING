@@ -1,4 +1,3 @@
-//! AdGuard `$removeparam` support for MITM'd requests.
 
 use http::uri::PathAndQuery;
 use http::Uri;
@@ -72,7 +71,6 @@ impl RemoveParamStore {
         self.rules.is_empty()
     }
 
-    /// Returns the rewritten URI when at least one query parameter was removed.
     pub fn rewrite(&self, uri: &Uri, host: &str) -> Option<Uri> {
         let query = uri.query()?;
         if query.is_empty() || self.rules.is_empty() {

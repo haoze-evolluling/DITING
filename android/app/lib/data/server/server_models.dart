@@ -17,11 +17,8 @@ class ServerListenConfig {
   final bool root;
   final bool lan;
 
-  /// Root 下同时接管本机 DNS：用 iptables 把本机 53 重定向到内核，
-  /// 不建立 VPN，可与其它 VPN 共存。
   final bool localTakeover;
 
-  /// 本机接管时拒绝 TCP 853，阻止应用用 DoT 绕过 53 端口。
   final bool blockDot;
 
   factory ServerListenConfig.fromJson(Map<String, Object?> json) =>
@@ -193,17 +190,13 @@ class ServerFilterList {
   final String lastStatus;
   final String lastError;
 
-  /// 分组名；空串表示未分组。
   final String group;
 
-  /// `all`、`domain` 或 `hosts`；旧订阅缺失时为 `all`。
   final String kind;
 
-  /// `remote` 或 `local`。
   final String sourceType;
   final String mirrorTemplate;
 
-  /// 已按模板展开的镜像地址，下载时由服务器优先请求。
   final String mirrorUrl;
   final bool mirrorFallback;
 
@@ -374,7 +367,6 @@ class ServerConfig {
   final ServerCacheConfig cache;
   final ServerQueryLogConfig queryLog;
 
-  /// 服务器模式自己的镜像站模板，供订阅下载加速选择。
   final List<String> mirrorTemplates;
 
   factory ServerConfig.defaults() => ServerConfig(

@@ -30,10 +30,6 @@ class Engine : TunnelEngine, AutoCloseable {
     override fun isRunning(): Boolean = nativeIsRunning(handle)
 
 
-    /**
-     * @param port 局域网监听端口（绑定 0.0.0.0）
-     * @param localPort 本机接管端口（仅绑定 127.0.0.1）；0 表示不启用
-     */
     fun startStandalone(port: Int, localPort: Int = 0) {
         val error = nativeStartStandalone(handle, port.toLong(), localPort.toLong())
         if (error != null) throw IllegalStateException(error)
@@ -141,12 +137,6 @@ class Engine : TunnelEngine, AutoCloseable {
         if (error != null) throw IllegalStateException(error)
     }
 
-    /**
-     * 换用新的 TUN fd 重建数据面会话，保留本次运行的统计。
-     *
-     * IPv6 策略热切换会更换接口地址与路由，必须重建 TUN；但与先 stop() 再
-     * startFull() 不同，这里不清零查询/拦截计数与流程表。
-     */
     fun restartFull(fd: Long, protector: SocketProtector?) {
         if (protector != null) setSocketProtector(protector)
         val error = nativeRestartFull(handle, fd)
@@ -199,10 +189,6 @@ class Engine : TunnelEngine, AutoCloseable {
         nativeResetResolverHealth(handle)
     }
 
-    /**
-     * 网络切换后立即中止旧链路上的所有数据面连接。
-     * 旧 socket 不会收到 RST，若不主动下线，应用请求会一直挂到自身超时。
-     */
     fun resetDataPlane() {
         nativeResetDataPlane(handle)
     }

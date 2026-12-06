@@ -5,8 +5,6 @@ use super::{
     ScriptletRule, SqlArg, UrlRule,
 };
 
-/// 单条 SQL 的多行 VALUES 行数。SQLite 默认最多 999 个绑定参数，
-/// 域规则每行 10 个参数，50 行仍留有充足余量。
 pub(super) const BULK_ROWS: usize = 50;
 
 pub(super) const DOMAIN_TEMP: &str = "diting_import_domain";
@@ -77,8 +75,6 @@ fn domain_temp_sql() -> &'static str {
      isWildcard INTEGER, denyallow TEXT, isRegex INTEGER, dnsType TEXT, groupName TEXT"
 }
 
-/// 把一批域名规则先灌入临时表，再用两条集合语句完成去重与来源关联。
-/// 相比逐条 INSERT，SQL 语句数从 3N 降到 N/50+4。
 pub(super) fn domain_batch_steps<'a>(
     table: &str,
     source_table: &str,

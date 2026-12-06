@@ -54,7 +54,6 @@ fn feed(request: &Value) -> Option<Value> {
     let mut rows = Vec::with_capacity(dns.len() + http.len());
     rows.extend(dns.map(|row| (i(row, "timestamp"), true, row)));
     rows.extend(http.map(|row| (i(row, "timestamp"), false, row)));
-    // Stable order puts DNS first on ties and preserves order within each source.
     rows.sort_by_key(|(timestamp, _, _)| std::cmp::Reverse(*timestamp));
     let merged: Vec<Value> = rows
         .into_iter()

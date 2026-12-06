@@ -11,15 +11,11 @@ import 'package:material_ui/material_ui.dart';
 
 bool isSheetPage(BuildContext context) => SheetProvider.of(context) != null;
 
-/// A page pushed inside the sheet [context] is already in, with the sheet's
-/// own back and drag handling still in front of it.
 class PagedSheetRoute<T> extends PageRoute<T> {
   PagedSheetRoute({required this.builder, this.onPopFirst, super.settings});
 
   final WidgetBuilder builder;
 
-  /// Takes a pop of the sheet's first page, which has no page to go back to;
-  /// given to that page alone, as a popping route no longer reads as first.
   final ValueChanged<Object?>? onPopFirst;
 
   @override
@@ -92,8 +88,6 @@ class PagedSheetRoute<T> extends PageRoute<T> {
   }
 }
 
-/// Paints the sheet under its pages, which [NestedPagedSheet] opens with a
-/// transparent sheet so its pages can slide over one another.
 class PagedSheet extends StatelessWidget {
   const PagedSheet({super.key, required this.child});
 
@@ -115,8 +109,6 @@ class PagedSheet extends StatelessWidget {
 
 const nestedPagedSheetProps = SheetProps(backgroundColor: Colors.transparent);
 
-/// A sheet whose pages stack inside it, so a page opened from the sheet slides
-/// in over it rather than covering the whole app.
 class NestedPagedSheet extends StatefulWidget {
   const NestedPagedSheet({
     super.key,
@@ -214,8 +206,6 @@ class _NestedPagedSheetState extends State<NestedPagedSheet> {
   }
 }
 
-/// Pushes the page into the sheet [context] is a page of, and opens a sheet
-/// for it anywhere else.
 Future<T?> showInSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -226,8 +216,6 @@ Future<T?> showInSheet<T>(
   return showSheet<T>(context: context, builder: builder);
 }
 
-/// Opened from a sheet, moves in as that sheet's next page; elsewhere, opens a
-/// sheet that holds the pages opened from it.
 Future<T?> showNestedSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -243,8 +231,6 @@ Future<T?> showNestedSheet<T>(
   );
 }
 
-/// Opened from a sheet, moves in as that sheet's next page on every layout;
-/// elsewhere, opens the page as [showExtend] does.
 Future<T?> showNestedExtend<T>(
   BuildContext context, {
   required WidgetBuilder builder,

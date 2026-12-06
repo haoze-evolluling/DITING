@@ -1,8 +1,6 @@
 use std::path::{Path, PathBuf};
 
 fn main() {
-    // Windows resources are only needed for the Windows binary. The Linux
-    // service packaged in the .deb must not require a Windows resource compiler.
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
@@ -30,8 +28,6 @@ fn main() {
     let version = read_version(&root.join("desktop").join("service").join("VERSION"))
         .unwrap_or_else(|| "0.0.0".to_string());
 
-    // Resource strings stay ASCII so the generated .rc file is independent of
-    // the machine's ANSI code page; the icon is the visible product identity.
     let mut resource = winresource::WindowsResource::new();
     resource.set_icon(icon.to_str().expect("icon path is valid UTF-8"));
     resource.set("CompanyName", "Diting");

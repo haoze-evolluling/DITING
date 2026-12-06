@@ -95,7 +95,6 @@ export function RoutesCard({
   useEffect(() => {
     if (!routes) return;
     setRows(recordToRows(routes));
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 

@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Display name shared by the application and its launcher-icon aliases. -->
     <string name="app_name">谛听</string>
-    <!-- Quick settings tile, worded exactly like the legacy app. -->
     <string name="quick_settings_tile_label">谛听</string>
     <string name="quick_settings_tile_state_on">已开启</string>
     <string name="quick_settings_tile_state_off">已关闭</string>
-    <!-- Home screen widget: same state wording as the tile, plus the daily blocked figure. -->
     <string name="widget_protected">已开启</string>
     <string name="widget_unprotected">已关闭</string>
     <string name="widget_blocked_today">今日拦截</string>

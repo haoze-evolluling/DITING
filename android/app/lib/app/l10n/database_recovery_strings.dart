@@ -1,6 +1,5 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 
-/// 恢复状态提示独立维护，避免为少量消息扩展超长的生成文件。
 extension DatabaseRecoveryStrings on AppL10n {
   String databaseRecoveryNotice({required bool rebuilt}) {
     final chinese = localeName.startsWith('zh');

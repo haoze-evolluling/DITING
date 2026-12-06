@@ -7,8 +7,6 @@ import 'package:material_ui/material_ui.dart';
 typedef OpenContainerBuilder =
     Widget Function(BuildContext context, VoidCallback close);
 
-/// Opens [openBuilder] out of the pressed tile: the tile's rect grows into the
-/// page while the page fades in, and back into the tile as the page closes.
 class CommonOpenContainer<T> extends StatefulWidget {
   const CommonOpenContainer({
     super.key,

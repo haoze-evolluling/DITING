@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ipv6_mode_labels.dart';
 
-/// IPv6 策略的二级页面：隧道与 DNS 共用同一套三态语义。
 class SettingsIpv6Page extends ConsumerWidget {
   const SettingsIpv6Page({super.key});
 

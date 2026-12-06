@@ -30,11 +30,6 @@ class _RenderSlotProbe extends RenderProxyBox {
 
 typedef _Placement = ({Rect rect, double scale});
 
-/// A lifted item, laid out as its slot would lay it out, so content that
-/// changes mid-flight takes its own size rather than the one it lifted with.
-///
-/// It is placed where its slot rests as it paints, since a sheet resizing with
-/// the push moves the slot without laying out the page it is in.
 class _LiftedItem extends SingleChildRenderObjectWidget {
   const _LiftedItem({
     required this.rest,

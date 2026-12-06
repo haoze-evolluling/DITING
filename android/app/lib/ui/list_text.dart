@@ -3,8 +3,6 @@ import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The type scale a list reads at: a page's ordinary rows, or the compact
-/// scale a detail list of values uses.
 enum ListTextScale {
   regular(
     title: AppTextRole.rowTitle,
@@ -47,7 +45,6 @@ extension ListTextContext on BuildContext {
   TextStyle get listRowTitleStyle =>
       listTextScale.title.of(this).copyWith(color: colorScheme.onSurface);
 
-  /// A value at a row's end, set apart from the row's title.
   TextStyle get listRowValueStyle => listTextScale.title
       .of(this)
       .copyWith(color: colorScheme.onSurfaceVariant);

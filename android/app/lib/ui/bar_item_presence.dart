@@ -13,10 +13,6 @@ import 'package:material_ui/material_ui.dart';
 part 'bar_item_presence_layout.dart';
 part 'bar_item_presence_spring.dart';
 
-/// SwiftUI's glass toolbar springs an item in from 1.2 and a blur of 10 a
-/// frame after its page first moves, which is when a ticker started then
-/// first ticks. Only ultra glass blurs: each glyph's takes a layer and its own
-/// render passes and textures on every frame of a push or pop.
 final _presenceSpring = SpringDescription.withDurationAndBounce(
   duration: const Duration(milliseconds: 416),
   bounce: 0.25,
@@ -25,8 +21,6 @@ const _absentScale = 1.2;
 const _absentBlur = 10.0;
 const _swappedGlyphScale = 0.2;
 
-// The items of the page leaving and of the page in overlap as they cross-fade,
-// and would each stack a glass level over the other.
 const _barItemGlass = Object();
 
 final _titleSpring = SpringDescription.withDurationAndBounce(
@@ -41,23 +35,16 @@ bool _sameGlyph(Widget a, Widget b) =>
         a.size == b.size &&
         a.color == b.color);
 
-/// A bar item that a card route lifts into an overlay where it rests, as iOS's
-/// stay out of a zoom and hold still in a push; a covered page's draw in the
-/// root overlay the app wraps its navigator in, above the page over it. An
-/// item resting where the leaving page's did keeps that glass, as iOS's do.
 class BarItemPresence extends StatefulWidget {
   const BarItemPresence({super.key, required this.child})
     : _kind = _PresenceKind.item;
 
-  /// Rests over a zoom out of its page, emptied and fading, as iOS's tab bar.
   const BarItemPresence.held({super.key, required this.child})
     : _kind = _PresenceKind.held;
 
-  /// A title, which slides with its page but fades in place across a zoom.
   const BarItemPresence.title({super.key, required this.child})
     : _kind = _PresenceKind.title;
 
-  /// Glass at a page's foot, riding a push but resting out of a zoom.
   const BarItemPresence.foot({super.key, required this.child})
     : _kind = _PresenceKind.foot;
 
@@ -147,7 +134,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // A page that goes off stage freezes a fade where nothing shows it.
     if (!TickerMode.valuesOf(context).enabled) {
       _finishMotion();
     }
@@ -161,7 +147,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
     _motion?.removeListener(_handleMotion);
     _covering?.removeListener(_handleMotion);
     _route = route;
-    // A sheet carrying the page moves it too, as when it closes mid-push.
     _routeMotion = route == null
         ? null
         : Listenable.merge([
@@ -261,7 +246,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
     _schedulePairing();
   }
 
-  /// Pairs the items that set off in this frame once both pages' have.
   static void _schedulePairing() {
     if (_pairingScheduled) {
       return;
@@ -343,7 +327,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
     }
   }
 
-  /// The one glyph of the item, which another can swap in place of its own.
   Widget? _glyph() {
     final found = <Widget>[];
     void visit(Element element) {
@@ -358,8 +341,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
     return found.length == 1 ? found.single : null;
   }
 
-  // Looked up each time: a page that changes parents while lifted, as a home
-  // page does when the window crosses the mobile width, outlives this overlay.
   RenderObject? get _overlayBox => Overlay.maybeOf(
     context,
     rootOverlay: _overRoutes,
@@ -399,8 +380,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
     }
   }
 
-  /// Where the item rests, in [ancestor]'s coordinates or the screen's; a page
-  /// kept alive off screen, as a tab's is, has its transform zeroed.
   Rect? _restIn(RenderObject? ancestor) => _placeIn(ancestor)?.rect;
 
   _Placement? _placeIn(RenderObject? ancestor) {
@@ -434,7 +413,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
       _ => true,
     };
     _setRest(rest);
-    // The page below has taken its snapshot with the item still in it.
     if (shownInSlot) {
       _route?.retakeSnapshot();
     }
@@ -454,8 +432,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
     }
   }
 
-  /// Content that changes size while lifted resizes the slot it left, which
-  /// moves where it rests a frame later.
   void _handleLiftedSize(Size size) {
     if (size == _slotSize) {
       return;
@@ -506,7 +482,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
   Widget build(BuildContext context) {
     final item = KeyedSubtree(
       key: _itemKey,
-      // The dock's lens must stand a level over the dock to read its glass.
       child: widget._kind == _PresenceKind.held
           ? widget.child
           : LiquidGlassGroup(shared: _barItemGlass, child: widget.child),
@@ -517,9 +492,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
       overlayLocation: _overRoutes
           ? OverlayChildLocation.rootOverlay
           : OverlayChildLocation.nearestOverlay,
-      // The item's own tooltips and menus would otherwise target the route
-      // Overlay it inherits, which is not a render ancestor once lifted into
-      // the root Overlay, and a layout-builder portal asserts on that.
       overlayChildBuilder: (context) {
         final lifted = Positioned.fill(
           child: _LiftedItem(
@@ -528,8 +500,6 @@ class _BarItemPresenceState extends State<BarItemPresence>
             follow: _routeMotion,
             slot: _slotConstraints,
             onSize: _handleLiftedSize,
-            // Lifted, the item animates over the routes; without a boundary
-            // of its own each frame repaints the overlay and all above it.
             child: RepaintBoundary(
               child: ListenableBuilder(
                 listenable: _motion ?? const AlwaysStoppedAnimation(0),

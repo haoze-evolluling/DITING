@@ -69,7 +69,6 @@ fn decide(
     mitm_uid_allowed: bool,
 ) -> FlowAction {
     let port = key.local.port;
-    // 每条新连接都会走到这里，地址写进栈缓冲，避免为 4/16 字节做一次堆分配。
     let mut ip = [0u8; 16];
     let ip_len = crate::netstack::address_bytes_into(key.local.addr, &mut ip);
     let input = FlowInput {

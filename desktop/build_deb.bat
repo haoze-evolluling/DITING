@@ -2,26 +2,6 @@
 setlocal
 title DITING DEB Build
 
-:: Build the DITING Linux .deb package, assembled through WSL when run on Windows.
-::
-:: Usage:
-::   build_deb.bat                    Release .deb for amd64 (default)
-::   build_deb.bat -a arm64
-::   build_deb.bat -v 1.4.4 --clean
-::   build_deb.bat --skip-ui
-::
-:: All arguments are forwarded to desktop\toolbox\core\build_manager.py with
-:: target "deb". The pipeline runs:
-::   desktop/ui (Vite/React) -> diting-service (Rust, Linux) -> .deb package.
-:: Only the final package is kept, in desktop\service\build\bin.
-::
-:: Requirements:
-::   - Python 3.10+ on PATH
-::   - Node.js 20+ and npm on PATH (skip with --skip-ui)
-::   - WSL when this runs on Windows; the Rust service is compiled inside WSL,
-::     so WSL needs rustup installed as well
-::
-:: This script only builds; it never installs anything.
 
 pushd "%~dp0"
 
@@ -31,7 +11,6 @@ if not exist "toolbox\core\build_manager.py" goto ERR_NO_ENGINE
 where python >nul 2>&1
 if errorlevel 1 goto ERR_NO_PYTHON
 
-:: Linux .deb is assembled inside WSL when run on Windows.
 if /i not "%OS%"=="Windows_NT" goto PREFLIGHT_OK
 where wsl >nul 2>&1
 if errorlevel 1 goto ERR_NO_WSL

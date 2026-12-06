@@ -3,7 +3,6 @@ library;
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/errors/error_code.dart';
 
-/// 唯一错误码真源。新增异常原因必须在此注册，编码发布后不得复用或改义。
 abstract final class AppErrorCatalog {
   static const values = <AppErrorCode>[
     AppErrorCode(

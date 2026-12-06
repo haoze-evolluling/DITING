@@ -23,10 +23,6 @@ import 'package:sqflite/sqflite.dart';
 
 const _configKey = 'server_config_json';
 
-/// 服务器模式的客户端。
-///
-/// 运行状态来自进程内内核；配置保存在服务器模式自己的偏好容器里；统计与
-/// 查询日志直接读服务器模式的日志库，与普通/简洁模式共用同一套表结构。
 class SharedServerClient implements ServerClient {
   SharedServerClient(
     this._ref, {
@@ -42,7 +38,6 @@ class SharedServerClient implements ServerClient {
 
   LegacyPrefsStore get _store => _ref.read(legacyPrefsStoreProvider);
 
-  /// 服务器数据集与普通页面共用同一套偏好键。
   LegacySettings get _serverSettings =>
       LegacySettings(_store, dnsContainer: LegacySettings.serverContainer);
 
@@ -79,7 +74,6 @@ class SharedServerClient implements ServerClient {
   @override
   Future<bool> start({required bool preferRoot}) async {
     final config = await getConfig();
-    // 内核的日志写入器只往已存在的库里写，先建库避免启动初期的日志被丢弃。
     await AppDatabase.open(StorageContract.serverLogsDatabase);
     return await _invoke('start', {
           'preferRoot': preferRoot,
@@ -136,7 +130,6 @@ class SharedServerClient implements ServerClient {
     );
   }
 
-  /// 旧版服务器配置只在第一次读取时搬进普通模式偏好，之后以偏好为准。
   Future<void> _ensureBridged() async {
     if (_bridgeChecked) return;
     final raw = _store.read(LegacySettings.serverContainer, _configKey);
@@ -161,7 +154,6 @@ class SharedServerClient implements ServerClient {
     return ServerConfig.fromJson(Map<String, Object?>.from(decoded));
   }
 
-  /// 订阅以规则库为唯一真源；配置里的 `filter.lists` 只作为只读投影供界面展示。
   Future<ServerConfig> _withSubscriptions(ServerConfig config) async {
     final db = await _openRules();
     if (db == null) return config;
@@ -198,11 +190,6 @@ class SharedServerClient implements ServerClient {
     }
   }
 
-  /// 服务器配置读取订阅投影时临时打开规则库。
-  ///
-  /// 必须用 `singleInstance: false` 单独开一条连接：默认的共享实例与规则仓库
-  /// 复用的是同一个 sqflite 连接，这里关闭后会连带关掉规则仓库，之后新增、
-  /// 编辑或启停规则都会抛 `database_closed`。
   Future<Database?> _openRules() => AppDatabase.open(
     StorageContract.serverRulesDatabase,
     create: false,
@@ -212,8 +199,6 @@ class SharedServerClient implements ServerClient {
   @override
   Future<ServerConfig> saveConfig(ServerConfig config) async {
     await writeConfig(config);
-    // 原生开机自启只读服务器偏好；配置保存时同步一份监听开关，
-    // 避免停机后自启仍使用上一次运行时的 Root / 本机接管状态。
     await _invoke('cache_launch_flags', {
       'preferRoot': config.listen.root,
       'localTakeover': config.listen.localTakeover,

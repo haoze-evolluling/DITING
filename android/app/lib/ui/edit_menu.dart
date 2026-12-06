@@ -14,14 +14,12 @@ import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
-// Measured on UIEditMenuInteraction of iOS 27 (iPhone 17 Pro).
 const _barHeight = 44.0;
 const _barInset = 4.0;
 const _cellPadding = 16.0;
 const _cellPressInset = 2.0;
 const _cellPressHeight = 32.0;
 const _separatorHeight = 18.0;
-// The pressed row of PopupMenu.
 const _pressedDark = Color(0x40CCCCCC);
 const _pressedLight = Color(0x66BCBCBC);
 const _chevronSize = 36.0;
@@ -46,13 +44,6 @@ final _unfoldCurve = SpringCurve(
   seconds: 0.45,
 );
 
-/// The menu a touch selection opens, a capsule of labels beside the selection
-/// that unfolds into a card when they do not all fit. [selection] is in the
-/// coordinates of the navigator the route is pushed on.
-///
-/// Picking an item only runs it. Whoever owns the selection decides what
-/// follows, as the text widgets do with their toolbars: pop this route, or
-/// change [items] and [selection] to keep it up for the new selection.
 class EditMenuRoute extends PopupRoute<void> {
   EditMenuRoute({
     required this.items,
@@ -64,8 +55,6 @@ class EditMenuRoute extends PopupRoute<void> {
   final ValueListenable<List<CommonPopupMenuItem>> items;
   final ValueListenable<Rect> selection;
 
-  /// Whether the menu opens from a sheet's [ElevatedSurfaceTheme], which lies
-  /// below the navigator the menu is pushed on.
   final bool elevated;
 
   @override
@@ -139,8 +128,6 @@ class _EditMenuState extends State<_EditMenu>
     reverseCurve: Curves.easeIn,
   );
 
-  // Stable, as a builder listening anew during the close would reach
-  // notifiers their owner has already disposed.
   late final _menuChanged = Listenable.merge([
     widget.route.selection,
     widget.route.items,
@@ -229,7 +216,6 @@ class _EditMenuState extends State<_EditMenu>
                   ),
                 ),
               ),
-            // The highlight is smaller than the cell, the target is not.
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
@@ -452,7 +438,6 @@ class _EditMenuState extends State<_EditMenu>
         final left = _lerp(barLeft, cardLeft, unfolded);
         final top = _lerp(barTop, cardTop, unfolded);
         final scale = _closedScale + (1 - _closedScale) * opened;
-        // A hold scales with its pane; undone so one capture lasts throughout.
         final origin = Offset(left + width / 2, below ? top : top + height);
         return Stack(
           children: [
@@ -525,8 +510,6 @@ class _EditMenuState extends State<_EditMenu>
             onPointerSignal: (_) => route.dismiss(),
           ),
         ),
-        // Otherwise a tap on an item reads as a tap outside, and the text
-        // drops its focus and selection before the item runs.
         Positioned.fill(
           child: SurfaceScope(
             level: SurfaceLevel.floatingOf(context.colorScheme),

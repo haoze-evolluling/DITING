@@ -41,7 +41,6 @@ export function BootstrapCard({
     if (!config) return;
     setEnabled(config.enabled);
     setServers(config.servers.map((server) => ({ ...server })));
-    // 仅在服务端配置实际变化时重置草稿。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configKey]);
 
@@ -61,7 +60,6 @@ export function BootstrapCard({
     );
 
   const invalid = servers.some((server) => !server.name.trim() || !server.address.trim());
-  // 加密上游以域名形式配置时，关闭 Bootstrap 会让它们无从解析。
   const encryptedUpstreams = providers.some((provider) =>
     ["DOT", "DOH"].includes((provider.protocol ?? "").toUpperCase()),
   );

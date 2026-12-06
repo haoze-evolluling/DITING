@@ -375,7 +375,6 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
   }
 }
 
-/// Leaves the bar's bare glass while a page zooms over it, as iOS does.
 class _FilledBoundary extends StatelessWidget {
   const _FilledBoundary({required this.child});
 

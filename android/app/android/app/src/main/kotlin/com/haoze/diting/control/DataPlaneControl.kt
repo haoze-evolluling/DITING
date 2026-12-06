@@ -92,7 +92,6 @@ object DataPlaneControl {
             DitingVpnService.stopIntent(context)
         }
         if (runCatching { context.startService(intent) }.isSuccess) return Result.Stopped
-        // 后台限制会让 startService 抛异常；stopService 仍会触发 onDestroy 的清理。
         val fallback: Intent = if (express) {
             Intent(context, ExpressVpnService::class.java)
         } else {

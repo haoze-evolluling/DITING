@@ -29,9 +29,6 @@ struct WriterConfig {
     max_entries: i32,
 }
 
-/// 写入线程命令：记录、刷盘屏障与清空。
-/// 控制命令走同一队列，保证「清空」之前的待写记录被丢弃而不是稍后回灌。
-/// `Record` 是高频日志数据，刻意不装箱以避免每条记录多一次堆分配。
 #[allow(clippy::large_enum_variant)]
 enum Command {
     Record(Record),
@@ -223,7 +220,6 @@ impl QueryLogStorage for SqliteQueryLogStorage {
     }
 
     fn is_persistent(&self) -> bool {
-        // 关闭落盘时写入线程会丢弃记录，检索必须回退到内存环。
         self.config().enabled
     }
 }
@@ -242,7 +238,6 @@ fn run_writer(db: Arc<SqliteDb>, receiver: Receiver<Command>, config: Arc<RwLock
         match receiver.recv_timeout(Duration::from_millis(200)) {
             Ok(Command::Record(record)) => {
                 pending.push_back(record);
-                // 持续有记录到达时也要按时间刷盘，避免队列长期不落库。
                 if pending.len() >= FLUSH_LINES
                     || (!pending.is_empty() && last_flush.elapsed() >= FLUSH_INTERVAL)
                 {
@@ -518,7 +513,6 @@ mod tests {
             assert!(store.append(record(2000 + index, "burst.com", "allowed")));
         }
         store.clear().unwrap();
-        // 给后台线程留出再次刷盘的时间，确认旧队列不会在清空后回灌。
         std::thread::sleep(Duration::from_millis(1300));
         let result = store
             .search(&SearchQuery {

@@ -265,11 +265,6 @@ class RuleSnapshotDao private constructor(private val db: SQLiteDatabase) {
 
     fun close() = Unit
 
-    /**
-     * 规则库指纹。写入全部来自 Dart 侧的另一个连接，因此用
-     * `PRAGMA data_version` 判断库是否被其他连接修改：
-     * 未变化时直接复用上次结果，避免每次热重载都扫描 6 张表。
-     */
     fun ruleFingerprint(): String {
         val dataVersion = pragmaLong("PRAGMA data_version")
         synchronized(fingerprintCache) {

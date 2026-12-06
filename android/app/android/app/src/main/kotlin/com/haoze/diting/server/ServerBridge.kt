@@ -13,12 +13,6 @@ import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * 服务器模式的原生入口。
- *
- * 只负责进程内 DNS 服务的生命周期、Root 探测与启动偏好；配置、订阅、日志和
- * 统计分别由 Flutter 侧复用普通/简洁模式的偏好、规则库与日志库完成。
- */
 class ServerBridge(
     private val context: Context,
     private val messenger: BinaryMessenger,
@@ -85,7 +79,6 @@ class ServerBridge(
         result.success(ServerDnsService.applyConfig(context, dnsConfig))
     }
 
-    /** 只缓存内核配置，供下次开机自启或进程内重启复用，不改变运行状态。 */
     private fun cacheDnsConfig(call: MethodCall, result: MethodChannel.Result) {
         val dnsConfig = call.argument<String>("dnsConfig")
         if (dnsConfig.isNullOrBlank()) {
@@ -111,7 +104,6 @@ class ServerBridge(
         result.success(launchSettings())
     }
 
-    /** 配置保存时同步监听偏好，保证停机后开机自启仍使用最新开关。 */
     private fun cacheLaunchFlags(call: MethodCall, result: MethodChannel.Result) {
         call.argument<Boolean>("preferRoot")?.let {
             ServerPreference.setPreferRoot(context, it)

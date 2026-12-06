@@ -1,12 +1,6 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 part of 'list.dart';
 
-/// A card with arbitrary content that participates in a list group.
-///
-/// Place it under an [ItemPositionProvider] (for example with
-/// [generateGroup]) to round only the outer corners of the group and paint a
-/// hairline separator between neighbours. Unlike [DecorationListItem] the
-/// content layout is fully caller-defined.
 class GroupedCardItem extends StatefulWidget {
   const GroupedCardItem({
     super.key,

@@ -7,7 +7,6 @@ use crate::context::DnsContext;
 use crate::pipeline::{Stage, StageResult};
 use crate::stages::util::normalized_name;
 
-/// SERVFAIL 恒在 flags 的低 4 位；扩展 rcode 只用于大于 15 的取值。
 const RCODE_SERVFAIL: u8 = 2;
 
 pub struct CacheStage {
@@ -27,7 +26,6 @@ impl Stage for CacheStage {
     }
 
     async fn before(&self, ctx: &mut DnsContext) -> StageResult {
-        // 热路径只读这几个开关，用标量访问器而不是克隆整份 `CacheSettings`（含 Vec<String>）。
         if !self.cache.is_enabled() {
             return StageResult::Continue;
         }
@@ -55,16 +53,12 @@ impl Stage for CacheStage {
     }
 
     async fn after(&self, ctx: &mut DnsContext) {
-        // 命中新鲜缓存时 `before` 已经直接给出应答，这里没有任何事可做。
-        // 放到最前面，避免为了一个 `"fresh"` 判断白白解析整条响应报文。
         if ctx.get("cache_hit") == Some("fresh") {
             return;
         }
         if !self.cache.is_enabled() {
             return;
         }
-        // 只想读 flags 里的 4 bit rcode，却用 `ParsedMessage::parse` 把整个报文
-        // （每条 RR 的 owner name 与 rdata）解析一遍并全部丢弃。SERVFAIL 恒在低 4 位。
         let failed = match ctx.response.as_deref() {
             Some(wire) => diting_dns_wire::parse_header(wire)
                 .map(|header| (header.flags & 0x000f) as u8 == RCODE_SERVFAIL)

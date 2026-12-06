@@ -1,8 +1,6 @@
 import 'package:diting_android/ui/icons/brand_glyph.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An icon on a site-latency target: either a Tabler glyph or one of the few
-/// brand marks that Tabler does not ship.
 sealed class SiteIcon {
   const SiteIcon();
 }

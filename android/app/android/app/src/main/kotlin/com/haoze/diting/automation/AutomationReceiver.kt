@@ -6,7 +6,6 @@ import android.content.Intent
 import android.util.Log
 import com.haoze.diting.control.DataPlaneControl
 
-/** 外部自动化入口（adb / Tasker 等），受“允许外部自动化控制”开关约束。 */
 class AutomationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action: String = intent.action ?: return

@@ -2,7 +2,6 @@ use super::*;
 use crate::netstack::Limits;
 use smoltcp::time::Instant;
 
-// 优化前实现，保留独立的二次查表以比较错误、计数与出站包字节。
 fn original_send(
     net: &mut Netstack,
     local: IpEndpoint,

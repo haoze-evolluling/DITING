@@ -36,8 +36,6 @@ impl DomainTrie {
     }
 
     pub fn match_domain(&self, domain: &str) -> Option<u32> {
-        // 空树直接短路：每次查询要查四棵树，其中常有三棵是空的，
-        // 原来的 `collect::<Vec<&str>>()` 会让它们照样付一次堆分配。
         if domain.is_empty() || self.root.children.is_empty() {
             return None;
         }
@@ -49,7 +47,6 @@ impl DomainTrie {
     }
 }
 
-/// 自右向左逐标签下降。`RSplit` 是 `Clone` 的，回溯时可以直接复制迭代器，全程零分配。
 fn match_node<'a, I>(node: &Node, labels: I) -> Option<u32>
 where
     I: Iterator<Item = &'a str> + Clone,
@@ -64,7 +61,6 @@ where
         return node.terminal.map(|terminal| terminal.rule);
     };
 
-    // 精确标签优先于同级通配。
     if let Some(child) = node.children.get(label) {
         if let Some(hit) = match_node(child, rest.clone()) {
             return Some(hit);

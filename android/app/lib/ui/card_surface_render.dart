@@ -47,8 +47,6 @@ class RenderCardSurface extends RenderShiftedBox
        _tinting = look == PressLook.tint && pressed.value > 0,
        super(null);
 
-  // iOS 27 fades a held button to three quarters in a light scheme and mixes
-  // a fifth of white into it in a dark one.
   static const _tintFade = 0.25;
   static const _tintLift = 0.2;
 
@@ -222,7 +220,6 @@ class RenderCardSurface extends RenderShiftedBox
       return;
     }
     _interactive = value;
-    // Repainting lets the mouse tracker pick up the new cursor.
     markNeedsPaint();
     markNeedsSemanticsUpdate();
   }
@@ -495,10 +492,10 @@ class RenderCardSurface extends RenderShiftedBox
       layer = context.pushColorFilter(
         offset,
         ColorFilter.matrix([
-          keep, 0, 0, 0, white, //
-          0, keep, 0, 0, white, //
-          0, 0, keep, 0, white, //
-          0, 0, 0, 1, 0, //
+          keep, 0, 0, 0, white,
+          0, keep, 0, 0, white,
+          0, 0, keep, 0, white,
+          0, 0, 0, 1, 0,
         ]),
         _paintSurface,
         oldLayer: layer is ColorFilterLayer ? layer! as ColorFilterLayer : null,

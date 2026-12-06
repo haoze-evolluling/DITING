@@ -4,7 +4,6 @@ import 'package:diting_android/data/errors/error_catalog.dart';
 import 'package:diting_android/data/errors/error_code.dart';
 import 'package:flutter/services.dart';
 
-/// 业务异常与 UI 之间的稳定契约。cause/stackTrace 只进入受控诊断通道。
 class AppException implements Exception {
   AppException({
     required String domain,
@@ -28,7 +27,6 @@ class AppException implements Exception {
 
   String get code => definition.code;
 
-  /// 不把底层异常带入 toString，避免日志或 UI 意外展示内部细节。
   @override
   String toString() => 'AppException($code)';
 }

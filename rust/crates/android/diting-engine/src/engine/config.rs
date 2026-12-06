@@ -95,7 +95,6 @@ impl Engine {
         self.block_ipv6.load(Ordering::Acquire)
     }
 
-    /// 保留 Android 模式状态及 JNI 接口兼容性；不压制 A，地址选择由系统和应用负责。
     pub fn set_prefer_ipv6(&self, enabled: bool) {
         self.prefer_ipv6.store(enabled, Ordering::Release);
     }
@@ -104,14 +103,11 @@ impl Engine {
         self.prefer_ipv6.load(Ordering::Acquire)
     }
 
-    /// 由 Android 侧在启动和网络切换时写入当前物理网络下发的 DNS。
     pub fn set_system_dns(&self, raw: &str) {
         self.system_dns.set(raw);
         self.system_dns.clear_degraded();
     }
 
-    /// 网络切换后重建解析器：清空上游健康度、Bootstrap、DoT 与 DoH 连接池，
-    /// 避免继续复用旧链路。新链路立即可用时，首轮查询短暂优先走系统 DNS。
     pub fn reset_resolver_health(&self) {
         self.negative.clear();
         let config = self
@@ -119,11 +115,9 @@ impl Engine {
             .read()
             .unwrap_or_else(|error| error.into_inner())
             .clone();
-        // 重建解析器会一并丢弃 DoH 长连接池；仅重置统计无法断开旧连接。
         if let Some(config) = config {
             self.publish_resolver(&config);
         }
-        // ProviderStats 是引擎级共享实例，重建后仍需显式清零熔断与 RTT。
         self.resolver().reset_health();
         self.system_dns.mark_degraded(crate::resolver::now_ns());
     }

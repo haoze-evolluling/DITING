@@ -57,7 +57,6 @@ pub fn store_document(payload: &[u8]) -> Option<Vec<u8>> {
     if !reader.finish() {
         return None;
     }
-    // Render after the presence flag and length slot so the response owns the text.
     let header = "\x01\0\0\0\0";
     let Some(text) = store::render_document(header, &sections, crash, exported_at) else {
         return Some(vec![0]);
@@ -165,7 +164,6 @@ pub fn mirror_rows(payload: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
 
-    // Each projected row adds a row length and two empty length-prefixed fields.
     let mut writer = Writer::with_capacity(payload.len() + 12 * entries.len());
     writer.u32(entries.len() as u32);
     for entry in entries {

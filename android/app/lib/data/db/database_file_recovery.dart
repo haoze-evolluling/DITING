@@ -10,7 +10,6 @@ import 'package:sqflite/sqflite.dart';
 
 typedef RecoveryInstaller = Future<void> Function(File source, File target);
 
-/// 非 Android 的同等恢复路径，也用于真实 SQLite 文件的回归测试。
 @visibleForTesting
 class DatabaseFileRecovery {
   const DatabaseFileRecovery({this.install});
@@ -61,9 +60,7 @@ class DatabaseFileRecovery {
       for (final snapshot in snapshots) {
         if (await snapshot.exists()) candidates.add(snapshot);
       }
-      // 轮换复制会更新 previous 的文件时间；数据顺序由快照名称确定。
       for (final snapshot in candidates) {
-        // Unavailable 不等于通过校验，不能用不可读/未来版本覆盖当前库。
         if (await _inspect(snapshot, kind) != null) continue;
         await _deleteGroup(replacement);
         await snapshot.copy(replacement.path);
@@ -77,13 +74,11 @@ class DatabaseFileRecovery {
         }
         return 'restored';
       }
-      // 原文件组完整保存在 recovery 下，只有此时才允许初始化空库。
       await _deleteGroup(file);
       return 'rebuilt';
     } on FileSystemException catch (error) {
       debugPrint('database recovery failed: $error');
       if (preserved) {
-        // 恢复失败不尝试空库兜底，先回滚完整文件组；原件归档始终保留。
         try {
           await _deleteGroup(file);
           await _copyGroup(original, file);
@@ -118,7 +113,6 @@ class DatabaseFileRecovery {
       await directory.create(recursive: true);
       await _deleteGroup(staging);
       source = await openDatabase(path, singleInstance: false);
-      // 持有 WAL 写锁时复制主库与 WAL；副本独立检查点后才成为单文件快照。
       await source.transaction((txn) async {
         await file.copy(staging.path);
         final wal = File('$path-wal');

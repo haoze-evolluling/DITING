@@ -181,7 +181,7 @@ fn negative_cache_keeps_authority_ttl_offsets() {
     let request = query("missing.example.", TYPE_A);
     let mut response = answer("missing.example.", 0, RCODE_NAME_ERROR, &[]);
     response[8..10].copy_from_slice(&1u16.to_be_bytes());
-    let mut soa = vec![0, 0]; // Root MNAME and RNAME.
+    let mut soa = vec![0, 0];
     for value in [1u32, 60, 60, 60, 60] {
         soa.extend(value.to_be_bytes());
     }

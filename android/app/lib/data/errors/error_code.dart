@@ -2,7 +2,6 @@ library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
 
-/// 四位稳定标识：两位功能域 + 两位原因序号。编码不包含严重级别等易变属性。
 final errorCodePattern = RegExp(r'^[A-Z]{2}[0-9]{2}$');
 
 enum AppErrorSeverity { info, warning, error, fatal }
@@ -35,7 +34,6 @@ class AppErrorCode {
   final String actionZh;
   final String actionEn;
 
-  /// 内部技术原因。只用于映射和诊断，不能直接展示给用户。
   final List<String> aliases;
 
   String title(AppL10n l10n) => l10n.localeName == 'zh' ? titleZh : titleEn;

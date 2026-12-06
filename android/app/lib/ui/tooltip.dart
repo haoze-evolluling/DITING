@@ -4,7 +4,6 @@ import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
-/// A short message over a widget, shown by hovering or long pressing it.
 class CommonTooltip extends StatelessWidget {
   const CommonTooltip({
     super.key,

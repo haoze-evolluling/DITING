@@ -3,21 +3,14 @@ import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 interface PageSectionProps {
-  /** 锚点 id：设置页等需要目录跳转的分区传入 */
   id?: string;
   title?: ReactNode;
   description?: ReactNode;
-  /** 分区级操作（与页面标题栏的全局操作区分） */
   actions?: ReactNode;
   className?: string;
   children: ReactNode;
 }
 
-/**
- * 页面分区：标题 + 说明 + 区块内容。
- * 页面由「标题栏 → 若干分区」构成，分区之间用 space-y-page，
- * 分区内部卡片之间用 gap-section，形成三级间距层次。
- */
 export function PageSection({
   id,
   title,
@@ -46,7 +39,6 @@ export function PageSection({
   );
 }
 
-/** 页面正文容器：统一分区间距，替代各页面手写的 space-y-section。 */
 export function PageBody({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("space-y-page", className)}>{children}</div>;
 }

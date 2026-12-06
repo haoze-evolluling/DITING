@@ -5,14 +5,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How a [CommonSlider] looks. It gets the box the slider laid out at, how far
-/// along the thumb is, from 0 to 1 in reading direction, and how active it is.
 abstract class CommonSliderShape {
   const CommonSliderShape();
 
   double get height;
 
-  /// How far from either end of the box the thumb's center stops.
   double get thumbInset;
 
   void paint(
@@ -26,7 +23,6 @@ abstract class CommonSliderShape {
   });
 }
 
-/// A value along a track, dragged or tapped to, or moved with the arrow keys.
 class CommonSlider extends StatefulWidget {
   const CommonSlider({
     super.key,
@@ -47,10 +43,8 @@ class CommonSlider extends StatefulWidget {
   final double max;
   final int? divisions;
 
-  /// Shown over the thumb while it moves.
   final String? label;
 
-  /// Defaults to a gapped track with a bar for a thumb.
   final CommonSliderShape? shape;
 
   @override

@@ -226,8 +226,6 @@ pub fn parse_line(line: &str) -> Option<ParsedLine> {
     })
 }
 
-/// Strips the ABP anchors and returns `(domain, is_exact)`; `None` when the
-/// remainder is empty or still looks like a URL or path.
 fn domain_and_exactness(rest: &str) -> Option<(&str, bool)> {
     let (tail, is_exact) = if let Some(without_prefix) = rest.strip_prefix("||") {
         let stripped = without_prefix.strip_suffix('^').unwrap_or(without_prefix);
@@ -333,8 +331,6 @@ fn looks_like_modifier(segment: &str) -> bool {
     modifier.is_empty() || is_structured_modifier(&modifier) || is_web_only_modifier(&modifier)
 }
 
-/// Modifiers the parser handles specially. `split_modifiers` must stop at the
-/// same set, otherwise commas inside `dnsrewrite` values break the split.
 fn is_structured_modifier(modifier: &str) -> bool {
     STRUCTURED_MODIFIERS.contains(&modifier)
         || STRUCTURED_MODIFIER_PREFIXES

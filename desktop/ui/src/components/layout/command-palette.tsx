@@ -35,10 +35,6 @@ function matches(entry: PaletteItem, keyword: string): boolean {
   return keyword.split(/\s+/).every((part) => haystack.includes(part));
 }
 
-/**
- * 命令面板：Ctrl / Cmd + K 打开，按名称或关键词跳转到任意页面。
- * 11 个页面分散在 4 个导航分组里，窄窗口下也没有完整导航，这里提供统一入口。
- */
 export function CommandPalette({
   open,
   onOpenChange,
@@ -68,7 +64,6 @@ export function CommandPalette({
     setActive(0);
   }, [keyword]);
 
-  // 预取当前候选，命中后跳转不再等待 chunk。
   useEffect(() => {
     if (!open) return;
     for (const entry of filtered.slice(0, 4)) prefetchRoute(entry.to);
@@ -95,7 +90,6 @@ export function CommandPalette({
     }
   };
 
-  // 让高亮项保持在可视区内。
   useEffect(() => {
     const node = listRef.current?.querySelector<HTMLElement>(
       `[data-index="${active}"]`,

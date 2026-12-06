@@ -35,8 +35,6 @@ impl Event {
 
 pub struct WsHub {
     next_id: AtomicU64,
-    /// 通道里放已序列化好的 JSON 文本：一次广播只序列化一次，
-    /// 而不是每个客户端各深拷贝一份 `Event`、各自再序列化一遍。
     clients: Mutex<HashMap<u64, mpsc::Sender<Arc<str>>>>,
 }
 

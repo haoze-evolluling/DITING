@@ -9,7 +9,6 @@ import 'package:diting_android/data/rules/rule_models.dart';
 
 const _abiVersion = 4;
 
-/// 流式解析每批的行数；导入分片与之对齐，避免产生零碎尾批。
 const ruleStreamChunkLines = 2048;
 
 const _searchAbiVersion = 1;

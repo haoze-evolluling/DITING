@@ -41,7 +41,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 900));
     expect(tester.takeException(), isNull);
 
-    // 换掉不确定态，避免测试结束时仍有重复动画。
     await tester.pumpWidget(
       const MaterialApp(
         home: Center(

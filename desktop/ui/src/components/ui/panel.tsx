@@ -13,14 +13,9 @@ const tones: Record<PanelTone, string> = {
 
 interface PanelProps extends HTMLAttributes<HTMLDivElement> {
   tone?: PanelTone;
-  /** 紧凑模式：用于表格内嵌、列表行等低高度场景 */
   compact?: boolean;
 }
 
-/**
- * 卡片内嵌面板：承载次级信息块（监听地址、防火墙状态、规则检测结果等）。
- * 统一圆角、底色与内边距，替代各卡片手写的 rounded-panel 组合。
- */
 export function Panel({
   tone = "default",
   compact = false,
@@ -50,7 +45,6 @@ interface PanelHeaderProps {
   actions?: ReactNode;
 }
 
-/** 面板标题行：标题 + 右侧状态/操作。 */
 export function PanelHeader({ title, hint, icon, actions }: PanelHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -67,7 +61,6 @@ export function PanelHeader({ title, hint, icon, actions }: PanelHeaderProps) {
 export interface MetricItem {
   label: ReactNode;
   value: ReactNode;
-  /** 数值强调色，默认取正文色 */
   tone?: "default" | "accent" | "good" | "warn" | "danger" | "violet";
 }
 
@@ -80,10 +73,6 @@ const valueTones: Record<NonNullable<MetricItem["tone"]>, string> = {
   violet: "text-violet",
 };
 
-/**
- * 卡片内的紧凑指标条：用于不适合单独占一张指标卡的次级统计
- * （拦截率、威胁情报查询数、24 小时解析路径等）。
- */
 export function MetricStrip({
   items,
   className,

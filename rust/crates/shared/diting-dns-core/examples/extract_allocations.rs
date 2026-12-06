@@ -1,5 +1,3 @@
-//! Host-only allocation microbenchmark. Not a device power/temperature measurement.
-//! Run: cargo run --release -p diting-dns-core --example extract_allocations
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -31,7 +29,6 @@ unsafe impl GlobalAlloc for CountingAllocator {
 static ALLOCATOR: CountingAllocator = CountingAllocator;
 
 fn response() -> Vec<u8> {
-    // Eight address records (four A, four AAAA), no compression or question.
     let mut wire = vec![0x12, 0x34, 0x81, 0x80, 0, 0, 0, 8, 0, 0, 0, 0];
     for index in 1..=8u8 {
         let (rrtype, address) = if index <= 4 {

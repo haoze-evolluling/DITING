@@ -20,7 +20,6 @@ use super::UdpRelays;
 use crate::netstack::TcpKey;
 
 const MAX_POLL_INTERVAL: Duration = Duration::from_millis(50);
-/// 栈统计只被 UI 以秒级轮询读取，没必要每轮循环都抢一次锁去发布。
 const STATS_PUBLISH_INTERVAL: Duration = Duration::from_millis(250);
 
 #[allow(clippy::too_many_arguments)]
@@ -43,14 +42,12 @@ pub(super) fn spawn_stack(
             let mut udp_generation = 0u64;
             let mut writes = WriteBacklog::default();
             let mut tcp_output = Vec::new();
-            // 流任务表由本线程独占，热路径上不再有 `Mutex<JoinSet>`。
             let mut flow_tasks: JoinSet<()> = JoinSet::new();
             let mut last_publish = Instant::now();
 
             while !stop.load(Ordering::Acquire) {
                 reap_flows(&mut flow_tasks);
 
-                // 1) 先把队列里的事件全部消化掉。这里的每一步只改状态，不 poll。
                 let timeout = poll_timeout(&mut net);
                 if let Some(event) = events.pop(timeout) {
                     handle_event(
@@ -73,8 +70,6 @@ pub(super) fn spawn_stack(
                     }
                 }
 
-                // 2) 整批入站包只 poll 一次：`Interface::poll` 会遍历整个 SocketSet，
-                //    放在每个包上等于每包一次全表扫描。
                 let now = netstack::now();
                 net.poll(now);
 
@@ -113,7 +108,6 @@ pub(super) fn spawn_stack(
                     );
                 }
 
-                // 3) 再把这一轮写进 socket 的数据一次性发出去。
                 net.poll(netstack::now());
 
                 while let Some(packet) = net.take_egress() {
@@ -204,11 +198,6 @@ fn handle_event(
     }
 }
 
-/// 网络切换：旧链路上的 socket 已必然失效，全部下线。
-///
-/// TCP 只调用 `abort()` 而不立刻移除 socket——下一次 `poll` 会按 smoltcp 的
-/// CLOSED 分支给客户端补一个 RST，应用能马上感知断线并重连；随后 `collect_tcp`
-/// 才会把 socket 摘掉。relay 任务通过 cancel 通道退出，旧的上游 socket 随即关闭。
 fn abort_all_flows(
     flows: &mut HashMap<TcpKey, Flow>,
     udp_relays: &mut UdpRelays,
@@ -219,11 +208,8 @@ fn abort_all_flows(
         if let Some(cancel) = flow.cancel {
             let _ = cancel.send(true);
         }
-        // `flow.tx` 随 `flow` 一起丢弃，接收端据此退出。
     }
     net.abort_all_tcp();
-    // 替换整个积压表，旧条目里的信用票据随 `Drop` 归还。
     *writes = WriteBacklog::default();
-    // 清空 UDP 中继：丢弃发送端即让 relay 任务退出。
     udp_relays.clear();
 }

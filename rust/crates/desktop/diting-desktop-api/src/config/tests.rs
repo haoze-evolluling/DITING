@@ -125,7 +125,6 @@ fn defaults_match_the_go_default_config() {
     assert_eq!(config.web.app_background.opacity, 55);
 }
 
-/// 旧版本把「从未设置过」持久化为 none 且 updatedAt 为 0，升级后应迁移到内置图片。
 #[test]
 fn legacy_unset_background_migrates_to_preset() {
     let mut web = WebConfig {
@@ -143,7 +142,6 @@ fn legacy_unset_background_migrates_to_preset() {
     assert_eq!(web.background.url, BACKGROUND_PRESET_URL);
 }
 
-/// 用户主动选过「纯色」的记录带非零 updatedAt，升级后必须保持不变。
 #[test]
 fn explicit_none_background_is_preserved() {
     let mut web = WebConfig {

@@ -15,11 +15,9 @@ import {
 export interface NavEntry {
   to: string;
   label: string;
-  /** 窄窗口图标导航使用的短标签，缺省时用 label */
   short?: string;
   icon: React.ComponentType<{ className?: string }>;
   end?: boolean;
-  /** 命令面板中的搜索关键词 */
   keywords?: string[];
 }
 
@@ -28,7 +26,6 @@ export interface NavGroup {
   items: NavEntry[];
 }
 
-/** 全站导航单一来源：侧栏、窄窗口抽屉、命令面板共用，避免三处各写一份。 */
 export const navGroups: NavGroup[] = [
   {
     label: "运行",
@@ -63,10 +60,8 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
-/** 扁平化后的导航项，供命令面板与窄窗口抽屉遍历。 */
 export const navEntries: NavEntry[] = navGroups.flatMap((group) => group.items);
 
-/** 按路径查找导航项，用于顶栏标题与命令面板高亮。 */
 export function findNavEntry(pathname: string): NavEntry | undefined {
   return navEntries.find((entry) =>
     entry.end ? pathname === entry.to : pathname.startsWith(entry.to),

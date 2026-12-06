@@ -28,7 +28,6 @@ export function RewritePage() {
           />
         }
       />
-      {/* 两个页签共用同一块内容区：切到哪个就只渲染哪个，保持页面骨架稳定 */}
       <div className="grid gap-section">{tab === "rewrite" ? <RewriteRulesCard /> : <ZoneCard />}</div>
     </>
   );

@@ -5,8 +5,6 @@ import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shares of a whole as one pill, each segment as wide as its part, on the
-/// track alone while no part comes to a whole percent of it.
 class ProportionBar extends StatelessWidget {
   const ProportionBar({
     super.key,
@@ -15,7 +13,6 @@ class ProportionBar extends StatelessWidget {
     this.gap = 2,
   });
 
-  /// How tall the bar draws, and the gap it leaves between two segments.
   final double height;
   final double gap;
 
@@ -28,8 +25,6 @@ class ProportionBar extends StatelessWidget {
       0,
       (sum, segment) => sum + max(0, segment.value),
     );
-    // Whole percents, so the drift between two polls does not replay the
-    // animation every time.
     final percents = [
       for (final segment in segments)
         total == 0

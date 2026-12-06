@@ -9,9 +9,6 @@ import 'package:diting_android/ui/surface.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
-/// The selection menu of a text widget in place of the toolbar the platform
-/// draws its own way: [EditMenuRoute] beside the selection. The text widget
-/// still decides when it shows; this only mirrors that into a route.
 class TextSelectionMenu extends StatefulWidget {
   const TextSelectionMenu({
     super.key,
@@ -83,7 +80,6 @@ class _TextSelectionMenuState extends State<TextSelectionMenu> {
     for (final item in items) (item.kind, item.label),
   ];
 
-  // This runs while the tree builds or unmounts, when nothing may push or pop.
   void _scheduleOpen() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _route == null) {

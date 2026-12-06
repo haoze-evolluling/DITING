@@ -31,7 +31,6 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
 
         private const val UI_PREFS = "dns_vpn_prefs"
 
-        // 内存信息需要读取 /proc，放到后台线程，避免周期性轮询时卡主线程。
         private val workers = singleThreadExecutor("diting-platform-worker")
     }
 
@@ -104,10 +103,6 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
             }
     }
 
-    /**
-     * 取出本次请求的 pending result 与 URI，取消或异常时统一回包。
-     * 返回 false 表示没有等待中的请求。
-     */
     private fun finishPick(
         requestCode: Int,
         resultCode: Int,

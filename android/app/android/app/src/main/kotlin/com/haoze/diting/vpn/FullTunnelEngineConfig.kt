@@ -14,12 +14,6 @@ import com.haoze.diting.proxy.OutboundProxyBridge
 import com.haoze.diting.proxy.OutboundProxyScope
 import java.io.File
 
-/**
- * 普通模式与简洁模式共用的数据面配置。
- *
- * 普通模式启用全隧道能力——流量统计、HTTP 记录、分应用管控、HTTPS 检查；
- * 简洁模式 [dnsOnly] 只保留 DNS 过滤、日志、缓存与解析相关回调。
- */
 internal object FullTunnelEngineConfig {
     private const val MITM_DIR = "go-mitm"
 

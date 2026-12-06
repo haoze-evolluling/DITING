@@ -16,13 +16,11 @@ export function formatCompact(value: number | null | undefined): string {
   return `${decimal.format(value / 1_000_000)}M`;
 }
 
-/** Input is a ratio in the 0–1 range. */
 export function formatRatio(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   return `${(value * 100).toFixed(1)}%`;
 }
 
-/** Input is already expressed as a percentage in the 0–100 range. */
 export function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   return `${value.toFixed(1)}%`;
@@ -85,7 +83,6 @@ export function formatUnixSeconds(seconds: number): string {
   return formatDateTime(seconds * 1000);
 }
 
-/** 把图片地址包装为 CSS url()，并移除会截断或破坏 CSS 字符串的字符。 */
 export function cssImageUrl(url: string): string {
   const safe = url.replace(/["\\\n\r]/g, "").trim();
   return `url("${safe}")`;

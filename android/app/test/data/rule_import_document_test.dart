@@ -122,8 +122,6 @@ void main() {
   });
 
   test('订阅表读不出来时报错，而不是把它当作已删除', () async {
-    // 损坏/缺表的库不能走 deleted 分支，否则调用方会显示成
-    // 「订阅不存在 / 规则库不可用」，掩盖真正的原因。
     await db.execute('DROP TABLE subscription');
     await expectLater(importText(), throwsA(isA<RuleImportException>()));
   });

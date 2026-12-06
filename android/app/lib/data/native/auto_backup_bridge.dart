@@ -6,8 +6,6 @@ import 'package:flutter/services.dart';
 
 const autoBackupChannelName = 'com.haoze.diting/auto_backup';
 
-/// 自动备份与崩溃恢复的原生桥。自动备份文件写在应用私有目录，
-/// 崩溃恢复包由原生侧直接写入系统下载目录。
 class AutoBackupBridge {
   AutoBackupBridge({MethodChannel? channel})
     : _channel = channel ?? const MethodChannel(autoBackupChannelName);
@@ -202,7 +200,6 @@ class AutoBackupWriteResult {
   }
 }
 
-/// 应用私有目录中的一份自动备份。
 class AutoBackupEntry {
   const AutoBackupEntry({
     required this.name,

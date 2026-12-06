@@ -163,7 +163,6 @@ impl MessageBuilder {
     }
 }
 
-/// 报文各段，供构建器与解析结果共用同一套序列化逻辑。
 pub(crate) struct MessageSections<'a> {
     pub id: u16,
     pub flags: u16,

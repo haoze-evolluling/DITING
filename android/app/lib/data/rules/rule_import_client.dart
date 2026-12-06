@@ -9,11 +9,6 @@ import 'package:flutter/services.dart';
 
 const _channelName = 'com.haoze.diting/rule_import';
 
-/// Android 上的规则导入通道。
-///
-/// 导入必须由独立进程执行：Rust 自带的 SQLite 直写规则库，而主进程同时有
-/// Android 系统 SQLite 打开同一个 WAL 库；只有跨进程文件锁能让两者协调。
-/// 正文与结果都走缓存文件，通道只传路径和很短的确认。
 class RuleImportClient {
   const RuleImportClient._();
 
@@ -81,7 +76,6 @@ class RuleImportClient {
         await file.delete();
       }
     } catch (_) {
-      // 临时文件清理失败不影响导入结果；下次启动由原生侧按时间清理。
     }
   }
 }

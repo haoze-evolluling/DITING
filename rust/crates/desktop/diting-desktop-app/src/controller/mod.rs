@@ -80,7 +80,6 @@ pub fn effective_listen_addresses(config: &DNSConfig) -> (Vec<String>, Vec<Strin
         .filter(|port| *port > 0)
         .unwrap_or(53);
 
-    // 若监听端口为非 53 的纯本地回环（例如仅在本机提供辅助端口），保留回环绑定。
     let all_loopback_non53 = port != 53
         && !config.udp_addresses.is_empty()
         && config

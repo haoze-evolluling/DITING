@@ -475,7 +475,6 @@ fn collect_patterns<T>(
     }
 }
 
-/// 返回 `entries` 或 `wildcards` 中命中 `domain` 的阻断原因，后缀匹配优先。
 fn bucket_block_reason<'a>(
     domain: &str,
     entries: &'a HashMap<String, String>,

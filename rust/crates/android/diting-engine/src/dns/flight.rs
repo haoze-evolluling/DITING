@@ -6,7 +6,6 @@ use tokio::sync::Notify;
 
 use crate::engine::Engine;
 
-/// 解析结果附带选中的上游；跟随同一个 flight 的请求也能拿到同一个上游。
 type FlightResult = Option<Result<(Vec<u8>, String), String>>;
 
 struct FlightState {
@@ -44,7 +43,6 @@ impl Flight {
         loop {
             let notified = self.state.notify.notified();
             tokio::pin!(notified);
-            // 先注册再检查，避免 finish() 恰好落在检查与 await 之间导致永久挂起。
             notified.as_mut().enable();
             if let Ok(slot) = self.state.result.lock() {
                 if let Some(result) = slot.as_ref() {
@@ -91,7 +89,6 @@ pub async fn resolve(
 
 struct LeaderGuard<'a> {
     flight: Flight,
-    // resolve 已借用引擎直到 future 完成/取消，guard 无须额外持有一个 Arc。
     engine: &'a Engine,
     key: Vec<u8>,
     finished: bool,

@@ -16,8 +16,6 @@ class DbHealthBridge(private val context: Context) : MethodChannel.MethodCallHan
         private fun logDatabase(context: Context): String =
             RuleDataset.active(context).logsDatabase()
 
-        // 打开数据库并读取 PRAGMA 是磁盘操作，放到后台线程执行，
-        // 避免启动阶段阻塞 Android 主线程。
         private val workers = singleThreadExecutor("diting-db-health")
     }
 

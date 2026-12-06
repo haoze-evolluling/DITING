@@ -4,8 +4,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
-/// Sparkles sent out from where presses landed on a surface, or from its
-/// center for a key, drawn and timed as Material's InkSparkle.
 class PressSparkles extends ChangeNotifier {
   static const _shaderAsset = 'shaders/ink_sparkle.frag';
   static ui.FragmentProgram? _program;
@@ -60,8 +58,6 @@ class PressSparkles extends ChangeNotifier {
     }
   }
 
-  /// Paints the sparkles over [rect], with origins measured from [boxOrigin],
-  /// once the shader has loaded.
   void paint(Canvas canvas, Rect rect, Offset boxOrigin, Color color) {
     final program = _program;
     if (program == null) {

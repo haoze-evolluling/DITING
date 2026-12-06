@@ -18,8 +18,6 @@ fn fallback_conflict(message: impl Into<String>) -> ControllerError {
 }
 
 impl AppRuntime {
-    /// 记录「服务重启后是否自动恢复解析」，供开机自启时还原上次状态。
-    /// 配置写入失败不影响已经完成的启停操作。
     pub(crate) fn persist_auto_start(&self, enabled: bool) {
         if self.config().dns.auto_start != enabled {
             if let Err(error) = self.update_config(|config| config.dns.auto_start = enabled) {
@@ -28,7 +26,6 @@ impl AppRuntime {
         }
     }
 
-    /// 记录「服务重启后是否自动接管系统 DNS」。
     pub(crate) fn persist_auto_takeover(&self, enabled: bool) {
         if self.config().takeover.auto_takeover_on_start != enabled {
             if let Err(error) =

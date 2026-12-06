@@ -1,8 +1,6 @@
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A titled form section: list header, a padded card holding [children], and
-/// an optional footer.
 class FormSectionCard extends StatelessWidget {
   const FormSectionCard({
     super.key,

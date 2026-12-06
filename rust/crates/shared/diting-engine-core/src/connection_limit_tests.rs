@@ -1,7 +1,6 @@
 use super::*;
 use std::sync::{Arc, Barrier};
 
-// 原始双查询实现，独立保留运算次序以逐事件差分。
 fn original_allow(state: &mut State, kind: BucketKind, uid: i32, now_ns: i64) -> bool {
     if !state.config.enabled {
         return true;
@@ -61,7 +60,6 @@ fn mixed_events_match_original_tokens_cleanup_and_eviction() {
         },
     ] {
         let actual = ConnectionLimiter::new(config);
-        // 相同哈希种子保证时间戳并列时也按相同迭代次序淘汰。
         let mut reference = State {
             config: config.normalized(),
             buckets: HashMap::with_hasher(actual.state().buckets.hasher().clone()),

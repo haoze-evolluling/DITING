@@ -2,7 +2,6 @@ package com.haoze.diting.vpn
 
 import android.content.Intent
 
-/** 从启动 Intent 还原 [TunnelStartArgs]；缺失字段回落到原生默认值。 */
 internal object TunnelStartArgsReader {
     fun read(intent: Intent, dnsConfig: String): TunnelStartArgs {
         val defaults = VpnPlanNative.startDefaults

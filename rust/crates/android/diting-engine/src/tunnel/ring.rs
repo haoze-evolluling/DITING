@@ -10,10 +10,6 @@ struct Slot<T> {
     value: UnsafeCell<MaybeUninit<T>>,
 }
 
-/// 零依赖的无锁有界环形队列（Dmitry Vyukov MPMC/MPSC 变体）。
-///
-/// 热路径出入队完全无锁、无堆分配；当调用方传入非 2 的幂容量时，
-/// 底层按 `next_power_of_two()` 对齐并使用 `reserved` 严格维持逻辑上限。
 pub(crate) struct BoundedRing<T> {
     slots: Box<[Slot<T>]>,
     mask: usize,
@@ -38,8 +34,6 @@ impl<T> BoundedRing<T> {
                 reserved: CachePadded(AtomicUsize::new(0)),
             };
         }
-        // Vyukov 环形队列用 `pos + 1` 标识可读、`pos + ring_cap` 标识可写，
-        // 两者必须严格区分，因此底层槽位数至少为 2（capacity == 1 时由 `reserved` 限流）。
         let ring_cap = capacity.max(2).next_power_of_two();
         let slots: Vec<Slot<T>> = (0..ring_cap)
             .map(|index| Slot {
@@ -93,7 +87,6 @@ impl<T> BoundedRing<T> {
                     Ordering::Relaxed,
                 ) {
                     Ok(_) => {
-                        // SAFETY: 我们独占了 `pos` 对应的槽位，且 `seq == pos` 保证了它当前未初始化。
                         unsafe { (*slot.value.get()).write(value) };
                         slot.sequence.store(pos.wrapping_add(1), Ordering::Release);
                         return Ok(());
@@ -129,7 +122,6 @@ impl<T> BoundedRing<T> {
                     Ordering::Relaxed,
                 ) {
                     Ok(_) => {
-                        // SAFETY: `seq == pos + 1` 且 Acquire 读取与生产者的 Release 同步，值已初始化。
                         let value = unsafe { (*slot.value.get()).assume_init_read() };
                         slot.sequence
                             .store(pos.wrapping_add(self.mask + 1), Ordering::Release);

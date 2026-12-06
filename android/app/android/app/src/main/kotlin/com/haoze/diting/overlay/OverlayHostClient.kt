@@ -10,13 +10,6 @@ import android.os.Messenger
 import android.util.Log
 import com.haoze.diting.platform.mainThreadHandler
 
-/**
- * 主进程到 [OverlayHostService] 的绑定客户端。
- *
- * 使用绑定而不是 `startService`：应用退到后台时正是要显示浮窗的时刻，后台
- * `startService` 会被系统限制；绑定允许后台创建服务，且绑定关系在浮窗显示
- * 期间保持 `:overlay` 进程存活。
- */
 internal object OverlayHostClient {
     private const val TAG = "OverlayHostClient"
 
@@ -112,7 +105,6 @@ internal object OverlayHostClient {
         }.onFailure { Log.w(TAG, "overlay host message $what failed", it) }
     }
 
-    /** 宿主进程断开：交给上层重新求值是否需要再次显示。 */
     private fun reportLost() {
         wantShow = false
         val callback = onLost

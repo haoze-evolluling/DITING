@@ -74,7 +74,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('500'), findsOneWidget);
-    // 列表倒序展示，第一条为最后一条事件；远处的事件行不应被构建。
     expect(find.textContaining('event.code499'), findsOneWidget);
     expect(find.textContaining('event.code100'), findsNothing);
   });

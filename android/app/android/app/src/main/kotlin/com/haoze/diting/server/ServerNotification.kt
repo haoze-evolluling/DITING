@@ -8,7 +8,6 @@ import androidx.core.app.NotificationCompat
 import com.haoze.diting.MainActivity
 import com.haoze.diting.R
 
-/** 服务器前台服务的通知样式；状态文本跟随 [ServerProcessState] 实时变化。 */
 object ServerNotification {
     const val CHANNEL_ID = "channel_server"
     const val NOTIFICATION_ID = 5301

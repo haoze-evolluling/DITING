@@ -17,7 +17,6 @@ pub const APP_NAME: &str = "RootProxy";
 const DDR_HOST: &str = "_dns.resolver.arpa";
 const DDR_SUFFIX: &str = ".dns.resolver.arpa";
 
-/// 独立 DNS 服务看到的客户端信息；隧道场景留空。
 #[derive(Debug, Clone, Default)]
 pub struct ClientMeta {
     pub ip: String,
@@ -243,7 +242,6 @@ pub fn rcode_text(code: u16) -> String {
     .to_string()
 }
 
-/// 盾响应类型：0 自定义 IP、1 NXDOMAIN、2 REFUSED、3 NODATA。
 pub fn rcode_of_block(mode: u8) -> String {
     match mode {
         1 => "NXDOMAIN",

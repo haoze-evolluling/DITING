@@ -18,11 +18,9 @@ class AppErrorRecord {
   final String source;
   final DateTime occurredAt;
 
-  /// 仅用于开发者日志；默认诊断报告不会包含此字段。
   final String? technicalReason;
 }
 
-/// 进程内有界错误索引。持久化由现有 RuntimeEvents 日志承担，不新增数据库写者。
 class AppErrorJournal {
   AppErrorJournal({DateTime Function()? clock, this.capacity = 100})
     : _clock = clock ?? DateTime.now;
@@ -83,7 +81,6 @@ final appErrorJournal = AppErrorJournal.instance;
 
 final errorCodeInEvent = RegExp(r'(?:^|\s)errorCode=([A-Z]{2}\d{2})(?:\s|$)');
 
-/// 重启后从既有运行事件恢复索引；其他原始日志内容不会进入默认报告。
 List<AppErrorRecord> errorRecordsFromEvents(Iterable<RuntimeEvent> events) {
   final records = <AppErrorRecord>[];
   for (final event in events) {

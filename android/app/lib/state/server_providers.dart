@@ -340,7 +340,6 @@ class ServerController extends AsyncNotifier<ServerSnapshot> {
     await refreshLive();
   }
 
-  /// 自动更新或外部修改后可单独重读配置，避免整页重建快照。
   Future<void> refreshConfig() async {
     final config = await _client.getConfig();
     final current = state.value;
@@ -355,7 +354,6 @@ final serverControllerProvider =
       ServerController.new,
     );
 
-/// 开机自启与异常重启属于进程级偏好，不进入服务器配置数据库。
 class ServerLaunchController extends AsyncNotifier<ServerLaunchSettings> {
   @override
   Future<ServerLaunchSettings> build() =>
@@ -398,6 +396,5 @@ final serverQueryLogProvider = FutureProvider.autoDispose
       if (snapshot == null) {
         return const ServerQueryResult();
       }
-      // 历史日志保存在数据库里，服务未监听的时也能查询。
       return ref.read(serverClientProvider).queryLog(query);
     });

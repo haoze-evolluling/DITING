@@ -1,6 +1,5 @@
 import 'dart:io';
 
-/// 严格校验 CIDR：必须带 `/`，地址可解析，前缀在地址族范围内。
 bool isCidrText(String input) {
   final text = input.trim();
   final slash = text.indexOf('/');

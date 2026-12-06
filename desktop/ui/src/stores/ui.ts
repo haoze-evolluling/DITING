@@ -8,7 +8,6 @@ export type MotionLevel = "off" | "minimal" | "standard" | "rich";
 interface UIState {
   theme: ThemeMode;
   accent: Accent;
-  /** null 表示尚未手动选择，首次默认跟随系统减弱动态设置 */
   motion: MotionLevel | null;
   setTheme: (theme: ThemeMode) => void;
   setAccent: (accent: Accent) => void;

@@ -37,10 +37,8 @@ internal class FloatingLogWindow(
     private val context = context.applicationContext
     private val windowManager = this.context.getSystemService(WindowManager::class.java)
 
-    /** 悬浮球位置由 `:overlay` 进程写，单独一个文件，避免覆盖主进程的设置。 */
     private val prefs = this.context.getSharedPreferences(WINDOW_PREFS, Context.MODE_PRIVATE)
 
-    /** 透明度等用户设置由主进程写，这里只读。 */
     private val settingsPrefs = this.context
         .getSharedPreferences(FloatingLogOverlay.UI_PREFS, Context.MODE_PRIVATE)
 
@@ -236,7 +234,6 @@ internal class FloatingLogWindow(
 
     private fun restorePosition() {
         val (screenW, screenH) = screenSize()
-        // 旧版本把位置写在设置文件里，升级后回退读取一次。
         val source = if (prefs.contains(KEY_X)) prefs else settingsPrefs
         params.x = source.getInt(KEY_X, screenW - dp(BALL_DP) - dp(EDGE_DP))
         params.y = source.getInt(KEY_Y, (screenH * 0.3f).toInt())

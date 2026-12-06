@@ -81,7 +81,6 @@ object ServerProcessState {
         notifyListeners(current)
     }
 
-    /** 运行中本机接管状态变化（例如 VPN 连上/断开后重装规则）时更新。 */
     fun updateLocalTakeover(value: Boolean) {
         val current = synchronized(lock) {
             localFlag = value
@@ -91,7 +90,6 @@ object ServerProcessState {
         notifyListeners(current)
     }
 
-    /** 运行中 IPv6 DNS 是否能被接管发生变化（网络切换等）时更新。 */
     fun updateLocalIpv6Bypass(value: Boolean) {
         val current = synchronized(lock) {
             ipv6BypassFlag = localFlag && value
@@ -137,7 +135,6 @@ object ServerProcessState {
         notifyListeners(current)
     }
 
-    /** 进程意外退出、等待自动重启：保留失败原因，但对外仍是进行中的状态。 */
     fun restarting(
         message: String,
         root: Boolean = rootFlag,
@@ -179,10 +176,6 @@ object ServerProcessState {
 
     fun snapshot(): Map<String, Any?> = synchronized(lock) { snapshotLocked() }
 
-    /**
-     * 把状态发布给其他进程。只在 `:dataplane` 进程内调用；主进程只读
-     * [DataPlaneState] 的结果。
-     */
     fun publish(context: Context, startConfig: Map<String, Any?>? = null) {
         DataPlaneState.publish(
             context,

@@ -10,13 +10,6 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.haoze.diting.platform.mainThreadHandler
 
-/**
- * 浮窗的显示决策（主进程）。
- *
- * 真正的浮窗与第二个 Flutter 引擎在 `:overlay` 进程的 [OverlayHostService]
- * 里创建；这里只根据「VPN 运行 / 应用前后台 / 用户是否关闭 / 权限」决定
- * 何时让宿主显示或隐藏，避免把一份 Dart VM 塞进主 UI 进程。
- */
 object FloatingLogOverlay {
     private const val TAG = "FloatingLogOverlay"
     internal const val UI_PREFS = "dns_vpn_prefs"
@@ -29,11 +22,9 @@ object FloatingLogOverlay {
     private var appForeground = false
     private var dismissed = false
 
-    /** 已经要求宿主显示（不等于宿主一定成功创建了窗口）。 */
     private var shown = false
     private var receiverRegistered = false
 
-    /** 注册「用户关闭浮窗」广播；在主进程初始化时调用一次。 */
     fun register(context: Context) = post(context) { registerDismissReceiver(context) }
 
     fun setVpnRunning(context: Context, running: Boolean) = post(context) {
@@ -70,7 +61,6 @@ object FloatingLogOverlay {
         if (shown) return
         shown = true
         OverlayHostClient.show(context) {
-            // 宿主进程断开：只标记为未显示，等下一次状态/前后台变化重新求值。
             shown = false
         }
     }

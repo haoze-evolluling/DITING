@@ -188,7 +188,6 @@ class _SubscriptionVersionPageState
       }
       final source = subscriptionSourceTag(entry.id);
       final staging = subscriptionStagingTag(entry.id);
-      // 与更新流程一致：流式分片导入暂存来源，再原子切换。
       final stream = streamParseCategorized(version.rules.join('\n'));
       await importer.removeRulesBySource(staging);
       try {
@@ -212,8 +211,6 @@ class _SubscriptionVersionPageState
         ruleCount: version.ruleCount,
         rules: version.rules,
       );
-      // 回滚后订阅内容已不同于服务器缓存版本；同步哈希并清掉校验器，
-      // 否则下次更新会因哈希相同而跳过导入。
       final subscriptions = await ref.read(
         subscriptionRepositoryProvider.future,
       );

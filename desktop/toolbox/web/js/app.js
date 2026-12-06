@@ -130,7 +130,6 @@ window.App = {
     this.toast(`${label}异常: ${error}`, 'error');
   },
 
-  /** 同步请求：执行期间显示忙碌，结束后恢复。 */
   async runRequest(busyLabel, errorLabel, action) {
     this.setBusy(true, busyLabel);
     try {
@@ -142,7 +141,6 @@ window.App = {
     }
   },
 
-  /** 后台任务：成功启动后保持忙碌，由完成事件复位；未启动或抛错时立即复位。 */
   async startTask(busyLabel, errorLabel, notStartedMessage, action) {
     this.setBusy(true, busyLabel);
     try {

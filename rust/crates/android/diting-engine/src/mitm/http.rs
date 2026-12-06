@@ -57,7 +57,6 @@ pub struct Relay {
     protocol: Protocol,
 }
 
-/// 区分命中来源：URL/路径规则返回 204，域名规则保留 403 提示页。
 enum Blocked {
     Request(String),
     Domain(String),

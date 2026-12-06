@@ -15,12 +15,10 @@ pub fn unpack_name(wire: &[u8], start: usize, limit: usize) -> Option<(String, u
     Some((text, consumed))
 }
 
-/// 校验并跳过一个压缩或非压缩 DNS 域名，返回它在 `wire` 中的结束偏移，不构造 `String`。
 pub fn skip_name(wire: &[u8], start: usize, limit: usize) -> Option<usize> {
     walk_name_labels(wire, start, limit, |_| {})
 }
 
-/// 遍历 DNS 域名的各个标签，同时校验压缩指针与总长度；`on_label` 收到每个非空标签。
 fn walk_name_labels(
     wire: &[u8],
     start: usize,
@@ -194,7 +192,6 @@ mod tests {
         let mut wire = Vec::new();
         assert!(pack_name("www.example.com.", &mut wire));
         let second_start = wire.len();
-        // 压缩指针：sub + 指向偏移 4 ("example.com.")
         wire.extend_from_slice(&[3, b's', b'u', b'b', 0xc0, 0x04]);
         let root_start = wire.len();
         wire.push(0);
@@ -204,12 +201,10 @@ mod tests {
             assert_eq!(skip_name(&wire, start, wire.len()), expected);
         }
 
-        // 自指压缩循环必须返回 None
         let loop_wire = [0xc0, 0x00];
         assert_eq!(unpack_name(&loop_wire, 0, loop_wire.len()), None);
         assert_eq!(skip_name(&loop_wire, 0, loop_wire.len()), None);
 
-        // 截断标签必须返回 None
         let truncated = [5, b'a', b'b'];
         assert_eq!(unpack_name(&truncated, 0, truncated.len()), None);
         assert_eq!(skip_name(&truncated, 0, truncated.len()), None);

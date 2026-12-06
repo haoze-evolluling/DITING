@@ -104,7 +104,6 @@ pub(super) fn open_tcp_flow(
             let credit = Arc::new(Semaphore::new(MAX_PENDING_WRITE));
             let upload = Arc::new(Semaphore::new(relay::UPLOAD_WINDOW));
             net.set_upload_gate(&key, Arc::clone(&upload));
-            // 网络切换时用这条通道让两个方向的转发立刻退出并关闭上游 socket。
             let (cancel_tx, cancel_rx) = watch::channel(false);
             spawn_flow(
                 engine,
@@ -158,14 +157,11 @@ pub(super) fn dispatch_tcp_output(
             let len = output.data.len();
             match flow.tx.try_send(Inbound::Data(output.data)) {
                 Ok(()) => engine.traffic().record(flow.context.uid, len as i64, 0),
-                // 流任务暂时落后：数据放回队首，下一轮再投递。
-                // 这里不再 abort，避免上游一时拥塞就把连接打断。
                 Err(mpsc::error::TrySendError::Full(Inbound::Data(data))) => {
                     counters.upload_backpressure.fetch_add(1, Ordering::Relaxed);
                     net.tcp_requeue(&output.key, data, output.eof);
                     continue;
                 }
-                // 流任务已经结束（或通道关闭）：连接没有接收方，直接清理。
                 Err(_) => {
                     net.tcp_abort_now(&output.key);
                     net.tcp_remove(&output.key);

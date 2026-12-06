@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   Widget host(Widget child) => MaterialApp(
-    // Keep the sparkle shader out of widget tests; its ink path is Android
-    // only and needs a FragmentProgram.
     theme: ThemeData(platform: TargetPlatform.iOS),
     home: Scaffold(body: Center(child: child)),
   );

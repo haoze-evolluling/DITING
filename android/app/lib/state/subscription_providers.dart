@@ -61,7 +61,6 @@ final subscriptionFetcherProvider = Provider<SubscriptionFetcher>((ref) {
   return HttpSubscriptionFetcher(
     userAgent: ref.watch(requestUserAgentProvider),
     globalMirrorTemplate: ref.watch(globalMirrorTemplateProvider),
-    // 下载正文时把真实字节进度回传给批量更新的进度条，总量未知时忽略。
     onProgress: (received, total) => ref
         .read(subscriptionUpdateProvider.notifier)
         .reportDownloadProgress(received, total),
@@ -261,7 +260,6 @@ class SubscriptionActions {
     final repository = await _ref.read(subscriptionRepositoryProvider.future);
     final record = await repository?.byId(id);
     final importer = await _ref.read(ruleImporterProvider.future);
-    // 导入被中断时可能留下暂存来源，删除订阅时一并清理。
     await importer?.removeRulesBySource(subscriptionStagingTag(id));
     await importer?.removeRulesBySource(subscriptionSourceTag(id));
     await repository?.deleteById(id);

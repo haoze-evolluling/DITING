@@ -68,7 +68,6 @@ class RuleBackupRestorer {
           requireComplete: true,
         );
         if (result.failed || result.failedGroups.isNotEmpty) continue;
-        // 导入已提交之后，快照失败不能再次导入更旧的备份。
         try {
           final snapshot = await _backup(database);
           if (snapshot['status'] != 'ok') {
@@ -99,7 +98,6 @@ class RuleBackupRestorer {
     );
   }
 
-  // JSON 兜底只恢复数据库。DNS/代理/外观/系统设置属于当前配置，不能回退。
   static String? _databaseOnly(String content) {
     final root = jsonDecode(content);
     if (root is! Map || root['format'] != 'diting-backup') return null;

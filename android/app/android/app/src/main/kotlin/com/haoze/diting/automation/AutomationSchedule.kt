@@ -8,12 +8,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 
-/**
- * 计算所有已启用定时规则中最早的下一次触发时间。
- *
- * 调度语义：在窗口开始时刻触发；若当前已错过今天的窗口，则顺延到下一次窗口
- * （不补触发），避免条件不满足时反复重试。
- */
 object AutomationSchedule {
     private const val TAG = "AutomationSchedule"
     private const val SEARCH_DAYS = 8

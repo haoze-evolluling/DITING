@@ -52,8 +52,6 @@ internal object AppDatabase {
             return Open.Unavailable(cause)
         }
         if (!path.exists()) return Open.Absent
-        // Android 默认处理器会直接删除损坏文件。所有库都禁止该行为：先保留现场，
-        // 下次打开前从已校验的快照恢复；损坏的 WAL 由检查器随主库一起处理。
         val handler = DatabaseErrorHandler { db ->
             Log.e(TAG, "corruption reported for $databaseName; file left in place")
             DbWriteHealth.warn(TAG, "$databaseName corruption detected; file kept")

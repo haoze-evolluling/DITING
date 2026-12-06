@@ -6,7 +6,6 @@ export interface DownloadResult {
   truncated: boolean;
 }
 
-/** 携带会话令牌下载文件，并读取服务端返回的导出元数据。 */
 export async function downloadFile(
   path: string,
   fallbackFilename: string,

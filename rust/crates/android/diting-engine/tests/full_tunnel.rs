@@ -479,8 +479,6 @@ fn the_stats_document_gains_and_loses_the_tun_object() {
     assert!(!engine.stats_json().contains("\"tun\""));
 }
 
-/// 一个只在本地监听、读到数据后保持连接的 TCP 服务端。
-/// 返回地址、收到首段数据、连接被关闭三个信号。
 fn spawn_hold_server() -> (SocketAddr, mpsc::Receiver<()>, mpsc::Receiver<()>) {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind the server");
     let address = listener.local_addr().expect("addr");
@@ -533,8 +531,6 @@ fn a_network_reset_tears_down_established_flows() {
 
     engine.reset_data_plane();
 
-    // 客户端应很快收到 RST：abort 后的下一次 poll 会主动发一个，应用重发的数据
-    // 打到已移除的 socket 也会触发 RST。
     let local = client.local;
     link.feed(client.data(b"retry"));
     let rst = wait_tcp(&link, |segment| {

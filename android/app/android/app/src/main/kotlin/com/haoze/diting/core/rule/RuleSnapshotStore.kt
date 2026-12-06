@@ -10,7 +10,6 @@ object RuleSnapshotStore {
     private const val TAG = "RuleSnapshotStore"
     private const val STAMP_FILE = "stamp"
 
-    // 旧版本可能写入过“编译期间被新写入污染”的指纹，升级时强制重建一次。
     private const val STAMP_VERSION = "2"
     private const val KEY_DOMAIN_RULES_ENABLED = "domain_rules_enabled"
     private const val ADDRESS_RULES_PREFS = "dns_vpn_prefs"
@@ -22,14 +21,11 @@ object RuleSnapshotStore {
         val started = System.nanoTime()
         val prefs = context.getSharedPreferences(dataset.prefsName(), Context.MODE_PRIVATE)
         val filterEnabled = prefs.getBoolean(KEY_DOMAIN_RULES_ENABLED, true)
-        // 应用白名单规则是全局 UI 设置，两种模式都要生效（规则与日志才按数据集隔离）。
         val appAllowlist = readAppAllowlist(context)
 
         val indexDirectory = RuleIndexLayout.rootDirectory(context.filesDir, dataset)
 
         return withDao(context, dataset) { dao ->
-            // 指纹只取一次：编译结束后再比对，避免编译期间有新写入时
-            // 用“更新后的指纹”给“旧索引”盖章导致索引被误判为最新。
             val fingerprint = dao.ruleFingerprint()
             val triesFresh = isStampCurrent(indexDirectory, fingerprint)
             val block = loadIndexes(dao, indexDirectory, triesFresh, RuleSnapshotDao.RuleKind.BLOCK)
@@ -86,14 +82,10 @@ object RuleSnapshotStore {
             if (targets.length() == 0) "" else targets.toString()
         } ?: ""
 
-    /// 与 Dart `LegacySettings.addressRulesEnabled` 同源：UI 开关放在全局
-    /// `dns_vpn_prefs`，不随工作模式分库，所以这里固定读该容器。
     fun addressRulesEnabled(context: Context): Boolean =
         context.getSharedPreferences(ADDRESS_RULES_PREFS, Context.MODE_PRIVATE)
             .getBoolean(ADDRESS_RULES_KEY, true)
 
-    /// IP/CIDR 规则属于 DNS 解析后拦截，跟随「域名规则」开关，
-    /// 与快照里的 filterEnabled 使用同一个 per-dataset 容器。
     fun domainRulesEnabled(context: Context, dataset: RuleDataset): Boolean =
         context.getSharedPreferences(dataset.prefsName(), Context.MODE_PRIVATE)
             .getBoolean(KEY_DOMAIN_RULES_ENABLED, true)
@@ -193,9 +185,6 @@ object RuleSnapshotStore {
         }
     }
 
-    /**
-     * 打开规则库并在用完后释放；规则库缺失时返回 null，由调用方决定返回空结果还是报错。
-     */
     private inline fun <T> withDao(
         context: Context,
         dataset: RuleDataset,
@@ -226,7 +215,6 @@ object RuleSnapshotStore {
         } else {
             RuleIndexLayout.allowImportantIndex(indexDirectory)
         }
-        // 屏蔽规则按域名后缀匹配，父域名已存在时子域名条目冗余；允许规则保持原样。
         val normal = ensureIndex(normalFile, triesFresh, isBlock) { consume ->
             val importantFilter = if (isBlock) false else null
             dao.forEachSubscriptionRulePage(kind, importantFilter) { rule ->

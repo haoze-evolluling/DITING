@@ -122,8 +122,6 @@ impl Attribution {
         "unknown".to_string()
     }
 
-    /// 热路径（每条新流、每条日志）只读，必须走读锁：
-    /// 用 `write()` 会让所有连接在解析器槽位上互相串行。
     fn uid_resolver(&self) -> Option<Arc<dyn UidResolver>> {
         self.uid_resolver
             .read()

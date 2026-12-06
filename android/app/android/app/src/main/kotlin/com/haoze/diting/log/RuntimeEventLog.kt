@@ -26,13 +26,6 @@ object RuntimeEventLog {
     private const val DEFAULT_DEDUP_MS = 5_000L
     private const val MAX_FIELDS = 24
 
-    /**
-     * 每个进程写自己的事件文件。
-     *
-     * `:dataplane`、`:log` 等辅助进程也会安装事件日志；如果和主进程共用同一个
-     * 文件，两边的追加与轮转会互相覆盖/丢日志（进程级锁不跨进程）。
-     * 文件名按进程后缀区分，读取时统一合并。
-     */
     @Volatile
     private var fileNames: List<String>? = null
 
@@ -77,7 +70,6 @@ object RuntimeEventLog {
 
     private fun archiveName(): String = names().first()
 
-    /** 主进程返回 null；辅助进程返回去掉包名前缀的短标签（如 `dataplane`）。 */
     private fun processTag(): String? {
         val context = appContext ?: return null
         val name = runCatching { android.app.Application.getProcessName() }.getOrNull()

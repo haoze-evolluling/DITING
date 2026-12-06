@@ -22,7 +22,6 @@ class AppDatabase {
     if (kind == null) {
       throw ArgumentError.value(fileName, 'fileName', 'unknown database');
     }
-    // 所有库均先由原生侧做非破坏性检查；有效快照恢复后再交给 sqflite 打开。
     final recovery = await RuleDatabaseRecovery.ensureChecked(fileName);
     if (!recovery.canOpen) return null;
     final String path;
@@ -49,7 +48,6 @@ class AppDatabase {
           await db.execute('PRAGMA application_id = ${kind.applicationId}');
         },
         onUpgrade: (db, from, to) async {
-          // 先补表，再迁移数据，最后建立索引；v6 重复 URL 不能先建唯一索引。
           await _createIfMissing(
             db,
             statements.where((sql) => sql.startsWith('CREATE TABLE ')).toList(),
@@ -65,7 +63,6 @@ class AppDatabase {
       }
       await _repairSchema(db, kind);
       ready = true;
-      // 规则库的快照由 bootstrap 在 JSON 恢复/预设初始化完成之后创建。
       if (!kind.isRules) unawaited(_scheduleBackup(fileName));
       return db;
     } on StateError catch (error) {
@@ -87,8 +84,6 @@ class AppDatabase {
   }
 
   static Future<void> _scheduleBackup(String fileName) async {
-    // 备份桥在原生侧获取写锁并检查点 WAL；这里无需关闭正在使用的仓库连接。
-    // 快照失败只记录健康事件，不能影响已成功打开的数据库。
     await RuleDatabaseRecovery.backup(fileName);
   }
 
@@ -117,8 +112,6 @@ class AppDatabase {
     return (rows.firstOrNull?.values.firstOrNull as num?)?.toInt() ?? 0;
   }
 
-  /// 逐版本迁移。`CREATE INDEX IF NOT EXISTS` 不会覆盖同名旧索引，
-  /// 因此索引定义变化必须显式 drop 后由 [DatabaseSchema] 重建。
   static Future<void> _migrate(Database db, DatabaseKind kind, int from) async {
     if (kind == DatabaseKind.normalLogs ||
         kind == DatabaseKind.expressLogs ||
@@ -164,11 +157,6 @@ class AppDatabase {
     }
   }
 
-  /// v7：订阅不再区分「黑白名单 / hosts」收录类型。
-  ///
-  /// 旧版本允许同一条地址各建一条两种类型的订阅。这里按 URL 合并为一条
-  /// （优先保留黑白名单订阅），删除重复订阅及其规则来源，并把保留下来的
-  /// 旧 hosts 订阅标记为待重新导入，使其下一次更新时按全类型重新解析。
   static Future<void> _mergeSubscriptionKinds(Database db) async {
     const sourceTables = [
       'block_rule_source',
@@ -248,7 +236,6 @@ class AppDatabase {
       await db.delete('subscription', where: 'id = ?', whereArgs: [id]);
     }
     if (victims.isNotEmpty) {
-      // 失去全部来源关联的规则不会再参与匹配，连同记录一起清掉。
       for (final (ruleTable, sourceTable) in ruleFamilies) {
         await db.execute(
           'DELETE FROM `$ruleTable` WHERE id NOT IN '
@@ -269,8 +256,6 @@ class AppDatabase {
     await db.execute('DROP INDEX IF EXISTS `index_subscription_url_kind`');
   }
 
-  /// 合并重复订阅时的保留优先级：黑白名单订阅优先，其次规则更多、
-  /// 最近更新的那条；最终由 id 升序兜底，保证结果稳定。
   static List<int> _subscriptionKeepScore(Map<String, Object?> row) => [
     row['kind'] == 'domain' ? 1 : 0,
     (row['ruleCount'] as num?)?.toInt() ?? 0,

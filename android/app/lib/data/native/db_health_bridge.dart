@@ -86,7 +86,6 @@ class DbHealthBridge {
     }
   }
 
-  /// 数据库成功打开并完成迁移后创建/更新本地一致性快照。
   Future<Map<String, Object?>> backup(String database) async {
     try {
       final raw = await _channel.invokeMethod<Object?>('backup', {
@@ -102,7 +101,6 @@ class DbHealthBridge {
     }
   }
 
-  /// 打开前检查数据库文件；损坏时原生侧会保留现场并恢复有效快照。
   Future<Map<String, Object?>> preflight(String database) async {
     final raw = await _channel.invokeMethod<Object?>('preflight', {
       'database': database,

@@ -260,8 +260,6 @@ fn blocked_chain(
     None
 }
 
-/// When IPv6 answers are blocked, HTTPS/SVCB records must not hand out
-/// ``ipv6hint`` addresses behind the client's back.
 fn strip_ipv6_hints(engine: &Engine, qtype: u16, response: Vec<u8>) -> Vec<u8> {
     const TYPE_HTTPS: u16 = 65;
     const TYPE_SVCB: u16 = 64;

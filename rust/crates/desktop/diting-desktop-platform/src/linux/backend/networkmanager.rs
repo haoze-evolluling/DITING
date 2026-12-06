@@ -7,9 +7,6 @@ use crate::netutil::clean_adapter_state;
 use super::{interface_name_from_adapter, interface_name_from_state};
 use crate::linux::dnsstate::{command_exists, split_terse_fields};
 
-/// NetworkManager 的活动连接。连接名与网卡设备名通常不同（例如
-/// "Wired connection 1" 对应设备 "eth0"），两者都必须保留：`nmcli con mod`
-/// 按连接名操作，而快照还原必须按设备名与网卡匹配。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ActiveConnection {
     pub name: String,
@@ -85,7 +82,6 @@ pub(crate) async fn restore(
 
 pub(crate) async fn flush(executor: &dyn CommandExecutor) -> PlatformResult<()> {
     if command_exists("resolvectl") {
-        // 尽力而为：缓存刷新失败不影响 DNS 接管是否成功。
         let _ = executor.run("resolvectl", &["flush-caches"]).await;
     }
     Ok(())
@@ -183,8 +179,6 @@ fn adapter_names(adapters: &[AdapterInfo]) -> Vec<String> {
         .collect()
 }
 
-/// 连接禁用 IPv6（`ipv6.method=disabled/ignore`）时，写入 `ipv6.dns`
-/// 会让整条 `nmcli con mod` 失败，因此按连接的 IPv6 方式动态拼参数。
 async fn supports_ipv6(executor: &dyn CommandExecutor, connection: &str) -> bool {
     match executor
         .run(

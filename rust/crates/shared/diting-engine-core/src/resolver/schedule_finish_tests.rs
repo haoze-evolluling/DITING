@@ -17,7 +17,6 @@ fn event(success: bool, error: &str) -> Event {
     }
 }
 
-// 上一轮的映射与结束处理，保留所有字符串复制及错误返回行为。
 fn original_finish(
     outcome: Outcome,
     winner: Option<Vec<u8>>,

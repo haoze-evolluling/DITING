@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:diting_android/ui/search_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A [SearchField] that reports changes only after the user pauses typing.
 class DebouncedSearchField extends StatefulWidget {
   const DebouncedSearchField({
     super.key,

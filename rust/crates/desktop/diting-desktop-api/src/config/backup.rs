@@ -1,9 +1,3 @@
-//! 桌面端配置备份文档。
-//!
-//! 备份文档只包含可移植的业务配置：DNS、上游、缓存、规则、重写、局域网、
-//! 加密 DNS、隐私与日志策略等。管理员凭据、IPC 令牌、证书路径与口令、
-//! 接管状态文件路径、登录页背景图片都属于本机专属或敏感内容，导出时剔除，
-//! 导入时沿用本机现有值，避免备份文件泄露凭据或让服务失去可访问性。
 
 use serde_json::{Map, Value};
 
@@ -12,7 +6,6 @@ use super::Config;
 pub const FORMAT: &str = "diting-desktop-backup";
 pub const VERSION: i64 = 1;
 
-/// 解析后的备份文档；具体配置字段的校验发生在 [`resolve`]。
 #[derive(Debug, Clone)]
 pub struct BackupDocument {
     pub exported_at: i64,
@@ -55,7 +48,6 @@ impl BackupError {
     }
 }
 
-/// 生成 JSON 备份文本，剔除敏感与本机专属字段。
 pub fn export_document(config: &Config, exported_at_ms: i64) -> Result<String, serde_json::Error> {
     let mut data = serde_json::to_value(config)?;
     redact(&mut data);
@@ -71,7 +63,6 @@ pub fn export_document(config: &Config, exported_at_ms: i64) -> Result<String, s
     Ok(text)
 }
 
-/// 校验外层结构并返回备份文档；不校验具体配置字段。
 pub fn parse(text: &str) -> Result<BackupDocument, BackupError> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
@@ -114,7 +105,6 @@ pub fn parse(text: &str) -> Result<BackupDocument, BackupError> {
     })
 }
 
-/// 把备份数据合并到本机配置：业务字段采用备份值，本机专属字段保持现状。
 pub fn resolve(document: &BackupDocument, current: &Config) -> Result<Config, BackupError> {
     let raw = Value::Object(document.data.clone());
     let mut next: Config =
@@ -123,10 +113,8 @@ pub fn resolve(document: &BackupDocument, current: &Config) -> Result<Config, Ba
     next.web = current.web.clone();
     next.encrypted.cert = current.encrypted.cert.clone();
     next.takeover.state_file_path = current.takeover.state_file_path.clone();
-    // 上次运行状态属于本机运行态，不随备份迁移，避免导入后意外开机自启或接管。
     next.dns.auto_start = current.dns.auto_start;
     next.takeover.auto_takeover_on_start = current.takeover.auto_takeover_on_start;
-    // 规则与缓存文件均落在本机目录，迁移到其他设备时沿用目标机器的路径。
     next.filter.data_dir = current.filter.data_dir.clone();
     next.cache.persist_path = current.cache.persist_path.clone();
     next.normalize();
@@ -137,7 +125,6 @@ fn redact(value: &mut Value) {
     let Some(root) = value.as_object_mut() else {
         return;
     };
-    // 管理服务地址、管理员凭据与登录背景图片都属于本机专属，不进入备份。
     root.remove("ipc");
     root.remove("web");
     if let Some(dns) = root.get_mut("dns").and_then(Value::as_object_mut) {
@@ -148,7 +135,6 @@ fn redact(value: &mut Value) {
         takeover.remove("autoTakeoverOnStart");
     }
     if let Some(encrypted) = root.get_mut("encrypted").and_then(Value::as_object_mut) {
-        // 证书文件路径、PKCS#12 口令与私钥都存在本机，迁移时需重新导入证书。
         encrypted.remove("cert");
     }
 }

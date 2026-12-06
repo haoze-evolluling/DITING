@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# ============================================================================
-#   谛听 (DITING) Linux 端构建脚本
-#
-#   在 Linux 主机本地（或在 WSL 中）用 cargo 构建纯 Rust 的 diting-service 单二进制，
-#   可选打包为 .deb 发行包。二进制静态链接全部内核，不再附带 .so。
-#
-#   用法:
-#     ./build_linux.sh                    # 构建 amd64 二进制
-#     ./build_linux.sh -a arm64           # 构建 arm64 二进制
-#     ./build_linux.sh -v 2.3.0           # 指定 deb 版本号（默认读 ./VERSION）
-#     ./build_linux.sh --package          # 打包为 .deb 发行包
-#     ./build_linux.sh --clean            # 先清理旧产物
-#     ./build_linux.sh --skip-ui          # 跳过前端构建（使用现有 dist）
-# ============================================================================
 
 set -euo pipefail
 
@@ -28,7 +14,22 @@ SKIP_UI=0
 OUTPUT_DIR="$SCRIPT_DIR/build/bin"
 
 usage() {
-    sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    cat <<'USAGE'
+============================================================================
+  谛听 (DITING) Linux 端构建脚本
+
+  在 Linux 主机本地（或在 WSL 中）用 cargo 构建纯 Rust 的 diting-service 单二进制，
+  可选打包为 .deb 发行包。二进制静态链接全部内核，不再附带 .so。
+
+  用法:
+    ./build_linux.sh                    # 构建 amd64 二进制
+    ./build_linux.sh -a arm64           # 构建 arm64 二进制
+    ./build_linux.sh -v 2.3.0           # 指定 deb 版本号（默认读 ./VERSION）
+    ./build_linux.sh --package          # 打包为 .deb 发行包
+    ./build_linux.sh --clean            # 先清理旧产物
+    ./build_linux.sh --skip-ui          # 跳过前端构建（使用现有 dist）
+============================================================================
+USAGE
     exit "${1:-0}"
 }
 

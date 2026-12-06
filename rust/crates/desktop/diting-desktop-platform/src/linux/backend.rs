@@ -46,8 +46,6 @@ async fn is_systemd_resolved_active(executor: &dyn CommandExecutor) -> bool {
         return false;
     }
     match executor.run("resolvectl", &["status"]).await {
-        // resolvectl 在 D-Bus 不可用时仍可能以 0 退出，只输出错误文本，
-        // 因此不能只看退出码，必须排除错误输出。
         Ok(output) => {
             output.success && crate::linux::dnsstate::resolvectl_status_usable(&output.text())
         }
@@ -123,7 +121,6 @@ pub(crate) fn is_residual_loopback_server(server: &str) -> bool {
     is_loopback_or_local_ip(server)
 }
 
-/// 汇总快照中所有非回环解析服务器（去重），用于 resolv.conf 还原兜底。
 pub(crate) fn collect_snapshot_servers(adapters: &[AdapterState]) -> Vec<String> {
     let mut seen = HashSet::new();
     let mut servers = Vec::new();

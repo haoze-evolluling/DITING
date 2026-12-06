@@ -20,8 +20,6 @@ pub const USER_SOURCES: [&str; 3] = ["useradd", "local_import", "local_hosts"];
 
 pub const ORPHAN_PAGE_SIZE: i64 = 2000;
 
-/// 一个绑定参数。文本一律借用调用方的字符串：原生入库直接绑定到
-/// rusqlite，Dart 路径在序列化时才复制，避免中间 `Value` 树。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SqlArg<'a> {
     Null,
@@ -60,7 +58,6 @@ pub struct OrphanSpec {
     pub delete_prefix: String,
 }
 
-/// 来源维度的计划：删除/切换某来源时执行的语句与随后要清理的孤儿页。
 #[derive(Debug)]
 pub struct SourcePlan<'a> {
     pub steps: Vec<PlanStep<'a>>,
@@ -83,8 +80,6 @@ pub struct ImportPlan<'a> {
     pub counts: ImportCounts,
 }
 
-/// 域规则视图。`raw_line` 已按「缺省回落到 pattern」解析，
-/// `denyallow` 已去掉空串，构造方无需再关心旧 JSON 的缺省语义。
 pub struct DomainRule<'a> {
     pub pattern: &'a str,
     pub raw_line: &'a str,
@@ -167,8 +162,6 @@ fn counted_step<'a>(sql: String, args: Vec<SqlArg<'a>>) -> PlanStep<'a> {
     }
 }
 
-/// 生成导入计划。`counts` 只带入解析阶段已经算好的计数，
-/// `type_skipped` 与 `cosmetic` 由收录类型决定。
 pub fn build_import_plan<'a>(
     mut rules: ImportRules<'a>,
     mut counts: ImportCounts,
@@ -334,7 +327,6 @@ fn ip_view(rule: &Value) -> IpRule<'_> {
     }
 }
 
-/// JSON 边界版本：把 Dart 传来的规则对象转成借用视图后交给强类型计划。
 pub fn import_plan<'a>(
     parsed: &'a Value,
     source: &'a str,
@@ -409,8 +401,6 @@ pub fn remove_source_plan<'a>(source: &'a str) -> SourcePlan<'a> {
     }
 }
 
-/// 暂存导入完成后的原子切换：先用暂存来源覆盖正式来源，
-/// 再删除暂存行；同一事务内完成，失败时旧规则原样保留。
 pub fn commit_source_plan<'a>(staging: &'a str, source: &'a str, enabled: bool) -> SourcePlan<'a> {
     let mut steps = Vec::new();
     for (_, source_table) in SOURCE_TABLES {
@@ -418,8 +408,6 @@ pub fn commit_source_plan<'a>(staging: &'a str, source: &'a str, enabled: bool) 
             format!("DELETE FROM {source_table} WHERE source = ?"),
             vec![SqlArg::Text(source)],
         ));
-        // 启用状态以提交时的订阅状态为准，避免导入期间用户切换开关后
-        // 被暂存行里的旧状态覆盖。
         steps.push(step(
             format!(
                 "INSERT OR IGNORE INTO {source_table} (ruleId, source, enabled) \
@@ -518,7 +506,6 @@ pub fn summary(plan: &ImportPlan<'_>) -> Map<String, Value> {
     summary
 }
 
-/// Dart 侧的 JSON 计划输出。原生入库直接使用强类型计划，不经过这里。
 pub fn steps_json(steps: &[PlanStep<'_>]) -> Vec<Value> {
     steps
         .iter()

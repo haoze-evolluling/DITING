@@ -1,4 +1,3 @@
-//! 桌面管理端的网络诊断：DNS 查询、上游延迟、系统 Ping 与路由追踪。
 
 mod dns;
 mod host;
@@ -44,7 +43,6 @@ pub struct QueryResponse {
     pub rcode: u8,
     pub rcode_name: String,
     pub elapsed_ms: f64,
-    /// `local` 表示经由本机 DNS 监听（含规则与缓存），`upstream` 表示直连上游。
     pub source: String,
     pub answers: Vec<QueryAnswer>,
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -252,7 +250,6 @@ impl AppRuntime {
         })
     }
 
-    /// 依次测试配置里的每个上游，返回平均延迟与失败原因。
     pub async fn diagnose_upstreams(
         &self,
         request: UpstreamsRequest,

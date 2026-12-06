@@ -12,7 +12,6 @@ export function PageHeader({
 }: {
   title: string;
   description?: string;
-  /** 页面语义图标，与侧栏导航项保持同一套图形语言 */
   icon?: LucideIcon;
   actions?: ReactNode;
   className?: string;

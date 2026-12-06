@@ -8,10 +8,6 @@ import { prefetchRoute } from "../../lib/route-prefetch";
 import { useLiveStore } from "../../stores/live";
 import { navGroups } from "./nav-config";
 
-/**
- * 窄窗口导航抽屉：覆盖全部 11 个页面。
- * 旧版顶栏图标条只列了 7 项，缓存、安全、高级、重写四个页面在窄窗口下无法到达。
- */
 export function MobileNavDrawer({
   open,
   onOpenChange,

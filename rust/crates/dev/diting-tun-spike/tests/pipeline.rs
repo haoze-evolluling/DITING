@@ -42,8 +42,6 @@ fn upstream() -> Upstream {
 
 fn drain(mut stream: TcpStream, counter: Arc<AtomicU64>) {
     use std::io::Read;
-    // Winsock accept inherits the listener's nonblocking mode. This fixture must wait for
-    // the next write instead of treating a temporarily empty socket as a closed upstream.
     stream
         .set_nonblocking(false)
         .expect("blocking test upstream");

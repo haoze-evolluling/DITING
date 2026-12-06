@@ -56,7 +56,6 @@ fn received_net(room: usize, credit: Option<Arc<Semaphore>>) -> Netstack {
             ),
             now,
         );
-        // 仅让协议栈收包，暂不运行待比较的数据搬运方法。
         net.iface.poll(now, &mut net.device, &mut net.sockets);
     }
     let handle = net.tcp[&key].handle;
@@ -64,7 +63,6 @@ fn received_net(room: usize, credit: Option<Arc<Semaphore>>) -> Netstack {
     net
 }
 
-// 上一轮 collect_tcp 的完整实现，独立保留拥有型票据路径作为差分基线。
 fn original_collect(net: &mut Netstack) {
     let sockets = &mut net.sockets;
     let tcp = &mut net.tcp;

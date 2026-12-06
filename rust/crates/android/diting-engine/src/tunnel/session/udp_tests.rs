@@ -30,7 +30,6 @@ impl Harness {
             rate: 5,
             burst: 10,
         });
-        // 未来时间使后续实际时钟不能补充额度，避免测试依赖调度耗时。
         for _ in 0..10 {
             assert!(engine.allow_connection_rate(BucketKind::Connection, uid, i64::MAX));
         }

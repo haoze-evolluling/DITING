@@ -9,8 +9,6 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-# The protocol/host/port/credential/scope rules are the engine's; this crate only adds the
-# app-facing package checks and the JSON the engine receives.
 diting-proxy-core = { path = "../../shared/diting-proxy-core" }
 jni = "0.22"
 serde_json = "1"

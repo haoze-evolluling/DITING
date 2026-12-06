@@ -140,7 +140,6 @@ pub fn load(cache: &Cache, path: &Path) -> Result<usize, String> {
     Ok(cache.import(entries))
 }
 
-/// 解析旧版 `cache.json`，供文件后端与迁移共享。
 pub fn parse_legacy(data: &[u8]) -> Result<LegacySnapshot, String> {
     let payload: PersistFile =
         serde_json::from_slice(data).map_err(|error| format!("cache load: unmarshal: {error}"))?;

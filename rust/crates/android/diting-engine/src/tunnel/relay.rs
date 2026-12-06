@@ -16,19 +16,14 @@ pub const TCP_BUFFER: usize = 32 * 1024;
 pub const UDP_BUFFER: usize = 16 * 1024;
 pub const UDP_IDLE: Duration = Duration::from_secs(30);
 
-/// 每个上行连接允许“已从客户端收下、尚未写进上游”的最大字节数。
-/// 超过后 netstack 停止收包，让 TCP 窗口把压力传回发送端。
 pub const UPLOAD_WINDOW: usize = 256 * 1024;
 
 const HOST_PEEK_SIZE: usize = 4 * 1024;
 const HOST_PEEK_TIMEOUT: Duration = Duration::from_secs(3);
 
-/// 上游写连续这么久没有任何进展即判定链路失效。网络切换后旧 socket 收不到 RST，
-/// `write_all` 可能无限期挂起；按“每次写调用有进展”计时，慢速但存活的链路不会误杀。
 const UPSTREAM_WRITE_STALL: Duration = Duration::from_secs(20);
 const UPSTREAM_SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// 把整块数据写进上游，单次 `write` 超过 `stall` 没有进展就失败。
 async fn write_before_stall<W>(
     writer: &mut W,
     mut data: &[u8],
@@ -119,9 +114,7 @@ pub async fn relay_tcp(
     uid: i32,
     mut inbound: mpsc::Receiver<Inbound>,
     credit: Arc<Semaphore>,
-    // 上行信用窗口由 netstack 挂载；MITM 回退路径没有挂载，传 None。
     upload: Option<Arc<Semaphore>>,
-    // 网络切换中止流时置位；两个方向都据此退出并关闭上游 socket。
     cancel: watch::Receiver<bool>,
 ) {
     let (peeked, saw_eof) =
@@ -177,7 +170,6 @@ pub async fn relay_tcp(
         if !saw_eof {
             loop {
                 let data = tokio::select! {
-                    // 中止（网络切换）：RST 由栈线程统一补发，这里直接收工。
                     _ = upstream_cancel.changed() => return true,
                     item = inbound.recv() => match item {
                         Some(Inbound::Data(data)) => data,
@@ -237,7 +229,6 @@ pub async fn relay_tcp(
                 Err(_) => break,
             }
         }
-        // 被中止时栈线程已经清理了这一流，不能再补事件：同键的新流可能已经建立。
         if !cancelled {
             downstream_events.push_command(Event::CloseWrite(key));
         }

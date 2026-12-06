@@ -1,7 +1,6 @@
 // Portions derived from FlClash (https://github.com/chen08209/FlClash), Copyright (c) the FlClash authors, GPL-3.0-or-later.
 part of 'bar_item_presence.dart';
 
-/// SwiftUI's swell of a glass container that changes its glyph.
 final _pulseUp = SpringSimulation(
   SpringDescription.withDurationAndBounce(
     duration: const Duration(milliseconds: 292),
@@ -74,8 +73,6 @@ class _PresenceScope extends InheritedWidget {
       filled != oldWidget.filled;
 }
 
-/// The glyph of a bar item, growing out of the glyph it swaps in its
-/// container as that one shrinks away.
 class BarItemGlyph extends StatefulWidget {
   const BarItemGlyph({super.key, required this.child});
 
@@ -180,8 +177,6 @@ class _Presence extends SingleChildRenderObjectWidget {
   }
 }
 
-/// Paints its child as it is once fully present, so a bar at rest keeps no
-/// layer of its own.
 class _RenderPresence extends RenderProxyBox {
   _RenderPresence(this._presence, this._pulse, {required bool scales})
     : _scales = scales;

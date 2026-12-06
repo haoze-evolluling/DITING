@@ -152,10 +152,7 @@ impl ParsedMessage {
             .collect()
     }
 
-    /// Removes ``ipv6hint`` parameters from HTTPS/SVCB records in every section.
-    ///
     /// Returns whether anything changed. Used when IPv6 answers are suppressed so
-    /// clients cannot learn addresses from service bindings.
     pub fn strip_ipv6_hints(&mut self) -> bool {
         let mut changed = false;
         for record in self

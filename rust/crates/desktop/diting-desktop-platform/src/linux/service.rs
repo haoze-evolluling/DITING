@@ -375,8 +375,6 @@ fn render_systemd_unit_with_args(executable: &str, args: &[String]) -> String {
     )
 }
 
-/// systemd 的 ExecStart 使用自己的引号规则：反斜杠、双引号需转义，
-/// `%` 是 specifier，`$` 是环境变量展开，都必须转义为字面量。
 fn systemd_quote(value: &str) -> String {
     let mut quoted = String::from("\"");
     for character in value.chars() {

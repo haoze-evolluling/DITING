@@ -4,10 +4,6 @@ import 'package:diting_android/widgets/dashboard/dashboard_card.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 仪表盘编辑态：拖动排序、移除卡片、添加卡片。
-///
-/// 首页与日志页只提供标题提示、卡片构建和排序回调；[labelOf] 非空时在拖动条
-/// 中显示卡片名称。
 class DashboardEditList<T> extends StatelessWidget {
   const DashboardEditList({
     super.key,

@@ -257,8 +257,6 @@ pub fn compile_packed(payload: &[u8]) -> Option<Vec<u8>> {
     compile_packed_with(payload, false)
 }
 
-/// 编译前先丢弃被普通父域名规则覆盖的子域名条目。只影响索引体积与
-/// 命中来源，匹配语义不变：父节点本身就会向后代域名继承。
 pub fn compile_packed_deduped(payload: &[u8]) -> Option<Vec<u8>> {
     compile_packed_with(payload, true)
 }
@@ -314,7 +312,6 @@ fn compile_packed_with(payload: &[u8], dedupe_hierarchy: bool) -> Option<Vec<u8>
     Some(compile(&filtered))
 }
 
-/// 标记需要保留的普通规则：父域名已在同一索引里时，子域名条目冗余。
 fn plain_keep_mask(rules: &[Rule<'_>]) -> Vec<bool> {
     let mut patterns: HashSet<String> = HashSet::new();
     for rule in rules {

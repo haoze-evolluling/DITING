@@ -48,9 +48,6 @@ fn dnsrewrite_last_part(raw_spec: &str) -> String {
     (*last).to_string()
 }
 
-/// Returns the remainder after `prefix`, matched case-insensitively while
-/// preserving the original text. Keeps the modifier values independent from
-/// hard-coded byte offsets.
 fn strip_prefix_ignore_ascii_case<'a>(value: &'a str, prefix: &str) -> Option<&'a str> {
     let head = value.get(..prefix.len())?;
     if head.eq_ignore_ascii_case(prefix) {
@@ -232,8 +229,6 @@ pub(crate) fn apply_modifiers(
             || lower.starts_with("ctag=")
             || lower.starts_with("~ctag=")
         {
-            // `$dns` / `$cname` / `$ctag` 只影响 AdGuard 的过滤阶段选择，
-            // DITING 统一在域名和解析后 IP 两层拦截，保留规则即可。
             ModifierOutcome::Accepted
         } else {
             ModifierOutcome::Unsupported

@@ -347,7 +347,6 @@ async fn websocket_handshake_receives_broadcast_events() {
     let _ = std::fs::remove_dir_all(root);
 }
 
-/// 1×1 的最小 PNG，用于验证自定义图片的落盘与读取链路。
 const TINY_PNG: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
 
 fn post_json(
@@ -369,8 +368,6 @@ async fn app_background_defaults_to_preset_and_is_configurable() {
     let (server, root) = start("appbg", test_config(Path::new("."))).await;
     let addr = server.addr().await.unwrap();
 
-    // 主界面背景只对已登录用户可见：回环地址在未配置 IPC token 时视为可信，
-    // 因此这里用非回环来源验证未登录确实会被拒绝。
     let (status, _) = send(
         addr,
         "GET /api/v1/app/background HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://192.168.1.50:15999\r\nConnection: close\r\n\r\n"
@@ -379,19 +376,16 @@ async fn app_background_defaults_to_preset_and_is_configurable() {
     .await;
     assert_eq!(status, 401);
 
-    // 全新配置下主界面默认使用内置图片
     let (status, text) = get(addr, "/api/v1/app/background").await;
     assert_eq!(status, 200, "{text}");
     assert!(text.contains("\"type\":\"preset\""), "{text}");
     assert!(text.contains("/backgrounds/default.jpg"), "{text}");
 
-    // 切到网络链接后应立即生效
     let body = r#"{"type":"url","url":"https://example.com/app.jpg","opacity":30,"blur":4}"#;
     let (status, text) = post_json(addr, "/api/v1/app/background", body).await;
     assert_eq!(status, 200, "{text}");
     assert!(text.contains("https://example.com/app.jpg"), "{text}");
 
-    // 关闭图片后回到纯色
     let (status, text) = send(
         addr,
         "DELETE /api/v1/app/background HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
@@ -419,19 +413,16 @@ async fn login_and_app_background_images_do_not_overwrite_each_other() {
     assert_eq!(status, 200, "{text}");
     assert!(text.contains("\"type\":\"custom\""), "{text}");
 
-    // 主界面沿用「已上传图片」时不应命中登录页的图片
     let app_body = r#"{"type":"custom","url":"/api/v1/app/background/image","opacity":50,"blur":0}"#;
     let (status, text) = post_json(addr, "/api/v1/app/background", app_body).await;
     assert_eq!(status, 400, "{text}");
 
-    // 上传主界面自己的图片
     let app_upload =
         format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":50,"blur":0}}"#);
     let (status, text) = post_json(addr, "/api/v1/app/background", &app_upload).await;
     assert_eq!(status, 200, "{text}");
     assert!(text.contains("/api/v1/app/background/image"), "{text}");
 
-    // 两个范围的图片都可读取，且互不覆盖
     let (status, _) = get(addr, "/api/v1/auth/background/image").await;
     assert_eq!(status, 200);
     let (status, _) = get(addr, "/api/v1/app/background/image").await;
@@ -439,7 +430,6 @@ async fn login_and_app_background_images_do_not_overwrite_each_other() {
     assert!(root.join("login_bg.png").is_file());
     assert!(root.join("app_bg.png").is_file());
 
-    // 关闭主界面背景只清理它自己的文件
     let (status, _) = send(
         addr,
         "DELETE /api/v1/app/background HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
@@ -459,7 +449,6 @@ async fn upstream_test_failure_returns_a_200_result_instead_of_an_error() {
     let (server, root) = start("upstream-test", test_config(Path::new("."))).await;
     let addr = server.addr().await.unwrap();
 
-    // 缺少服务器地址的 DoT 上游无法探测：应返回 200 且携带 success=false 的结果。
     let body = r#"{"protocol":"DOT","server":"","url":"","pin":""}"#;
     let (status, text) = post_json(addr, "/api/v1/upstream/test", body).await;
     assert_eq!(status, 200, "{text}");
@@ -548,7 +537,6 @@ async fn status_reports_upstreams_skipped_by_the_runtime() {
     let (server, root) = start("upstream-skip", test_config(Path::new("."))).await;
     let addr = server.addr().await.unwrap();
 
-    // 绕过接口校验写入一条旧配置：DoH 有服务器地址但没有 URL。
     server.runtime().update_config_in_memory(|config| {
         config.upstream.providers = vec![diting_desktop_api::config::ProviderConfig {
             id: "legacy-doh".to_string(),

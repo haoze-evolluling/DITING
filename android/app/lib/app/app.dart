@@ -67,13 +67,10 @@ class _DitingAppState extends ConsumerState<DitingApp> {
 
   bool _crashRecoveryReported = false;
 
-  /// 冷启动首帧后仍有一些可延后的探活/状态同步任务，统一放到这段时间之后再跑，
-  /// 避免与用户第一次滑动争抢主线程。
   static const _deferredStartupDelay = Duration(milliseconds: 1500);
 
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
-  /// 启动期的提示先走顶部横幅；横幅不可用时退回底部 SnackBar。
   void _showNotice(
     String text, {
     BannerLevel level = BannerLevel.info,
@@ -121,7 +118,6 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   void _onResume() => _runStartupChecks();
 
   void _runStartupChecks({bool immediate = false}) {
-    // 用户主动触发的入口（桌面磁贴、深链）必须第一时间处理。
     _maybeApplyTileStart();
     _maybeApplyDeepLink();
     _maybeRunAutoUpdate();
@@ -133,7 +129,6 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     _maybeReportDbHealth();
   }
 
-  /// 沿用现有顶部横幅，区分有效备份恢复和无备份重建，避免错误要求重新添加订阅。
   void _maybeReportRuleRecovery() {
     if (_ruleRecoveryReported) return;
     final notices = ref.read(ruleDatabaseRecoveryProvider);
@@ -147,8 +142,6 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     );
   }
 
-  /// 冷启动时把非关键任务推迟到首帧渲染完成、且用户没有在滑动时再执行，
-  /// 避免启动初期的主线程被状态同步和数据库探活占满。
   void _runDeferredStartupChecks() {
     if (!mounted) return;
     ScrollActivityGate.whenIdle(() {
@@ -223,8 +216,6 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     super.dispose();
   }
 
-  /// 上次启动若连续失败三次，原生侧会把崩溃日志与自动备份导出到下载目录；
-  /// 这里消费一次性通知，告诉用户去哪里找恢复包。
   Future<void> _maybeReportCrashRecovery() async {
     if (_crashRecoveryReported || !mounted || !_agreementAccepted) return;
     final notice = await ref

@@ -1,7 +1,3 @@
-// FFI boundary: the raw-pointer contract is uniform here - handles come from the matching
-// `*_new` (or are null), payload buffers stay readable for their length, and out-buffers are
-// released by the caller with the matching `*_free_bytes` - so it is documented once per module
-// instead of repeating a `# Safety` section on every entry point.
 #![allow(clippy::missing_safety_doc)]
 
 use std::collections::HashSet;
@@ -228,8 +224,6 @@ impl StreamParse {
     }
 }
 
-/// 一次预扫描收集 badfilter 键与普通屏蔽规则的父域名集合。
-/// 分块解析无法回看后续分块，所以层级去重必须依赖整篇文档的预扫描。
 fn scan_plain_blocks(text: &str) -> (HashSet<String>, PlainAncestors) {
     let mut keys = HashSet::new();
     let mut plain_rules: Vec<(bool, String, String)> = Vec::new();

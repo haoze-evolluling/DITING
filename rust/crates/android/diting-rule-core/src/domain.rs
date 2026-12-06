@@ -181,9 +181,6 @@ pub fn normalize_domain(value: &str) -> Option<String> {
     Some(ascii)
 }
 
-/// Normalizes a domain pattern, choosing the wildcard rules when it contains
-/// `*`. The returned flag lets callers keep the wildcard bit without repeating
-/// the `contains('*')` check.
 pub fn normalize_domain_pattern(value: &str) -> Option<(String, bool)> {
     if value.contains('*') {
         normalize_wildcard_domain(value).map(|pattern| (pattern, true))

@@ -12,7 +12,6 @@ const VALID_EXTENSIONS: [&str; 4] = [".webp", ".png", ".jpg", ".jpeg"];
 const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024;
 const MAX_URL_LEN: usize = 2048;
 
-/// 背景作用范围：登录页与主界面各自独立配置、独立存储图片文件。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BackgroundScope {
     Login,
@@ -20,7 +19,6 @@ pub enum BackgroundScope {
 }
 
 impl BackgroundScope {
-    /// 磁盘上的文件名前缀，两个范围互不覆盖。
     pub fn file_prefix(self) -> &'static str {
         match self {
             BackgroundScope::Login => "login_bg",
@@ -28,7 +26,6 @@ impl BackgroundScope {
         }
     }
 
-    /// 自定义图片的读取路径，同时作为前端提交「沿用已上传图片」时的识别标记。
     fn image_url(self) -> &'static str {
         match self {
             BackgroundScope::Login => "/api/v1/auth/background/image",
@@ -112,7 +109,6 @@ fn find_existing(dir: &Path, prefix: &str) -> Option<PathBuf> {
     None
 }
 
-/// 只清理当前范围前缀下的图片与临时文件，不影响另一个范围。
 fn clean_existing(dir: &Path, prefix: &str) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -140,7 +136,6 @@ fn response(config: &LoginBgConfig, url: &str) -> BackgroundResponse {
 }
 
 impl AppRuntime {
-    /// 读取当前生效的背景配置；`custom` 但磁盘上图片已丢失时回退为无背景。
     pub fn background(&self, scope: BackgroundScope) -> BackgroundResponse {
         let config = scope.read(self);
         let dir = storage_dir(self);
@@ -181,7 +176,6 @@ impl AppRuntime {
             })?;
             std::fs::create_dir_all(&dir)
                 .map_err(|error| ControllerError::new(format!("创建背景存储目录失败: {error}")))?;
-            // clean_existing 会删除同前缀的临时文件，必须先清理再写入临时文件。
             clean_existing(&dir, prefix);
             let target = dir.join(format!("{prefix}{ext}"));
             let temporary = dir.join(format!("{prefix}_upload.tmp"));
@@ -248,7 +242,6 @@ impl AppRuntime {
             return Ok(self.background(scope));
         }
 
-        // 其余情况（preset / none / 非法输入）按来源类型落库，图片文件不再需要。
         clean_existing(&dir, prefix);
         let kind = if input.kind == BACKGROUND_PRESET_KIND {
             BACKGROUND_PRESET_KIND

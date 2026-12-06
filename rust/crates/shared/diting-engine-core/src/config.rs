@@ -201,7 +201,6 @@ pub struct DnsConfig {
     pub rate_limit: diting_ratelimit_core::Config,
     pub connection_rate_limit: ConnectionRateLimitConfig,
     pub race_max_parallel: i64,
-    /// 解析阶段丢弃、不再支持的上游协议，供 Resolver 汇总到 skipped 日志。
     pub skipped: Vec<String>,
 }
 
@@ -375,7 +374,6 @@ fn cache_config(document: &CacheJson) -> CacheConfig {
     } else {
         MAX_TTL_SECONDS
     };
-    // 隧道配置（普通/简洁模式）不写 `mode`，历来按 TTL 缩放处理；服务器模式会显式给出。
     let mode = match document.mode.trim().to_ascii_lowercase().as_str() {
         "" => TtlMode::Scale,
         "fixed" | "fixed_ttl" => TtlMode::FixedTtl,

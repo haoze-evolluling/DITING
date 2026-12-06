@@ -42,7 +42,6 @@ fn assert_answer(wire: &[u8], qtype: u16, block_ipv6: bool) {
 #[test]
 fn switching_modes_preserves_cached_ipv4_fallback_and_allowed_aaaa() {
     let engine = cached_engine();
-    // 同一会话反复切换：AAAA 缓存不能让 IPv6 优先模式丢掉已有 A 回答。
     for (block, prefer) in [(false, false), (false, true), (true, false), (false, true)] {
         engine.set_block_ipv6(block);
         engine.set_prefer_ipv6(prefer);
@@ -111,7 +110,6 @@ fn uncached_a_does_not_query_or_wait_for_aaaa_in_prefer_mode() {
                 let query = &buffer[..size];
                 let qtype = message::query_info(query).qtype;
                 types.push(qtype);
-                // AAAA 始终没有记录；A 查询不应先等它的结果。
                 let plan = if qtype == message::TYPE_A {
                     reply::rewrite_ip(query, IPV4).unwrap()
                 } else {

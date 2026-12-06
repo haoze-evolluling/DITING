@@ -90,10 +90,6 @@ android {
             }
         }
         release {
-            // Never fall back to the debug key: a release APK signed with the debug
-            // certificate cannot upgrade an installed release build. When signing is
-            // missing the release variant check below fails the build with a clear
-            // message instead of shipping a wrongly signed package.
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
@@ -144,8 +140,6 @@ androidComponents {
         val capitalized = variant.name.replaceFirstChar { it.uppercase() }
 
         if (variant.name == "release" && !hasReleaseSigning) {
-            // Fail only when the release variant is actually built, so debug builds
-            // (`flutter run`, `flutter build apk --debug`) still work without a keystore.
             tasks.matching { it.name == "pre${capitalized}Build" }.configureEach {
                 doFirst {
                     throw GradleException(

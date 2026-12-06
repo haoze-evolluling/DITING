@@ -37,7 +37,6 @@ object AutomationContract {
     const val ACTION_RUN_RULES: String = "com.haoze.diting.automation.RUN_RULES"
     const val EXTRA_EVENT_TYPE: String = "event_type"
 
-    /** 外部自动化开关与其它 UI 设置同容器，默认关闭。 */
     private const val UI_PREFS: String = "dns_vpn_prefs"
     private const val KEY_EXTERNAL_ENABLED: String = "external_automation_enabled"
 

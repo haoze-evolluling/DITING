@@ -10,9 +10,6 @@ import 'package:diting_android/ui/focus.dart';
 import 'package:diting_android/ui/press_sparkle.dart';
 import 'package:diting_android/ui/surface.dart';
 
-/// A surface that answers a press with ink or a tint, rings
-/// itself when a key or remote moves focus to it, and eases between fills.
-/// See Press in `.agents/surfaces.md`.
 class PressSurface extends StatefulWidget {
   const PressSurface({
     super.key,
@@ -45,15 +42,12 @@ class PressSurface extends StatefulWidget {
   final OutlinedBorder shape;
   final PressLook look;
 
-  /// Drawn round [shape] whenever the focus ring is not.
   final BorderSide side;
   final Color? ringColor;
   final bool ringStandsOff;
 
-  /// Colors icons, and text in [textStyle], easing along with [fill].
   final Color? foreground;
 
-  /// The ink's content color where [foreground] is not the content's.
   final Color? inkColor;
   final double? iconSize;
   final TextStyle? textStyle;
@@ -62,16 +56,12 @@ class PressSurface extends StatefulWidget {
   final Size tapTarget;
   final VoidCallback? onPressed;
 
-  /// Ignores presses in the enabled colors, so toggling it animates nothing.
   final bool inert;
   final bool selected;
   final WidgetStatesController? statesController;
 
-  /// Whether a hover reaches [statesController].
   final bool reportsHover;
 
-  /// Whether a pointer resting on the surface shades it. A surface that shows
-  /// no press leaves the hover to its owner as well.
   final bool showsHover;
   final FocusOnKeyEventCallback? onKeyEvent;
   final bool childFills;
@@ -86,7 +76,6 @@ typedef _Look = ({Color fill, BorderSide side, Color? foreground});
 
 class _PressSurfaceState extends State<PressSurface>
     with TickerProviderStateMixin {
-  // UIScrollView holds a touch this long before a cell highlights.
   static const _revealDelay = Duration(milliseconds: 150);
   static const _lookDuration = Duration(milliseconds: 200);
   static const _tintRelease = Duration(milliseconds: 250);
@@ -138,7 +127,6 @@ class _PressSurfaceState extends State<PressSurface>
     }
   }
 
-  // A covered page's sparkle would freeze midway and resume on its return.
   void _dropSparklesWhenHidden() {
     if (!_tickerMode!.value.enabled) {
       _sparkles.clear();
@@ -202,8 +190,6 @@ class _PressSurfaceState extends State<PressSurface>
     }
   }
 
-  // UIScrollView holds a touch back, so a quick tap shows no press, only where
-  // it can scroll, which is where a Scrollable drags.
   bool _inScrollView() {
     for (
       var scrollable = context.findAncestorStateOfType<ScrollableState>();
@@ -382,8 +368,6 @@ class _PressSurfaceState extends State<PressSurface>
       ..forward(from: 0);
   }
 
-  // As faint as the sidebar's hover: iOS shows none, a desktop pointer expects
-  // one.
   static const _hoverAlpha = 0.04;
 
   static const _inkAlpha = 0.1;
@@ -441,9 +425,6 @@ class _PressSurfaceState extends State<PressSurface>
         ),
       ),
     );
-    // The platform's tap feedback listens for a semantics node that offers a
-    // tap, as a material button does, not only the render object's own
-    // configuration below.
     return Semantics(
       onTap: _enabled ? _activate : null,
       child: surface,
@@ -486,7 +467,6 @@ class _PressSurfaceState extends State<PressSurface>
   }
 }
 
-/// Reports every press it gives up, not only one it had reported down.
 class _PressTapRecognizer extends TapGestureRecognizer {
   _PressTapRecognizer({super.debugOwner});
 
