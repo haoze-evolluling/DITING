@@ -117,10 +117,10 @@ pub fn dns_message(message: Option<&str>) -> Value {
                 continue;
             }
             match key {
-                "app" => app = Some(value.to_owned()),
-                "resolved" => resolved = Some(value.to_owned()),
-                "blocked_by" => blocked_by = Some(value.to_owned()),
-                "error" => error = Some(value.to_owned()),
+                "app" => app = Some(value),
+                "resolved" => resolved = Some(value),
+                "blocked_by" => blocked_by = Some(value),
+                "error" => error = Some(value),
                 "elapsed" => {
                     let digits = value.strip_suffix("ms").unwrap_or(value);
                     elapsed = try_parse_int(digits);
