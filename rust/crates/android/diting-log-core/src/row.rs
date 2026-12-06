@@ -105,6 +105,43 @@ pub fn dns_result(input: &DnsInput) -> DnsResult {
     }
 }
 
+fn dns_message(input: &DnsInput) -> Option<String> {
+    use std::fmt::Write;
+
+    let fields = [
+        ("app=", input.app.as_str()),
+        ("resolved=", input.resolved.as_str()),
+        ("blocked_by=", input.blocked_by.as_str()),
+        ("error=", input.error.as_str()),
+    ]
+    .map(|(prefix, value)| (!is_blank(value)).then_some((prefix, value)));
+    let mut capacity = 0;
+    for (prefix, value) in fields.iter().flatten() {
+        capacity += prefix.len() + value.len() + 2;
+    }
+    if input.elapsed_ms > 0 {
+        capacity += "elapsed=ms, ".len() + input.elapsed_ms.ilog10() as usize + 1;
+    }
+    if capacity == 0 {
+        return None;
+    }
+    let mut message = String::with_capacity(capacity - 2);
+    for (prefix, value) in fields.into_iter().flatten() {
+        if !message.is_empty() {
+            message.push_str(", ");
+        }
+        message.push_str(prefix);
+        message.push_str(value);
+    }
+    if input.elapsed_ms > 0 {
+        if !message.is_empty() {
+            message.push_str(", ");
+        }
+        write!(message, "elapsed={}ms", input.elapsed_ms).expect("writing to a String");
+    }
+    Some(message)
+}
+
 pub fn dns_row(input: &DnsInput, mode: LogMode, now_ms: i64) -> Option<DnsRow> {
     if is_blank(&input.domain) {
         return None;
@@ -113,28 +150,6 @@ pub fn dns_row(input: &DnsInput, mode: LogMode, now_ms: i64) -> Option<DnsRow> {
     if mode == LogMode::BlockedAndErrors && result == DnsResult::Passed {
         return None;
     }
-
-    let mut parts: Vec<String> = Vec::new();
-    if !is_blank(&input.app) {
-        parts.push(format!("app={}", input.app));
-    }
-    if !is_blank(&input.resolved) {
-        parts.push(format!("resolved={}", input.resolved));
-    }
-    if !is_blank(&input.blocked_by) {
-        parts.push(format!("blocked_by={}", input.blocked_by));
-    }
-    if !is_blank(&input.error) {
-        parts.push(format!("error={}", input.error));
-    }
-    if input.elapsed_ms > 0 {
-        parts.push(format!("elapsed={}ms", input.elapsed_ms));
-    }
-    let message = if parts.is_empty() {
-        None
-    } else {
-        Some(parts.join(", "))
-    };
 
     Some(DnsRow {
         timestamp: if input.timestamp > 0 {
@@ -145,7 +160,7 @@ pub fn dns_row(input: &DnsInput, mode: LogMode, now_ms: i64) -> Option<DnsRow> {
         query_name: lowercase(&input.domain),
         query_type: input.query_type,
         result,
-        message,
+        message: dns_message(input),
         cached: input.cached,
         block_subscription_id: subscription_id(&input.blocked_by),
         package_name: optional_text(&input.app),
