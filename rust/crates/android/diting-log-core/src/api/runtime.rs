@@ -44,21 +44,21 @@ pub fn store_document(payload: &[u8]) -> Option<Vec<u8>> {
     let count = reader.u32()? as usize;
     let mut sections = Vec::with_capacity(count.min(64));
     for _ in 0..count {
-        let name = reader.string()?;
+        let name = reader.text()?;
         let content = match reader.u8()? {
             0 => None,
-            1 => Some(reader.string()?),
+            1 => Some(reader.text()?),
             _ => return None,
         };
         sections.push(Section { name, content });
     }
-    let crash = reader.string()?;
-    let exported_at = reader.string()?;
+    let crash = reader.text()?;
+    let exported_at = reader.text()?;
     if !reader.finish() {
         return None;
     }
     let mut writer = Writer::new();
-    match store::document(&sections, &crash, &exported_at) {
+    match store::render_document(&sections, crash, exported_at) {
         None => writer.u8(0),
         Some(text) => {
             writer.u8(1);

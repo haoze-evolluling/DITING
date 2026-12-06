@@ -17,9 +17,9 @@ pub struct Entry<T = String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Section {
-    pub name: String,
-    pub content: Option<String>,
+pub struct Section<T = String> {
+    pub name: T,
+    pub content: Option<T>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +46,14 @@ pub fn total_bytes(files: &[Entry]) -> i64 {
 }
 
 pub fn document(sections: &[Section], crash: &str, exported_at: &str) -> Option<String> {
+    render_document(sections, crash, exported_at)
+}
+
+pub(crate) fn render_document<T: std::ops::Deref<Target = str>>(
+    sections: &[Section<T>],
+    crash: &str,
+    exported_at: &str,
+) -> Option<String> {
     let crash = crash.trim_end_matches('\n');
     if sections.is_empty() && crash.is_empty() {
         return None;
