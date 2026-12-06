@@ -12,9 +12,14 @@
 所以日常升级版本号只改这一行（或通过 `python -m toolbox.core.version_manager` 写入），
 派生位置一旦又被写回硬编码，`inspect_versions` / `-s` 会直接标出来。
 Android 客户端（`android/app/pubspec.yaml`）属于独立产品线，按需单独维护。
+
+桌面 UI 的 `package.json` / `package-lock.json` 因 npm 清单格式要求必须自带
+`version`，无法在构建期从 VERSION 派生，因此由本工具作为镜像一并写入，
+`check-version.mjs` 仍会在构建前校验其与真源一致。
 """
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -27,10 +32,26 @@ if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
 try:
-    from .paths import DESKTOP_VERSION_FILE, ANDROID_APP_DIR, SERVICE_DIR, INSTALLER_DIR, ROOT_DIR
+    from .paths import (
+        ANDROID_APP_DIR,
+        DESKTOP_UI_PACKAGE_JSON,
+        DESKTOP_UI_PACKAGE_LOCK,
+        DESKTOP_VERSION_FILE,
+        INSTALLER_DIR,
+        ROOT_DIR,
+        SERVICE_DIR,
+    )
     from .paths import relative as rel_path
 except ImportError:
-    from paths import DESKTOP_VERSION_FILE, ANDROID_APP_DIR, SERVICE_DIR, INSTALLER_DIR, ROOT_DIR
+    from paths import (
+        ANDROID_APP_DIR,
+        DESKTOP_UI_PACKAGE_JSON,
+        DESKTOP_UI_PACKAGE_LOCK,
+        DESKTOP_VERSION_FILE,
+        INSTALLER_DIR,
+        ROOT_DIR,
+        SERVICE_DIR,
+    )
     from paths import relative as rel_path
 
 GROUP_DESKTOP = "desktop"
@@ -82,6 +103,26 @@ def source_targets() -> List[Dict[str, str]]:
             "path": ANDROID_PUBSPEC,
             "format": "pubspec",
             "note": "独立产品线，按需单独升级",
+        },
+    ]
+
+
+def mirror_targets() -> List[Dict[str, str]]:
+    """需要与桌面端真源保持一致的版本镜像（由本工具自动写入）。"""
+    return [
+        {
+            "group": GROUP_DESKTOP,
+            "name": "桌面 UI 清单",
+            "path": DESKTOP_UI_PACKAGE_JSON,
+            "format": "package_json",
+            "note": "npm 要求 package.json 自带 version，构建前由 check-version.mjs 校验",
+        },
+        {
+            "group": GROUP_DESKTOP,
+            "name": "桌面 UI 锁文件",
+            "path": DESKTOP_UI_PACKAGE_LOCK,
+            "format": "package_lock",
+            "note": "package-lock.json 的根包版本，随 package.json 一并同步",
         },
     ]
 
@@ -173,6 +214,58 @@ def pubspec_with_version(content: str, version: str) -> Tuple[str, bool]:
     return new_content, new_content != content
 
 
+def json_root_version(content: str) -> str:
+    """从 package.json / package-lock.json 文本里取出根包版本号。"""
+    try:
+        data = json.loads(content)
+    except (TypeError, ValueError):
+        return ""
+    if isinstance(data, dict):
+        value = data.get("version")
+        if isinstance(value, str):
+            return value
+    return ""
+
+
+def _replace_version_at(content: str, indent: str, version: str) -> Tuple[str, bool]:
+    """替换指定缩进下第一个 `"version": "..."`，保留其余字段与排版。"""
+    pattern = re.compile(r"(?m)^" + re.escape(indent) + r'"version": "[^"]*"')
+
+    def _replacement(_match: "re.Match[str]") -> str:
+        return f'{indent}"version": "{version}"'
+
+    new_content, count = pattern.subn(_replacement, content, count=1)
+    return new_content, bool(count) and new_content != content
+
+
+def package_json_with_version(content: str, version: str) -> Tuple[str, bool]:
+    """把 package.json 的根包版本改为目标版本。"""
+    new_content, changed = _replace_version_at(content, "  ", version)
+    if not changed or json_root_version(new_content) != version:
+        return content, False
+    return new_content, True
+
+
+def package_lock_with_version(content: str, version: str) -> Tuple[str, bool]:
+    """同步 package-lock.json 顶部的根包版本与 packages[""] 版本。"""
+    new_content, _ = _replace_version_at(content, "      ", version)
+    new_content, _ = _replace_version_at(new_content, "  ", version)
+    if new_content == content:
+        return content, False
+    try:
+        data = json.loads(new_content)
+    except ValueError:
+        return content, False
+    if not isinstance(data, dict) or data.get("version") != version:
+        return content, False
+    packages = data.get("packages")
+    if isinstance(packages, dict):
+        root = packages.get("")
+        if isinstance(root, dict) and root.get("version") != version:
+            return content, False
+    return new_content, True
+
+
 def _derived_literal(item: Dict[str, str]) -> Optional[str]:
     """派生位置里若还留着版本字面量，返回它，否则返回 None。"""
     path = item["path"]
@@ -191,7 +284,7 @@ def _derived_literal(item: Dict[str, str]) -> Optional[str]:
 
 
 def inspect_versions(groups: Optional[List[str]] = None) -> List[Dict[str, object]]:
-    """列出当前版本状态：真源各行 + 桌面端派生位置（含硬编码告警）。"""
+    """列出当前版本状态：真源各行 + 桌面端镜像与派生位置（含漂移告警）。"""
     wanted = _normalize_groups(groups)
     desktop_version, desktop_code = get_version(DESKTOP_VERSION_FILE)
     items: List[Dict[str, object]] = []
@@ -215,6 +308,24 @@ def inspect_versions(groups: Optional[List[str]] = None) -> List[Dict[str, objec
         )
 
     if GROUP_DESKTOP in wanted:
+        for target in mirror_targets():
+            exists = os.path.exists(target["path"])
+            mirror_version = json_root_version(read_file(target["path"])) if exists else ""
+            items.append(
+                {
+                    "name": target["name"],
+                    "rel_path": rel_path(target["path"]),
+                    "version": mirror_version,
+                    "build_number": None,
+                    "kind": "mirror",
+                    "group": GROUP_DESKTOP,
+                    "note": target["note"],
+                    "hardcoded": None,
+                    "in_sync": bool(exists and mirror_version == desktop_version),
+                    "exists": exists,
+                }
+            )
+
         for target in derived_targets():
             literal = _derived_literal(target)
             items.append(
@@ -264,7 +375,7 @@ def sync_version(
     on_log: Optional[Callable[[str, str], None]] = None,
     groups: Optional[List[str]] = None,
 ) -> dict:
-    """写入唯一真源（以及按需的 Android pubspec），并检查派生位置是否干净。"""
+    """写入唯一真源（以及按需的 Android pubspec、桌面 UI 镜像），并检查派生位置是否干净。"""
     target_ver = (target_version or "").strip().lstrip("v")
     if not _SEMVER_RE.match(target_ver):
         return {"success": False, "message": f"版本号需形如 2.2.11，收到: {target_version!r}"}
@@ -303,6 +414,33 @@ def sync_version(
             continue
         write_file(path, new_content)
         _log("info", f"[已更新] {target['name']}: {rel}")
+
+    for target in mirror_targets():
+        if target["group"] not in wanted:
+            continue
+        path = target["path"]
+        rel = rel_path(path)
+        if not os.path.exists(path):
+            _log("warn", f"跳过不存在的镜像文件: {rel}")
+            continue
+        old_content = read_file(path)
+        if target.get("format") == "package_lock":
+            new_content, changed = package_lock_with_version(old_content, target_ver)
+        else:
+            new_content, changed = package_json_with_version(old_content, target_ver)
+        current = json_root_version(old_content)
+        if not changed:
+            if current and current != target_ver:
+                _log("warn", f"{target['name']} 版本格式无法识别（当前 {current}），请手工检查: {rel}")
+            else:
+                _log("info", f"{target['name']} 已是 v{current or target_ver}，无需修改: {rel}")
+            continue
+        modified.append(rel)
+        if dry_run:
+            _log("info", f"[预览] 将同步 {target['name']}: {rel}")
+            continue
+        write_file(path, new_content)
+        _log("info", f"[已同步] {target['name']}: {rel}")
 
     drifts = drift_report(wanted)
     for drift in drifts:
@@ -352,7 +490,7 @@ def sync_version(
 def main() -> None:
     parser = argparse.ArgumentParser(description="谛听版本号单一真源工具（真源: desktop/service/VERSION）")
     parser.add_argument("version", nargs="?", default=None, help="目标版本号 (如 2.2.11)")
-    parser.add_argument("-s", "--show", action="store_true", help="查看真源与派生位置的版本状态")
+    parser.add_argument("-s", "--show", action="store_true", help="查看真源、镜像与派生位置的版本状态")
     parser.add_argument("-d", "--dry-run", action="store_true", help="试运行：只打印将改动的文件，不落盘")
     parser.add_argument("-v", "--verify", action="store_true", help="校验派生位置没有残留硬编码版本号")
     parser.add_argument("-c", "--commit", action="store_true", help="同步后自动 Git 提交")
@@ -370,13 +508,15 @@ def main() -> None:
         print("  谛听 (DITING) 版本号状态（真源: desktop/service/VERSION）")
         print("=" * 74)
         for item in inspect_versions(args.group):
-            flag = "真源" if item["kind"] == "source" else "派生"
+            flag = {"source": "真源", "mirror": "镜像"}.get(item["kind"], "派生")
             line = f"  [{flag}] {item['name']:<14} : {item['version']:<8} ({item['rel_path']})"
             print(line)
-            if item["kind"] == "derived":
+            if item["kind"] in ("derived", "mirror"):
                 print(f"           └ {item['note']}")
             if item["hardcoded"]:
                 print(f"           └ 警告: 仍硬编码 {item['hardcoded']}，应删除并改为构建期注入")
+            if item["kind"] == "mirror" and not item["in_sync"]:
+                print(f"           └ 警告: 与真源不一致（{item['version'] or '未读取'}），请重新同步版本号")
         print("=" * 74)
         sys.exit(0)
 

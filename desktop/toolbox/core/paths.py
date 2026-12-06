@@ -31,6 +31,9 @@ ROOT_DIR = _detect_root(DESKTOP_DIR)
 
 SERVICE_DIR = os.path.join(DESKTOP_DIR, "service")
 DESKTOP_VERSION_FILE = os.path.join(SERVICE_DIR, "VERSION")
+DESKTOP_UI_DIR = os.path.join(DESKTOP_DIR, "ui")
+DESKTOP_UI_PACKAGE_JSON = os.path.join(DESKTOP_UI_DIR, "package.json")
+DESKTOP_UI_PACKAGE_LOCK = os.path.join(DESKTOP_UI_DIR, "package-lock.json")
 ANDROID_APP_DIR = os.path.join(ROOT_DIR, "android", "app")
 APP_ASSETS_DIR = os.path.join(ANDROID_APP_DIR, "assets")
 

@@ -252,27 +252,42 @@ window.LogoModule = {
 
 const VERSION_ANDROID_GROUPS = ['android'];
 
+function versionSourceBadge(item) {
+  if (item.kind === 'source') return UI.badge('真源', 'badge');
+  if (item.kind === 'mirror') return UI.badge('镜像', 'badge');
+  return UI.badge('派生', 'badge badge-warn');
+}
+
+function versionValueNode(item) {
+  if (item.hardcoded) {
+    return UI.el('span', {},
+      UI.badge(item.version || '—'),
+      ' ',
+      UI.badge(`硬编码 ${item.hardcoded}`, 'badge badge-fail'),
+    );
+  }
+  if (item.kind === 'mirror' && !item.in_sync) {
+    return UI.el('span', {},
+      UI.badge(item.version || '—'),
+      ' ',
+      UI.badge('未同步', 'badge badge-fail'),
+    );
+  }
+  return UI.badge(item.version || '—');
+}
+
 function renderVersionRows(tbody, items) {
   UI.clear(tbody);
   items.forEach((item) => {
-    const isSource = item.kind === 'source';
     UI.row(tbody, [
       {
         node: UI.el('span', {},
           UI.el('strong', { text: item.name }),
           ' ',
-          UI.badge(isSource ? '真源' : '派生', isSource ? 'badge' : 'badge badge-warn'),
+          versionSourceBadge(item),
         ),
       },
-      {
-        node: item.hardcoded
-          ? UI.el('span', {},
-              UI.badge(item.version || '—'),
-              ' ',
-              UI.badge(`硬编码 ${item.hardcoded}`, 'badge badge-fail'),
-            )
-          : UI.badge(item.version || '—'),
-      },
+      { node: versionValueNode(item) },
       { node: UI.el('span', { className: 'text-muted', text: item.note || '' }) },
       { node: UI.el('span', { className: 'mono', text: item.rel_path }) },
     ]);
@@ -304,6 +319,8 @@ function markHardcodedDrift(items) {
   (items || []).forEach((item) => {
     if (item.hardcoded) {
       App.log('warn', `${item.name} 仍硬编码 ${item.hardcoded}（${item.rel_path}），应改为构建期注入`);
+    } else if (item.kind === 'mirror' && !item.in_sync) {
+      App.log('warn', `${item.name} 版本与真源不一致（${item.version || '—'}），请重新同步版本号`);
     }
   });
 }

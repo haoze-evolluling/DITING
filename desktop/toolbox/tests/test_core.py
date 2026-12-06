@@ -3,6 +3,7 @@
 
 """工具箱核心回归测试：路径、扫描、版本与任务调度。"""
 
+import json
 import os
 import sys
 import tempfile
@@ -96,13 +97,71 @@ class VersionTest(unittest.TestCase):
         self.assertEqual("# version source\n2.3.0\n", new_content)
         self.assertEqual(version_manager.parse_version_text(new_content), ("2.3.0", None))
 
+    def test_package_json_mirror_keeps_dependency_versions(self):
+        content = (
+            '{\n  "name": "diting-desktop-ui",\n  "version": "2.7.1",\n'
+            '  "dependencies": {\n    "x": { "version": "9.9.9" }\n  }\n}\n'
+        )
+        new_content, changed = version_manager.package_json_with_version(content, "2.8.3")
+        self.assertTrue(changed)
+        self.assertEqual(version_manager.json_root_version(new_content), "2.8.3")
+        self.assertIn('"version": "9.9.9"', new_content, "依赖自身的版本字段不应被改动")
+
+    def test_package_lock_mirror_updates_both_root_entries(self):
+        content = (
+            '{\n  "name": "diting-desktop-ui",\n  "version": "2.7.1",\n'
+            '  "lockfileVersion": 3,\n  "packages": {\n    "": {\n'
+            '      "name": "diting-desktop-ui",\n      "version": "2.7.1",\n'
+            '      "dependencies": {}\n    },\n'
+            '    "node_modules/x": {\n      "version": "9.9.9"\n    }\n  }\n}\n'
+        )
+        new_content, changed = version_manager.package_lock_with_version(content, "2.8.3")
+        self.assertTrue(changed)
+        data = json.loads(new_content)
+        self.assertEqual(data["version"], "2.8.3")
+        self.assertEqual(data["packages"][""]["version"], "2.8.3")
+        self.assertEqual(data["packages"]["node_modules/x"]["version"], "9.9.9")
+
+    def test_sync_writes_ui_mirrors(self):
+        with tempfile.TemporaryDirectory() as root:
+            version_file = os.path.join(root, "VERSION")
+            package_file = os.path.join(root, "package.json")
+            lock_file = os.path.join(root, "package-lock.json")
+            with open(version_file, "w", encoding="utf-8") as handle:
+                handle.write("# version source\n2.2.11\n")
+            with open(package_file, "w", encoding="utf-8") as handle:
+                handle.write('{\n  "name": "x",\n  "version": "2.2.11"\n}\n')
+            with open(lock_file, "w", encoding="utf-8") as handle:
+                handle.write(
+                    '{\n  "name": "x",\n  "version": "2.2.11",\n  "lockfileVersion": 3,\n'
+                    '  "packages": {\n    "": {\n      "name": "x",\n'
+                    '      "version": "2.2.11"\n    }\n  }\n}\n'
+                )
+            mirrors = [
+                {"group": "desktop", "name": "桌面 UI 清单", "path": package_file, "format": "package_json", "note": ""},
+                {"group": "desktop", "name": "桌面 UI 锁文件", "path": lock_file, "format": "package_lock", "note": ""},
+            ]
+            with unittest.mock.patch.object(version_manager, "DESKTOP_VERSION_FILE", version_file), \
+                    unittest.mock.patch.object(version_manager, "derived_targets", lambda: []), \
+                    unittest.mock.patch.object(version_manager, "mirror_targets", lambda: mirrors):
+                applied = version_manager.sync_version("2.3.0", groups=["desktop"])
+            self.assertTrue(applied["success"])
+            self.assertEqual(len(applied["modified_files"]), 3)
+            with open(package_file, encoding="utf-8") as handle:
+                self.assertEqual(version_manager.json_root_version(handle.read()), "2.3.0")
+            with open(lock_file, encoding="utf-8") as handle:
+                lock = json.loads(handle.read())
+            self.assertEqual(lock["version"], "2.3.0")
+            self.assertEqual(lock["packages"][""]["version"], "2.3.0")
+
     def test_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as root:
             version_file = os.path.join(root, "VERSION")
             with open(version_file, "w", encoding="utf-8") as handle:
                 handle.write("# version source\n2.2.11\n")
             with unittest.mock.patch.object(version_manager, "DESKTOP_VERSION_FILE", version_file), \
-                    unittest.mock.patch.object(version_manager, "derived_targets", lambda: []):
+                    unittest.mock.patch.object(version_manager, "derived_targets", lambda: []), \
+                    unittest.mock.patch.object(version_manager, "mirror_targets", lambda: []):
                 preview = version_manager.sync_version("2.3.0", dry_run=True, groups=["desktop"])
                 self.assertTrue(preview["success"])
                 self.assertEqual(len(preview["modified_files"]), 1)
