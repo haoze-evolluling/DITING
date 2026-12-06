@@ -8,8 +8,9 @@ fn feed(request: &Value) -> Option<Value> {
     let limit = payload::integer_or(request, "limit", 0).max(0);
     let dns = items(request, "dns");
     let http = items(request, "http");
+    let has_more = dns.len() as i64 >= limit || http.len() as i64 >= limit;
     let mut merged = Vec::with_capacity(dns.len() + http.len());
-    for row in &dns {
+    for row in dns {
         let query_type = i(row, "queryType");
         let query_name = s(row, "queryName");
         let result = s(row, "result");
@@ -32,7 +33,7 @@ fn feed(request: &Value) -> Option<Value> {
             "blockSubscriptionId": payload::integer_in(row, "blockSubscriptionId"),
         }));
     }
-    for row in &http {
+    for row in http {
         let outcome = s(row, "outcome");
         merged.push(json!({
             "key": format!("https-{}", i(row, "id")),
@@ -55,17 +56,13 @@ fn feed(request: &Value) -> Option<Value> {
             .unwrap_or(0)
             .cmp(&left["timestamp"].as_i64().unwrap_or(0))
     });
-    let has_more = dns.len() as i64 >= limit || http.len() as i64 >= limit;
     merged.truncate(limit as usize);
     Some(json!({ "items": merged, "hasMore": has_more }))
 }
 
 fn app_counts(request: &Value) -> Option<Value> {
     let mut merged: std::collections::HashMap<String, i64> = std::collections::HashMap::new();
-    for row in items(request, "dns")
-        .into_iter()
-        .chain(items(request, "http"))
-    {
+    for row in items(request, "dns").chain(items(request, "http")) {
         let name = s(row, "packageName");
         if name.is_empty() {
             continue;
@@ -90,7 +87,6 @@ fn app_counts(request: &Value) -> Option<Value> {
 fn race_board(request: &Value) -> Option<Value> {
     let summary = child(request, "summary");
     let entries = items(request, "ranking")
-        .into_iter()
         .filter(|row| !s(row, "providerId").is_empty())
         .map(|row| {
             json!({
@@ -113,7 +109,6 @@ fn race_board(request: &Value) -> Option<Value> {
 fn race_stats(request: &Value) -> Option<Value> {
     let summary = child(request, "summary");
     let entries = items(request, "ranking")
-        .into_iter()
         .filter(|row| !s(row, "providerId").is_empty())
         .map(|row| {
             json!({
@@ -124,7 +119,6 @@ fn race_stats(request: &Value) -> Option<Value> {
         })
         .collect::<Vec<Value>>();
     let strategies = items(request, "strategy")
-        .into_iter()
         .map(|row| {
             json!({
                 "strategy": s(row, "strategy"),
@@ -139,7 +133,6 @@ fn race_stats(request: &Value) -> Option<Value> {
         })
         .collect::<Vec<Value>>();
     let smart = items(request, "smart")
-        .into_iter()
         .filter(|row| !s(row, "providerId").is_empty())
         .map(|row| {
             json!({
@@ -163,7 +156,7 @@ fn race_stats(request: &Value) -> Option<Value> {
     }))
 }
 
-pub(crate) fn bootstrap_summary(rows: &[&Map<String, Value>]) -> Value {
+pub(crate) fn bootstrap_summary<'a>(rows: impl Iterator<Item = &'a Map<String, Value>>) -> Value {
     let mut attempts = 0i64;
     let mut successes = 0i64;
     let mut failures = 0i64;
@@ -185,9 +178,8 @@ pub(crate) fn bootstrap_summary(rows: &[&Map<String, Value>]) -> Value {
 
 fn bootstrap_stats(request: &Value) -> Option<Value> {
     let rows = items(request, "rows");
-    let summary = bootstrap_summary(&rows);
+    let summary = bootstrap_summary(rows.clone());
     let ips = rows
-        .iter()
         .map(|row| {
             json!({
                 "name": s(row, "name"),
@@ -207,7 +199,6 @@ fn subscription_stats(request: &Value) -> Option<Value> {
     let total = payload::integer_or(request, "total", 0);
     let subscriptions: std::collections::HashMap<i64, &Map<String, Value>> =
         items(request, "subscriptions")
-            .into_iter()
             .map(|row| (i(row, "id"), row))
             .collect();
     let mut hits: std::collections::HashMap<i64, i64> = std::collections::HashMap::new();

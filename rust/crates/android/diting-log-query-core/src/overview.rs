@@ -36,16 +36,13 @@ pub(crate) fn overview(request: &Value) -> Option<Value> {
     let bypassed = dns_bypassed + http_bypassed;
 
     let bootstrap_rows = items(request, "bootstrapRows");
-    let bootstrap = bootstrap_summary(&bootstrap_rows);
+    let bootstrap = bootstrap_summary(bootstrap_rows.clone());
     let race_summary = child(request, "race");
     let total_requests =
         payload::integer_or(request, "dnsTotal", 0) + payload::integer_or(request, "httpTotal", 0);
-    let subscription_rows = items(request, "subscriptions");
+    let subscription_rows: Vec<_> = items(request, "subscriptions").collect();
     let mut hits: std::collections::HashMap<i64, i64> = std::collections::HashMap::new();
-    for row in items(request, "dnsHits")
-        .into_iter()
-        .chain(items(request, "httpHits"))
-    {
+    for row in items(request, "dnsHits").chain(items(request, "httpHits")) {
         if let Some(id) = payload::integer_in(row, "id") {
             *hits.entry(id).or_default() += i(row, "hits");
         }
@@ -73,10 +70,7 @@ pub(crate) fn overview(request: &Value) -> Option<Value> {
     let recent_limit = payload::integer_or(request, "recentLimit", 5).max(0);
     let mut recent = Vec::new();
     if !off {
-        for row in items(request, "recentDns")
-            .into_iter()
-            .take(recent_limit as usize)
-        {
+        for row in items(request, "recentDns").take(recent_limit as usize) {
             recent.push(json!({
                 "source": "dns",
                 "timestamp": i(row, "timestamp"),
@@ -116,7 +110,6 @@ pub(crate) fn overview(request: &Value) -> Option<Value> {
 
     let top_limit = payload::integer_or(request, "topLimit", 8).max(0) as usize;
     let winners = items(request, "raceRanking")
-        .into_iter()
         .filter(|row| !s(row, "providerId").is_empty())
         .take(top_limit)
         .map(|row| {
@@ -128,7 +121,6 @@ pub(crate) fn overview(request: &Value) -> Option<Value> {
         })
         .collect::<Vec<Value>>();
     let bootstrap_ips = bootstrap_rows
-        .iter()
         .take(top_limit)
         .map(|row| {
             json!({

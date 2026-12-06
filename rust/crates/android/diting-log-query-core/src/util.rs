@@ -24,11 +24,11 @@ pub(crate) fn child<'a>(request: &'a Value, key: &str) -> &'a Map<String, Value>
     payload::child(request, key)
 }
 
-pub(crate) fn items<'a>(value: &'a Value, key: &str) -> Vec<&'a Map<String, Value>> {
-    payload::list(value, key)
-        .iter()
-        .map(payload::object)
-        .collect()
+pub(crate) fn items<'a>(
+    value: &'a Value,
+    key: &str,
+) -> impl ExactSizeIterator<Item = &'a Map<String, Value>> + Clone {
+    payload::list(value, key).iter().map(payload::object)
 }
 
 pub(crate) fn names(request: &Value) -> &Map<String, Value> {
