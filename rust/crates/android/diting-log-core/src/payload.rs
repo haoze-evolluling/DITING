@@ -86,6 +86,12 @@ impl Writer {
         Self { data: Vec::new() }
     }
 
+    pub fn with_capacity(capacity: usize) -> Self {
+        Self {
+            data: Vec::with_capacity(capacity),
+        }
+    }
+
     pub fn u8(&mut self, value: u8) {
         self.data.push(value);
     }

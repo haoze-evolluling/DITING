@@ -2,13 +2,6 @@ use super::Writer;
 use crate::payload::Reader;
 use crate::queue::Queue;
 
-fn write_rows(writer: &mut Writer, rows: &[Vec<u8>]) {
-    writer.u32(rows.len() as u32);
-    for row in rows {
-        writer.blob(row);
-    }
-}
-
 fn read_rows(reader: &mut Reader<'_>) -> Option<Vec<Vec<u8>>> {
     let count = reader.u32()? as usize;
     let mut rows = Vec::with_capacity(count.min(MAX_ROWS_PER_PAYLOAD));
@@ -61,13 +54,16 @@ fn submit_answer(queue: &Queue, outcome: Option<crate::queue::Submit>) -> Vec<u8
 }
 
 pub fn queue_take(queue: &Queue) -> Vec<u8> {
-    let mut writer = Writer::new();
-    match queue.take() {
-        None => writer.u8(0),
-        Some(rows) => {
-            writer.u8(1);
-            write_rows(&mut writer, &rows);
-        }
+    let Some(rows) = queue.take() else {
+        return vec![0];
+    };
+    // One status byte, a u32 row count, and a u32 length before each row.
+    let capacity = 5 + rows.iter().map(|row| 4 + row.len()).sum::<usize>();
+    let mut writer = Writer::with_capacity(capacity);
+    writer.u8(1);
+    writer.u32(rows.len() as u32);
+    for row in &rows {
+        writer.blob(row);
     }
     writer.into_vec()
 }
