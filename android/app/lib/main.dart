@@ -73,12 +73,8 @@ Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
   if (dataSet == DataSet.server) {
     await migrateLegacyServerData(store);
   }
-  for (final database in StorageContract.allDatabases) {
-    await RuleDatabaseRecovery.ensureChecked(database);
-  }
-  _stage('dbcheck');
   await AppDatabase.open(StorageContract.globalDatabase);
-  await AppDatabase.open(dataSet.logsDatabase);
+  _stage('open_global');
   final rules = await bootstrapRules(
     dataSet,
     DatasetSettings(store, dataSet.prefsContainer),
@@ -117,6 +113,7 @@ Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     RuntimeEvents.startup('first_frame', _startupWatch.elapsedMilliseconds);
     AutoBackupBridge().markStartupHealthy();
+    unawaited(AppDatabase.open(dataSet.logsDatabase));
   });
   runApp(
     UncontrolledProviderScope(container: container, child: const DitingApp()),
