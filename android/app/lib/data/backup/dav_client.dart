@@ -100,6 +100,10 @@ class DavClient {
       return DavProbeResult.failed(currentL10n.davProbeTls);
     } on HttpException {
       return DavProbeResult.failed(currentL10n.davProbeHttp);
+    } catch (error) {
+      return DavProbeResult.failed(
+        presentAppError(error, domain: 'NW', source: 'webdav_probe'),
+      );
     }
   }
 
@@ -126,7 +130,7 @@ class DavClient {
         request.headers.contentLength = bytes.length;
         request.add(bytes);
         final response = await request.close().timeout(timeout);
-        await response.drain<void>();
+        await response.drain<void>().timeout(timeout);
         if (response.statusCode >= 200 && response.statusCode < 300) {
           return const DavProbeResult.ok(created: false);
         }
@@ -141,6 +145,10 @@ class DavClient {
       );
     } on HandshakeException {
       return DavProbeResult.failed(currentL10n.davUploadTls);
+    } catch (error) {
+      return DavProbeResult.failed(
+        presentAppError(error, domain: 'NW', source: 'webdav_upload'),
+      );
     }
   }
 
@@ -158,11 +166,11 @@ class DavClient {
       );
       final response = await request.close().timeout(timeout);
       if (response.statusCode == 404) {
-        await response.drain<void>();
+        await response.drain<void>().timeout(timeout);
         return null;
       }
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        await response.drain<void>();
+        await response.drain<void>().timeout(timeout);
         throw HttpException(currentL10n.davDownloadHttp(response.statusCode));
       }
       return await response.transform(utf8.decoder).join().timeout(timeout);
@@ -213,7 +221,7 @@ class DavClient {
     request.headers.contentLength = body.length;
     request.add(body);
     final response = await request.close().timeout(timeout);
-    await response.drain<void>();
+    await response.drain<void>().timeout(timeout);
     return response.statusCode;
   }
 
@@ -226,7 +234,7 @@ class DavClient {
     );
     request.headers.contentLength = 0;
     final response = await request.close().timeout(timeout);
-    await response.drain<void>();
+    await response.drain<void>().timeout(timeout);
     return response.statusCode == 201 || response.statusCode == 405;
   }
 
