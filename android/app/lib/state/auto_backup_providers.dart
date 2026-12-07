@@ -120,19 +120,26 @@ class AutoBackupRunner {
   }
 
   Future<BackupImportResult> restore(AutoBackupEntry entry) async {
+    final dataset = _ref.read(activeDataSetProvider);
+    final actions = _ref.read(backupActionsProvider);
     final read = await _ref.read(autoBackupBridgeProvider).read(entry.name);
+    if (!_ref.mounted || _ref.read(activeDataSetProvider) != dataset) {
+      return const BackupImportResult.cancelled();
+    }
     if (!read.isOk) {
       return BackupImportResult.failed(
         read.error ?? currentL10n.transferHistoryRestoreFailed,
       );
     }
-    return _ref
-        .read(backupActionsProvider)
-        .importText(read.content!, sourceName: entry.name);
+    return actions.importText(read.content!, sourceName: entry.name);
   }
 
   Future<BackupImportResult> restoreLatest() async {
+    final dataset = _ref.read(activeDataSetProvider);
     final entries = await _ref.read(autoBackupBridgeProvider).list();
+    if (!_ref.mounted || _ref.read(activeDataSetProvider) != dataset) {
+      return const BackupImportResult.cancelled();
+    }
     if (entries.isEmpty) {
       return BackupImportResult.failed(
         currentL10n.transferAutoBackupRestoreNoBackup,
@@ -146,6 +153,8 @@ class AutoBackupRunner {
     _running = true;
     final now = DateTime.now().millisecondsSinceEpoch;
     try {
+      final intervalMs = _ref.read(autoBackupSettingsProvider).intervalMs;
+      final actions = _ref.read(autoBackupActionsProvider);
       final outcome = await _ref
           .read(backupActionsProvider)
           .exportToAutoBackup(BackupGroup.values.toSet());
@@ -155,11 +164,11 @@ class AutoBackupRunner {
       if (!outcome.saved) {
         return AutoBackupRun(skip: AutoBackupSkip.failed, error: outcome.error);
       }
-      _ref.read(autoBackupActionsProvider).markRun(now);
+      if (_ref.mounted) actions.markRun(now);
       return AutoBackupRun(
         itemCount: outcome.itemCount,
         fileName: outcome.fileName,
-        dueAt: now + _ref.read(autoBackupSettingsProvider).intervalMs,
+        dueAt: now + intervalMs,
       );
     } finally {
       _running = false;

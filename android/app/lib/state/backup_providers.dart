@@ -6,6 +6,7 @@ import 'package:diting_android/data/backup/backup_exporter.dart';
 import 'package:diting_android/data/backup/backup_importer.dart';
 import 'package:diting_android/data/backup/backup_models.dart';
 import 'package:diting_android/data/db/rule_dataset_providers.dart';
+import 'package:diting_android/data/db/rule_index_bridge.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/data/native/auto_backup_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
@@ -166,7 +167,11 @@ class BackupActions {
   }
 
   Future<BackupImportResult> importFromDocument() async {
+    final dataset = _ref.read(activeDataSetProvider);
     final picked = await _ref.read(platformBridgeProvider).importDocument();
+    if (!_ref.mounted || _ref.read(activeDataSetProvider) != dataset) {
+      return const BackupImportResult.cancelled();
+    }
     if (picked.cancelled) return const BackupImportResult.cancelled();
     if (picked.error != null) return BackupImportResult.failed(picked.error!);
     final text = picked.text;
@@ -180,26 +185,33 @@ class BackupActions {
     String text, {
     String? sourceName,
   }) async {
+    final dataset = _ref.read(activeDataSetProvider);
+    final store = _ref.read(legacyPrefsStoreProvider);
+    final importer = _ref.read(backupImporterProvider);
     final db = await _ref.read(subscriptionDatabaseProvider.future);
-    final result = await _ref
-        .read(backupImporterProvider)
-        .import(
-          text,
-          BackupImportTarget(
-            store: _ref.read(legacyPrefsStoreProvider),
-            database: db,
-            dnsContainer: _ref.read(activeDataSetProvider).prefsContainer,
-          ),
-          sourceName: sourceName,
-        );
+    if (!_ref.mounted || _ref.read(activeDataSetProvider) != dataset) {
+      return const BackupImportResult.cancelled();
+    }
+    final result = await importer.import(
+      text,
+      BackupImportTarget(
+        store: store,
+        database: db,
+        dnsContainer: dataset.prefsContainer,
+      ),
+      sourceName: sourceName,
+    );
     if (!result.failed && !result.cancelled) {
       _invalidate();
-      _refreshIndexesIfNeeded(result);
+      _refreshIndexesIfNeeded(result, dataset.ruleIndex);
     }
     return result;
   }
 
-  void _refreshIndexesIfNeeded(BackupImportResult result) {
+  void _refreshIndexesIfNeeded(
+    BackupImportResult result,
+    RuleIndexDataset dataset,
+  ) {
     const ruleGroups = {
       BackupGroup.subscriptions,
       BackupGroup.domainRules,
@@ -212,10 +224,11 @@ class BackupActions {
     )) {
       return;
     }
-    refreshRuleIndexesForCurrentMode(_ref);
+    scheduleRuleIndexRefresh(dataset);
   }
 
   void _invalidate() {
+    if (!_ref.mounted) return;
     _ref.read(legacySettingsRevisionProvider.notifier).bump();
     _ref.read(subscriptionRevisionProvider.notifier).bump();
     _ref.read(dnsLogRevisionProvider.notifier).bump();
