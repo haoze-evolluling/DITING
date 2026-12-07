@@ -64,7 +64,7 @@ typedef BackupChunkSink = Future<void> Function(String chunk);
 class BackupExporter {
   const BackupExporter();
 
-  static const _chunkBytes = 64 * 1024;
+  static const _chunkCodeUnits = 64 * 1024;
 
   Future<BackupExportResult> export(
     BackupExportSource source, {
@@ -119,7 +119,8 @@ class BackupExporter {
 
     return BackupExportResult(
       content: '',
-      fileName: '${BackupFormat.fileNamePrefix}-${BackupFormat.stampOf(now)}.json',
+      fileName:
+          '${BackupFormat.fileNamePrefix}-${BackupFormat.stampOf(now)}.json',
       included: included,
       counts: counts,
       skipped: skipped,
@@ -127,15 +128,27 @@ class BackupExporter {
   }
 
   static Iterable<String> _chunks(String content) sync* {
-    if (content.length <= _chunkBytes) {
+    if (content.length <= _chunkCodeUnits) {
       yield content;
       return;
     }
     var start = 0;
     while (start < content.length) {
-      final end = start + _chunkBytes < content.length
-          ? start + _chunkBytes
+      var end = start + _chunkCodeUnits < content.length
+          ? start + _chunkCodeUnits
           : content.length;
+      if (end < content.length) {
+        final last = content.codeUnitAt(end - 1);
+        final next = content.codeUnitAt(end);
+        if (last >= 0xD800 &&
+            last <= 0xDBFF &&
+            next >= 0xDC00 &&
+            next <= 0xDFFF) {
+          // Each sink encodes its chunk separately. Keep surrogate pairs in
+          // one chunk so UTF-8 conversion preserves the original character.
+          end--;
+        }
+      }
       yield content.substring(start, end);
       start = end;
     }
