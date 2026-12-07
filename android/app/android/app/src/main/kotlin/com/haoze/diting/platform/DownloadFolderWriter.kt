@@ -7,9 +7,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.AtomicFile
 import androidx.annotation.RequiresApi
 import java.io.BufferedOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.OutputStream
 
 internal data class DownloadWrite(
@@ -40,7 +42,8 @@ internal object DownloadFolderWriter {
             writePrivate(context, name, writer)
         } else {
             runCatching { writeShared(context, name, mime, writer) }
-                .getOrElse { writePrivate(context, name, writer) }
+                .getOrNull()?.takeIf { it.saved }
+                ?: writePrivate(context, name, writer)
         }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -59,16 +62,15 @@ internal object DownloadFolderWriter {
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
             ?: return DownloadWrite.failed()
-        val stream = resolver.openOutputStream(uri)
-        if (stream == null) {
-            runCatching { resolver.delete(uri, null, null) }
-            return DownloadWrite.failed()
-        }
         return try {
+            val stream = resolver.openOutputStream(uri)
+                ?: throw IOException("无法打开下载文件")
             BufferedOutputStream(stream).use(writer)
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            resolver.update(uri, values, null, null)
+            if (resolver.update(uri, values, null, null) <= 0) {
+                throw IOException("无法发布下载文件")
+            }
             val written = displayName(resolver, uri) ?: name
             DownloadWrite(true, "${Environment.DIRECTORY_DOWNLOADS}/$written", null)
         } catch (error: Throwable) {
@@ -90,10 +92,22 @@ internal object DownloadFolderWriter {
         val root = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
             ?: File(context.filesDir, "downloads")
         if (!root.exists() && !root.mkdirs()) return DownloadWrite.failed()
-        return runCatching {
-            val file = File(root, name)
-            BufferedOutputStream(file.outputStream()).use(writer)
+        val file = File(root, name)
+        val atomic = AtomicFile(file)
+        val stream = try {
+            atomic.startWrite()
+        } catch (error: Exception) {
+            return DownloadWrite.failed(error.message)
+        }
+        return try {
+            val buffered = BufferedOutputStream(stream)
+            writer(buffered)
+            buffered.flush()
+            atomic.finishWrite(stream)
             DownloadWrite(true, file.absolutePath, null)
-        }.getOrElse { DownloadWrite.failed(it.message) }
+        } catch (error: Throwable) {
+            runCatching { atomic.failWrite(stream) }
+            DownloadWrite.failed(error.message)
+        }
     }
 }
