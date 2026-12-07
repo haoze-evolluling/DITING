@@ -9,7 +9,6 @@ pub mod panic_log;
 pub mod pause;
 pub mod policy;
 pub mod privacy;
-pub mod stage3;
 pub mod standalone;
 pub mod stats;
 pub mod tunnel;

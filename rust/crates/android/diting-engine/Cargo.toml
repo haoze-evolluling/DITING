@@ -70,7 +70,6 @@ diting-cosmetic-core = { path = "../../shared/diting-cosmetic-core" }
 diting-sniffer-core = { path = "../../shared/diting-sniffer-core" }
 diting-request-core = { path = "../../shared/diting-request-core" }
 
-diting-safebrowsing-core = { path = "../../shared/diting-safebrowsing-core" }
 diting-dns64-core = { path = "../../shared/diting-dns64-core" }
 diting-ratelimit-core = { path = "../../shared/diting-ratelimit-core" }
 diting-response-core = { path = "../../shared/diting-response-core" }
