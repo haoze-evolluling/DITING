@@ -179,7 +179,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
                 "engine.load_fail",
                 "error" to (t.message ?: t.javaClass.simpleName),
             )
-            releaseResources()
             fail(generation, "引擎加载失败：${t.message ?: t.javaClass.simpleName}")
             return
         }
@@ -212,7 +211,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
                 "engine.config_fail",
                 "error" to (t.message ?: t.javaClass.simpleName),
             )
-            releaseResources()
             fail(generation, "隧道配置失败：${t.message ?: t.javaClass.simpleName}")
             return
         }
@@ -464,12 +462,6 @@ internal abstract class FullTunnelVpnService : VpnService() {
             .onFailure { Log.w(profile.logTag, "engine.close failed", it) }
     }
 
-    private fun closeDataPlane() {
-        val plane = dataPlane
-        dataPlane = null
-        runCatching { plane?.close() }
-    }
-
     private fun releaseResources() {
         networkMonitor?.stop()
         networkMonitor = null
@@ -489,13 +481,8 @@ internal abstract class FullTunnelVpnService : VpnService() {
         }
         RuntimeEventLog.error(profile.eventDomain, "tunnel.fail", "message" to message)
         runtime.lastError = message
-        runtime.isRunning = false
-        runtime.startedAt = 0L
-        sessionStartedElapsed = 0L
-        runtime.engine = null
-        closeDataPlane()
+        teardown(publish = false)
         runtime.setPersistedRunning(this, false)
-        releaseResources()
         runtime.publish(this)
         VpnServiceForeground.stop(this)
         stopSelf()

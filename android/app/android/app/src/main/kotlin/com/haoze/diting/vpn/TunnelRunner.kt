@@ -10,8 +10,6 @@ import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.platform.reason
 
 internal object TunnelRunner {
-    private const val SESSION_POLL_MS = 200L
-
     fun start(
         context: Context,
         engine: Engine,
@@ -90,9 +88,7 @@ internal object TunnelRunner {
     }, threadName).also { it.start() }
 
     private fun awaitSession(engine: Engine, logTag: String, isStopping: () -> Boolean) {
-        while (!isStopping() && engine.isFullRunning()) {
-            Thread.sleep(SESSION_POLL_MS)
-        }
+        TunnelSessionMonitor.awaitExit(engine::isFullRunning, isStopping)
         Log.i(logTag, "tunnel exited")
     }
 
