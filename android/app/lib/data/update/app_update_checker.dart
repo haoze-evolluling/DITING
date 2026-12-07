@@ -2,6 +2,7 @@ library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -122,6 +123,14 @@ class AppUpdateChecker {
       return UpdateCheckResult.failed(currentL10n.updateTlsFailed);
     } on FormatException {
       return UpdateCheckResult.failed(currentL10n.updateBadJson);
+    } on TimeoutException catch (error) {
+      return UpdateCheckResult.failed(
+        presentAppError(error, domain: 'NW', source: 'update_check'),
+      );
+    } on HttpException catch (error) {
+      return UpdateCheckResult.failed(
+        presentAppError(error, domain: 'NW', source: 'update_check'),
+      );
     } finally {
       client.close(force: true);
     }
