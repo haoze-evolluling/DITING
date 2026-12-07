@@ -120,6 +120,14 @@ filesDir/dataplane/state-<mode>.json
 - 规则库、日志库在 `:dataplane` 与主进程之间是跨进程访问 → 合法；但仍要保证
   数据面进程不会同时加载 Rust 的规则写库逻辑。
 
+## 深链入口
+
+订阅深链（`diting://install-sub`、`diting://install-config`）统一由主进程的
+`DeepLinkBridge` 处理：冷启动读取 `intent`，热启动由 `onNewIntent` 通过
+`com.haoze.diting/deeplink` 通道推给 Flutter。MainActivity 显式设置
+`flutter_deeplinking_enabled=false`，避免 Flutter 引擎再把原始 `diting://`
+URI 作为路由信息推入 GoRouter，覆盖订阅页跳转。
+
 ## 进程初始化
 
 `DitingApplication.onCreate` 在每个进程都会执行：
