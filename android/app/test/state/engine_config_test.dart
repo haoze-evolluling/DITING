@@ -219,16 +219,23 @@ void _providerCatalog() {
   });
 
   group('拦截响应', () {
-    test('默认关闭动态策略，固定模式为 NXDOMAIN', () {
+    test('默认开启动态策略，固定模式为 NXDOMAIN', () {
       final settings = LegacySettings(MemoryLegacyPrefsStore());
       expect(settings.dataset.blockResponseModeRaw, 'nxdomain');
-      expect(DynamicBlockPolicy.read(settings.dataset).enabled, isFalse);
-      expect(DynamicBlockPolicy.read(settings.dataset).requestThreshold, 5);
+      expect(DynamicBlockPolicy.read(settings.dataset).enabled, isTrue);
+      expect(DynamicBlockPolicy.read(settings.dataset).requestThreshold, 3);
       expect(DynamicBlockPolicy.read(settings.dataset).windowSeconds, 60);
       expect(
         DynamicBlockPolicy.read(settings.dataset).nxDomainDurationSeconds,
-        300,
+        600,
       );
+
+      final json =
+          buildDnsConfig(settings).toJson(settings)['dynamicResponse'] as Map;
+      expect(json['enabled'], isTrue);
+      expect(json['requestThreshold'], 3);
+      expect(json['windowSeconds'], 60);
+      expect(json['nxDomainDurationSeconds'], 600);
     });
 
     test('越界参数在落盘时被夹到旧版区间', () {

@@ -49,10 +49,10 @@ class DynamicBlockPolicy {
   final int nxDomainDurationSeconds;
 
   static const defaults = DynamicBlockPolicy(
-    enabled: false,
-    requestThreshold: 5,
+    enabled: true,
+    requestThreshold: 3,
     windowSeconds: 60,
-    nxDomainDurationSeconds: 300,
+    nxDomainDurationSeconds: 600,
   );
 
   static DynamicBlockPolicy read(DatasetSettings settings) =>

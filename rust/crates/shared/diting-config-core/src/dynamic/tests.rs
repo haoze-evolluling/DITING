@@ -34,13 +34,13 @@ fn positive_values_are_kept() {
 }
 
 #[test]
-fn defaults_match_the_old_config() {
+fn defaults_match_the_product_policy() {
     assert_eq!(
         (
             DEFAULT_REQUEST_THRESHOLD,
             DEFAULT_WINDOW_SECONDS,
             DEFAULT_NXDOMAIN_SECONDS
         ),
-        (5, 60, 300)
+        (3, 60, 600)
     );
 }

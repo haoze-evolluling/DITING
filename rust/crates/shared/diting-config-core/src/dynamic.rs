@@ -1,6 +1,6 @@
-pub const DEFAULT_REQUEST_THRESHOLD: i64 = 5;
+pub const DEFAULT_REQUEST_THRESHOLD: i64 = 3;
 pub const DEFAULT_WINDOW_SECONDS: i64 = 60;
-pub const DEFAULT_NXDOMAIN_SECONDS: i64 = 300;
+pub const DEFAULT_NXDOMAIN_SECONDS: i64 = 600;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DynamicBlock {

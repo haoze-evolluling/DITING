@@ -207,16 +207,16 @@ extension LegacyDatasetDns on DatasetSettings {
       _store.putString(container, 'block_response_mode', value);
 
   bool get dynamicBlockEnabled =>
-      _bool(container, 'dynamic_block_response_enabled', false);
+      _bool(container, 'dynamic_block_response_enabled', true);
 
   int get dynamicBlockRequestThreshold =>
-      _int(container, 'dynamic_block_request_threshold', 5);
+      _int(container, 'dynamic_block_request_threshold', 3);
 
   int get dynamicBlockWindowSeconds =>
       _int(container, 'dynamic_block_window_seconds', 60);
 
   int get dynamicBlockNxDomainDurationSeconds =>
-      _int(container, 'dynamic_block_nxdomain_duration_seconds', 300);
+      _int(container, 'dynamic_block_nxdomain_duration_seconds', 600);
 
   void setDynamicBlockPolicy({
     required bool enabled,

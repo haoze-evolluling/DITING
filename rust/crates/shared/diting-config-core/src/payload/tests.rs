@@ -103,9 +103,9 @@ fn dns_config_round_trips_and_reports_errors() {
     assert_eq!(reader.text_u32().unwrap(), "single");
     assert_eq!(reader.i64().unwrap(), 1);
     assert_eq!(reader.i64().unwrap(), 1);
-    assert_eq!(reader.i64().unwrap(), 5);
+    assert_eq!(reader.i64().unwrap(), 3);
     assert_eq!(reader.i64().unwrap(), 60);
-    assert_eq!(reader.i64().unwrap(), 300);
+    assert_eq!(reader.i64().unwrap(), 600);
     assert_eq!(reader.i64().unwrap(), 1);
     assert_eq!(reader.text_u32().unwrap(), "id-1");
     assert_eq!(reader.text_u32().unwrap(), "PLAIN");

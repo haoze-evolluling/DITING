@@ -33,7 +33,7 @@ fn a_valid_config_normalizes_every_field() {
         config.block_response,
         crate::protocol::ResponseType::NxDomain
     );
-    assert_eq!(config.dynamic.request_threshold, 5);
+    assert_eq!(config.dynamic.request_threshold, 3);
     assert_eq!(config.providers.len(), 2);
     assert_eq!(config.providers[0].protocol, Protocol::Plain);
     assert_eq!(config.providers[0].weight, 7);
