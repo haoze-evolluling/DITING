@@ -61,9 +61,13 @@ final subscriptionFetcherProvider = Provider<SubscriptionFetcher>((ref) {
   return HttpSubscriptionFetcher(
     userAgent: ref.watch(requestUserAgentProvider),
     globalMirrorTemplate: ref.watch(globalMirrorTemplateProvider),
-    onProgress: (received, total) => ref
-        .read(subscriptionUpdateProvider.notifier)
-        .reportDownloadProgress(received, total),
+    onProgress: (received, total) {
+      if (ref.mounted) {
+        ref
+            .read(subscriptionUpdateProvider.notifier)
+            .reportDownloadProgress(received, total);
+      }
+    },
   );
 });
 
@@ -81,7 +85,11 @@ final subscriptionRepositoryProvider = FutureProvider<SubscriptionRepository?>((
   }
   return SubscriptionRepository(
     db,
-    onChanged: () => ref.read(subscriptionRevisionProvider.notifier).bump(),
+    onChanged: () {
+      if (ref.mounted) {
+        ref.read(subscriptionRevisionProvider.notifier).bump();
+      }
+    },
   );
 });
 

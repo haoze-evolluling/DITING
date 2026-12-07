@@ -85,7 +85,9 @@ mixin SubscriptionProgressController on Notifier<SubscriptionUpdateState> {
   }
 
   void reportDownloadProgress(int received, int total) {
-    if (total <= 0 || (_singleId == null && !state.updatingAll)) {
+    if (!ref.mounted ||
+        total <= 0 ||
+        (_singleId == null && !state.updatingAll)) {
       return;
     }
     final fraction = (received / total).clamp(0.0, 1.0).toDouble();

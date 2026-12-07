@@ -20,14 +20,15 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     if (!ref.mounted || state.isBusy) {
       return null;
     }
+    final dataset = ref.read(activeDataSetProvider);
     final entry = await _loadEntry(id);
-    if (!ref.mounted || entry == null || state.isBusy) {
+    if (!_canContinue(dataset) || entry == null || state.isBusy) {
       return null;
     }
     beginCardProgress(id);
     SubscriptionFetchResult? result;
     try {
-      result = await _runSafely(entry, confirmLarge);
+      result = await _runSafely(entry, confirmLarge, dataset);
     } finally {
       finishCardProgress(id);
       if (ref.mounted) {
@@ -64,16 +65,17 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     if (!ref.mounted || state.isBusy || targets.isEmpty) {
       return;
     }
+    final dataset = ref.read(activeDataSetProvider);
     beginBatchProgress(targets.length);
     final results = <SubscriptionFetchResult>[];
     try {
       for (var index = 0; index < targets.length; index++) {
-        if (!ref.mounted) {
+        if (!_canContinue(dataset)) {
           return;
         }
         final entry = targets[index];
         beginBatchItem(index, targets.length, entry.id);
-        results.add(await _runSafely(entry, confirmLarge));
+        results.add(await _runSafely(entry, confirmLarge, dataset));
         if (!ref.mounted) {
           return;
         }
@@ -91,14 +93,16 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     Iterable<int> ids, {
     LargeSubscriptionConfirmer? confirmLarge,
   }) async {
-    while (ref.mounted && state.isBusy) {
+    if (!ref.mounted) return;
+    final dataset = ref.read(activeDataSetProvider);
+    while (_canContinue(dataset) && state.isBusy) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
-    if (!ref.mounted) return;
+    if (!_canContinue(dataset)) return;
     final entries = <SubscriptionEntry>[];
     for (final id in ids) {
       final entry = await _loadEntry(id);
-      if (!ref.mounted) return;
+      if (!_canContinue(dataset)) return;
       if (entry != null) {
         entries.add(entry);
       }
@@ -116,9 +120,15 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
   Future<SubscriptionFetchResult> _runSafely(
     SubscriptionEntry entry,
     LargeSubscriptionConfirmer? confirmLarge,
+    DataSet dataset,
   ) async {
+    SubscriptionRepository? repository;
     try {
-      return await _runOne(entry, confirmLarge);
+      if (!_canContinue(dataset)) {
+        return SubscriptionFetchResult.skipped(requestedUrl: entry.url);
+      }
+      repository = await ref.read(subscriptionRepositoryProvider.future);
+      return await _runOne(entry, confirmLarge, dataset, repository);
     } on RuleImportException catch (error, stack) {
       debugPrint(
         'subscription import rejected for ${entry.url}: $error\n$stack',
@@ -132,7 +142,7 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
         domain: 'RU',
         source: 'subscription_import',
       );
-      await _markFailedQuietly(entry.id, message);
+      await _markFailedQuietly(repository, entry.id, message);
       return SubscriptionFetchResult.failed(message, requestedUrl: entry.url);
     } catch (error, stack) {
       debugPrint('subscription update failed for ${entry.url}: $error\n$stack');
@@ -145,14 +155,20 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
         domain: 'RU',
         source: 'subscription_update',
       );
-      await _markFailedQuietly(entry.id, message);
+      await _markFailedQuietly(repository, entry.id, message);
       return SubscriptionFetchResult.failed(message, requestedUrl: entry.url);
     }
   }
 
-  Future<void> _markFailedQuietly(int id, String message) async {
+  bool _canContinue(DataSet dataset) =>
+      ref.mounted && ref.read(activeDataSetProvider) == dataset;
+
+  Future<void> _markFailedQuietly(
+    SubscriptionRepository? repository,
+    int id,
+    String message,
+  ) async {
     try {
-      final repository = await ref.read(subscriptionRepositoryProvider.future);
       await repository?.markUpdateFailed(
         id,
         error: message,
@@ -166,23 +182,33 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
   Future<SubscriptionFetchResult> _runOne(
     SubscriptionEntry entry,
     LargeSubscriptionConfirmer? confirmLarge,
+    DataSet dataset,
+    SubscriptionRepository? repository,
   ) async {
-    final repository = await ref.read(subscriptionRepositoryProvider.future);
+    if (!_canContinue(dataset)) {
+      return SubscriptionFetchResult.skipped(requestedUrl: entry.url);
+    }
     if (repository == null) {
       return SubscriptionFetchResult.failed(
         currentL10n.subscriptionDatabaseUnavailable,
       );
     }
     if (!entry.isRemote) {
-      return _runLocal(entry, repository, confirmLarge);
+      return _runLocal(entry, repository, confirmLarge, dataset);
     }
     await repository.setImportState(
       entry.id,
       SubscriptionImportState.importing,
     );
-    final result = await ref
-        .read(subscriptionFetcherProvider)
-        .fetch(entry.record);
+    if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
+    final SubscriptionFetchResult result;
+    try {
+      result = await ref.read(subscriptionFetcherProvider).fetch(entry.record);
+    } catch (_) {
+      if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
+      rethrow;
+    }
+    if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
     final now = DateTime.now().millisecondsSinceEpoch;
     switch (result.outcome) {
       case SubscriptionFetchOutcome.notModified:
@@ -205,12 +231,15 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
             byteLength: result.byteLength,
           );
         }
+        if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
         final imported = await _importContent(
           entry,
+          dataset: dataset,
           bytes: result.bodyBytes,
           text: result.content,
         );
         if (imported == null) {
+          if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
           await repository.markUpdateFailed(
             entry.id,
             error: currentL10n.subscriptionRuleDbUnavailable,
@@ -261,6 +290,22 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     return result;
   }
 
+  Future<SubscriptionFetchResult> _cancelUpdate(
+    SubscriptionEntry entry,
+    SubscriptionRepository repository,
+  ) async {
+    final previous =
+        entry.record.importState == SubscriptionImportState.importing
+        ? SubscriptionImportState.ready
+        : entry.record.importState;
+    await repository.setImportState(
+      entry.id,
+      previous,
+      error: entry.importError,
+    );
+    return SubscriptionFetchResult.skipped(requestedUrl: entry.url);
+  }
+
   Future<bool> _skipLargeImport(
     SubscriptionEntry entry,
     int byteLength,
@@ -278,7 +323,11 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
         entry.record.importState == SubscriptionImportState.importing
         ? SubscriptionImportState.ready
         : entry.record.importState;
-    await repository.setImportState(entry.id, restore);
+    await repository.setImportState(
+      entry.id,
+      restore,
+      error: entry.importError,
+    );
     return true;
   }
 
@@ -286,11 +335,13 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     SubscriptionEntry entry,
     SubscriptionRepository repository,
     LargeSubscriptionConfirmer? confirmLarge,
+    DataSet dataset,
   ) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final read = await ref
         .read(subscriptionFileReaderProvider)
         .readPersistedText(entry.url);
+    if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
     if (!read.isOk) {
       final reason = read.error ?? currentL10n.subscriptionLocalFileUnreadable;
       await repository.markUpdateFailed(
@@ -312,8 +363,14 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
         byteLength: content.length,
       );
     }
-    final imported = await _importContent(entry, text: content);
+    if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
+    final imported = await _importContent(
+      entry,
+      dataset: dataset,
+      text: content,
+    );
     if (imported == null) {
+      if (!_canContinue(dataset)) return _cancelUpdate(entry, repository);
       final reason = currentL10n.subscriptionLocalRuleDbUnavailable;
       await repository.markUpdateFailed(
         entry.id,
@@ -350,13 +407,23 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
 
   Future<RuleDocumentImport?> _importContent(
     SubscriptionEntry entry, {
+    required DataSet dataset,
     Uint8List? bytes,
     String? text,
   }) async {
     final importer = await ref.read(ruleImporterProvider.future);
-    if (importer == null) {
+    if (importer == null || !_canContinue(dataset)) {
       return null;
     }
+    RuleVersionRepository? versions;
+    try {
+      versions = await ref.read(ruleVersionRepositoryProvider.future);
+    } catch (error) {
+      debugPrint(
+        'rule version repository unavailable for ${entry.url}: $error',
+      );
+    }
+    if (!_canContinue(dataset)) return null;
     final source = subscriptionSourceTag(entry.id);
     final staging = subscriptionStagingTag(entry.id);
     final imported = await importer.importDocument(
@@ -380,19 +447,21 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
       );
     } else {
       await _recordVersion(
+        versions,
         entry,
         imported.versionRules,
         imported.hash,
         imported.summary.insertedCount,
       );
     }
-    refreshRuleIndexesForCurrentMode(ref);
+    scheduleRuleIndexRefresh(dataset.ruleIndex);
     return imported;
   }
 
   static const int maxVersionSnapshotRules = 60000;
 
   Future<void> _recordVersion(
+    RuleVersionRepository? repository,
     SubscriptionEntry entry,
     List<String> rules,
     String hash,
@@ -406,7 +475,6 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
       return;
     }
     try {
-      final repository = await ref.read(ruleVersionRepositoryProvider.future);
       await repository?.recordVersion(
         groupId: 'sub_${entry.id}',
         hash: hash,
