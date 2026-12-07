@@ -460,6 +460,8 @@ internal abstract class FullTunnelVpnService : VpnService() {
         runCatching { engine?.stopStackMitm() }
         runCatching { engine?.releaseTun() }
         runCatching { plane?.close() }
+        runCatching { engine?.close() }
+            .onFailure { Log.w(profile.logTag, "engine.close failed", it) }
     }
 
     private fun closeDataPlane() {

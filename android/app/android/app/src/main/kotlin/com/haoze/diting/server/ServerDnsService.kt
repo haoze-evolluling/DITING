@@ -332,6 +332,13 @@ class ServerDnsService : Service() {
         worker.execute {
             runCatching { Thread.sleep(delay) }
             if (stopRequested) return@execute
+            val previousEngine = engine
+            if (previousEngine?.isRunning() == true) return@execute
+            val previousPlane = dataPlane
+            dataPlane = null
+            runCatching { previousPlane?.close() }
+            runCatching { previousEngine?.stop() }
+            runCatching { previousEngine?.close() }
             try {
                 val next = Engine()
                 engine = next
@@ -443,6 +450,7 @@ class ServerDnsService : Service() {
         val current = engine
         engine = null
         runCatching { current?.stop() }
+        runCatching { current?.close() }
         dnsConfig = null
     }
 

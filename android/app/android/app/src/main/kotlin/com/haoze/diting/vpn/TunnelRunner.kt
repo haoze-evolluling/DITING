@@ -25,6 +25,7 @@ internal object TunnelRunner {
         onFatal: (String) -> Unit,
     ): Thread = Thread({
         try {
+            if (isStopping()) return@Thread
             try {
                 EngineRuleLoader.apply(context, engine, dataset, logTag)
             } catch (t: Throwable) {

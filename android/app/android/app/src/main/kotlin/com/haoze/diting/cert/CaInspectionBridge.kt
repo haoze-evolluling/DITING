@@ -150,6 +150,7 @@ class CaInspectionBridge(private val context: Context) :
         } finally {
             runCatching { engine.stopStackMitm() }
             runCatching { engine.stop() }
+            runCatching { engine.close() }
         }
     }.fold(
         onSuccess = { Success(it) },
