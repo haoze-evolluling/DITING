@@ -39,6 +39,3 @@ x509-cert = "0.3"
 
 diting-cert-core = { path = "../../shared/diting-cert-core" }
 diting-cosmetic-core = { path = "../../shared/diting-cosmetic-core" }
-
-[dev-dependencies]
-tokio = { version = "1", features = ["full"] }

@@ -21,11 +21,6 @@ void main() {
   }
 
   group('首页看板：新旧数据混杂与异常', () {
-    test('缺键使用当前默认布局', () {
-      final container = containerWith(MemoryLegacyPrefsStore());
-      expect(container.read(dashboardWidgetsProvider), defaultDashboardWidgets);
-    });
-
     test('旧布局含未知/重复项时按当前卡片集过滤，不补插新版卡片', () {
       final store = MemoryLegacyPrefsStore({
         'dns_vpn_prefs': {

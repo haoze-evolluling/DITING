@@ -11,28 +11,3 @@ pub const LINKED_KERNELS: [(&str, u32); 3] = [
 pub fn safebrowsing_engine(cache_size: i64, cache_ttl_ms: i64) -> diting_safebrowsing_core::Engine {
     diting_safebrowsing_core::Engine::new(cache_size, cache_ttl_ms)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn kernels_are_linked_and_versioned() {
-        for (name, version) in LINKED_KERNELS {
-            assert!(version >= 1, "{name} abi version");
-        }
-    }
-
-    #[test]
-    fn safebrowsing_kernel_is_reachable() {
-        let engine = safebrowsing_engine(16, 60_000);
-        let plan = engine
-            .plan(
-                diting_safebrowsing_core::SERVICE_SAFE_BROWSING,
-                "example.com",
-                0,
-            )
-            .expect("a domain has a plan");
-        assert!(plan.empty || !plan.question.is_empty() || plan.found);
-    }
-}

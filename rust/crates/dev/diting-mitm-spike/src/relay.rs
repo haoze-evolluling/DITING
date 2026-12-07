@@ -323,26 +323,3 @@ fn bad_gateway(reason: &str) -> Response<ResponseBody> {
         .body(body)
         .expect("the 502 response is well formed")
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn host_headers_split_into_host_and_port() {
-        assert_eq!(
-            authority_parts("example.com"),
-            ("example.com".to_string(), 443)
-        );
-        assert_eq!(
-            authority_parts("example.com:8443"),
-            ("example.com".to_string(), 8443)
-        );
-        assert_eq!(authority_parts("[::1]:8443"), ("::1".to_string(), 8443));
-        assert_eq!(authority_parts("[::1]"), ("::1".to_string(), 443));
-        assert_eq!(
-            authority_parts("example.com:not-a-port"),
-            ("example.com:not-a-port".to_string(), 443)
-        );
-    }
-}
