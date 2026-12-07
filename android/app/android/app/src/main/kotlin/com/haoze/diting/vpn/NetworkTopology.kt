@@ -2,7 +2,6 @@ package com.haoze.diting.vpn
 
 import android.net.ConnectivityManager
 import android.net.LinkProperties
-import android.net.RouteInfo
 import android.os.Build
 import java.net.Inet4Address
 import java.net.Inet6Address
@@ -26,7 +25,8 @@ internal object NetworkTopology {
     fun hasRoutableIpv6(link: LinkProperties): Boolean =
         hasGlobalIpv6(link) && link.routes.any { route ->
             val address = route.destination.address
-            address is Inet6Address && route.isDefaultRoute && route.type == RouteInfo.RTN_UNICAST
+            // isDefaultRoute already excludes non-unicast routes on every supported API.
+            address is Inet6Address && route.isDefaultRoute
         }
 
     fun clatOnly(link: LinkProperties): Boolean {

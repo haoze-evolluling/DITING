@@ -14,7 +14,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter
 import java.net.InetAddress
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28], manifest = Config.NONE)
+@Config(sdk = [28, 32, 33], manifest = Config.NONE)
 class Ipv6PolicyTest {
     private fun link(address: String = "2001:db8::2", prefix: String, type: Int = RouteInfo.RTN_UNICAST) =
         LinkProperties().apply {

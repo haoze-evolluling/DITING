@@ -1,5 +1,6 @@
 package com.haoze.diting.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.drawable.Icon
@@ -40,6 +41,8 @@ class DitingTileService : TileService() {
         }
     }
 
+    // The Intent overload is used only below API 34; newer systems use PendingIntent.
+    @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun openMainActivity() {
         val launch = Runnable {
             val intent = Intent(this, MainActivity::class.java).apply {
