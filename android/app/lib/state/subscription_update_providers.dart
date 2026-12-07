@@ -17,11 +17,11 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     int id, {
     LargeSubscriptionConfirmer? confirmLarge,
   }) async {
-    if (state.isBusy) {
+    if (!ref.mounted || state.isBusy) {
       return null;
     }
     final entry = await _loadEntry(id);
-    if (entry == null) {
+    if (!ref.mounted || entry == null || state.isBusy) {
       return null;
     }
     beginCardProgress(id);
@@ -61,7 +61,7 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     List<SubscriptionEntry> targets, {
     LargeSubscriptionConfirmer? confirmLarge,
   }) async {
-    if (state.isBusy || targets.isEmpty) {
+    if (!ref.mounted || state.isBusy || targets.isEmpty) {
       return;
     }
     beginBatchProgress(targets.length);
@@ -91,15 +91,14 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     Iterable<int> ids, {
     LargeSubscriptionConfirmer? confirmLarge,
   }) async {
-    while (state.isBusy) {
-      if (!ref.mounted) {
-        return;
-      }
+    while (ref.mounted && state.isBusy) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+    if (!ref.mounted) return;
     final entries = <SubscriptionEntry>[];
     for (final id in ids) {
       final entry = await _loadEntry(id);
+      if (!ref.mounted) return;
       if (entry != null) {
         entries.add(entry);
       }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:diting_android/data/db/subscription_models.dart';
 import 'package:diting_android/data/db/subscription_repository.dart';
 import 'package:diting_android/data/subscriptions/subscription_fetcher.dart';
@@ -168,6 +170,131 @@ void main() {
     expect(rows.single['importState'], 'ready');
     expect(rows.single['ruleCount'], 0);
   });
+
+  test('同时加载同一订阅的两次更新只发起一次下载', () async {
+    final repository = _HeldReadRepository(db);
+    final fetcher = _CountingFetcher();
+    final container = ProviderContainer(
+      overrides: [
+        subscriptionRepositoryProvider.overrideWith((ref) async => repository),
+        subscriptionFetcherProvider.overrideWithValue(fetcher),
+      ],
+    );
+    addTearDown(container.dispose);
+    final id = await insertRemote(container);
+    final notifier = container.read(subscriptionUpdateProvider.notifier);
+    final first = notifier.updateOne(id);
+    final second = notifier.updateOne(id);
+    await repository.started.future;
+    repository.release.complete();
+    await fetcher.started.future;
+    fetcher.release.complete();
+    final results = await Future.wait([first, second]);
+    expect(fetcher.calls, 1);
+    expect(results.where((result) => result != null), hasLength(1));
+    expect(container.read(subscriptionUpdateProvider).isBusy, isFalse);
+  });
+
+  test('订阅读取完成前销毁容器不会启动下载或写入已销毁状态', () async {
+    final repository = _HeldReadRepository(db);
+    final fetcher = _CountingFetcher();
+    final container = ProviderContainer(
+      overrides: [
+        subscriptionRepositoryProvider.overrideWith((ref) async => repository),
+        subscriptionFetcherProvider.overrideWithValue(fetcher),
+      ],
+    );
+    final id = await insertRemote(container);
+    final pending = container
+        .read(subscriptionUpdateProvider.notifier)
+        .updateOne(id);
+    await repository.started.future;
+    container.dispose();
+    repository.release.complete();
+    expect(await pending, isNull);
+    expect(fetcher.calls, 0);
+  });
+
+  test('等待单条订阅读取时开始批量更新不会被单条更新覆盖', () async {
+    final repository = _HeldReadRepository(db);
+    final fetcher = _CountingFetcher();
+    final container = ProviderContainer(
+      overrides: [
+        subscriptionRepositoryProvider.overrideWith((ref) async => repository),
+        subscriptionFetcherProvider.overrideWithValue(fetcher),
+      ],
+    );
+    addTearDown(container.dispose);
+    final id = await insertRemote(container);
+    final entry = SubscriptionEntry(record: (await repository.all()).single);
+    final notifier = container.read(subscriptionUpdateProvider.notifier);
+    final single = notifier.updateOne(id);
+    await repository.started.future;
+    final batch = notifier.updateAll([entry]);
+    await fetcher.started.future;
+    repository.release.complete();
+    try {
+      expect(await single.timeout(const Duration(seconds: 2)), isNull);
+    } finally {
+      fetcher.release.complete();
+      await batch;
+    }
+    expect(fetcher.calls, 1);
+    expect(container.read(subscriptionUpdateProvider).isBusy, isFalse);
+  });
+
+  test('等待其他更新结束时销毁容器可安全结束排队任务', () async {
+    final fetcher = _CountingFetcher();
+    final container = ProviderContainer(
+      overrides: [
+        subscriptionRepositoryProvider.overrideWith(
+          (ref) async => SubscriptionRepository(db),
+        ),
+        subscriptionFetcherProvider.overrideWithValue(fetcher),
+      ],
+    );
+    final id = await insertRemote(container);
+    final notifier = container.read(subscriptionUpdateProvider.notifier);
+    final active = notifier.updateOne(id);
+    await fetcher.started.future;
+    final queued = notifier.updateIds([id]);
+    container.dispose();
+    fetcher.release.complete();
+    await active;
+    await queued;
+    expect(fetcher.calls, 1);
+  });
+}
+
+class _HeldReadRepository extends SubscriptionRepository {
+  _HeldReadRepository(super.db);
+
+  final started = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<SubscriptionRecord?> byId(int id) async {
+    if (!started.isCompleted) started.complete();
+    await release.future;
+    return super.byId(id);
+  }
+}
+
+class _CountingFetcher implements SubscriptionFetcher {
+  int calls = 0;
+  final started = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<SubscriptionFetchResult> fetch(
+    SubscriptionRecord record, {
+    bool useValidators = true,
+  }) async {
+    calls++;
+    if (!started.isCompleted) started.complete();
+    await release.future;
+    return const SubscriptionFetchResult.notModified();
+  }
 }
 
 class _ThrowingFetcher implements SubscriptionFetcher {
