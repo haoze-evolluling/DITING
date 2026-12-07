@@ -8,8 +8,6 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 class UpdateBridge(private val activity: Activity) : MethodChannel.MethodCallHandler {
 
@@ -18,8 +16,6 @@ class UpdateBridge(private val activity: Activity) : MethodChannel.MethodCallHan
 
         private const val UPDATE_DIR = "app-update"
 
-        private const val CONNECT_TIMEOUT_MS = 20_000
-        private const val READ_TIMEOUT_MS = 30_000
     }
 
     private val context: Activity get() = activity
@@ -54,57 +50,18 @@ class UpdateBridge(private val activity: Activity) : MethodChannel.MethodCallHan
             return
         }
         downloading = true
-        val dir = File(context.filesDir, UPDATE_DIR).apply { mkdirs() }
+        val dir = File(context.filesDir, UPDATE_DIR)
         val safeVersion = version.ifEmpty { "latest" }.replace(Regex("[^0-9A-Za-z._-]"), "_")
-        val finalFile = File(dir, "update-$safeVersion.apk")
-        val tempFile = File(dir, ".update-$safeVersion.apk.part")
-        finalFile.delete()
-        tempFile.delete()
 
         Thread {
-            var connection: HttpURLConnection? = null
             try {
-                connection = (URL(url).openConnection() as HttpURLConnection).apply {
-                    instanceFollowRedirects = true
-                    connectTimeout = CONNECT_TIMEOUT_MS
-                    readTimeout = READ_TIMEOUT_MS
-                    setRequestProperty("User-Agent", "DITING-Android")
-                }
-                val code = connection.responseCode
-                if (code !in 200..299) {
-                    failDownload(result, "下载更新失败：服务器返回 $code")
-                    return@Thread
-                }
-                val total = connection.contentLengthLong.takeIf { it > 0L } ?: -1L
-                var downloaded = 0L
-                connection.inputStream.use { input ->
-                    tempFile.outputStream().buffered().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        var lastReported = 0L
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            if (downloaded - lastReported >= 256 * 1024) {
-                                lastReported = downloaded
-                                emitProgress(downloaded, total)
-                            }
-                        }
-                    }
-                }
-                if (!tempFile.renameTo(finalFile)) {
-                    tempFile.copyTo(finalFile, overwrite = true)
-                    tempFile.delete()
-                }
-                emitProgress(downloaded, total)
+                val finalFile = UpdateApkDownloader.download(
+                    url, dir, "update-$safeVersion.apk", ::emitProgress,
+                )
                 downloading = false
                 activity.runOnUiThread { result.success(finalFile.absolutePath) }
             } catch (error: Exception) {
-                runCatching { tempFile.delete() }
                 failDownload(result, "下载更新失败：${error.message ?: error.javaClass.simpleName}")
-            } finally {
-                runCatching { connection?.disconnect() }
             }
         }.start()
     }
