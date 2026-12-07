@@ -495,6 +495,7 @@ fn system_clamps_the_dynamic_block_policy_and_keeps_raw_defaults() {
             "bypassLan": true,
             "appTrafficStatsEnabled": false,
             "trafficStatsRetentionDays": 90,
+            "autoCleanupPolicies": "{\"version\":1}",
             "allowEditDefaultWhitelist": false,
             "dynamicBlockResponse": {
                 "enabled": true, "requestThreshold": 1000,
@@ -504,6 +505,10 @@ fn system_clamps_the_dynamic_block_policy_and_keeps_raw_defaults() {
     );
     let plan = run_import(&content, json!({"system": {"bypassLan": false}}), false);
     assert_eq!(write_of(&plan, "system.bypassLan"), Some(&json!(true)));
+    assert_eq!(
+        write_of(&plan, "system.autoCleanupPolicies"),
+        Some(&json!("{\"version\":1}"))
+    );
     let policy = write_of(&plan, "system.dynamicBlockPolicy").expect("policy");
     assert_eq!(policy["requestThreshold"], json!(100));
     assert_eq!(policy["windowSeconds"], json!(10));

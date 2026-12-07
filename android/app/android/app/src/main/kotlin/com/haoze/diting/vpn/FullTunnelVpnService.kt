@@ -9,7 +9,7 @@ import com.haoze.diting.engine.Engine
 import com.haoze.diting.engine.SocketProtector
 import com.haoze.diting.log.DnsLogWriter
 import com.haoze.diting.log.EngineDataPlane
-import com.haoze.diting.log.LogRetention
+import com.haoze.diting.log.AutoCleanupServiceLoop
 import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.log.TrafficRateMonitor
 import com.haoze.diting.platform.mainThreadHandler
@@ -230,12 +230,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         runtime.setPersistedRunning(this, true)
         speedTicker.start()
         runtime.publish(this, profile.startConfig.toMap(args))
-        LogRetention.start(
-            context = this,
-            databaseName = profile.dataset.logsDatabase(),
-            prefsName = profile.settingsPrefs,
-            includeHttpAndTraffic = !profile.dnsOnly,
-        )
+        AutoCleanupServiceLoop.start(this)
         worker = TunnelRunner.start(
             context = this,
             engine = rustEngine,
@@ -481,7 +476,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         worker = null
         speedTicker.stop()
         TrafficRateMonitor.reset()
-        LogRetention.stop()
+        AutoCleanupServiceLoop.stop()
     }
 
     @Synchronized

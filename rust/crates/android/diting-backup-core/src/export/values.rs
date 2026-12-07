@@ -314,6 +314,7 @@ fn system(source: &Value) -> Value {
             &get(source, "routeExcludeAddress").cloned().unwrap_or(Value::Null),
         ),
         "logRetentionDays": integer(source, "logRetentionDays"),
+        "autoCleanupPolicies": text(source, "autoCleanupPolicies"),
         "dnsLogMode": text(source, "dnsLogMode"),
         "hideFromRecents": boolean(source, "hideFromRecents").unwrap_or(false),
         "floatingLogEnabled": boolean(source, "floatingLogEnabled").unwrap_or(false),

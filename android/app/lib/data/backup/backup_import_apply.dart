@@ -166,6 +166,11 @@ extension _BackupImportApply on BackupImporter {
         settings.setVpnRouteExcludeAddress(_strings(value));
       case 'system.logRetentionDays':
         dataset.setLogRetentionDays(value as int);
+      case 'system.autoCleanupPolicies':
+        if (value is String && value.isNotEmpty) {
+          settings.setAutoCleanupPoliciesRaw(value);
+          unawaited(AutoCleanupBridge().sync(value));
+        }
       case 'system.dnsLogMode':
         dataset.setDnsLogModeRaw('$value');
       case 'system.hideFromRecents':

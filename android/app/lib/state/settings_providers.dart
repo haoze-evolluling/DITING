@@ -59,24 +59,6 @@ final logModeProvider = NotifierProvider<LogModeNotifier, LegacyLogMode>(
   LogModeNotifier.new,
 );
 
-class LogRetentionNotifier extends Notifier<int> {
-  @override
-  int build() {
-    ref.watch(legacySettingsProvider);
-    return _settings(ref).dataset.logRetentionDays;
-  }
-
-  void set(int days) {
-    state = days.clamp(1, 30);
-    _settings(ref).dataset.setLogRetentionDays(state);
-    _bump(ref);
-  }
-}
-
-final logRetentionProvider = NotifierProvider<LogRetentionNotifier, int>(
-  LogRetentionNotifier.new,
-);
-
 class FloatingLogNotifier extends Notifier<bool> {
   @override
   bool build() => _settings(ref).floatingLogEnabled;

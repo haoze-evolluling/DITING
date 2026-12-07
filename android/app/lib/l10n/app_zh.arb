@@ -3221,16 +3221,7 @@
   "logRetentionOverlayLogs": "悬浮窗日志",
   "logRetentionOverlayBody": "VPN 运行且应用在后台时显示悬浮球，点按查看实时请求",
   "logRetentionOverlayNote": "回到应用前台时悬浮窗会自动隐藏。",
-  "logRetentionCleanup": "自动清理时间",
-  "logRetentionKeepDays": "保留 {days} 天",
-  "@logRetentionKeepDays": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "logRetentionCleanupNote": "超过所选时间的请求日志由隧道服务每小时清理一次（首次在启动 30 秒后）。关闭日志不会删除已有记录。",
+  "logRetentionCleanup": "自动清理",
   "appBlockTitle": "禁止联网应用",
   "appBlockInfo": "通过本机 VPN 按 UID 阻止所选应用的全部网络连接。共享同一 UID 的应用会一并受影响。",
   "appBlockToggle": "启用禁止联网",
@@ -5695,7 +5686,13 @@
   "errorRecentTitle": "近期异常",
   "errorCodesCatalog": "错误码目录",
   "errorCodesCount": "共 {count} 个错误码，编码发布后不会复用",
-  "@errorCodesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@errorCodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "errorCodesNoMatch": "没有匹配的错误码",
   "errorCodesNoMatchBody": "请检查四位编码，或尝试其他关键词。",
   "errorCodesManagedNote": "错误码定义由开发者统一维护。用户可查询和反馈，但不能修改编码含义。",
@@ -5704,7 +5701,13 @@
   "errorCodeUnknownBody": "该编码不存在或来自其他版本，请检查输入或更新应用。",
   "errorCode": "错误码",
   "errorCodeLabel": "错误码 {code}",
-  "@errorCodeLabel": {"placeholders": {"code": {"type": "String"}}},
+  "@errorCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "errorModule": "功能模块",
   "errorReason": "原因标识",
   "errorSeverity": "严重级别",
@@ -5744,5 +5747,104 @@
   "errorReportNoRecords": "暂无近期异常记录",
   "errorReportNotProvided": "未提供",
   "errorReportEvents": "近期运行事件（用户选择附加）",
-  "errorReportPrivacy": "报告只在你主动导出后由系统分享，应用不会自动上传。分享前请检查内容。"
+  "errorReportPrivacy": "报告只在你主动导出后由系统分享，应用不会自动上传。分享前请检查内容。",
+  "logRetentionAutoCleanup": "自动清理设置",
+  "logRetentionAutoCleanupSubtitle": "按类别设置清理周期、时间与保留策略",
+  "logRetentionAutoCleanupNote": "统一管理 DNS、HTTP、竞速、引导日志、流量统计、运行日志、崩溃日志与 DNS 缓存的保留策略。",
+  "autoCleanupTitle": "自动清理",
+  "autoCleanupScopeSection": "执行说明",
+  "autoCleanupAllModesTitle": "对所有工作模式生效",
+  "autoCleanupAllModesBody": "普通、简洁与服务端模式的日志数据库都会按这里的策略清理。",
+  "autoCleanupBackgroundTitle": "后台定时执行",
+  "autoCleanupBackgroundBody": "到达设定时间后由系统后台执行；省电策略可能带来少量延迟，VPN 或服务运行时会补做错过的清理。",
+  "autoCleanupCategoriesSection": "数据类别",
+  "autoCleanupDisabled": "已关闭",
+  "autoCleanupEveryDay": "每天",
+  "autoCleanupCycle": "清理周期",
+  "autoCleanupCycleDays": "每 {days} 天",
+  "@autoCleanupCycleDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCleanupTime": "清理时间",
+  "autoCleanupPolicy": "清理策略",
+  "autoCleanupEnabled": "启用自动清理",
+  "autoCleanupUseDays": "按保留天数清理",
+  "autoCleanupKeepDays": "保留天数",
+  "autoCleanupDaysUnit": "天",
+  "autoCleanupUseMaxRows": "按记录数量上限清理",
+  "autoCleanupUseMaxFiles": "按文件数量上限清理",
+  "autoCleanupMaxRows": "最多保留记录",
+  "autoCleanupMaxFiles": "最多保留文件",
+  "autoCleanupRowsUnit": "条",
+  "autoCleanupFilesUnit": "个",
+  "autoCleanupPolicyDays": "保留 {days} 天",
+  "@autoCleanupPolicyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCleanupPolicyRows": "最多 {count} 条",
+  "@autoCleanupPolicyRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCleanupPolicyFiles": "最多 {count} 个文件",
+  "@autoCleanupPolicyFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCleanupSummary": "{schedule} · {policy}",
+  "@autoCleanupSummary": {
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      },
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
+  "autoCleanupPolicyRequired": "至少开启一种清理条件",
+  "autoCleanupPolicyEitherNote": "同时开启时，任一条件满足就会清理。",
+  "autoCleanupRange": "请输入 {min}–{max} 之间的数字",
+  "@autoCleanupRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCleanupFooter": "每个类别独立计算周期与保留条件；文件类数据始终保留正在写入的最新文件。",
+  "autoCleanupFileNote": "日志模式关闭时不会写入新记录，但已有记录仍会按这里的策略清理。",
+  "autoCleanupCategoryDnsLogs": "DNS 请求日志",
+  "autoCleanupCategoryHttpLogs": "HTTP 请求日志",
+  "autoCleanupCategoryRaceLogs": "DNS 竞速日志",
+  "autoCleanupCategoryBootstrapLogs": "引导解析日志",
+  "autoCleanupCategoryTrafficStats": "流量统计",
+  "autoCleanupCategoryRuntimeLogs": "运行日志",
+  "autoCleanupCategoryCrashLogs": "崩溃日志",
+  "autoCleanupCategoryDnsCache": "DNS 缓存",
+  "autoCleanupDescDnsLogs": "DNS 查询、命中、拦截与错误记录",
+  "autoCleanupDescHttpLogs": "HTTPS 检查产生的 HTTP 请求记录",
+  "autoCleanupDescRaceLogs": "多服务商竞速与选择结果",
+  "autoCleanupDescBootstrapLogs": "Bootstrap DNS 的解析尝试与耗时",
+  "autoCleanupDescTrafficStats": "按应用、按日期汇总的上下行流量",
+  "autoCleanupDescRuntimeLogs": "故障排查采集的 logcat 与运行事件文件",
+  "autoCleanupDescCrashLogs": "本地保存的 Java 与 Native 崩溃报告文件",
+  "autoCleanupDescDnsCache": "引擎写入本地的 DNS 应答缓存镜像记录"
 }

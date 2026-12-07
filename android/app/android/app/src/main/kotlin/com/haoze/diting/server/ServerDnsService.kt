@@ -17,7 +17,7 @@ import com.haoze.diting.engine.Engine
 import com.haoze.diting.log.DnsLogWriter
 import com.haoze.diting.log.EngineDataPlane
 import com.haoze.diting.log.EngineLogCallbacks
-import com.haoze.diting.log.LogRetention
+import com.haoze.diting.log.AutoCleanupServiceLoop
 import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.platform.reason
 import com.haoze.diting.platform.singleThreadExecutor
@@ -198,12 +198,7 @@ class ServerDnsService : Service() {
                 localIpv6Bypass = localIpv6Bypass,
             )
             publishState(notifyBar = false)
-            LogRetention.start(
-                context = this,
-                databaseName = RuleDataset.SERVER.logsDatabase(),
-                prefsName = RuleDataset.SERVER.prefsName(),
-                includeHttpAndTraffic = false,
-            )
+            AutoCleanupServiceLoop.start(this)
             startMonitor()
             publishState(notifyBar = true)
             Log.i(TAG, "server DNS listening on 0.0.0.0:${if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT}")

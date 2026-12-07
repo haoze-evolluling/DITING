@@ -6065,15 +6065,6 @@ class AppL10nEn extends AppL10n {
   String get logRetentionCleanup => 'Automatic cleanup';
 
   @override
-  String logRetentionKeepDays(String days) {
-    return 'Keep $days days';
-  }
-
-  @override
-  String get logRetentionCleanupNote =>
-      'Request logs older than the selected age are cleaned up hourly by the tunnel service (the first run is 30 seconds after start). Turning logs off does not delete existing records.';
-
-  @override
   String get appBlockTitle => 'Apps blocked from the internet';
 
   @override
@@ -10900,4 +10891,185 @@ class AppL10nEn extends AppL10n {
   @override
   String get errorReportPrivacy =>
       'The app never uploads reports automatically. Review the content before sharing.';
+
+  @override
+  String get logRetentionAutoCleanup => 'Automatic cleanup settings';
+
+  @override
+  String get logRetentionAutoCleanupSubtitle =>
+      'Set a cleanup cycle, time and retention policy per category';
+
+  @override
+  String get logRetentionAutoCleanupNote =>
+      'Manage retention for DNS, HTTP, race and bootstrap logs, traffic statistics, runtime logs, crash logs and the DNS cache in one place.';
+
+  @override
+  String get autoCleanupTitle => 'Automatic cleanup';
+
+  @override
+  String get autoCleanupScopeSection => 'How it runs';
+
+  @override
+  String get autoCleanupAllModesTitle => 'Applies to every work mode';
+
+  @override
+  String get autoCleanupAllModesBody =>
+      'Log databases of the normal, express and server modes are all cleaned with these policies.';
+
+  @override
+  String get autoCleanupBackgroundTitle => 'Runs in the background';
+
+  @override
+  String get autoCleanupBackgroundBody =>
+      'Cleanup runs in the background at the configured time. Battery optimizations may delay it slightly; missed runs are caught up while the VPN or service is running.';
+
+  @override
+  String get autoCleanupCategoriesSection => 'Data categories';
+
+  @override
+  String get autoCleanupDisabled => 'Off';
+
+  @override
+  String get autoCleanupEveryDay => 'Every day';
+
+  @override
+  String get autoCleanupCycle => 'Cleanup cycle';
+
+  @override
+  String autoCleanupCycleDays(int days) {
+    return 'Every $days days';
+  }
+
+  @override
+  String get autoCleanupTime => 'Cleanup time';
+
+  @override
+  String get autoCleanupPolicy => 'Cleanup policy';
+
+  @override
+  String get autoCleanupEnabled => 'Enable automatic cleanup';
+
+  @override
+  String get autoCleanupUseDays => 'Clean by retention days';
+
+  @override
+  String get autoCleanupKeepDays => 'Keep days';
+
+  @override
+  String get autoCleanupDaysUnit => 'days';
+
+  @override
+  String get autoCleanupUseMaxRows => 'Clean by record limit';
+
+  @override
+  String get autoCleanupUseMaxFiles => 'Clean by file limit';
+
+  @override
+  String get autoCleanupMaxRows => 'Max records';
+
+  @override
+  String get autoCleanupMaxFiles => 'Max files';
+
+  @override
+  String get autoCleanupRowsUnit => 'rows';
+
+  @override
+  String get autoCleanupFilesUnit => 'files';
+
+  @override
+  String autoCleanupPolicyDays(int days) {
+    return 'Keep $days days';
+  }
+
+  @override
+  String autoCleanupPolicyRows(int count) {
+    return 'Up to $count rows';
+  }
+
+  @override
+  String autoCleanupPolicyFiles(int count) {
+    return 'Up to $count files';
+  }
+
+  @override
+  String autoCleanupSummary(String schedule, String policy) {
+    return '$schedule · $policy';
+  }
+
+  @override
+  String get autoCleanupPolicyRequired =>
+      'Enable at least one cleanup condition';
+
+  @override
+  String get autoCleanupPolicyEitherNote =>
+      'When both are on, either condition triggers cleanup.';
+
+  @override
+  String autoCleanupRange(int min, int max) {
+    return 'Enter a number between $min and $max';
+  }
+
+  @override
+  String get autoCleanupFooter =>
+      'Each category tracks its own schedule and retention. For file-based data the newest file being written is always kept.';
+
+  @override
+  String get autoCleanupFileNote =>
+      'Turning request logging off stops new records; existing records are still cleaned with these policies.';
+
+  @override
+  String get autoCleanupCategoryDnsLogs => 'DNS request logs';
+
+  @override
+  String get autoCleanupCategoryHttpLogs => 'HTTP request logs';
+
+  @override
+  String get autoCleanupCategoryRaceLogs => 'DNS race logs';
+
+  @override
+  String get autoCleanupCategoryBootstrapLogs => 'Bootstrap logs';
+
+  @override
+  String get autoCleanupCategoryTrafficStats => 'Traffic statistics';
+
+  @override
+  String get autoCleanupCategoryRuntimeLogs => 'Runtime logs';
+
+  @override
+  String get autoCleanupCategoryCrashLogs => 'Crash logs';
+
+  @override
+  String get autoCleanupCategoryDnsCache => 'DNS cache';
+
+  @override
+  String get autoCleanupDescDnsLogs =>
+      'DNS queries, cache hits, blocks and errors';
+
+  @override
+  String get autoCleanupDescHttpLogs =>
+      'HTTP requests recorded by HTTPS inspection';
+
+  @override
+  String get autoCleanupDescRaceLogs =>
+      'Multi-provider races and their selection results';
+
+  @override
+  String get autoCleanupDescBootstrapLogs =>
+      'Bootstrap DNS attempts and timings';
+
+  @override
+  String get autoCleanupDescTrafficStats =>
+      'Per-app, per-day upload and download totals';
+
+  @override
+  String get autoCleanupDescRuntimeLogs =>
+      'Logcat and runtime event files captured for troubleshooting';
+
+  @override
+  String get autoCleanupDescCrashLogs =>
+      'Java and native crash report files stored locally';
+
+  @override
+  String get autoCleanupDescDnsCache =>
+      'DNS answer cache mirror rows written by the engine';
 }

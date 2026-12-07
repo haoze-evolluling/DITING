@@ -10,6 +10,7 @@ import com.haoze.diting.dataplane.FlowViewBridge
 import com.haoze.diting.deeplink.DeepLinkBridge
 import com.haoze.diting.express.ExpressVpnBridge
 import com.haoze.diting.net.DiagnosticsBridge
+import com.haoze.diting.log.AutoCleanupBridge
 import com.haoze.diting.net.DnsLatencyBridge
 import com.haoze.diting.net.NetworkProfileBridge
 import com.haoze.diting.overlay.FloatingLogOverlay
@@ -90,6 +91,7 @@ class MainActivity : FlutterActivity() {
         RecognitionAvatarBridge(applicationContext).register(messenger)
         RuntimeLogBridge(applicationContext).register(messenger)
         RuntimeLogBridge.restore(applicationContext)
+        AutoCleanupBridge(applicationContext).register(messenger)
         TroubleshootingLogBridge(applicationContext).register(messenger)
         AutoBackupBridge(applicationContext).register(messenger)
         NotificationBridge(applicationContext).register(messenger)

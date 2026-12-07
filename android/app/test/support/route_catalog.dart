@@ -74,6 +74,7 @@ final Map<String, String> topLevelRoutes = {
   '服务显示': HubPaths.providerVisibility,
   '隐藏功能': HubPaths.hiddenFeatures,
   '日志模式': HubPaths.logRetention,
+  '自动清理': HubPaths.autoCleanup,
   '故障排查': HubPaths.troubleshooting,
   '日志管理': HubPaths.troubleshootingLogs,
   '数据清理': HubPaths.dataCleanup,

@@ -6,6 +6,7 @@ import com.haoze.diting.automation.AutomationNetworkObserver
 import com.haoze.diting.automation.ScheduleController
 import com.haoze.diting.automation.StateBroadcaster
 import com.haoze.diting.dataplane.DataPlaneState
+import com.haoze.diting.log.AutoCleanupScheduler
 import com.haoze.diting.log.CrashLogWriter
 import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.overlay.FloatingLogOverlay
@@ -29,6 +30,8 @@ class DitingApplication : Application() {
                 .onFailure { Log.w(TAG, "安装定时心跳任务失败", it) }
             runCatching { ScheduleController.syncNext(this) }
                 .onFailure { Log.w(TAG, "初始化定时任务失败", it) }
+            runCatching { AutoCleanupScheduler.install(this) }
+                .onFailure { Log.w(TAG, "初始化自动清理任务失败", it) }
         }, "diting-schedule-init").apply { isDaemon = true }.start()
     }
 

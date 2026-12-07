@@ -294,6 +294,14 @@ pub fn system(
         "logRetentionDays",
         current,
     );
+    apply_text(
+        &mut outcome,
+        plan,
+        "system.autoCleanupPolicies",
+        value,
+        "autoCleanupPolicies",
+        current,
+    );
     if let Some(size) = integer(value, "floatingLogPanelSize") {
         if integer(current, "floating_log_panel_size") == Some(size) {
             outcome.skipped += 1;

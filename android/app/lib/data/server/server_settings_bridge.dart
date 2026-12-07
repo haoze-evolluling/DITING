@@ -1,6 +1,7 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
+import 'package:diting_android/data/cleanup/auto_cleanup_settings.dart';
 import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:diting_android/data/server/server_models.dart';
 import 'package:diting_android/data/vpn/cache_presets.dart';
@@ -42,9 +43,16 @@ ServerConfig serverConfigFromSettings({
     cache: stored.cache.copyWith(enabled: settings.dataset.cacheEnabled),
     queryLog: stored.queryLog.copyWith(
       enabled: settings.dataset.dnsLogModeRaw != 'off',
-      retentionDays: settings.dataset.logRetentionDays,
+      retentionDays: _dnsLogRetentionDays(settings),
     ),
   );
+}
+
+int _dnsLogRetentionDays(LegacySettings settings) {
+  final decoded = AutoCleanupSettings.decode(settings.autoCleanupPoliciesRaw);
+  if (decoded == null) return settings.dataset.logRetentionDays;
+  final policy = decoded.policy(AutoCleanupCategory.dnsLogs);
+  return policy.useDays ? policy.keepDays : settings.dataset.logRetentionDays;
 }
 
 void seedServerSettingsFromConfig(

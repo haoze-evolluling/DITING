@@ -33,6 +33,7 @@
 /hub/https-inspection/ca
 /hub/https-inspection/ca/guide
 /hub/log-retention
+/hub/log-retention/auto-cleanup
 /hub/outbound-proxy
 /hub/outbound-proxy/apps
 /hub/outbound-proxy/targets

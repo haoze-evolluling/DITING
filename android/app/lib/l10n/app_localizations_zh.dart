@@ -5747,16 +5747,7 @@ class AppL10nZh extends AppL10n {
   String get logRetentionOverlayNote => '回到应用前台时悬浮窗会自动隐藏。';
 
   @override
-  String get logRetentionCleanup => '自动清理时间';
-
-  @override
-  String logRetentionKeepDays(String days) {
-    return '保留 $days 天';
-  }
-
-  @override
-  String get logRetentionCleanupNote =>
-      '超过所选时间的请求日志由隧道服务每小时清理一次（首次在启动 30 秒后）。关闭日志不会删除已有记录。';
+  String get logRetentionCleanup => '自动清理';
 
   @override
   String get appBlockTitle => '禁止联网应用';
@@ -10247,4 +10238,171 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get errorReportPrivacy => '报告只在你主动导出后由系统分享，应用不会自动上传。分享前请检查内容。';
+
+  @override
+  String get logRetentionAutoCleanup => '自动清理设置';
+
+  @override
+  String get logRetentionAutoCleanupSubtitle => '按类别设置清理周期、时间与保留策略';
+
+  @override
+  String get logRetentionAutoCleanupNote =>
+      '统一管理 DNS、HTTP、竞速、引导日志、流量统计、运行日志、崩溃日志与 DNS 缓存的保留策略。';
+
+  @override
+  String get autoCleanupTitle => '自动清理';
+
+  @override
+  String get autoCleanupScopeSection => '执行说明';
+
+  @override
+  String get autoCleanupAllModesTitle => '对所有工作模式生效';
+
+  @override
+  String get autoCleanupAllModesBody => '普通、简洁与服务端模式的日志数据库都会按这里的策略清理。';
+
+  @override
+  String get autoCleanupBackgroundTitle => '后台定时执行';
+
+  @override
+  String get autoCleanupBackgroundBody =>
+      '到达设定时间后由系统后台执行；省电策略可能带来少量延迟，VPN 或服务运行时会补做错过的清理。';
+
+  @override
+  String get autoCleanupCategoriesSection => '数据类别';
+
+  @override
+  String get autoCleanupDisabled => '已关闭';
+
+  @override
+  String get autoCleanupEveryDay => '每天';
+
+  @override
+  String get autoCleanupCycle => '清理周期';
+
+  @override
+  String autoCleanupCycleDays(int days) {
+    return '每 $days 天';
+  }
+
+  @override
+  String get autoCleanupTime => '清理时间';
+
+  @override
+  String get autoCleanupPolicy => '清理策略';
+
+  @override
+  String get autoCleanupEnabled => '启用自动清理';
+
+  @override
+  String get autoCleanupUseDays => '按保留天数清理';
+
+  @override
+  String get autoCleanupKeepDays => '保留天数';
+
+  @override
+  String get autoCleanupDaysUnit => '天';
+
+  @override
+  String get autoCleanupUseMaxRows => '按记录数量上限清理';
+
+  @override
+  String get autoCleanupUseMaxFiles => '按文件数量上限清理';
+
+  @override
+  String get autoCleanupMaxRows => '最多保留记录';
+
+  @override
+  String get autoCleanupMaxFiles => '最多保留文件';
+
+  @override
+  String get autoCleanupRowsUnit => '条';
+
+  @override
+  String get autoCleanupFilesUnit => '个';
+
+  @override
+  String autoCleanupPolicyDays(int days) {
+    return '保留 $days 天';
+  }
+
+  @override
+  String autoCleanupPolicyRows(int count) {
+    return '最多 $count 条';
+  }
+
+  @override
+  String autoCleanupPolicyFiles(int count) {
+    return '最多 $count 个文件';
+  }
+
+  @override
+  String autoCleanupSummary(String schedule, String policy) {
+    return '$schedule · $policy';
+  }
+
+  @override
+  String get autoCleanupPolicyRequired => '至少开启一种清理条件';
+
+  @override
+  String get autoCleanupPolicyEitherNote => '同时开启时，任一条件满足就会清理。';
+
+  @override
+  String autoCleanupRange(int min, int max) {
+    return '请输入 $min–$max 之间的数字';
+  }
+
+  @override
+  String get autoCleanupFooter => '每个类别独立计算周期与保留条件；文件类数据始终保留正在写入的最新文件。';
+
+  @override
+  String get autoCleanupFileNote => '日志模式关闭时不会写入新记录，但已有记录仍会按这里的策略清理。';
+
+  @override
+  String get autoCleanupCategoryDnsLogs => 'DNS 请求日志';
+
+  @override
+  String get autoCleanupCategoryHttpLogs => 'HTTP 请求日志';
+
+  @override
+  String get autoCleanupCategoryRaceLogs => 'DNS 竞速日志';
+
+  @override
+  String get autoCleanupCategoryBootstrapLogs => '引导解析日志';
+
+  @override
+  String get autoCleanupCategoryTrafficStats => '流量统计';
+
+  @override
+  String get autoCleanupCategoryRuntimeLogs => '运行日志';
+
+  @override
+  String get autoCleanupCategoryCrashLogs => '崩溃日志';
+
+  @override
+  String get autoCleanupCategoryDnsCache => 'DNS 缓存';
+
+  @override
+  String get autoCleanupDescDnsLogs => 'DNS 查询、命中、拦截与错误记录';
+
+  @override
+  String get autoCleanupDescHttpLogs => 'HTTPS 检查产生的 HTTP 请求记录';
+
+  @override
+  String get autoCleanupDescRaceLogs => '多服务商竞速与选择结果';
+
+  @override
+  String get autoCleanupDescBootstrapLogs => 'Bootstrap DNS 的解析尝试与耗时';
+
+  @override
+  String get autoCleanupDescTrafficStats => '按应用、按日期汇总的上下行流量';
+
+  @override
+  String get autoCleanupDescRuntimeLogs => '故障排查采集的 logcat 与运行事件文件';
+
+  @override
+  String get autoCleanupDescCrashLogs => '本地保存的 Java 与 Native 崩溃报告文件';
+
+  @override
+  String get autoCleanupDescDnsCache => '引擎写入本地的 DNS 应答缓存镜像记录';
 }

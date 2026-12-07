@@ -3582,10 +3582,6 @@ abstract class AppL10n {
 
   String get logRetentionCleanup;
 
-  String logRetentionKeepDays(String days);
-
-  String get logRetentionCleanupNote;
-
   String get appBlockTitle;
 
   String get appBlockInfo;
@@ -6342,6 +6338,108 @@ abstract class AppL10n {
   String get errorReportEvents;
 
   String get errorReportPrivacy;
+
+  String get logRetentionAutoCleanup;
+
+  String get logRetentionAutoCleanupSubtitle;
+
+  String get logRetentionAutoCleanupNote;
+
+  String get autoCleanupTitle;
+
+  String get autoCleanupScopeSection;
+
+  String get autoCleanupAllModesTitle;
+
+  String get autoCleanupAllModesBody;
+
+  String get autoCleanupBackgroundTitle;
+
+  String get autoCleanupBackgroundBody;
+
+  String get autoCleanupCategoriesSection;
+
+  String get autoCleanupDisabled;
+
+  String get autoCleanupEveryDay;
+
+  String get autoCleanupCycle;
+
+  String autoCleanupCycleDays(int days);
+
+  String get autoCleanupTime;
+
+  String get autoCleanupPolicy;
+
+  String get autoCleanupEnabled;
+
+  String get autoCleanupUseDays;
+
+  String get autoCleanupKeepDays;
+
+  String get autoCleanupDaysUnit;
+
+  String get autoCleanupUseMaxRows;
+
+  String get autoCleanupUseMaxFiles;
+
+  String get autoCleanupMaxRows;
+
+  String get autoCleanupMaxFiles;
+
+  String get autoCleanupRowsUnit;
+
+  String get autoCleanupFilesUnit;
+
+  String autoCleanupPolicyDays(int days);
+
+  String autoCleanupPolicyRows(int count);
+
+  String autoCleanupPolicyFiles(int count);
+
+  String autoCleanupSummary(String schedule, String policy);
+
+  String get autoCleanupPolicyRequired;
+
+  String get autoCleanupPolicyEitherNote;
+
+  String autoCleanupRange(int min, int max);
+
+  String get autoCleanupFooter;
+
+  String get autoCleanupFileNote;
+
+  String get autoCleanupCategoryDnsLogs;
+
+  String get autoCleanupCategoryHttpLogs;
+
+  String get autoCleanupCategoryRaceLogs;
+
+  String get autoCleanupCategoryBootstrapLogs;
+
+  String get autoCleanupCategoryTrafficStats;
+
+  String get autoCleanupCategoryRuntimeLogs;
+
+  String get autoCleanupCategoryCrashLogs;
+
+  String get autoCleanupCategoryDnsCache;
+
+  String get autoCleanupDescDnsLogs;
+
+  String get autoCleanupDescHttpLogs;
+
+  String get autoCleanupDescRaceLogs;
+
+  String get autoCleanupDescBootstrapLogs;
+
+  String get autoCleanupDescTrafficStats;
+
+  String get autoCleanupDescRuntimeLogs;
+
+  String get autoCleanupDescCrashLogs;
+
+  String get autoCleanupDescDnsCache;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

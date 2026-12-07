@@ -4,6 +4,7 @@ import 'package:diting_android/app/l10n/l10n.dart';
 
 import 'dart:convert';
 
+import 'package:diting_android/data/cleanup/auto_cleanup_settings.dart';
 import 'package:diting_android/data/prefs/ipv6_mode.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 
@@ -197,6 +198,12 @@ class LegacySettings extends _SettingsAccess {
       jsonEncode(finalIds),
     );
   }
+
+  String? get autoCleanupPoliciesRaw =>
+      _string(uiContainer, AutoCleanupSettings.storageKey);
+
+  void setAutoCleanupPoliciesRaw(String value) =>
+      _store.putString(uiContainer, AutoCleanupSettings.storageKey, value);
 
   String get workModeRaw =>
       _string(workModeContainer, 'app_work_mode') ?? 'normal';

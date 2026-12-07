@@ -1,0 +1,77 @@
+{
+  "logRetentionAutoCleanup": ["自动清理设置", "Automatic cleanup settings"],
+  "logRetentionAutoCleanupSubtitle": ["按类别设置清理周期、时间与保留策略", "Set a cleanup cycle, time and retention policy per category"],
+  "logRetentionAutoCleanupNote": ["统一管理 DNS、HTTP、竞速、引导日志、流量统计、运行日志、崩溃日志与 DNS 缓存的保留策略。", "Manage retention for DNS, HTTP, race and bootstrap logs, traffic statistics, runtime logs, crash logs and the DNS cache in one place."],
+  "autoCleanupTitle": ["自动清理", "Automatic cleanup"],
+  "autoCleanupScopeSection": ["执行说明", "How it runs"],
+  "autoCleanupAllModesTitle": ["对所有工作模式生效", "Applies to every work mode"],
+  "autoCleanupAllModesBody": ["普通、简洁与服务端模式的日志数据库都会按这里的策略清理。", "Log databases of the normal, express and server modes are all cleaned with these policies."],
+  "autoCleanupBackgroundTitle": ["后台定时执行", "Runs in the background"],
+  "autoCleanupBackgroundBody": ["到达设定时间后由系统后台执行；省电策略可能带来少量延迟，VPN 或服务运行时会补做错过的清理。", "Cleanup runs in the background at the configured time. Battery optimizations may delay it slightly; missed runs are caught up while the VPN or service is running."],
+  "autoCleanupCategoriesSection": ["数据类别", "Data categories"],
+  "autoCleanupDisabled": ["已关闭", "Off"],
+  "autoCleanupEveryDay": ["每天", "Every day"],
+  "autoCleanupCycle": ["清理周期", "Cleanup cycle"],
+  "autoCleanupCycleDays": {
+    "zh": "每 {days} 天",
+    "en": "Every {days} days",
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "autoCleanupTime": ["清理时间", "Cleanup time"],
+  "autoCleanupPolicy": ["清理策略", "Cleanup policy"],
+  "autoCleanupEnabled": ["启用自动清理", "Enable automatic cleanup"],
+  "autoCleanupUseDays": ["按保留天数清理", "Clean by retention days"],
+  "autoCleanupKeepDays": ["保留天数", "Keep days"],
+  "autoCleanupDaysUnit": ["天", "days"],
+  "autoCleanupUseMaxRows": ["按记录数量上限清理", "Clean by record limit"],
+  "autoCleanupUseMaxFiles": ["按文件数量上限清理", "Clean by file limit"],
+  "autoCleanupMaxRows": ["最多保留记录", "Max records"],
+  "autoCleanupMaxFiles": ["最多保留文件", "Max files"],
+  "autoCleanupRowsUnit": ["条", "rows"],
+  "autoCleanupFilesUnit": ["个", "files"],
+  "autoCleanupPolicyDays": {
+    "zh": "保留 {days} 天",
+    "en": "Keep {days} days",
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "autoCleanupPolicyRows": {
+    "zh": "最多 {count} 条",
+    "en": "Up to {count} rows",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "autoCleanupPolicyFiles": {
+    "zh": "最多 {count} 个文件",
+    "en": "Up to {count} files",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "autoCleanupSummary": {
+    "zh": "{schedule} · {policy}",
+    "en": "{schedule} · {policy}",
+    "placeholders": {"schedule": {"type": "String"}, "policy": {"type": "String"}}
+  },
+  "autoCleanupPolicyRequired": ["至少开启一种清理条件", "Enable at least one cleanup condition"],
+  "autoCleanupPolicyEitherNote": ["同时开启时，任一条件满足就会清理。", "When both are on, either condition triggers cleanup."],
+  "autoCleanupRange": {
+    "zh": "请输入 {min}–{max} 之间的数字",
+    "en": "Enter a number between {min} and {max}",
+    "placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}
+  },
+  "autoCleanupFooter": ["每个类别独立计算周期与保留条件；文件类数据始终保留正在写入的最新文件。", "Each category tracks its own schedule and retention. For file-based data the newest file being written is always kept."],
+  "autoCleanupFileNote": ["日志模式关闭时不会写入新记录，但已有记录仍会按这里的策略清理。", "Turning request logging off stops new records; existing records are still cleaned with these policies."],
+  "autoCleanupCategoryDnsLogs": ["DNS 请求日志", "DNS request logs"],
+  "autoCleanupCategoryHttpLogs": ["HTTP 请求日志", "HTTP request logs"],
+  "autoCleanupCategoryRaceLogs": ["DNS 竞速日志", "DNS race logs"],
+  "autoCleanupCategoryBootstrapLogs": ["引导解析日志", "Bootstrap logs"],
+  "autoCleanupCategoryTrafficStats": ["流量统计", "Traffic statistics"],
+  "autoCleanupCategoryRuntimeLogs": ["运行日志", "Runtime logs"],
+  "autoCleanupCategoryCrashLogs": ["崩溃日志", "Crash logs"],
+  "autoCleanupCategoryDnsCache": ["DNS 缓存", "DNS cache"],
+  "autoCleanupDescDnsLogs": ["DNS 查询、命中、拦截与错误记录", "DNS queries, cache hits, blocks and errors"],
+  "autoCleanupDescHttpLogs": ["HTTPS 检查产生的 HTTP 请求记录", "HTTP requests recorded by HTTPS inspection"],
+  "autoCleanupDescRaceLogs": ["多服务商竞速与选择结果", "Multi-provider races and their selection results"],
+  "autoCleanupDescBootstrapLogs": ["Bootstrap DNS 的解析尝试与耗时", "Bootstrap DNS attempts and timings"],
+  "autoCleanupDescTrafficStats": ["按应用、按日期汇总的上下行流量", "Per-app, per-day upload and download totals"],
+  "autoCleanupDescRuntimeLogs": ["故障排查采集的 logcat 与运行事件文件", "Logcat and runtime event files captured for troubleshooting"],
+  "autoCleanupDescCrashLogs": ["本地保存的 Java 与 Native 崩溃报告文件", "Java and native crash report files stored locally"],
+  "autoCleanupDescDnsCache": ["引擎写入本地的 DNS 应答缓存镜像记录", "DNS answer cache mirror rows written by the engine"]
+}

@@ -251,6 +251,7 @@ fn system_keeps_traffic_defaults_and_the_nested_dynamic_block() {
             "ipv6Mode": "ipv6",
             "routeAddress": ["::/0", "10.0.0.0/8", "10.0.0.0/8"],
             "routeExcludeAddress": ["fe80::/10"],
+            "autoCleanupPolicies": "{\"version\":1}",
             "dynamicBlockResponse": {
                 "enabled": true,
                 "requestThreshold": 30,
@@ -264,6 +265,7 @@ fn system_keeps_traffic_defaults_and_the_nested_dynamic_block() {
     assert_eq!(value["ipv6Mode"], json!("ipv6"));
     assert_eq!(value["routeAddress"], json!(["10.0.0.0/8", "::/0"]));
     assert_eq!(value["routeExcludeAddress"], json!(["fe80::/10"]));
+    assert_eq!(value["autoCleanupPolicies"], json!("{\"version\":1}"));
     assert_eq!(value["appTrafficStatsEnabled"], json!(true));
     assert_eq!(value["trafficStatsRetentionDays"], json!(30));
     assert_eq!(value["trafficStatsHideSystemApps"], json!(false));

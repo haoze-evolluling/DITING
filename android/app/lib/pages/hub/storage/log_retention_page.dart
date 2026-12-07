@@ -3,22 +3,21 @@ library;
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/native/permissions_bridge.dart';
 import 'package:diting_android/pages/appearance/appearance_inputs.dart';
+import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/state/permission_providers.dart';
 import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogRetentionPage extends ConsumerWidget {
   const LogRetentionPage({super.key});
 
-  static const _retentionOptions = [1, 7, 30];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(logModeProvider);
-    final retentionDays = ref.watch(logRetentionProvider);
     return CommonScaffold(
       title: context.l10n.logRetentionTitle,
       body: PageBody(
@@ -40,23 +39,19 @@ class LogRetentionPage extends ConsumerWidget {
             footer: context.l10n.logRetentionOffNote,
           ),
           const _FloatingLogSection(),
-          if (mode != LegacyLogMode.off)
-            generateSection(
-              title: context.l10n.logRetentionCleanup,
-              items: [
-                ListItem<int>.options(
-                  leading: const Icon(TablerIcons.clock),
-                  title: Text(context.l10n.logRetentionCleanup),
-                  value: retentionDays,
-                  options: _retentionOptions,
-                  textBuilder: (days) =>
-                      context.l10n.logRetentionKeepDays('$days'),
-                  onChanged: (days) =>
-                      ref.read(logRetentionProvider.notifier).set(days),
-                ),
-              ],
-              footer: context.l10n.logRetentionCleanupNote,
-            ),
+          generateSection(
+            title: context.l10n.logRetentionCleanup,
+            items: [
+              ListItem(
+                leading: const Icon(TablerIcons.clock),
+                title: Text(context.l10n.logRetentionAutoCleanup),
+                subtitle: Text(context.l10n.logRetentionAutoCleanupSubtitle),
+                trailing: const Icon(TablerIcons.chevron_right, size: 18),
+                onTap: () => context.push(HubPaths.autoCleanup),
+              ),
+            ],
+            footer: context.l10n.logRetentionAutoCleanupNote,
+          ),
           const SizedBox(height: 24),
         ],
       ),
@@ -127,7 +122,9 @@ class _FloatingLogSectionState extends ConsumerState<_FloatingLogSection> {
             if (enabled && granted != null)
               ListItem(
                 leading: Icon(
-                  granted ? TablerIcons.circle_check : TablerIcons.alert_triangle,
+                  granted
+                      ? TablerIcons.circle_check
+                      : TablerIcons.alert_triangle,
                   size: 20,
                   color: granted ? colorScheme.success : colorScheme.warning,
                 ),

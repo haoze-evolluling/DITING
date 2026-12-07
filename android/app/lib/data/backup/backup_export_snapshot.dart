@@ -233,6 +233,7 @@ extension _BackupExportSnapshot on BackupExporter {
       'routeAddress': settings.vpnRouteAddress,
       'routeExcludeAddress': settings.vpnRouteExcludeAddress,
       'logRetentionDays': settings.dataset.logRetentionDays,
+      'autoCleanupPolicies': settings.autoCleanupPoliciesRaw,
       'dnsLogMode': settings.dataset.dnsLogModeRaw,
       'hideFromRecents': settings.hideFromRecentsEnabled,
       'floatingLogEnabled': settings.floatingLogEnabled,

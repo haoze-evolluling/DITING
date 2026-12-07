@@ -1790,8 +1790,6 @@
   "logRetentionOverlayBody": "Shows a floating bubble while the VPN runs in the background; tap it to see live requests",
   "logRetentionOverlayNote": "The bubble hides automatically when the app returns to the foreground.",
   "logRetentionCleanup": "Automatic cleanup",
-  "logRetentionKeepDays": "Keep {days} days",
-  "logRetentionCleanupNote": "Request logs older than the selected age are cleaned up hourly by the tunnel service (the first run is 30 seconds after start). Turning logs off does not delete existing records.",
   "appBlockTitle": "Apps blocked from the internet",
   "appBlockInfo": "Blocks all network access for the selected apps by UID through the local VPN. Apps sharing the same UID are affected too.",
   "appBlockToggle": "Block the internet",
@@ -3366,7 +3364,13 @@
   "errorRecentTitle": "Recent errors",
   "errorCodesCatalog": "Error code catalog",
   "errorCodesCount": "{count} codes; published codes are never reused",
-  "@errorCodesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@errorCodesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "errorCodesNoMatch": "No matching error codes",
   "errorCodesNoMatchBody": "Check the four-character code or try another keyword.",
   "errorCodesManagedNote": "Definitions are maintained by developers. Users can look up and report codes but cannot change their meanings.",
@@ -3375,7 +3379,13 @@
   "errorCodeUnknownBody": "This code does not exist or belongs to another version. Check it or update the app.",
   "errorCode": "Error code",
   "errorCodeLabel": "Error code {code}",
-  "@errorCodeLabel": {"placeholders": {"code": {"type": "String"}}},
+  "@errorCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "errorModule": "Module",
   "errorReason": "Reason identifier",
   "errorSeverity": "Severity",
@@ -3415,5 +3425,56 @@
   "errorReportNoRecords": "No recent error records",
   "errorReportNotProvided": "Not provided",
   "errorReportEvents": "Recent runtime events (included by user)",
-  "errorReportPrivacy": "The app never uploads reports automatically. Review the content before sharing."
+  "errorReportPrivacy": "The app never uploads reports automatically. Review the content before sharing.",
+  "logRetentionAutoCleanup": "Automatic cleanup settings",
+  "logRetentionAutoCleanupSubtitle": "Set a cleanup cycle, time and retention policy per category",
+  "logRetentionAutoCleanupNote": "Manage retention for DNS, HTTP, race and bootstrap logs, traffic statistics, runtime logs, crash logs and the DNS cache in one place.",
+  "autoCleanupTitle": "Automatic cleanup",
+  "autoCleanupScopeSection": "How it runs",
+  "autoCleanupAllModesTitle": "Applies to every work mode",
+  "autoCleanupAllModesBody": "Log databases of the normal, express and server modes are all cleaned with these policies.",
+  "autoCleanupBackgroundTitle": "Runs in the background",
+  "autoCleanupBackgroundBody": "Cleanup runs in the background at the configured time. Battery optimizations may delay it slightly; missed runs are caught up while the VPN or service is running.",
+  "autoCleanupCategoriesSection": "Data categories",
+  "autoCleanupDisabled": "Off",
+  "autoCleanupEveryDay": "Every day",
+  "autoCleanupCycle": "Cleanup cycle",
+  "autoCleanupCycleDays": "Every {days} days",
+  "autoCleanupTime": "Cleanup time",
+  "autoCleanupPolicy": "Cleanup policy",
+  "autoCleanupEnabled": "Enable automatic cleanup",
+  "autoCleanupUseDays": "Clean by retention days",
+  "autoCleanupKeepDays": "Keep days",
+  "autoCleanupDaysUnit": "days",
+  "autoCleanupUseMaxRows": "Clean by record limit",
+  "autoCleanupUseMaxFiles": "Clean by file limit",
+  "autoCleanupMaxRows": "Max records",
+  "autoCleanupMaxFiles": "Max files",
+  "autoCleanupRowsUnit": "rows",
+  "autoCleanupFilesUnit": "files",
+  "autoCleanupPolicyDays": "Keep {days} days",
+  "autoCleanupPolicyRows": "Up to {count} rows",
+  "autoCleanupPolicyFiles": "Up to {count} files",
+  "autoCleanupSummary": "{schedule} · {policy}",
+  "autoCleanupPolicyRequired": "Enable at least one cleanup condition",
+  "autoCleanupPolicyEitherNote": "When both are on, either condition triggers cleanup.",
+  "autoCleanupRange": "Enter a number between {min} and {max}",
+  "autoCleanupFooter": "Each category tracks its own schedule and retention. For file-based data the newest file being written is always kept.",
+  "autoCleanupFileNote": "Turning request logging off stops new records; existing records are still cleaned with these policies.",
+  "autoCleanupCategoryDnsLogs": "DNS request logs",
+  "autoCleanupCategoryHttpLogs": "HTTP request logs",
+  "autoCleanupCategoryRaceLogs": "DNS race logs",
+  "autoCleanupCategoryBootstrapLogs": "Bootstrap logs",
+  "autoCleanupCategoryTrafficStats": "Traffic statistics",
+  "autoCleanupCategoryRuntimeLogs": "Runtime logs",
+  "autoCleanupCategoryCrashLogs": "Crash logs",
+  "autoCleanupCategoryDnsCache": "DNS cache",
+  "autoCleanupDescDnsLogs": "DNS queries, cache hits, blocks and errors",
+  "autoCleanupDescHttpLogs": "HTTP requests recorded by HTTPS inspection",
+  "autoCleanupDescRaceLogs": "Multi-provider races and their selection results",
+  "autoCleanupDescBootstrapLogs": "Bootstrap DNS attempts and timings",
+  "autoCleanupDescTrafficStats": "Per-app, per-day upload and download totals",
+  "autoCleanupDescRuntimeLogs": "Logcat and runtime event files captured for troubleshooting",
+  "autoCleanupDescCrashLogs": "Java and native crash report files stored locally",
+  "autoCleanupDescDnsCache": "DNS answer cache mirror rows written by the engine"
 }
