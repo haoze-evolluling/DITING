@@ -174,14 +174,14 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
           usedMirror: usedMirror,
         );
         if (result != null) {
-          return result;
+          return result.isFailure ? _fallbackOr(result, allowFallback) : result;
         }
         validators = false;
       }
-    } on TimeoutException {
+    } on TimeoutException catch (error) {
       return _fallbackOr(
         SubscriptionFetchResult.failed(
-          currentL10n.subsErrTimeout(readTimeout.inSeconds),
+          currentL10n.subsErrTimeout((error.duration ?? readTimeout).inSeconds),
           requestedUrl: requestedUrl,
           usedMirror: usedMirror,
         ),
@@ -214,6 +214,15 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
         ),
         allowFallback,
       );
+    } on HttpException catch (error) {
+      return _fallbackOr(
+        SubscriptionFetchResult.failed(
+          presentAppError(error, domain: 'NW', source: 'subscription_fetch'),
+          requestedUrl: requestedUrl,
+          usedMirror: usedMirror,
+        ),
+        allowFallback,
+      );
     } finally {
       client.close(force: true);
     }
@@ -226,7 +235,9 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
     required bool useValidators,
     required bool usedMirror,
   }) async {
-    final request = await client.getUrl(Uri.parse(requestedUrl));
+    final request = await client
+        .getUrl(Uri.parse(requestedUrl))
+        .timeout(connectTimeout);
     request.followRedirects = true;
     request.maxRedirects = 5;
     request.headers.set(HttpHeaders.userAgentHeader, userAgent);
@@ -252,10 +263,10 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
     });
     switch (verdict['kind']) {
       case 'retry':
-        await response.drain<void>();
+        await response.drain<void>().timeout(readTimeout);
         return null;
       case 'notModified':
-        await response.drain<void>();
+        await response.drain<void>().timeout(readTimeout);
         return SubscriptionFetchResult.notModified(
           etag: etag,
           lastModified: lastModified,
@@ -263,7 +274,7 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
           usedMirror: usedMirror,
         );
       case 'failed':
-        await response.drain<void>();
+        await response.drain<void>().timeout(readTimeout);
         return SubscriptionFetchResult.failed(
           presentAppError(
             HttpException('HTTP ${response.statusCode}'),
