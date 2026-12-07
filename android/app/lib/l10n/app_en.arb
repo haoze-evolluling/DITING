@@ -3430,11 +3430,6 @@
   "logRetentionAutoCleanupSubtitle": "Set a cleanup cycle, time and retention policy per category",
   "logRetentionAutoCleanupNote": "Manage retention for DNS, HTTP, race and bootstrap logs, traffic statistics, runtime logs, crash logs and the DNS cache in one place.",
   "autoCleanupTitle": "Automatic cleanup",
-  "autoCleanupScopeSection": "How it runs",
-  "autoCleanupAllModesTitle": "Applies to every work mode",
-  "autoCleanupAllModesBody": "Log databases of the normal, express and server modes are all cleaned with these policies.",
-  "autoCleanupBackgroundTitle": "Runs in the background",
-  "autoCleanupBackgroundBody": "Cleanup runs in the background at the configured time. Battery optimizations may delay it slightly; missed runs are caught up while the VPN or service is running.",
   "autoCleanupCategoriesSection": "Data categories",
   "autoCleanupDisabled": "Off",
   "autoCleanupEveryDay": "Every day",
@@ -3476,5 +3471,6 @@
   "autoCleanupDescTrafficStats": "Per-app, per-day upload and download totals",
   "autoCleanupDescRuntimeLogs": "Logcat and runtime event files captured for troubleshooting",
   "autoCleanupDescCrashLogs": "Java and native crash report files stored locally",
-  "autoCleanupDescDnsCache": "DNS answer cache mirror rows written by the engine"
+  "autoCleanupDescDnsCache": "DNS answer cache mirror rows written by the engine",
+  "autoCleanupInterval": "Cleanup interval"
 }

@@ -10907,23 +10907,6 @@ class AppL10nEn extends AppL10n {
   String get autoCleanupTitle => 'Automatic cleanup';
 
   @override
-  String get autoCleanupScopeSection => 'How it runs';
-
-  @override
-  String get autoCleanupAllModesTitle => 'Applies to every work mode';
-
-  @override
-  String get autoCleanupAllModesBody =>
-      'Log databases of the normal, express and server modes are all cleaned with these policies.';
-
-  @override
-  String get autoCleanupBackgroundTitle => 'Runs in the background';
-
-  @override
-  String get autoCleanupBackgroundBody =>
-      'Cleanup runs in the background at the configured time. Battery optimizations may delay it slightly; missed runs are caught up while the VPN or service is running.';
-
-  @override
   String get autoCleanupCategoriesSection => 'Data categories';
 
   @override
@@ -11072,4 +11055,7 @@ class AppL10nEn extends AppL10n {
   @override
   String get autoCleanupDescDnsCache =>
       'DNS answer cache mirror rows written by the engine';
+
+  @override
+  String get autoCleanupInterval => 'Cleanup interval';
 }

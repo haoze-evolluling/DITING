@@ -89,6 +89,24 @@ class AutoCleanupPolicy {
 
   bool get hasPolicy => useDays || useMaxRows;
 
+  AutoCleanupPolicy copyWith({
+    bool? enabled,
+    int? intervalDays,
+    int? timeMinutes,
+    bool? useDays,
+    int? keepDays,
+    bool? useMaxRows,
+    int? maxRows,
+  }) => AutoCleanupPolicy(
+    enabled: enabled ?? this.enabled,
+    intervalDays: intervalDays ?? this.intervalDays,
+    timeMinutes: timeMinutes ?? this.timeMinutes,
+    useDays: useDays ?? this.useDays,
+    keepDays: keepDays ?? this.keepDays,
+    useMaxRows: useMaxRows ?? this.useMaxRows,
+    maxRows: maxRows ?? this.maxRows,
+  );
+
   AutoCleanupPolicy normalized(AutoCleanupCategory category) {
     final rows = useMaxRows ? maxRows.clamp(1, category.maxRowsLimit) : 0;
     return AutoCleanupPolicy(

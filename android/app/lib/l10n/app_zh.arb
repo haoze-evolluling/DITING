@@ -5752,11 +5752,6 @@
   "logRetentionAutoCleanupSubtitle": "按类别设置清理周期、时间与保留策略",
   "logRetentionAutoCleanupNote": "统一管理 DNS、HTTP、竞速、引导日志、流量统计、运行日志、崩溃日志与 DNS 缓存的保留策略。",
   "autoCleanupTitle": "自动清理",
-  "autoCleanupScopeSection": "执行说明",
-  "autoCleanupAllModesTitle": "对所有工作模式生效",
-  "autoCleanupAllModesBody": "普通、简洁与服务端模式的日志数据库都会按这里的策略清理。",
-  "autoCleanupBackgroundTitle": "后台定时执行",
-  "autoCleanupBackgroundBody": "到达设定时间后由系统后台执行；省电策略可能带来少量延迟，VPN 或服务运行时会补做错过的清理。",
   "autoCleanupCategoriesSection": "数据类别",
   "autoCleanupDisabled": "已关闭",
   "autoCleanupEveryDay": "每天",
@@ -5846,5 +5841,6 @@
   "autoCleanupDescTrafficStats": "按应用、按日期汇总的上下行流量",
   "autoCleanupDescRuntimeLogs": "故障排查采集的 logcat 与运行事件文件",
   "autoCleanupDescCrashLogs": "本地保存的 Java 与 Native 崩溃报告文件",
-  "autoCleanupDescDnsCache": "引擎写入本地的 DNS 应答缓存镜像记录"
+  "autoCleanupDescDnsCache": "引擎写入本地的 DNS 应答缓存镜像记录",
+  "autoCleanupInterval": "清理间隔"
 }

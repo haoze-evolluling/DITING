@@ -6347,16 +6347,6 @@ abstract class AppL10n {
 
   String get autoCleanupTitle;
 
-  String get autoCleanupScopeSection;
-
-  String get autoCleanupAllModesTitle;
-
-  String get autoCleanupAllModesBody;
-
-  String get autoCleanupBackgroundTitle;
-
-  String get autoCleanupBackgroundBody;
-
   String get autoCleanupCategoriesSection;
 
   String get autoCleanupDisabled;
@@ -6440,6 +6430,8 @@ abstract class AppL10n {
   String get autoCleanupDescCrashLogs;
 
   String get autoCleanupDescDnsCache;
+
+  String get autoCleanupInterval;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

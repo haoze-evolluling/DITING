@@ -6,6 +6,7 @@ import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
 import 'package:diting_android/pages/hub/rules/app_selection_pages.dart';
 import 'package:diting_android/pages/hub/config/bootstrap_settings_page.dart';
 import 'package:diting_android/pages/hub/network/ca_certificate_pages.dart';
+import 'package:diting_android/pages/hub/storage/auto_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_page.dart';
 import 'package:diting_android/pages/hub/storage/cache_settings_page.dart';
 import 'package:diting_android/pages/hub/config/auto_backup_page.dart';
@@ -64,6 +65,7 @@ abstract final class HubPaths {
   static const hiddenFeatures = '/hub/hidden-features';
   static const logRetention = '/hub/log-retention';
   static const autoCleanup = '/hub/log-retention/auto-cleanup';
+  static const autoCleanupCategory = '$autoCleanup/:categoryId';
   static const troubleshooting = '/hub/troubleshooting';
   static const troubleshootingLogs = '/hub/troubleshooting/logs';
   static const troubleshootingEvents = '/hub/troubleshooting/events';
@@ -81,6 +83,9 @@ abstract final class HubPaths {
 
   static String dataCleanupCategoryOf(String id) =>
       '$dataCleanup/${Uri.encodeComponent(id)}';
+
+  static String autoCleanupCategoryOf(String id) =>
+      '$autoCleanup/${Uri.encodeComponent(id)}';
 
   static String troubleshootingLogContent(String kind, String name) =>
       '$troubleshootingLogs/${Uri.encodeComponent(kind)}/'
@@ -138,6 +143,16 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.hiddenFeatures, const HiddenFeaturesPage()),
   _route(HubPaths.logRetention, const LogRetentionPage()),
   _route(HubPaths.autoCleanup, const AutoCleanupPage()),
+  GoRoute(
+    path: HubPaths.autoCleanupCategory,
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      AutoCleanupCategoryPage(
+        categoryId: state.pathParameters['categoryId'] ?? '',
+      ),
+    ),
+  ),
   _route(HubPaths.troubleshooting, const TroubleshootingPage()),
   _route(
     HubPaths.troubleshootingLogs,

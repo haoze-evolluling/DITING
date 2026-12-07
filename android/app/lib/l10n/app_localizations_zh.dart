@@ -10253,22 +10253,6 @@ class AppL10nZh extends AppL10n {
   String get autoCleanupTitle => '自动清理';
 
   @override
-  String get autoCleanupScopeSection => '执行说明';
-
-  @override
-  String get autoCleanupAllModesTitle => '对所有工作模式生效';
-
-  @override
-  String get autoCleanupAllModesBody => '普通、简洁与服务端模式的日志数据库都会按这里的策略清理。';
-
-  @override
-  String get autoCleanupBackgroundTitle => '后台定时执行';
-
-  @override
-  String get autoCleanupBackgroundBody =>
-      '到达设定时间后由系统后台执行；省电策略可能带来少量延迟，VPN 或服务运行时会补做错过的清理。';
-
-  @override
   String get autoCleanupCategoriesSection => '数据类别';
 
   @override
@@ -10405,4 +10389,7 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get autoCleanupDescDnsCache => '引擎写入本地的 DNS 应答缓存镜像记录';
+
+  @override
+  String get autoCleanupInterval => '清理间隔';
 }
