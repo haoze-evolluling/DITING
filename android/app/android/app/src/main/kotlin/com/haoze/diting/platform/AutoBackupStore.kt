@@ -5,9 +5,15 @@ import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-internal class AutoBackupStore(private val context: Context) {
+internal class AutoBackupStore(
+    private val context: Context,
+    private val openStream: (File) -> OutputStream = { FileOutputStream(it) },
+) {
 
     companion object {
         private const val TAG = "AutoBackupStore"
@@ -20,6 +26,8 @@ internal class AutoBackupStore(private val context: Context) {
         private const val MAX_RETENTION_DAYS = 365
         private const val MAX_STALE_TEMP_MS = 60L * 60 * 1000
         private const val MAX_READ_BYTES = 16L * 1024 * 1024
+        private val activeTemps = ConcurrentHashMap.newKeySet<File>()
+        private val handles = AtomicInteger(1000)
     }
 
     private class Session(
@@ -29,26 +37,30 @@ internal class AutoBackupStore(private val context: Context) {
         val stream: OutputStream,
     )
 
-    private val handles = AtomicInteger(1000)
-
     @Volatile
     private var session: Session? = null
 
     fun begin(rawName: String): Map<String, Any?> = synchronized(this) {
-        closeLocked(delete = true)
+        if (session != null) {
+            return mapOf<String, Any?>("handle" to null, "error" to "另一个自动备份正在写入")
+        }
         val directory = directory()
         if (!directory.exists() && !directory.mkdirs()) {
             return mapOf<String, Any?>("handle" to null, "error" to "无法创建自动备份目录")
         }
         purgeLocked()
         val name = safeName(rawName)
-        val temp = File(directory, "$name$TEMP_SUFFIX")
+        var temp: File? = null
         return runCatching {
-            val stream = FileOutputStream(temp)
+            val file = File.createTempFile(".backup-", TEMP_SUFFIX, directory)
+            temp = file
+            val stream = openStream(file)
+            activeTemps.add(file)
             val handle = handles.incrementAndGet()
-            session = Session(handle, name, temp, stream)
+            session = Session(handle, name, file, stream)
             mapOf("handle" to handle, "name" to name, "error" to null)
         }.getOrElse { error ->
+            runCatching { temp?.delete() }
             Log.w(TAG, "begin failed", error)
             mapOf<String, Any?>("handle" to null, "error" to (error.message ?: "无法写入自动备份"))
         }
@@ -75,13 +87,9 @@ internal class AutoBackupStore(private val context: Context) {
         }
         session = null
         val result = runCatching {
-            current.stream.flush()
-            current.stream.close()
+            current.stream.use { it.flush() }
             val target = uniqueFile(current.name)
-            if (!current.temp.renameTo(target)) {
-                current.temp.copyTo(target, overwrite = true)
-                current.temp.delete()
-            }
+            Files.move(current.temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
             target.setLastModified(System.currentTimeMillis())
             purgeLocked()
             mapOf<String, Any?>(
@@ -95,6 +103,7 @@ internal class AutoBackupStore(private val context: Context) {
             runCatching { current.temp.delete() }
             mapOf<String, Any?>("saved" to false, "error" to (error.message ?: "保存自动备份失败"))
         }
+        activeTemps.remove(current.temp)
         return result
     }
 
@@ -178,6 +187,7 @@ internal class AutoBackupStore(private val context: Context) {
         var removed = 0
         for (file in files) {
             if (!file.isFile) continue
+            if (file in activeTemps) continue
             val staleTemp = file.name.endsWith(TEMP_SUFFIX) &&
                 now - file.lastModified() > MAX_STALE_TEMP_MS
             val expired = file.name.endsWith(".json") && file.lastModified() < cutoff
@@ -213,6 +223,7 @@ internal class AutoBackupStore(private val context: Context) {
         session = null
         runCatching { current.stream.close() }
         if (delete) runCatching { current.temp.delete() }
+        activeTemps.remove(current.temp)
     }
 
     private fun directory(): File = File(context.filesDir, DIR)
