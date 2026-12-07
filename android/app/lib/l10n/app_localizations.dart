@@ -6383,6 +6383,8 @@ abstract class AppL10n {
 
   String autoCleanupPolicyDays(int days);
 
+  String autoCleanupPolicyDaysFiles(int days);
+
   String autoCleanupPolicyRows(int count);
 
   String autoCleanupPolicyFiles(int count);
@@ -6432,6 +6434,8 @@ abstract class AppL10n {
   String get autoCleanupDescDnsCache;
 
   String get autoCleanupInterval;
+
+  String get autoCleanupCycleNote;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

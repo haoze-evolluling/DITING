@@ -83,6 +83,7 @@ class AutoCleanupCategoryPage extends ConsumerWidget {
                   onTap: () => _pickTime(context, ref, category, policy),
                 ),
               ],
+              footer: l10n.autoCleanupCycleNote,
             ),
             generateSection(
               title: l10n.autoCleanupPolicy,
@@ -98,7 +99,9 @@ class AutoCleanupCategoryPage extends ConsumerWidget {
                   ListItem.input(
                     leading: const Icon(TablerIcons.hourglass, size: 20),
                     title: Text(l10n.autoCleanupKeepDays),
-                    subtitle: Text(l10n.autoCleanupPolicyDays(policy.keepDays)),
+                    subtitle: Text(
+                      category.retentionPolicy(l10n, policy.keepDays),
+                    ),
                     dialogTitle: l10n.autoCleanupKeepDays,
                     value: '${policy.keepDays}',
                     suffixText: l10n.autoCleanupDaysUnit,

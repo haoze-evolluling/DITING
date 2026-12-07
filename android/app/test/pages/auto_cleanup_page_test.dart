@@ -29,6 +29,7 @@ void main() {
     expect(find.text('启用自动清理'), findsOneWidget);
     expect(find.text('清理周期'), findsOneWidget);
     expect(find.text('清理策略'), findsOneWidget);
+    expect(find.text('删除 7 天前的记录'), findsOneWidget);
     await tester.tap(find.text('启用自动清理'));
     await tester.pumpAndSettle();
 
@@ -64,6 +65,6 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    expect(find.text('每 2 天 03:00 · 保留 7 天'), findsOneWidget);
+    expect(find.text('每 2 天 03:00 · 删除 7 天前的记录'), findsOneWidget);
   });
 }

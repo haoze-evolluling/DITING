@@ -5776,8 +5776,16 @@
   "autoCleanupMaxFiles": "最多保留文件",
   "autoCleanupRowsUnit": "条",
   "autoCleanupFilesUnit": "个",
-  "autoCleanupPolicyDays": "保留 {days} 天",
+  "autoCleanupPolicyDays": "删除 {days} 天前的记录",
   "@autoCleanupPolicyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCleanupPolicyDaysFiles": "删除 {days} 天前的文件",
+  "@autoCleanupPolicyDaysFiles": {
     "placeholders": {
       "days": {
         "type": "int"
@@ -5842,5 +5850,6 @@
   "autoCleanupDescRuntimeLogs": "故障排查采集的 logcat 与运行事件文件",
   "autoCleanupDescCrashLogs": "本地保存的 Java 与 Native 崩溃报告文件",
   "autoCleanupDescDnsCache": "引擎写入本地的 DNS 应答缓存镜像记录",
-  "autoCleanupInterval": "清理间隔"
+  "autoCleanupInterval": "清理间隔",
+  "autoCleanupCycleNote": "按此间隔定时执行；每次删除哪些数据由清理策略决定。"
 }

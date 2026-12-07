@@ -10961,7 +10961,12 @@ class AppL10nEn extends AppL10n {
 
   @override
   String autoCleanupPolicyDays(int days) {
-    return 'Keep $days days';
+    return 'Delete records older than $days days';
+  }
+
+  @override
+  String autoCleanupPolicyDaysFiles(int days) {
+    return 'Delete files older than $days days';
   }
 
   @override
@@ -11058,4 +11063,8 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get autoCleanupInterval => 'Cleanup interval';
+
+  @override
+  String get autoCleanupCycleNote =>
+      'Runs at this interval; the cleanup policy below decides which data each run removes.';
 }

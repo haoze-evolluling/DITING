@@ -10307,7 +10307,12 @@ class AppL10nZh extends AppL10n {
 
   @override
   String autoCleanupPolicyDays(int days) {
-    return '保留 $days 天';
+    return '删除 $days 天前的记录';
+  }
+
+  @override
+  String autoCleanupPolicyDaysFiles(int days) {
+    return '删除 $days 天前的文件';
   }
 
   @override
@@ -10392,4 +10397,7 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get autoCleanupInterval => '清理间隔';
+
+  @override
+  String get autoCleanupCycleNote => '按此间隔定时执行；每次删除哪些数据由清理策略决定。';
 }

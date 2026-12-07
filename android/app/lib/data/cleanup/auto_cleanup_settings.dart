@@ -55,6 +55,10 @@ enum AutoCleanupCategory {
       ? l10n.autoCleanupPolicyFiles(count)
       : l10n.autoCleanupPolicyRows(count);
 
+  String retentionPolicy(AppL10n l10n, int days) => isFileBased
+      ? l10n.autoCleanupPolicyDaysFiles(days)
+      : l10n.autoCleanupPolicyDays(days);
+
   static AutoCleanupCategory? fromId(String? id) {
     for (final category in values) {
       if (category.id == id) return category;

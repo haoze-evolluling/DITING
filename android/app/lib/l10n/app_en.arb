@@ -3447,7 +3447,8 @@
   "autoCleanupMaxFiles": "Max files",
   "autoCleanupRowsUnit": "rows",
   "autoCleanupFilesUnit": "files",
-  "autoCleanupPolicyDays": "Keep {days} days",
+  "autoCleanupPolicyDays": "Delete records older than {days} days",
+  "autoCleanupPolicyDaysFiles": "Delete files older than {days} days",
   "autoCleanupPolicyRows": "Up to {count} rows",
   "autoCleanupPolicyFiles": "Up to {count} files",
   "autoCleanupSummary": "{schedule} · {policy}",
@@ -3472,5 +3473,6 @@
   "autoCleanupDescRuntimeLogs": "Logcat and runtime event files captured for troubleshooting",
   "autoCleanupDescCrashLogs": "Java and native crash report files stored locally",
   "autoCleanupDescDnsCache": "DNS answer cache mirror rows written by the engine",
-  "autoCleanupInterval": "Cleanup interval"
+  "autoCleanupInterval": "Cleanup interval",
+  "autoCleanupCycleNote": "Runs at this interval; the cleanup policy below decides which data each run removes."
 }

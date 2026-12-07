@@ -63,7 +63,7 @@ class AutoCleanupPage extends ConsumerWidget {
     final schedule = '$cycle ${autoCleanupClock(policy.timeMinutes)}';
     final parts = <String>[];
     if (policy.useDays) {
-      parts.add(l10n.autoCleanupPolicyDays(policy.keepDays));
+      parts.add(category.retentionPolicy(l10n, policy.keepDays));
     }
     if (policy.useMaxRows) {
       parts.add(category.maxRowsPolicy(l10n, policy.maxRows));

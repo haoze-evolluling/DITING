@@ -8,6 +8,7 @@
   "autoCleanupEveryDay": ["每天", "Every day"],
   "autoCleanupCycle": ["清理周期", "Cleanup cycle"],
   "autoCleanupInterval": ["清理间隔", "Cleanup interval"],
+  "autoCleanupCycleNote": ["按此间隔定时执行；每次删除哪些数据由清理策略决定。", "Runs at this interval; the cleanup policy below decides which data each run removes."],
   "autoCleanupCycleDays": {
     "zh": "每 {days} 天",
     "en": "Every {days} days",
@@ -26,8 +27,13 @@
   "autoCleanupRowsUnit": ["条", "rows"],
   "autoCleanupFilesUnit": ["个", "files"],
   "autoCleanupPolicyDays": {
-    "zh": "保留 {days} 天",
-    "en": "Keep {days} days",
+    "zh": "删除 {days} 天前的记录",
+    "en": "Delete records older than {days} days",
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "autoCleanupPolicyDaysFiles": {
+    "zh": "删除 {days} 天前的文件",
+    "en": "Delete files older than {days} days",
     "placeholders": {"days": {"type": "int"}}
   },
   "autoCleanupPolicyRows": {
