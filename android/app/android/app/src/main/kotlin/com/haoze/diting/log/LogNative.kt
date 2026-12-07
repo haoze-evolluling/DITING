@@ -1,5 +1,7 @@
 package com.haoze.diting.log
 
+import android.os.SystemClock
+
 internal class LogNative private constructor() {
     external fun dnsBatchSubmit(
         stats: Long,
@@ -165,7 +167,7 @@ internal class LogNative private constructor() {
         fun statsRequestReset(handle: Long) = instance.statsRequestReset(handle)
         fun statsRateReset(handle: Long) = instance.statsRateReset(handle)
         fun rateTick(handle: Long, tx: Long, rx: Long) =
-            instance.rateTick(handle, tx, rx, System.currentTimeMillis())
+            instance.rateTick(handle, tx, rx, SystemClock.elapsedRealtime())
 
         fun statsSnapshot(handle: Long): LogRequestSnapshot {
             val reader = LogPayload.Reader(
@@ -185,7 +187,7 @@ internal class LogNative private constructor() {
 
         fun rateSnapshot(handle: Long): Pair<Long, Long> {
             val reader = LogPayload.Reader(
-                requireNotNull(instance.rateSnapshot(handle, System.currentTimeMillis())) {
+                requireNotNull(instance.rateSnapshot(handle, SystemClock.elapsedRealtime())) {
                     "native traffic rates returned no value"
                 },
             )

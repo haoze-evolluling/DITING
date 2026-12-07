@@ -37,6 +37,8 @@ object DataPlaneState {
     private const val KEY_DETAIL = "detail"
     private const val KEY_START_CONFIG = "startConfig"
 
+    private const val RATE_MAX_AGE_MS = 12_000L
+
     private val writeLock = Any()
 
     private val ACTIVE_KEYS = listOf(
@@ -91,12 +93,16 @@ object DataPlaneState {
     }
 
     fun rates(context: Context, mode: Mode): Map<String, Any?> {
-        val detail = detail(context, mode)
+        val app = context.applicationContext
+        val envelope = read(app, mode)
+        val live = isLiveEnvelope(app, envelope)
+        val updatedAt = (envelope[KEY_UPDATED_AT] as? Number)?.toLong() ?: 0L
+        val fresh = live && System.currentTimeMillis() - updatedAt <= RATE_MAX_AGE_MS
         @Suppress("UNCHECKED_CAST")
-        val rates = detail["rates"] as? Map<String, Any?>
-        if (rates != null) return rates
+        val rates = envelope[KEY_DETAIL].asStringMap()["rates"] as? Map<String, Any?>
+        if (fresh && rates != null) return rates
         return mapOf(
-            "running" to (detail["running"] == true),
+            "running" to live,
             "txBps" to 0L,
             "rxBps" to 0L,
         )

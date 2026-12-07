@@ -102,7 +102,13 @@ impl Stats {
         let previous = inner.last_at_ms;
         if previous > 0 {
             let elapsed = now_ms.wrapping_sub(previous);
-            if elapsed <= 0 {
+            if elapsed < 0 {
+                inner.last_at_ms = now_ms;
+                inner.tx_bps = 0;
+                inner.rx_bps = 0;
+                return;
+            }
+            if elapsed == 0 {
                 return;
             }
             let interval = elapsed.min(MAX_RATE_INTERVAL_MS);
@@ -116,7 +122,8 @@ impl Stats {
 
     pub fn rate_snapshot(&self, now_ms: i64) -> (i64, i64) {
         let inner = self.inner.lock().unwrap_or_else(|error| error.into_inner());
-        if inner.last_at_ms == 0 || now_ms.wrapping_sub(inner.last_at_ms) > RATE_STALE_MS {
+        let age = now_ms.wrapping_sub(inner.last_at_ms);
+        if inner.last_at_ms == 0 || !(0..=RATE_STALE_MS).contains(&age) {
             return (0, 0);
         }
         (inner.tx_bps, inner.rx_bps)
@@ -273,6 +280,29 @@ mod tests {
         stats.tick_rate(1, 1, 1_000);
         stats.tick_rate(100_000, 100_000, 61_000);
         assert_eq!(stats.rate_snapshot(61_000), (50_000, 50_000));
+    }
+
+    #[test]
+    fn a_backward_clock_step_drops_the_rate_and_rebases() {
+        let stats = Stats::new();
+        stats.tick_rate(1_000, 2_000, 10_000);
+        stats.tick_rate(3_000, 5_000, 11_000);
+        assert_eq!(stats.rate_snapshot(11_000), (3_000, 5_000));
+
+        stats.tick_rate(4_000, 6_000, 10_500);
+        assert_eq!(stats.rate_snapshot(10_500), (0, 0));
+
+        stats.tick_rate(5_000, 7_000, 11_500);
+        assert_eq!(stats.rate_snapshot(11_500), (5_000, 7_000));
+    }
+
+    #[test]
+    fn a_snapshot_from_behind_the_last_tick_reads_zero() {
+        let stats = Stats::new();
+        stats.tick_rate(1_000, 2_000, 10_000);
+        stats.tick_rate(3_000, 5_000, 11_000);
+        assert_eq!(stats.rate_snapshot(10_500), (0, 0));
+        assert_eq!(stats.rate_snapshot(11_000), (3_000, 5_000));
     }
 
     #[test]
