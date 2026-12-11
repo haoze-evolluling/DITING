@@ -65,7 +65,6 @@ class CaCertificatePage extends ConsumerWidget {
                   subtitle: Text(error),
                 ),
             ],
-            footer: context.l10n.caCertStatusFooter,
           ),
           generateSection(
             title: context.l10n.caCertSectionActions,
@@ -73,13 +72,11 @@ class CaCertificatePage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.info_circle),
                 title: Text(context.l10n.caCertGuide),
-                subtitle: Text(context.l10n.caCertGuideSubtitle),
                 onTap: () => context.push('/hub/https-inspection/ca/guide'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.download),
                 title: Text(context.l10n.caCertDownload),
-                subtitle: Text(context.l10n.caCertDownloadSubtitle),
                 trailing: Text(
                   state.installed
                       ? context.l10n.caCertInstalled
@@ -105,7 +102,6 @@ class CaCertificatePage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.copy),
                 title: Text(context.l10n.caCertViewPem),
-                subtitle: Text(context.l10n.caCertViewPemSubtitle),
                 onTap: pem == null ? null : () => _showPem(context, pem),
               ),
             ],
@@ -124,7 +120,6 @@ class CaCertificatePage extends ConsumerWidget {
                       .of(context)
                       .copyWith(color: context.colorScheme.error),
                 ),
-                subtitle: Text(context.l10n.caCertRegenerateSubtitle),
                 onTap: () => _regenerate(context, ref),
               ),
             ],

@@ -57,7 +57,6 @@ class CleanupActionTile extends ConsumerWidget {
             .of(context)
             .copyWith(color: context.colorScheme.error),
       ),
-      subtitle: Text(action.description(context.l10n)),
       onTap: enabled ? () => runCleanupAction(context, ref, action) : null,
     );
   }

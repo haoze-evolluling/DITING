@@ -36,13 +36,6 @@ enum NetworkTool {
     dnsLookup => l10n.toolDnsLookup,
     traceroute => l10n.toolTraceroute,
   };
-
-  String description(AppL10n l10n) => switch (this) {
-    speedTest => l10n.toolSpeedTestDesc,
-    ping => l10n.toolPingDesc,
-    dnsLookup => l10n.toolDnsLookupDesc,
-    traceroute => l10n.toolTracerouteDesc,
-  };
 }
 
 class ToolsPage extends ConsumerWidget {
@@ -87,7 +80,6 @@ class _ToolEntry extends StatelessWidget {
     return ListItem(
       leading: _ToolBadge(glyph: tool.glyph),
       title: Text(tool.label(l10n)),
-      subtitle: Text(tool.description(l10n)),
       trailing: const Icon(TablerIcons.chevron_right),
       onTap: () => context.push(tool.path),
     );

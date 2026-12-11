@@ -21,12 +21,10 @@ class SettingsIpv6Page extends ConsumerWidget {
         children: [
           generateSection(
             title: l10n.ipv6ModeSectionTitle,
-            footer: l10n.ipv6ModeFooter,
             items: [
               ListItem.options(
                 leading: const Icon(TablerIcons.link),
                 title: Text(l10n.ipv6ModeTitle),
-                subtitle: Text(l10n.ipv6ModeSubtitle),
                 options: Ipv6Mode.values,
                 value: state.ipv6Mode,
                 textBuilder: (mode) => ipv6ModeLabel(l10n, mode),

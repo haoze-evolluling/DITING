@@ -124,7 +124,6 @@ class _TroubleshootingLogsViewState
           items: [for (final entry in entries) _row(entry)],
           footer: l10n.troubleshootLogsCount(entries.length),
         ),
-        ListFooter(text: l10n.troubleshootLogsFooter),
         const SizedBox(height: 24),
       ],
     );

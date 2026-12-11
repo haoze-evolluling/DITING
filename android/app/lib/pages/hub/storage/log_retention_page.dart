@@ -28,7 +28,6 @@ class LogRetentionPage extends ConsumerWidget {
               ListItem<LegacyLogMode>.options(
                 leading: const Icon(TablerIcons.logs),
                 title: Text(context.l10n.logRetentionDnsLogs),
-                subtitle: Text(mode.description(context.l10n)),
                 value: mode,
                 options: LegacyLogMode.values,
                 textBuilder: (option) => option.label(context.l10n),
@@ -36,7 +35,6 @@ class LogRetentionPage extends ConsumerWidget {
                     ref.read(logModeProvider.notifier).select(option),
               ),
             ],
-            footer: context.l10n.logRetentionOffNote,
           ),
           const _FloatingLogSection(),
           generateSection(
@@ -45,12 +43,10 @@ class LogRetentionPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.clock),
                 title: Text(context.l10n.logRetentionAutoCleanup),
-                subtitle: Text(context.l10n.logRetentionAutoCleanupSubtitle),
                 trailing: const Icon(TablerIcons.chevron_right, size: 18),
                 onTap: () => context.push(HubPaths.autoCleanup),
               ),
             ],
-            footer: context.l10n.logRetentionAutoCleanupNote,
           ),
           const SizedBox(height: 24),
         ],
@@ -115,7 +111,6 @@ class _FloatingLogSectionState extends ConsumerState<_FloatingLogSection> {
             ListItem.toggle(
               leading: const Icon(TablerIcons.eye),
               title: Text(l10n.logRetentionOverlayLogs),
-              subtitle: Text(l10n.logRetentionOverlayBody),
               value: enabled,
               onChanged: _toggle,
             ),
@@ -140,7 +135,6 @@ class _FloatingLogSectionState extends ConsumerState<_FloatingLogSection> {
                 onTap: granted ? null : _requestPermission,
               ),
           ],
-          footer: l10n.logRetentionOverlayNote,
         ),
         if (enabled) ...[
           const SizedBox(height: 12),
@@ -173,7 +167,6 @@ class _FloatingLogSectionState extends ConsumerState<_FloatingLogSection> {
                 onChanged: ref.read(floatingLogOpacityProvider.notifier).set,
               ),
             ],
-            footer: l10n.logRetentionOverlayHowTo,
           ),
         ],
       ],

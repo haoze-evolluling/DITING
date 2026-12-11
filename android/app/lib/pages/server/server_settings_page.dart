@@ -80,7 +80,6 @@ class ServerSettingsPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.lock, size: 20),
                 title: Text(context.l10n.serverSettingsBlockDot),
-                subtitle: Text(context.l10n.serverSettingsBlockDotBody),
                 value: config.listen.blockDot,
                 onChanged: config.listen.localTakeover
                     ? (value) => _saveListen(
@@ -95,23 +94,15 @@ class ServerSettingsPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.activity, size: 20),
                 title: Text(context.l10n.serverPort),
-                subtitle: Text(context.l10n.serverPortFixed),
                 trailing: _ServerValue(label: '$port'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.target, size: 20),
                 title: Text(context.l10n.serverSettingsProbeRoot),
-                subtitle: Text(context.l10n.serverSettingsProbeRootBody),
                 trailing: const Icon(TablerIcons.chevron_right, size: 18),
                 onTap: () => _probeRoot(context, ref),
               ),
             ],
-            footer: [
-              context.l10n.serverSettingsRootNote,
-              context.l10n.serverSettingsLocalNote,
-              if (status.localTakeover && status.localTakeoverIpv6Bypass)
-                context.l10n.serverSettingsLocalIpv6BypassNote,
-            ].join('\n'),
           ),
           generateSection(
             title: context.l10n.serverSettingsLaunch,
@@ -119,7 +110,6 @@ class ServerSettingsPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.power, size: 20),
                 title: Text(context.l10n.serverSettingsBootAutoStart),
-                subtitle: Text(context.l10n.serverSettingsBootAutoStartBody),
                 value: launch.autoStart,
                 onChanged: launchAsync.hasValue
                     ? (value) => _saveLaunch(
@@ -132,7 +122,6 @@ class ServerSettingsPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.rotate_clockwise, size: 20),
                 title: Text(context.l10n.serverSettingsAutoRestart),
-                subtitle: Text(context.l10n.serverSettingsAutoRestartBody),
                 value: launch.autoRestart,
                 onChanged: launchAsync.hasValue
                     ? (value) => _saveLaunch(
@@ -143,7 +132,6 @@ class ServerSettingsPage extends ConsumerWidget {
                     : null,
               ),
             ],
-            footer: context.l10n.serverSettingsLaunchNote,
           ),
           generateSection(
             title: context.l10n.serverSettingsRuntime,
@@ -151,7 +139,6 @@ class ServerSettingsPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.cpu, size: 20),
                 title: Text(context.l10n.serverSettingsPid),
-                subtitle: Text(context.l10n.serverSettingsPidBody),
                 trailing: _ServerValue(
                   label: status.running && status.pid > 0
                       ? '${status.pid}'

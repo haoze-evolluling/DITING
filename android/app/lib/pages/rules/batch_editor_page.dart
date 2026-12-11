@@ -109,7 +109,6 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
             items: [
               ListItem<RuleKind>.options(
                 title: Text(context.l10n.batchTargetTable),
-                subtitle: Text(context.l10n.batchTargetTableSubtitle),
                 options: RuleKind.values,
                 value: _kind,
                 textBuilder: (kind) => kind.title(context.l10n),

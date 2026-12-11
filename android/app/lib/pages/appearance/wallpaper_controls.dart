@@ -11,14 +11,9 @@ String wallpaperEffectLabel(AppL10n l10n, WallpaperEffect effect) =>
     };
 
 class _WallpaperSection extends StatelessWidget {
-  const _WallpaperSection({
-    required this.title,
-    this.footer,
-    required this.child,
-  });
+  const _WallpaperSection({required this.title, required this.child});
 
   final String title;
-  final String? footer;
   final Widget child;
 
   @override
@@ -31,7 +26,6 @@ class _WallpaperSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: child,
         ),
-        if (footer != null) ListFooter(text: footer!),
       ],
     );
   }

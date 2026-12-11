@@ -47,7 +47,6 @@ class ConnectionRateLimitPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.gauge),
                 title: Text(l10n.connectionRateLimitEnable),
-                subtitle: Text(l10n.connectionRateLimitEnableDesc),
                 trailing: CommonSwitch(
                   value: state.enabled,
                   onChanged: (value) => unawaited(
@@ -60,7 +59,6 @@ class ConnectionRateLimitPage extends ConsumerWidget {
           ),
           generateSection(
             title: l10n.connectionRateLimitSectionParameters,
-            footer: l10n.connectionRateLimitFooter,
             items: [
               RateLimitStepperRow(
                 glyph: TablerIcons.gauge,

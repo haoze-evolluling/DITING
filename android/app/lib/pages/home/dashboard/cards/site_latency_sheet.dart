@@ -83,11 +83,7 @@ class SiteLatencyTargetSheet extends StatelessWidget {
               text: summary.message?.isNotEmpty == true
                   ? summary.message!
                   : context.l10n.siteLatencySheetNoReply,
-            )
-          else if (summary.measuredWithFallback)
-            ListFooter(text: context.l10n.siteLatencySheetFallbackFooter)
-          else
-            ListFooter(text: context.l10n.siteLatencySheetIcmpFooter),
+            ),
         ],
       ),
     );

@@ -179,7 +179,6 @@ class _AppTrafficDetailSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: ShareBar(share: share),
           ),
-          ListFooter(text: context.l10n.trafficAttributionFooter),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Text(
@@ -251,7 +250,6 @@ class _AttributionSheet extends StatelessWidget {
               ),
             ),
           ),
-          ListFooter(text: context.l10n.trafficUpstreamFooter),
         ],
       ),
     );

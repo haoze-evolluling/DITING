@@ -201,15 +201,9 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
         children: [
           generateSection(
             title: l10n.backgroundSection,
-            footer: l10n.backgroundFooter,
             items: [
               ListItem.toggle(
                 title: Text(l10n.backgroundEnable),
-                subtitle: Text(
-                  hasImages
-                      ? l10n.backgroundBehindPages
-                      : l10n.backgroundPickFirst,
-                ),
                 leading: const Icon(TablerIcons.photo),
                 value: props.enabled,
                 onChanged: hasImages ? notifier.setEnabled : null,
@@ -240,7 +234,6 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
             else
               _WallpaperSection(
                 title: l10n.backgroundEffectSection,
-                footer: l10n.backgroundEffectFooter,
                 child: WallpaperEffectPicker(
                   selected: props.effect,
                   frameOf: (effect) => _frameOf(effect, props),
@@ -250,7 +243,6 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
             if (focusVisible)
               _WallpaperSection(
                 title: l10n.backgroundFocusSection,
-                footer: l10n.backgroundFocusHint,
                 child: WallpaperFocusEditor(
                   picture: focusPicture,
                   target: area,
@@ -286,7 +278,6 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
             ),
             generateSection(
               title: l10n.backgroundOpacitySection,
-              footer: l10n.backgroundOpacityFooter,
               items: [
                 WallpaperSliderRow(
                   label: l10n.backgroundCardOpacity,
@@ -301,14 +292,12 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
               items: [
                 ListItem.toggle(
                   title: Text(l10n.backgroundLegible),
-                  subtitle: Text(l10n.backgroundLegibleSubtitle),
                   leading: const Icon(TablerIcons.eye),
                   value: props.legible,
                   onChanged: notifier.setLegible,
                 ),
                 ListItem.toggle(
                   title: Text(l10n.backgroundSeparate),
-                  subtitle: Text(l10n.backgroundSeparateSubtitle),
                   leading: const Icon(TablerIcons.photo_cog),
                   value: props.separate,
                   onChanged: notifier.setSeparate,
@@ -320,7 +309,6 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
                 ListItem(
                   leading: const Icon(TablerIcons.photo_off),
                   title: Text(l10n.backgroundHide),
-                  subtitle: Text(l10n.backgroundHideSubtitle),
                   onTap: notifier.hideCurrent,
                 ),
               ],

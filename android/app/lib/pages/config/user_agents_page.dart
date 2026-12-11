@@ -85,7 +85,6 @@ class UserAgentsConfigPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.circle_check),
                 title: Text(context.l10n.uaNoOverride),
-                subtitle: Text(context.l10n.uaNoOverrideBody),
                 trailing: selected == null ? const SelectionCheck() : null,
                 onTap: () => notifier.selectUserAgent(null),
               ),
@@ -127,7 +126,6 @@ class UserAgentsConfigPage extends ConsumerWidget {
                   onTap: () => notifier.selectUserAgent(agent.value),
                 ),
             ],
-            footer: context.l10n.uaBuiltinNote,
           ),
         ],
       ),

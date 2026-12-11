@@ -70,7 +70,6 @@ class AgentParamsPage extends ConsumerWidget {
                 minVerticalPadding: 10,
               ),
             ],
-            footer: context.l10n.agentParamsPromptFooter,
           ),
           generateSection(
             title: context.l10n.agentParamsTemperatureSection,
@@ -97,7 +96,6 @@ class AgentParamsPage extends ConsumerWidget {
                 minVerticalPadding: 4,
               ),
             ],
-            footer: context.l10n.agentParamsTemperatureFooter,
           ),
           const SizedBox(height: 24),
         ],

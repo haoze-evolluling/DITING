@@ -47,7 +47,6 @@ class DataCleanupPage extends ConsumerWidget {
                 enabled: running == null,
               ),
             ],
-            footer: context.l10n.cleanupIntro,
           ),
           const SizedBox(height: 24),
         ],

@@ -127,7 +127,6 @@ class HttpInspectionPage extends ConsumerWidget {
                     ListItem(
                       leading: const Icon(TablerIcons.logs),
                       title: Text(context.l10n.httpInspRequestLogs),
-                      subtitle: Text(context.l10n.httpInspRequestLogsSubtitle),
                       onTap: () {
                         if (!pushStandalone(context, '/logs')) {
                           openLocation(context, '/logs');
@@ -159,7 +158,6 @@ class HttpInspectionPage extends ConsumerWidget {
         onPressed: () => _addBypass(context, ref, settings, bypass),
       ),
     ];
-    final footer = context.l10n.httpInspBypassFooter;
     if (bypass.isEmpty) {
       return [
         SliverToBoxAdapter(
@@ -170,7 +168,6 @@ class HttpInspectionPage extends ConsumerWidget {
               ListItem(
                 leading: Icon(TablerIcons.info_circle),
                 title: Text(context.l10n.httpInspBypassEmpty),
-                subtitle: Text(context.l10n.httpInspBypassEmptySubtitle),
               ),
             ],
           ),
@@ -182,13 +179,11 @@ class HttpInspectionPage extends ConsumerWidget {
       title: context.l10n.httpInspBypassTitle(sorted.length),
       actions: actions,
       itemCount: sorted.length,
-      footer: footer,
       itemBuilder: (context, index) {
         final rule = sorted[index];
         return ListItem(
           leading: const Icon(TablerIcons.arrows_split, size: 20),
           title: Text(rule, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(context.l10n.httpInspBypassRowSubtitle),
           trailing: IconButton(
             tooltip: context.l10n.commonDelete,
             onPressed: () {

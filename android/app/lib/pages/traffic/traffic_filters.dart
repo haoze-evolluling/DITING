@@ -95,7 +95,6 @@ class _TrafficFilterBar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(28, 4, 20, 4),
               leading: const Icon(TablerIcons.list, size: 20),
               title: Text(context.l10n.trafficHideSystemApps),
-              subtitle: Text(context.l10n.trafficHideSystemAppsSubtitle),
               value: hideSystemApps,
               onChanged: onHideSystemAppsChanged,
             ),

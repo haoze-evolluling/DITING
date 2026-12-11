@@ -299,14 +299,6 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
               obscureText: true,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: ListFooter(
-              text: config.protocol == OutboundProxyProtocol.http
-                  ? context.l10n.outboundHttpFooter
-                  : context.l10n.outboundSocksFooter,
-            ),
-          ),
           if (validation != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -364,9 +356,6 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
             onTap: () => context.push(HubPaths.outboundProxyTargets),
           ),
       ],
-      footer: perApp
-          ? l10n.outboundScopeAppsFooter
-          : l10n.outboundScopeAllFooter,
     );
   }
 

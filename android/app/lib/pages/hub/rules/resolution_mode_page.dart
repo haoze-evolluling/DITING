@@ -19,14 +19,6 @@ class ResolutionModePage extends ConsumerStatefulWidget {
 }
 
 class _ResolutionModePageState extends ConsumerState<ResolutionModePage> {
-  static String _descriptionOf(ResolutionMode mode, AppL10n l10n) =>
-      switch (mode) {
-        ResolutionMode.single => l10n.resolutionSingleDesc,
-        ResolutionMode.smart => l10n.resolutionSmartDesc,
-        ResolutionMode.parallel => l10n.resolutionParallelDesc,
-        ResolutionMode.primaryBackup => l10n.resolutionPrimaryBackupDesc,
-      };
-
   Future<void> _selectPresetProtocol(ProviderProtocol protocol) async {
     if (!ref.read(presetProtocolProvider.notifier).select(protocol)) return;
     final error = await ref
@@ -60,7 +52,6 @@ class _ResolutionModePageState extends ConsumerState<ResolutionModePage> {
               ListItem<ResolutionMode>.options(
                 leading: const Icon(TablerIcons.arrows_shuffle),
                 title: Text(context.l10n.resolutionModeTitle),
-                subtitle: Text(_descriptionOf(mode, context.l10n)),
                 value: mode,
                 options: ResolutionMode.values,
                 textBuilder: (option) => option.label(context.l10n),
@@ -76,7 +67,6 @@ class _ResolutionModePageState extends ConsumerState<ResolutionModePage> {
               ListItem<ProviderProtocol>.options(
                 leading: const Icon(TablerIcons.server_2),
                 title: Text(context.l10n.resolutionBuiltinProtocol),
-                subtitle: Text(context.l10n.resolutionBuiltinNote),
                 value: presetProtocol,
                 options: ProviderProtocol.values,
                 textBuilder: (protocol) => protocol.label,
@@ -86,13 +76,11 @@ class _ResolutionModePageState extends ConsumerState<ResolutionModePage> {
           ),
           generateSection(
             title: context.l10n.resolutionConfigSection,
-            footer: context.l10n.resolutionConfigFooter,
             items: [
               for (final option in ResolutionMode.values)
                 ListItem(
                   leading: Icon(_glyphOf(option), size: 20),
                   title: Text(option.label(context.l10n)),
-                  subtitle: Text(_descriptionOf(option, context.l10n)),
                   trailing: Text(
                     _summaryOf(
                       context.l10n,
@@ -319,7 +307,6 @@ class _ResolutionModeConfigPageState
               ListItem(
                 leading: const Icon(TablerIcons.link),
                 title: Text(context.l10n.dns64Title),
-                subtitle: Text(context.l10n.dns64Intro),
                 onTap: () => context.push(Dns64Paths.root),
               ),
             ],

@@ -111,7 +111,6 @@ class _TroubleshootingCodesViewState
             ],
             footer: l10n.errorCodesCount(entries.length),
           ),
-        ListFooter(text: l10n.errorCodesManagedNote),
         const SizedBox(height: 24),
       ],
     );

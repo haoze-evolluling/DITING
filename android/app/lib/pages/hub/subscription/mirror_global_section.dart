@@ -23,9 +23,6 @@ class GlobalMirrorSection extends ConsumerWidget {
         ListItem.toggle(
           leading: const Icon(TablerIcons.flip_horizontal),
           title: Text(context.l10n.mirrorDefault),
-          subtitle: Text(
-            templates.isEmpty ? context.l10n.mirrorNeedTemplate : context.l10n.mirrorTemplateNote,
-          ),
           value: mirror.enabled && templates.isNotEmpty,
           onChanged: templates.isEmpty
               ? null
@@ -51,8 +48,6 @@ class GlobalMirrorSection extends ConsumerWidget {
             onChanged: (row) => notifier.select(row.template),
           ),
       ],
-      footer:
-          context.l10n.mirrorNote,
     );
   }
 }

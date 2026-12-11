@@ -101,7 +101,6 @@ class StatusDetailPage extends ConsumerWidget {
         DashboardDetailCard(
           glyph: TablerIcons.cloud_upload,
           title: context.l10n.statusActiveProvider,
-          footer: primary == null ? null : context.l10n.statusProviderFooter,
           child: primary == null
               ? Text(
                   context.l10n.statusNoProviderHint,
@@ -147,7 +146,6 @@ class StatusDetailPage extends ConsumerWidget {
         DashboardDetailCard(
           glyph: TablerIcons.clock,
           title: context.l10n.statusTodayCounts,
-          footer: context.l10n.statusCountsFooter,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 14,

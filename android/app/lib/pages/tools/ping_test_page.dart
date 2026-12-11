@@ -91,7 +91,6 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
               _ViaTunnelRow(
                 storageKey: pingViaTunnelKey,
                 title: l10n.toolViaTunnel,
-                subtitle: l10n.toolViaTunnelPingBody,
                 value: flags.pingViaTunnel,
                 enabled: !_running,
               ),
@@ -105,7 +104,11 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            _ToolNotice(text: error, isError: true, glyph: TablerIcons.alert_circle),
+            _ToolNotice(
+              text: error,
+              isError: true,
+              glyph: TablerIcons.alert_circle,
+            ),
           if (showEmpty)
             _ToolEmptyCard(
               glyph: TablerIcons.topology_star,
@@ -114,7 +117,10 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
             ),
           if (result != null) ...[
             if (result.measuredWithFallback)
-              _ToolNotice(text: l10n.toolTcpFallback, glyph: TablerIcons.alert_triangle),
+              _ToolNotice(
+                text: l10n.toolTcpFallback,
+                glyph: TablerIcons.alert_triangle,
+              ),
             if (!result.success)
               _ToolNotice(
                 text: result.message ?? l10n.toolPingFailed,
@@ -161,7 +167,6 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
                   tabular: true,
                 ),
               ],
-              footer: result.success ? l10n.toolJitterFooter : null,
             ),
             if (result.replies.isNotEmpty)
               generateSection(
@@ -170,7 +175,9 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
                   for (final reply in result.replies)
                     ListItem(
                       leading: Icon(
-                        reply.ok ? TablerIcons.circle_check : TablerIcons.alert_circle,
+                        reply.ok
+                            ? TablerIcons.circle_check
+                            : TablerIcons.alert_circle,
                         size: 20,
                         color: reply.ok
                             ? colorScheme.success
@@ -200,7 +207,6 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
               ),
             ),
           ],
-          ListFooter(text: l10n.toolPingFooter),
           const SizedBox(height: 24),
         ],
       ),

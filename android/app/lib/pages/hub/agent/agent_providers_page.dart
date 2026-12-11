@@ -48,9 +48,6 @@ class AgentProvidersPage extends ConsumerWidget {
                   active: provider.id == state.activeProviderId,
                 ),
             ],
-            footer: state.providers.isEmpty
-                ? null
-                : context.l10n.agentProvidersFooter,
           ),
           for (final entry in groups.entries)
             generateSection(

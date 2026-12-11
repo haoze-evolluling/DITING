@@ -44,7 +44,6 @@ class BootstrapSettingsPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.language),
                 title: Text(context.l10n.bootstrapEnable),
-                subtitle: Text(context.l10n.bootstrapEnableBody),
                 value: enabled,
                 onChanged: (value) {
                   settings.setBootstrapEnabled(value);
@@ -52,7 +51,6 @@ class BootstrapSettingsPage extends ConsumerWidget {
                 },
               ),
             ],
-            footer: context.l10n.bootstrapEnableNote,
           ),
           generateSection(
             title: context.l10n.bootstrapBuiltin,

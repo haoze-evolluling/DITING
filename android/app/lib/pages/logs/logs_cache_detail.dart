@@ -34,19 +34,16 @@ class DnsCacheDetailSheet extends StatelessWidget {
             glyph: TablerIcons.database,
             color: color,
             title: domain.isEmpty ? '—' : domain,
-            subtitle: expiring
-                ? context.l10n.logsCacheExpiringBody
-                : context.l10n.logsCacheValidBody,
             chips: [
               TonalChip(
-                label: expiring ? context.l10n.logsExpiring : context.l10n.logsValid,
+                label: expiring
+                    ? context.l10n.logsExpiring
+                    : context.l10n.logsValid,
                 color: color.withValues(alpha: 0.14),
                 foregroundColor: color,
               ),
               DetailMetaChip(label: dnsTypeName(entry.queryType)),
-              DetailMetaChip(
-                label: context.l10n.logsHitTimes(entry.hitCount),
-              ),
+              DetailMetaChip(label: context.l10n.logsHitTimes(entry.hitCount)),
             ],
           ),
           DomainActionRow(host: domain.isEmpty ? null : domain),
@@ -60,7 +57,10 @@ class DnsCacheDetailSheet extends StatelessWidget {
                   value: dnsTypeName(entry.queryType),
                   tabular: true,
                 ),
-                KeyValueRow(label: context.l10n.logsRemainingTtl, value: remainingLabel(remaining, context.l10n)),
+                KeyValueRow(
+                  label: context.l10n.logsRemainingTtl,
+                  value: remainingLabel(remaining, context.l10n),
+                ),
                 KeyValueRow(
                   label: context.l10n.logsOriginalTtl,
                   value: remainingLabel(entry.originalTtlSeconds, context.l10n),
@@ -96,10 +96,6 @@ class DnsCacheDetailSheet extends StatelessWidget {
               domain: domain,
               title: context.l10n.logsAnalyzeDomain,
             ),
-          ListFooter(
-            text:
-                context.l10n.logsCacheDetailFooter,
-          ),
           const SizedBox(height: 16),
         ],
       ),

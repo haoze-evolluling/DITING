@@ -129,7 +129,6 @@ class _MemoryDetailPageState extends ConsumerState<MemoryDetailPage>
         DashboardDetailCard(
           glyph: TablerIcons.stack_2,
           title: context.l10n.memoryComposition,
-          footer: available ? context.l10n.memoryCompositionFooter : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,
@@ -168,9 +167,6 @@ class _MemoryDetailPageState extends ConsumerState<MemoryDetailPage>
         DashboardDetailCard(
           glyph: TablerIcons.cpu,
           title: context.l10n.memorySystemSection,
-          footer: available && memory.systemTotal > 0
-              ? context.l10n.memorySystemFooter
-              : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 8,

@@ -47,7 +47,6 @@ class _OtherModeImportSection extends StatelessWidget {
       children: [
         FormSectionCard(
           title: l10n.subsOtherModeFromMode(modeLabel),
-          footer: l10n.subsOtherModeExplain(modeLabel),
           children: [
             ListItem(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

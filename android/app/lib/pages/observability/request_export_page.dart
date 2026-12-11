@@ -328,7 +328,6 @@ class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
               onPressed: _busy || error != null ? null : () => _export(l10n),
             ),
           ),
-          ListFooter(text: l10n.obsExportFooter),
           const SizedBox(height: 24),
         ],
       ),

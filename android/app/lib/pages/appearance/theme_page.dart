@@ -67,7 +67,6 @@ class ThemePage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.blur,
                 title: l10n.homeOpacityTitle,
-                subtitle: l10n.appearanceHomeOpacitySubtitle,
                 onPressed: () => context.push(SystemPaths.homeOpacity),
               ),
               NavEntryRow(
@@ -108,7 +107,6 @@ class ThemePage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.wind,
                 title: l10n.appearanceFeedbackMotionTitle,
-                subtitle: l10n.appearanceFeedbackMotionSubtitle,
                 onPressed: () => context.push(SystemPaths.feedbackMotion),
               ),
             ],
@@ -119,13 +117,11 @@ class ThemePage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.align_left,
                 title: l10n.homeSentenceTitle,
-                subtitle: l10n.appearanceHomeSentenceSubtitle,
                 onPressed: () => context.push(SystemPaths.homeSentence),
               ),
               NavEntryRow(
                 glyph: TablerIcons.bell,
                 title: l10n.appearanceNotification,
-                subtitle: l10n.appearanceNotificationSubtitle,
                 onPressed: () => context.push(SystemPaths.notification),
               ),
             ],

@@ -133,11 +133,6 @@ class _ProviderSheetState extends ConsumerState<ProviderSheet> {
               ),
             ],
           ),
-          ListFooter(
-            text: single
-                ? context.l10n.providerSheetSingleFooter
-                : context.l10n.providerSheetRaceFooter,
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: TonalButton(

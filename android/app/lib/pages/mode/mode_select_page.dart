@@ -80,7 +80,6 @@ class _ModeSelectPageState extends ConsumerState<ModeSelectPage> {
               onPressed: () => _confirm(expanded),
             ),
           ),
-          ListFooter(text: context.l10n.modeSwitchNote),
         ],
       ),
     );
@@ -183,8 +182,16 @@ class _ModeFeatureList extends StatelessWidget {
     AppL10n l10n,
   ) => <AppWorkMode, List<(IconData, String, String)>>{
     AppWorkMode.normal: [
-      (TablerIcons.shield_lock, l10n.modeNormalFeature1, l10n.modeNormalFeature1Body),
-      (TablerIcons.list_details, l10n.modeNormalFeature2, l10n.modeNormalFeature2Body),
+      (
+        TablerIcons.shield_lock,
+        l10n.modeNormalFeature1,
+        l10n.modeNormalFeature1Body,
+      ),
+      (
+        TablerIcons.list_details,
+        l10n.modeNormalFeature2,
+        l10n.modeNormalFeature2Body,
+      ),
       (
         TablerIcons.rosette_discount_check,
         l10n.modeNormalFeature3,
@@ -197,8 +204,16 @@ class _ModeFeatureList extends StatelessWidget {
       ),
     ],
     AppWorkMode.express: [
-      (TablerIcons.bolt, l10n.modeExpressFeature1, l10n.modeExpressFeature1Body),
-      (TablerIcons.arrows_split, l10n.modeExpressFeature2, l10n.modeExpressFeature2Body),
+      (
+        TablerIcons.bolt,
+        l10n.modeExpressFeature1,
+        l10n.modeExpressFeature1Body,
+      ),
+      (
+        TablerIcons.arrows_split,
+        l10n.modeExpressFeature2,
+        l10n.modeExpressFeature2Body,
+      ),
       (
         TablerIcons.cpu_2,
         l10n.modeExpressFeature3,
@@ -206,9 +221,17 @@ class _ModeFeatureList extends StatelessWidget {
       ),
     ],
     AppWorkMode.server: [
-      (TablerIcons.server_2, l10n.modeServerFeature1, l10n.modeServerFeature1Body),
+      (
+        TablerIcons.server_2,
+        l10n.modeServerFeature1,
+        l10n.modeServerFeature1Body,
+      ),
       (TablerIcons.wifi, l10n.modeServerFeature2, l10n.modeServerFeature2Body),
-      (TablerIcons.list_details, l10n.modeServerFeature3, l10n.modeServerFeature3Body),
+      (
+        TablerIcons.list_details,
+        l10n.modeServerFeature3,
+        l10n.modeServerFeature3Body,
+      ),
       (TablerIcons.logs, l10n.modeServerFeature4, l10n.modeServerFeature4Body),
     ],
   };

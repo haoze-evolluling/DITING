@@ -74,11 +74,9 @@ class _ThemeNotificationPageState extends ConsumerState<ThemeNotificationPage> {
         children: [
           generateSection(
             title: context.l10n.notificationPersistentSection,
-            footer: context.l10n.notificationPersistentFooter,
             items: [
               ListItem.toggle(
                 title: Text(context.l10n.notificationPersistent),
-                subtitle: Text(context.l10n.notificationPersistentSubtitle),
                 leading: const Icon(TablerIcons.bell),
                 value: settings.persistent,
                 onChanged: (value) {
@@ -120,14 +118,12 @@ class _ThemeNotificationPageState extends ConsumerState<ThemeNotificationPage> {
               ],
             ),
           ),
-          ListFooter(text: context.l10n.notificationTextFooter),
           generateSection(
             title: context.l10n.notificationPermissions,
             items: [
               NavEntryRow(
                 glyph: TablerIcons.lock,
                 title: context.l10n.notificationSystemPermission,
-                subtitle: context.l10n.notificationSystemPermissionSubtitle,
                 onPressed: () => ref
                     .read(permissionStatesProvider.notifier)
                     .openSystemSettings(AppPermission.notification),
@@ -158,21 +154,18 @@ class SettingsBackgroundPage extends ConsumerWidget {
             items: [
               ListItem.toggle(
                 title: Text(context.l10n.settingsBootAutoStartTitle),
-                subtitle: Text(context.l10n.settingsBootAutoStartSubtitle),
                 leading: const Icon(TablerIcons.power),
                 value: ref.watch(autoStartOnBootProvider),
                 onChanged: ref.read(autoStartOnBootProvider.notifier).toggle,
               ),
               ListItem.toggle(
                 title: Text(context.l10n.settingsAutoStartTitle),
-                subtitle: Text(context.l10n.settingsAutoStartSubtitle),
                 leading: const Icon(TablerIcons.rotate_clockwise),
                 value: ref.watch(autoStartOnLaunchProvider),
                 onChanged: ref.read(autoStartOnLaunchProvider.notifier).toggle,
               ),
               ListItem.toggle(
                 title: Text(context.l10n.settingsVpnWatchdogTitle),
-                subtitle: Text(context.l10n.settingsVpnWatchdogSubtitle),
                 leading: const Icon(TablerIcons.shield_lock),
                 value: ref.watch(vpnWatchdogProvider),
                 onChanged: ref.read(vpnWatchdogProvider.notifier).toggle,
@@ -185,7 +178,6 @@ class SettingsBackgroundPage extends ConsumerWidget {
               items: [
                 ListItem.toggle(
                   title: Text(context.l10n.foregroundBypassLan),
-                  subtitle: Text(context.l10n.foregroundBypassLanSubtitle),
                   leading: const Icon(TablerIcons.devices),
                   value: state.bypassLan,
                   onChanged: notifier.setBypassLan,
@@ -218,11 +210,9 @@ class SettingsBackgroundPage extends ConsumerWidget {
             ),
           generateSection(
             title: context.l10n.foregroundBackgroundPermissions,
-            footer: context.l10n.foregroundBatteryFooter,
             items: [
               ListItem.toggle(
                 title: Text(context.l10n.foregroundHide),
-                subtitle: Text(context.l10n.foregroundHideSubtitle),
                 leading: const Icon(TablerIcons.eye_off),
                 value: state.hideFromRecents,
                 onChanged: notifier.setHideFromRecents,
@@ -230,7 +220,6 @@ class SettingsBackgroundPage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.battery,
                 title: context.l10n.foregroundIgnoreBattery,
-                subtitle: context.l10n.foregroundIgnoreBatterySubtitle,
                 onPressed: () => ref
                     .read(permissionStatesProvider.notifier)
                     .request(AppPermission.batteryOptimization),
@@ -255,7 +244,6 @@ class SettingsLanguagePage extends ConsumerWidget {
         children: [
           generateSection(
             title: context.l10n.languageInterfaceSection,
-            footer: context.l10n.languageInterfaceFooter,
             items: [
               ListItem<AppLanguageMode>.options(
                 title: Text(context.l10n.languageTitle),

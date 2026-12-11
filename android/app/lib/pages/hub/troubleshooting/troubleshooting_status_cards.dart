@@ -155,7 +155,6 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
           ListItem.toggle(
             leading: const Icon(TablerIcons.adjustments, size: 20),
             title: Text(l10n.troubleshootDetailMode),
-            subtitle: Text(l10n.troubleshootDetailModeNote),
             value: detailed,
             onChanged: _busy ? null : _onModeToggle,
           ),
@@ -181,8 +180,7 @@ class _DbHealthStatusCardState extends ConsumerState<DbHealthStatusCard> {
     });
   }
 
-  Future<void> _refresh() =>
-      ref.read(dbWriteHealthProvider.notifier).refresh();
+  Future<void> _refresh() => ref.read(dbWriteHealthProvider.notifier).refresh();
 
   @override
   Widget build(BuildContext context) {

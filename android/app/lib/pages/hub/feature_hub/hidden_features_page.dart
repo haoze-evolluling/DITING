@@ -40,7 +40,6 @@ class HiddenFeaturesPage extends ConsumerWidget {
                   ListItem(
                     leading: Icon(glyphByName(feature.glyphName), size: 20),
                     title: Text(feature.title),
-                    subtitle: Text(feature.description),
                     trailing: CommonCheckBox(
                       value: !hidden.contains(feature.key),
                       onChanged: (visible) => ref
@@ -53,7 +52,6 @@ class HiddenFeaturesPage extends ConsumerWidget {
                   ),
               ],
             ),
-          ListFooter(text: context.l10n.hiddenFeaturesFooter),
           const SizedBox(height: 24),
         ],
       ),

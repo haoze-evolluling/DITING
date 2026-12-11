@@ -39,9 +39,6 @@ class LogsSubscriptionStatsPage extends ConsumerWidget {
             ),
           ),
           ..._statsSlivers(context, asyncStats),
-          SliverToBoxAdapter(
-            child: ListFooter(text: context.l10n.logsSubStatsFooter),
-          ),
         ],
       ),
     );
@@ -89,7 +86,6 @@ class LogsSubscriptionStatsPage extends ConsumerWidget {
         itemBuilder: (context, _) => ListItem(
           leading: Icon(TablerIcons.alert_triangle, color: colorScheme.warning),
           title: Text(l10n.logsMissingSubColumn),
-          subtitle: Text(l10n.logsMissingSubColumnBody),
         ),
       );
     }
@@ -137,7 +133,6 @@ class LogsSubscriptionStatsPage extends ConsumerWidget {
                   : null,
             ),
           ],
-          footer: l10n.logsAllRecordedFooter,
         ),
       ),
       if (snapshot.items.isEmpty)
@@ -157,7 +152,6 @@ class LogsSubscriptionStatsPage extends ConsumerWidget {
         ...lazySectionSlivers(
           title: l10n.logsBlockingSubs,
           itemCount: snapshot.items.length,
-          footer: l10n.logsBlockingSubsFooter,
           itemBuilder: (context, index) {
             final item = snapshot.items[index];
             final dimmed = item.deleted || !item.enabled;

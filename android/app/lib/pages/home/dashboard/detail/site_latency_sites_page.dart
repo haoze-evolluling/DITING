@@ -85,7 +85,6 @@ class SiteLatencySitesPage extends ConsumerWidget {
               ),
             ),
           ],
-          ListFooter(text: context.l10n.dashboardSitesFooter),
         ],
       ),
     );
@@ -143,11 +142,7 @@ class _CandidateRow extends StatelessWidget {
     return _Tile(
       target: target,
       trailing: selected
-          ? Icon(
-              TablerIcons.circle_check,
-              size: 18,
-              color: colorScheme.primary,
-            )
+          ? Icon(TablerIcons.circle_check, size: 18, color: colorScheme.primary)
           : const Icon(TablerIcons.circle_plus, size: 18),
       onTap: onTap,
     );

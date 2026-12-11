@@ -294,7 +294,9 @@ class _FloatingLogPanelState extends State<FloatingLogPanel> {
               onPressed: _toggleSearch,
             ),
             _iconButton(
-              glyph: (_paused ? TablerIcons.player_play : TablerIcons.player_pause),
+              glyph: (_paused
+                  ? TablerIcons.player_play
+                  : TablerIcons.player_pause),
               tooltip: _paused ? l10n.floatingLogResume : l10n.floatingLogPause,
               onPressed: _togglePause,
             ),
@@ -363,7 +365,6 @@ class _FloatingLogPanelState extends State<FloatingLogPanel> {
       ),
       CommonPopupMenuItem(
         label: l10n.floatingLogHide,
-        subtitle: l10n.floatingLogHideHint,
         glyph: TablerIcons.eye_off,
         danger: true,
         onPressed: widget.window.dismiss,

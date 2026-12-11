@@ -31,13 +31,11 @@ class SettingsPage extends StatelessWidget {
               NavEntryRow(
                 glyph: TablerIcons.stack_2,
                 title: context.l10n.workModeSettingTitle,
-                subtitle: context.l10n.settingsModeSubtitle,
                 onPressed: () => context.push(Routes.modeSelect),
               ),
               NavEntryRow(
                 glyph: TablerIcons.info_circle,
                 title: context.l10n.workModeGuideTitle,
-                subtitle: context.l10n.settingsWizardSubtitle,
                 onPressed: () => context.push(Routes.modeOnboarding),
               ),
             ],
@@ -48,7 +46,6 @@ class SettingsPage extends StatelessWidget {
               NavEntryRow(
                 glyph: TablerIcons.language,
                 title: context.l10n.languageTitle,
-                subtitle: context.l10n.settingsLanguageSubtitle,
                 onPressed: () => context.push(SystemPaths.language),
               ),
             ],

@@ -103,7 +103,6 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
                               .toggle(spec.id),
                   ),
             ],
-            footer: l10n.toolSpeedSelectionNote,
           ),
           if (state.error case final error?)
             _ToolNotice(text: error, isError: true, glyph: TablerIcons.alert_circle),
@@ -132,10 +131,8 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
                     barMax: barMax,
                   ),
               ],
-              footer: l10n.toolSpeedResultsFooter(domain),
             ),
           ],
-          ListFooter(text: l10n.toolSpeedFooter),
           const SizedBox(height: 24),
         ],
       ),

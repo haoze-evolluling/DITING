@@ -21,14 +21,14 @@ class DetailHeroCard extends StatelessWidget {
     required this.glyph,
     required this.color,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     this.chips = const [],
   });
 
   final IconData glyph;
   final Color color;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final List<Widget> chips;
 
   @override
@@ -66,10 +66,11 @@ class DetailHeroCard extends StatelessWidget {
                               fontFeatures: appTabularFigures,
                             ),
                       ),
-                      Text(
-                        subtitle,
-                        style: AppTextRole.supportingText.of(context),
-                      ),
+                      if (subtitle case final subtitle?)
+                        Text(
+                          subtitle,
+                          style: AppTextRole.supportingText.of(context),
+                        ),
                     ],
                   ),
                 ),
@@ -189,8 +190,6 @@ class DomainActionRow extends ConsumerWidget {
             ],
           ),
         ),
-        if (host != null && domain == null)
-          ListFooter(text: context.l10n.obsIpOnlyFooter),
       ],
     );
   }

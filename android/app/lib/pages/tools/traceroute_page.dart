@@ -91,7 +91,6 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
               _ViaTunnelRow(
                 storageKey: tracerouteViaTunnelKey,
                 title: l10n.toolViaTunnel,
-                subtitle: l10n.toolViaTunnelPingBody,
                 value: flags.tracerouteViaTunnel,
                 enabled: !_running,
               ),
@@ -192,7 +191,6 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
                 ],
               ),
           ],
-          ListFooter(text: l10n.toolTraceFooter),
           const SizedBox(height: 24),
         ],
       ),

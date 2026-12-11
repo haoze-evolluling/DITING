@@ -27,7 +27,6 @@ class MirrorTemplatesPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.info_circle),
                 title: Text(context.l10n.mirrorTplFormatExample),
-                subtitle: Text(context.l10n.mirrorTplFormatExampleSubtitle),
                 onTap: () => _showFormatGuide(context),
               ),
             ],
@@ -60,7 +59,10 @@ class MirrorTemplatesPage extends ConsumerWidget {
                 else
                   for (final row in rows)
                     ListItem(
-                      leading: const Icon(TablerIcons.flip_horizontal, size: 20),
+                      leading: const Icon(
+                        TablerIcons.flip_horizontal,
+                        size: 20,
+                      ),
                       title: Text(row.name),
                       subtitle: Text(row.template),
                       trailing: Row(

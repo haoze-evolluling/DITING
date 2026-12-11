@@ -295,11 +295,6 @@ class _AppSelectionScaffoldState extends ConsumerState<_AppSelectionScaffold> {
                     onTap: () => _toggle(app.packageName),
                   );
                 },
-                footer: ListFooter(
-                  text: apps.isEmpty
-                      ? context.l10n.appSelectionNothingRead
-                      : context.l10n.appSelectionExclusiveNote,
-                ),
               ),
             ),
           ),

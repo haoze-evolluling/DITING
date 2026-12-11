@@ -105,25 +105,21 @@ class _SsidFormSheetState extends ConsumerState<_SsidFormSheet> {
               items: [
                 ListItem.toggle(
                   title: Text(context.l10n.ssidCellular),
-                  subtitle: Text(context.l10n.ssidCellularBody),
                   value: _cellular,
                   onChanged: (value) => setState(() => _cellular = value),
                 ),
                 ListItem.toggle(
                   title: const Text('Wi-Fi'),
-                  subtitle: Text(context.l10n.ssidWifiBody),
                   value: _wifi,
                   onChanged: (value) => setState(() => _wifi = value),
                 ),
               ],
-              footer: context.l10n.ssidBothOff,
             ),
             generateSection(
               title: context.l10n.ssidDelay,
               items: [
                 ListItem<int>.options(
                   title: Text(context.l10n.ssidStartDelay),
-                  subtitle: Text(context.l10n.ssidStartDelayBody),
                   options: _ssidDelayOptions,
                   value: _ssidDelayOptions.contains(_delay) ? _delay : 0,
                   textBuilder: (delay) =>

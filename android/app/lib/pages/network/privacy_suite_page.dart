@@ -25,7 +25,6 @@ class PrivacySuitePage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.eye_off),
                 title: Text(l10n.privacyBlockHttpsSvcb),
-                subtitle: Text(l10n.privacyBlockHttpsSvcbDesc),
                 trailing: CommonSwitch(
                   value: state.blockHttpsSvcb,
                   onChanged: notifier.setBlockHttpsSvcb,
@@ -35,7 +34,6 @@ class PrivacySuitePage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.lock),
                 title: Text(l10n.privacyRebinding),
-                subtitle: Text(l10n.privacyRebindingDesc),
                 trailing: CommonSwitch(
                   value: state.rebindingProtection,
                   onChanged: notifier.setRebindingProtection,

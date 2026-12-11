@@ -183,7 +183,6 @@ class AppAllowDomainRow extends StatelessWidget {
     return ListItem(
       leading: const Icon(TablerIcons.rosette_discount_check, size: 20),
       title: Text(domain, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(context.l10n.appRulesIncludeSub),
       trailing: IconButton(
         tooltip: context.l10n.appRulesDelete,
         onPressed: onDelete,

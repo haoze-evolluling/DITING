@@ -20,13 +20,6 @@ enum BlockResponseMode {
     BlockResponseMode.zeroAddress => l10n.blockResponseZeroAddress,
   };
 
-  String description(AppL10n l10n) => switch (this) {
-    BlockResponseMode.nxdomain => l10n.blockResponseNxdomainDescription,
-    BlockResponseMode.nodata => l10n.blockResponseNodataDescription,
-    BlockResponseMode.refused => l10n.blockResponseRefusedDescription,
-    BlockResponseMode.zeroAddress => l10n.blockResponseZeroAddressDescription,
-  };
-
   static BlockResponseMode fromStorage(String? value) {
     for (final mode in values) {
       if (mode.storageValue == value) return mode;

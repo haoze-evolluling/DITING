@@ -37,7 +37,6 @@ class _AutoBackupPageState extends ConsumerState<AutoBackupPage> {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.cloud_upload),
                 title: Text(context.l10n.transferAutoBackupSwitch),
-                subtitle: Text(context.l10n.transferAutoBackupSwitchSubtitle),
                 value: auto.enabled,
                 onChanged: autoActions.setEnabled,
               ),
@@ -108,7 +107,6 @@ class _AutoBackupPageState extends ConsumerState<AutoBackupPage> {
               ListItem(
                 leading: const Icon(TablerIcons.cloud_download),
                 title: Text(context.l10n.transferAutoBackupNow),
-                subtitle: Text(context.l10n.transferAutoBackupNowSubtitle),
                 onTap: _busy != null ? null : _backupNow,
               ),
               ListItem(
@@ -124,7 +122,6 @@ class _AutoBackupPageState extends ConsumerState<AutoBackupPage> {
                 onTap: _busy != null || latest == null ? null : _restoreLast,
               ),
             ],
-            footer: context.l10n.transferAutoBackupFooter,
           ),
           if (_busy != null)
             Padding(

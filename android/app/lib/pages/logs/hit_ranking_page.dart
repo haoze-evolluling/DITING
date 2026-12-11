@@ -39,9 +39,6 @@ class HitRankingPage extends ConsumerWidget {
             ),
           ),
           ..._sections(context, asyncSnapshot),
-          SliverToBoxAdapter(
-            child: ListFooter(text: context.l10n.hitRankingFooter),
-          ),
         ],
       ),
     );
@@ -107,7 +104,6 @@ class HitRankingPage extends ConsumerWidget {
       SliverToBoxAdapter(
         child: generateSection(
           title: l10n.hitRankingDomains,
-          footer: l10n.hitRankingDomainsFooter,
           items: [
             for (final row in snapshot.domains)
               ListItem(
@@ -117,7 +113,6 @@ class HitRankingPage extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                subtitle: Text(l10n.hitRankingExplainHint),
                 trailing: Text(
                   countOf(row.count),
                   style: AppTextRole.bodyStrong.of(context).toTabular,

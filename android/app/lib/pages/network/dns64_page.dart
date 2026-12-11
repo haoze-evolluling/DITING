@@ -25,7 +25,6 @@ class Dns64Page extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.link),
                 title: Text(l10n.dns64Enable),
-                subtitle: Text(l10n.dns64EnableDesc),
                 trailing: CommonSwitch(
                   value: enabled,
                   onChanged: notifier.setEnabled,

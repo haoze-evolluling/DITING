@@ -31,17 +31,6 @@ enum AutoCleanupCategory {
     AutoCleanupCategory.dnsCache => l10n.autoCleanupCategoryDnsCache,
   };
 
-  String description(AppL10n l10n) => switch (this) {
-    AutoCleanupCategory.dnsLogs => l10n.autoCleanupDescDnsLogs,
-    AutoCleanupCategory.httpLogs => l10n.autoCleanupDescHttpLogs,
-    AutoCleanupCategory.raceLogs => l10n.autoCleanupDescRaceLogs,
-    AutoCleanupCategory.bootstrapLogs => l10n.autoCleanupDescBootstrapLogs,
-    AutoCleanupCategory.trafficStats => l10n.autoCleanupDescTrafficStats,
-    AutoCleanupCategory.runtimeLogs => l10n.autoCleanupDescRuntimeLogs,
-    AutoCleanupCategory.crashLogs => l10n.autoCleanupDescCrashLogs,
-    AutoCleanupCategory.dnsCache => l10n.autoCleanupDescDnsCache,
-  };
-
   String unitLabel(AppL10n l10n) =>
       isFileBased ? l10n.autoCleanupFilesUnit : l10n.autoCleanupRowsUnit;
 

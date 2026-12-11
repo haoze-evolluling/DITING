@@ -103,14 +103,12 @@ class ErrorCodeDetailPage extends StatelessWidget {
               ListItem(
                 leading: const Icon(TablerIcons.send, size: 20),
                 title: Text(l10n.errorReportExport),
-                subtitle: Text(l10n.errorReportExportBody),
                 onTap: () => showErrorReportSheet(
                   context,
                   selectedCode: definition.code,
                 ),
               ),
             ],
-            footer: l10n.errorReportPrivacy,
           ),
           const SizedBox(height: 24),
         ],

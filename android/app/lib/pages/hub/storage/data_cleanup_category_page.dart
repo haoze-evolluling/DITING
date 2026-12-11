@@ -31,7 +31,6 @@ class DataCleanupCategoryPage extends ConsumerWidget {
               for (final action in category.actions)
                 CleanupActionTile(action: action, enabled: running == null),
             ],
-            footer: context.l10n.cleanupIntro,
           ),
           const SizedBox(height: 24),
         ],

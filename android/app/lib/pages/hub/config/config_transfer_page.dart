@@ -31,7 +31,6 @@ class ConfigTransferPage extends ConsumerWidget {
                 _TransferEntryCard(
                   glyph: TablerIcons.file_import,
                   title: context.l10n.transferIoTitle,
-                  subtitle: context.l10n.transferIoSubtitle,
                   onPressed: () => context.push(HubPaths.configTransferIo),
                 ),
                 _TransferEntryCard(
@@ -58,7 +57,6 @@ class ConfigTransferPage extends ConsumerWidget {
                 _TransferEntryCard(
                   glyph: TablerIcons.cloud_network,
                   title: context.l10n.transferWebdav,
-                  subtitle: context.l10n.transferWebdavSubtitle,
                   onPressed: () => context.push(HubPaths.configTransferWebdav),
                 ),
               ],
@@ -81,13 +79,13 @@ class _TransferEntryCard extends StatelessWidget {
   const _TransferEntryCard({
     required this.glyph,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.onPressed,
   });
 
   final IconData glyph;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onPressed;
 
   @override
@@ -110,12 +108,13 @@ class _TransferEntryCard extends StatelessWidget {
               spacing: 3,
               children: [
                 Text(title, style: AppTextRole.cardTitle.of(context)),
-                Text(
-                  subtitle,
-                  style: AppTextRole.supportingText
-                      .of(context)
-                      .copyWith(color: colorScheme.onSurfaceVariant),
-                ),
+                if (subtitle case final subtitle?)
+                  Text(
+                    subtitle,
+                    style: AppTextRole.supportingText
+                        .of(context)
+                        .copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
               ],
             ),
           ),

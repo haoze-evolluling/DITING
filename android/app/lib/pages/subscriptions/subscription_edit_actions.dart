@@ -186,15 +186,6 @@ extension _SubscriptionEditActions on _SubscriptionEditPageState {
     }
   }
 
-  String _infoHint(bool isLocal) {
-    if (isLocal) {
-      return context.l10n.subsEditLocalHint;
-    }
-    return _isEdit
-        ? context.l10n.subsEditRemoteHint
-        : context.l10n.subsAddRemoteHint;
-  }
-
   Widget _nameField(String hintText) {
     return FilledInputTheme(
       borderRadius: AppRadius.standard,
@@ -215,13 +206,11 @@ extension _SubscriptionEditActions on _SubscriptionEditPageState {
     if (templates.isEmpty) {
       return FormSectionCard(
         title: context.l10n.subsMirrorTitle,
-        footer: context.l10n.subsMirrorTemplateFooter,
         children: [
           ListItem(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             leading: const Icon(TablerIcons.flip_horizontal, size: 20),
             title: Text(context.l10n.subsAddMirrorTemplate),
-            subtitle: Text(context.l10n.subsAddMirrorTemplateSubtitle),
             trailing: const Icon(TablerIcons.chevron_right, size: 18),
             onTap: () => context.push(HubPaths.mirrorTemplates),
           ),
@@ -230,13 +219,11 @@ extension _SubscriptionEditActions on _SubscriptionEditPageState {
     }
     return FormSectionCard(
       title: context.l10n.subsMirrorTitle,
-      footer: context.l10n.subsMirrorFooter,
       children: [
         ListItem.toggle(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           leading: const Icon(TablerIcons.flip_horizontal, size: 20),
           title: Text(context.l10n.subsUseMirrorTemplate),
-          subtitle: Text(context.l10n.subsUseMirrorTemplateSubtitle),
           value: _useMirror,
           onChanged: (value) => _updateState(() {
             _useMirror = value;
@@ -270,7 +257,6 @@ extension _SubscriptionEditActions on _SubscriptionEditPageState {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             leading: const Icon(TablerIcons.arrows_exchange, size: 20),
             title: Text(context.l10n.subsMirrorFallback),
-            subtitle: Text(context.l10n.subsMirrorFallbackSubtitle),
             value: _mirrorFallback,
             onChanged: (value) => _updateState(() => _mirrorFallback = value),
           ),

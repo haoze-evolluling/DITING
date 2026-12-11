@@ -109,7 +109,6 @@ class FontSizePage extends ConsumerWidget {
               ),
             ],
           ),
-          ListFooter(text: context.l10n.fontSizeFooter),
         ],
       ),
     );

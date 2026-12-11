@@ -33,16 +33,6 @@ enum NotificationStatItem {
     NotificationStatItem.rewritten => l10n.commonRewrite,
     NotificationStatItem.speed => l10n.notificationStatSpeed,
   };
-
-  String description(AppL10n l10n) => switch (this) {
-    NotificationStatItem.total => l10n.notificationStatTotalSubtitle,
-    NotificationStatItem.passed => l10n.notificationStatPassedSubtitle,
-    NotificationStatItem.filtered => l10n.notificationStatFilteredSubtitle,
-    NotificationStatItem.failed => l10n.notificationStatFailedSubtitle,
-    NotificationStatItem.cached => l10n.notificationStatCachedSubtitle,
-    NotificationStatItem.rewritten => l10n.notificationStatRewrittenSubtitle,
-    NotificationStatItem.speed => l10n.notificationShowSpeedSubtitle,
-  };
 }
 
 class NotificationStatsNotifier extends Notifier<List<NotificationStatItem>> {

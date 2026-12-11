@@ -107,7 +107,6 @@ class AgentApiPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.adjustments),
                 title: Text(context.l10n.agentParamsTitle),
-                subtitle: Text(context.l10n.agentParamsSubtitle),
                 onTap: () => context.push(HubPaths.agentParams),
               ),
             ],
@@ -118,7 +117,6 @@ class AgentApiPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.server_2),
                 title: Text(context.l10n.agentApiTestDomain),
-                subtitle: Text(context.l10n.agentApiTestDomainSubtitle),
                 onTap: () => openAgentAnalysis(
                   context,
                   const AgentDomainTarget('example-tracker.com'),
@@ -127,7 +125,6 @@ class AgentApiPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.chart_pie),
                 title: Text(context.l10n.agentApiTestTraffic),
-                subtitle: Text(context.l10n.agentApiTestTrafficSubtitle),
                 onTap: () =>
                     openAgentAnalysis(context, const AgentTrafficTarget()),
               ),
@@ -142,19 +139,16 @@ class AgentApiPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.database),
                 title: Text(context.l10n.agentApiCacheTable),
-                subtitle: Text(context.l10n.agentApiCacheTableSubtitle),
                 onTap: () => context.push('/logs/cache'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.clock),
                 title: Text(context.l10n.agentApiRequests),
-                subtitle: Text(context.l10n.agentApiRequestsSubtitle),
                 onTap: () => context.push('/requests'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.layout_dashboard),
                 title: Text(context.l10n.agentApiDashboard),
-                subtitle: Text(context.l10n.agentApiDashboardSubtitle),
                 onTap: () {
                   if (!pushStandalone(context, Routes.logs)) {
                     openLocation(context, Routes.logs);
@@ -162,7 +156,6 @@ class AgentApiPage extends ConsumerWidget {
                 },
               ),
             ],
-            footer: context.l10n.agentApiEntriesFooter,
           ),
           generateSection(
             title: context.l10n.agentApiSectionReset,
@@ -170,7 +163,6 @@ class AgentApiPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.restore),
                 title: Text(context.l10n.agentApiResetItem),
-                subtitle: Text(context.l10n.agentApiResetSubtitle),
                 onTap: () => _reset(context, notifier),
               ),
             ],

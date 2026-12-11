@@ -41,24 +41,6 @@ enum BackupGroup {
     BackupGroup.system => l10n.backupGroupSystem,
   };
 
-  String description(AppL10n l10n) => switch (this) {
-    BackupGroup.providers => l10n.backupGroupProvidersDesc,
-    BackupGroup.bootstrap => l10n.backupGroupBootstrapDesc,
-    BackupGroup.cache => l10n.backupGroupCacheDesc,
-    BackupGroup.outbound => l10n.backupGroupOutboundDesc,
-    BackupGroup.subscriptions => l10n.backupGroupSubscriptionsDesc,
-    BackupGroup.domainRules => l10n.backupGroupDomainRulesDesc,
-    BackupGroup.rewriteDomain => l10n.backupGroupRewriteDomainDesc,
-    BackupGroup.rewriteCname => l10n.backupGroupRewriteCnameDesc,
-    BackupGroup.addressRules => l10n.backupGroupAddressRulesDesc,
-    BackupGroup.excluded => l10n.backupGroupExcludedDesc,
-    BackupGroup.blocked => l10n.backupGroupBlockedDesc,
-    BackupGroup.allowlist => l10n.backupGroupAllowlistDesc,
-    BackupGroup.httpInspection => l10n.backupGroupHttpInspectionDesc,
-    BackupGroup.appearance => l10n.backupGroupAppearanceDesc,
-    BackupGroup.system => l10n.backupGroupSystemDesc,
-  };
-
   static BackupGroup? fromKey(String? key) {
     for (final group in values) {
       if (group.key == key) return group;

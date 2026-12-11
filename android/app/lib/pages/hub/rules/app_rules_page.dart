@@ -207,7 +207,6 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
                           setState(() => draft.master = value),
                     ),
                   ],
-                  footer: context.l10n.appRulesMasterFooter,
                 ),
                 generateSection(
                   title: context.l10n.hubModuleMore,
@@ -217,15 +216,11 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
                         child: Icon(TablerIcons.wifi_off),
                       ),
                       title: Text(context.l10n.hubBlockedApps),
-                      subtitle: Text(context.l10n.hubBlockedAppsDescription),
                       onTap: () => context.push('/hub/blocked-apps'),
                     ),
                     ListItem(
-                      leading: const LeadingSlot(
-                        child: Icon(TablerIcons.list),
-                      ),
+                      leading: const LeadingSlot(child: Icon(TablerIcons.list)),
                       title: Text(context.l10n.hubExcludedApps),
-                      subtitle: Text(context.l10n.hubExcludedAppsDescription),
                       onTap: () => context.push('/hub/excluded-apps'),
                     ),
                   ],
@@ -280,11 +275,6 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
                     label: context.l10n.commonSave,
                     onPressed: draft.dirty ? _save : null,
                   ),
-                ),
-                ListFooter(
-                  text: apps.isEmpty
-                      ? context.l10n.appRulesFooterNoApps
-                      : context.l10n.appRulesFooterSave,
                 ),
               ],
             ),

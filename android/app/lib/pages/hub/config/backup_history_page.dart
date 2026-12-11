@@ -53,7 +53,6 @@ class _BackupHistoryPageState extends ConsumerState<BackupHistoryPage> {
             generateSection(
               title: context.l10n.transferHistorySection,
               items: [for (final entry in entries) _entryItem(entry)],
-              footer: context.l10n.transferHistoryFooter,
             ),
           const SizedBox(height: 24),
         ],

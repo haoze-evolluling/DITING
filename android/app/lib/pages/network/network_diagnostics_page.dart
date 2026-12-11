@@ -84,7 +84,6 @@ class NetworkDiagnosticsPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.target),
                 title: Text(l10n.devIpQuality),
-                subtitle: Text(l10n.devIpQualityBody),
                 onTap: () => context.push(SystemPaths.ipQuality),
               ),
             ],

@@ -50,30 +50,6 @@ enum CleanupAction {
     CleanupAction.allData => l10n.cleanupAllData,
   };
 
-  String description(AppL10n l10n) => switch (this) {
-    CleanupAction.logs => l10n.cleanupDescLogs,
-    CleanupAction.traffic => l10n.cleanupDescTraffic,
-    CleanupAction.crash => l10n.cleanupDescCrash,
-    CleanupAction.dnsCache => l10n.cleanupDescDnsCache,
-    CleanupAction.providerWeights => l10n.cleanupDescProviderWeights,
-    CleanupAction.bootstrapWeights => l10n.cleanupDescBootstrapWeights,
-    CleanupAction.domainRules => l10n.cleanupDescDomainRules,
-    CleanupAction.addressRules => l10n.cleanupDescAddressRules,
-    CleanupAction.subscriptions => l10n.cleanupDescSubscriptions,
-    CleanupAction.appRules => l10n.cleanupDescAppRules,
-    CleanupAction.outboundProxy => l10n.cleanupDescOutboundProxy,
-    CleanupAction.caCertificate => l10n.cleanupDescCaCertificate,
-    CleanupAction.downloadCache => l10n.cleanupDescDownloadCache,
-    CleanupAction.customBackground => l10n.cleanupDescCustomBackground,
-    CleanupAction.runtimeLogs => l10n.cleanupDescRuntimeLogs,
-    CleanupAction.automationEvents => l10n.cleanupDescAutomationEvents,
-    CleanupAction.ruleVersions => l10n.cleanupDescRuleVersions,
-    CleanupAction.mirrorTemplates => l10n.cleanupDescMirrorTemplates,
-    CleanupAction.recognitionMembers => l10n.cleanupDescRecognitionMembers,
-    CleanupAction.settingsGuides => l10n.cleanupDescSettingsGuides,
-    CleanupAction.allData => l10n.cleanupDescAllData,
-  };
-
   String confirmText(AppL10n l10n) => switch (this) {
     CleanupAction.logs => l10n.cleanupConfirmLogs,
     CleanupAction.traffic => l10n.cleanupConfirmTraffic,

@@ -63,7 +63,6 @@ class _FontFamilyPageState extends ConsumerState<FontFamilyPage> {
             items: [
               _FontRow(
                 label: context.l10n.fontSystemDefault,
-                description: context.l10n.fontFamilySystemDefault,
                 family: null,
                 selected: selected == null,
                 onTap: () => _select(null),
@@ -71,16 +70,12 @@ class _FontFamilyPageState extends ConsumerState<FontFamilyPage> {
               for (final font in fonts)
                 _FontRow(
                   label: font.label,
-                  description: context.l10n.fontFamilyImported,
                   family: font.family,
                   selected: selected == font.family,
                   onTap: () => _select(font.family),
                   onDelete: () => _delete(font),
                 ),
             ],
-            footer: fonts.isEmpty
-                ? context.l10n.fontFamilyEmpty
-                : context.l10n.fontFamilyFooter,
           ),
           const SizedBox(height: 12),
           Padding(
@@ -88,14 +83,6 @@ class _FontFamilyPageState extends ConsumerState<FontFamilyPage> {
             child: _ImportCard(
               isImporting: _importing,
               onPressed: _importing ? null : _import,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              context.l10n.fontFamilyLocalOnly,
-              style: AppTextRole.supportingText.of(context),
             ),
           ),
           const SizedBox(height: 24),
@@ -204,7 +191,6 @@ class _PreviewHero extends StatelessWidget {
 class _FontRow extends StatelessWidget {
   const _FontRow({
     required this.label,
-    required this.description,
     required this.family,
     required this.selected,
     required this.onTap,
@@ -212,7 +198,6 @@ class _FontRow extends StatelessWidget {
   });
 
   final String label;
-  final String description;
   final String? family;
   final bool selected;
   final VoidCallback onTap;
@@ -246,7 +231,6 @@ class _FontRow extends StatelessWidget {
         label,
         style: AppTextRole.rowTitle.of(context).copyWith(fontFamily: family),
       ),
-      subtitle: Text(description),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

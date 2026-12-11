@@ -35,11 +35,9 @@ class CacheSettingsPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.database),
                 title: Text(l10n.cacheLocalDns),
-                subtitle: Text(
-                  enabled
-                      ? cachePolicySummary(settings, l10n)
-                      : l10n.cacheOffNote,
-                ),
+                subtitle: enabled
+                    ? Text(cachePolicySummary(settings, l10n))
+                    : null,
                 value: enabled,
                 onChanged: (value) => save(enabled: value),
               ),
@@ -60,7 +58,6 @@ class CacheSettingsPage extends ConsumerWidget {
                   ),
               ]),
             ),
-            ListFooter(text: l10n.cachePresetNote),
           ],
           const SizedBox(height: 24),
         ],

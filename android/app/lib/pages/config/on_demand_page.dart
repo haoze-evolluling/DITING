@@ -54,7 +54,6 @@ class OnDemandConfigPage extends ConsumerWidget {
                 onChanged: (value) => _setEnabled(context, ref, value),
               ),
             ],
-            footer: context.l10n.odNote,
           ),
           if (resources.onDemand) _DecisionCard(decision: decision),
           if (resources.onDemand)
@@ -72,7 +71,6 @@ class OnDemandConfigPage extends ConsumerWidget {
                   ListItem(
                     leading: const Icon(TablerIcons.wifi_off),
                     title: Text(context.l10n.odNoSsid),
-                    subtitle: Text(context.l10n.odNoSsidBody),
                     onTap: () => showSsidForm(context, ref),
                   )
                 else
@@ -106,7 +104,6 @@ class OnDemandConfigPage extends ConsumerWidget {
                           showSsidForm(context, ref, existing: rule.ssid),
                     ),
               ],
-              footer: context.l10n.odDelayNote,
             ),
           const _NetworkSection(),
           const _BatterySection(),
@@ -208,7 +205,6 @@ class _DecisionCard extends StatelessWidget {
           ),
         ),
       ],
-      footer: context.l10n.odDecisionFooter,
     );
   }
 }
@@ -240,7 +236,6 @@ class _NetworkSection extends ConsumerWidget {
           ListItem(
             leading: const Icon(TablerIcons.crosshair, size: 20),
             title: Text(context.l10n.odPermission),
-            subtitle: Text(context.l10n.odPermissionBody),
             trailing: Text(
               context.l10n.odNotGranted,
               style: AppTextRole.supportingText
@@ -249,9 +244,6 @@ class _NetworkSection extends ConsumerWidget {
             ),
           ),
       ],
-      footer: unknown
-          ? context.l10n.odWifiUnreadable
-          : context.l10n.odSsidPrivacy,
     );
   }
 }
@@ -276,19 +268,12 @@ class _BatterySection extends ConsumerWidget {
       BatteryOptimizationState.unavailable ||
       null => (context.l10n.odBatteryUnavailable, colorScheme.onSurfaceVariant),
     };
-    final subtitle = switch (state) {
-      BatteryOptimizationState.ignored => context.l10n.odBatteryOk,
-      BatteryOptimizationState.notIgnored => context.l10n.odBatteryAsk,
-      BatteryOptimizationState.unavailable ||
-      null => context.l10n.odBatteryNoChannel,
-    };
     return generateSection(
       title: context.l10n.odPrerequisites,
       items: [
         ListItem(
           leading: const Icon(TablerIcons.battery, size: 20),
           title: Text(context.l10n.odIgnoreBattery),
-          subtitle: Text(subtitle),
           trailing: Text(
             label,
             style: AppTextRole.supportingText
@@ -300,7 +285,6 @@ class _BatterySection extends ConsumerWidget {
               : null,
         ),
       ],
-      footer: context.l10n.odBatteryFooter,
     );
   }
 

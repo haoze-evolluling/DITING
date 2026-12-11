@@ -234,7 +234,6 @@ class IpQualitySheet extends StatelessWidget {
           items: [
             for (final source in current.sources) _SourceRow(source: source),
           ],
-          footer: context.l10n.ipQualitySourcesFooter,
         ),
         if (stage == IpQualityStage.loading)
           Padding(

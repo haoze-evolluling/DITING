@@ -201,7 +201,6 @@ class _TroubleshootingLogDetailSheetState
                 onTap: _busy ? null : _delete,
               ),
             ],
-            footer: l10n.troubleshootLogsFooter,
           ),
           const SizedBox(height: 24),
         ],

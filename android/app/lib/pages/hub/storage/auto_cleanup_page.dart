@@ -36,7 +36,6 @@ class AutoCleanupPage extends ConsumerWidget {
                       context.push(HubPaths.autoCleanupCategoryOf(category.id)),
                 ),
             ],
-            footer: l10n.autoCleanupFooter,
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

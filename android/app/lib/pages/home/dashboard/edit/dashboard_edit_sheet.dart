@@ -49,14 +49,12 @@ class DashboardEditSheet extends ConsumerWidget {
                   ListItem(
                     leading: Icon(_glyphOf(widget)),
                     title: Text(widget.label(context.l10n)),
-                    subtitle: Text(_descriptionOf(widget, context.l10n)),
                     trailing: const Icon(TablerIcons.circle_plus, size: 20),
                     onTap: () {
                       notifier.add(widget);
                       Navigator.of(context).maybePop();
                     },
                   ),
-                ListFooter(text: context.l10n.dashboardOrderHint),
               ],
             ),
     );
@@ -72,14 +70,4 @@ class DashboardEditSheet extends ConsumerWidget {
     DashboardWidget.intranetIp => TablerIcons.devices,
   };
 
-  static String _descriptionOf(DashboardWidget widget, AppL10n l10n) =>
-      switch (widget) {
-        DashboardWidget.provider => l10n.dashboardCardProviderDescription,
-        DashboardWidget.resolution => l10n.dashboardCardResolutionDescription,
-        DashboardWidget.status => l10n.dashboardCardStatusDescription,
-        DashboardWidget.networkSpeed => l10n.dashboardCardSpeedDescription,
-        DashboardWidget.siteLatency => l10n.dashboardCardSiteLatencyDescription,
-        DashboardWidget.memoryInfo => l10n.dashboardCardMemoryDescription,
-        DashboardWidget.intranetIp => l10n.dashboardCardIntranetDescription,
-      };
 }

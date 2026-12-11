@@ -34,7 +34,6 @@ class AutoCleanupCategoryPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: Icon(autoCleanupIcon(category), size: 20),
                 title: Text(l10n.autoCleanupEnabled),
-                subtitle: Text(category.description(l10n)),
                 value: policy.enabled,
                 onChanged: (value) =>
                     _save(ref, category, policy.copyWith(enabled: value)),
@@ -83,7 +82,6 @@ class AutoCleanupCategoryPage extends ConsumerWidget {
                   onTap: () => _pickTime(context, ref, category, policy),
                 ),
               ],
-              footer: l10n.autoCleanupCycleNote,
             ),
             generateSection(
               title: l10n.autoCleanupPolicy,
@@ -157,7 +155,6 @@ class AutoCleanupCategoryPage extends ConsumerWidget {
                     },
                   ),
               ],
-              footer: l10n.autoCleanupPolicyEitherNote,
             ),
           ],
           const SizedBox(height: 24),

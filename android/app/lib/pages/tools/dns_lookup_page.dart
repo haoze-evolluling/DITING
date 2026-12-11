@@ -152,7 +152,6 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
               _ViaTunnelRow(
                 storageKey: dnsLookupViaTunnelKey,
                 title: l10n.toolViaTunnel,
-                subtitle: l10n.toolViaTunnelDnsBody,
                 value: flags.dnsLookupViaTunnel,
                 enabled: !_running,
               ),
@@ -166,7 +165,11 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            _ToolNotice(text: error, isError: true, glyph: TablerIcons.alert_circle),
+            _ToolNotice(
+              text: error,
+              isError: true,
+              glyph: TablerIcons.alert_circle,
+            ),
           if (showEmpty)
             _ToolEmptyCard(
               glyph: TablerIcons.server_2,
@@ -175,7 +178,11 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
             ),
           if (result != null) ...[
             if (result.error case final error?)
-              _ToolNotice(text: error, isError: true, glyph: TablerIcons.alert_circle),
+              _ToolNotice(
+                text: error,
+                isError: true,
+                glyph: TablerIcons.alert_circle,
+              ),
             _ToolSection(
               title: l10n.toolDnsResults,
               rows: [
@@ -208,9 +215,6 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                   tabular: true,
                 ),
               ],
-              footer: result.source == 'blocked'
-                  ? l10n.toolDnsBlockedBody
-                  : null,
             ),
             if (result.answers.isNotEmpty)
               generateSection(
@@ -240,7 +244,6 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                 glyph: TablerIcons.alert_triangle,
               ),
           ],
-          ListFooter(text: l10n.toolDnsFooter),
           const SizedBox(height: 24),
         ],
       ),

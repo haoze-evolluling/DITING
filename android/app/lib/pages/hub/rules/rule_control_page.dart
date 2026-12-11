@@ -86,13 +86,11 @@ class RuleControlPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.search),
                 title: Text(context.l10n.ruleTestTitle),
-                subtitle: Text(context.l10n.ruleTestEnterSubtitle),
                 onTap: () => context.push('/hub/rules/test'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.trophy),
                 title: Text(context.l10n.hitRankingTitle),
-                subtitle: Text(context.l10n.hitRankingEntrySubtitle),
                 onTap: () => context.push('/logs/hit-ranking'),
               ),
             ],
@@ -103,7 +101,6 @@ class RuleControlPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.player_pause),
                 title: Text(context.l10n.blockPauseTitle),
-                subtitle: Text(context.l10n.blockPauseEntrySubtitle),
                 onTap: () => context.push('/hub/rules/pause'),
               ),
               ListItem(
@@ -126,19 +123,16 @@ class RuleControlPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.shield),
                 title: Text(context.l10n.hubBlocklist),
-                subtitle: Text(context.l10n.hubBlocklistDescription),
                 onTap: () => context.push('/rules/block'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.rosette_discount_check),
                 title: Text(context.l10n.hubAllowlist),
-                subtitle: Text(context.l10n.hubAllowlistDescription),
                 onTap: () => context.push('/rules/allow'),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.arrows_exchange),
                 title: Text(context.l10n.hubRewrite),
-                subtitle: Text(context.l10n.hubRewriteDescription),
                 onTap: () => context.push('/rules/rewrite'),
               ),
             ],
@@ -149,7 +143,6 @@ class RuleControlPage extends ConsumerWidget {
               ListItem(
                 leading: const Icon(TablerIcons.automation),
                 title: Text(context.l10n.automationTitle),
-                subtitle: Text(context.l10n.automationSubtitle),
                 onTap: () => context.push('/automation'),
               ),
             ],
@@ -181,7 +174,6 @@ class BlockResponsePage extends ConsumerWidget {
               ListItem<BlockResponseMode>.options(
                 leading: const Icon(TablerIcons.ban),
                 title: Text(context.l10n.blockResponseFixedSection),
-                subtitle: Text(mode.description(context.l10n)),
                 value: mode,
                 options: BlockResponseMode.values,
                 textBuilder: (option) => option.label(context.l10n),
@@ -191,7 +183,6 @@ class BlockResponsePage extends ConsumerWidget {
                 },
               ),
             ],
-            footer: context.l10n.blockResponseFixedFooter,
           ),
           generateSection(
             title: context.l10n.blockResponseDynamicSection,
@@ -199,7 +190,6 @@ class BlockResponsePage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.shield_bolt),
                 title: Text(context.l10n.blockResponseEnableDynamic),
-                subtitle: Text(context.l10n.blockResponseEnableDynamicSubtitle),
                 value: policy.enabled,
                 onChanged: (value) {
                   policy.copyWith(enabled: value).write(settings.dataset);
@@ -221,7 +211,6 @@ class BlockResponsePage extends ConsumerWidget {
                     : null,
               ),
             ],
-            footer: context.l10n.blockResponseDynamicFooter,
           ),
           const SizedBox(height: 24),
         ],

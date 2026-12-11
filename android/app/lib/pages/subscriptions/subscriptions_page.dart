@@ -318,28 +318,19 @@ class _SubscriptionsPageState extends ConsumerState<SubscriptionsPage> {
                 ListItem(
                   leading: const Icon(TablerIcons.refresh),
                   title: Text(context.l10n.autoUpdateTitle),
-                  subtitle: Text(context.l10n.hubAutoUpdateDescription),
                   onTap: () => context.push('/hub/rules/auto-update'),
                 ),
                 ListItem(
                   leading: const Icon(TablerIcons.flip_horizontal),
                   title: Text(context.l10n.mirrorTplTitle),
-                  subtitle: Text(context.l10n.ruleControlMirrorSubtitle),
                   onTap: () => context.push('/hub/rules/mirrors'),
                 ),
                 ListItem(
                   leading: const Icon(TablerIcons.user),
                   title: Text(context.l10n.customResourcesTitle),
-                  subtitle: Text(context.l10n.devUserAgentBody),
                   onTap: () => context.push('/config/user-agents'),
                 ),
               ],
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(0, 8, 0, 0),
-              child: ListFooter(text: context.l10n.subsUpdateFooter),
             ),
           ),
         ],

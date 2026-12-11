@@ -29,12 +29,6 @@ enum LegacyLogMode {
     LegacyLogMode.off => l10n.logModeOffLabel,
   };
 
-  String description(AppL10n l10n) => switch (this) {
-    LegacyLogMode.all => l10n.logModeAllDescription,
-    LegacyLogMode.blockedAndErrors => l10n.logModeBlockedDescription,
-    LegacyLogMode.off => l10n.logModeOffDescription,
-  };
-
   static LegacyLogMode fromStorageValue(String? value) => values.firstWhere(
     (mode) => mode.storageValue == value,
     orElse: () => LegacyLogMode.all,

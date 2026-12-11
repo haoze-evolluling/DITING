@@ -43,7 +43,6 @@ class _LogsBootstrapPageState extends ConsumerState<LogsBootstrapPage>
             ],
           ),
           _buildStats(context, asyncStats, range),
-          ListFooter(text: context.l10n.logsBootstrapFooter),
         ],
       ),
     );
@@ -152,7 +151,6 @@ class _LogsBootstrapPageState extends ConsumerState<LogsBootstrapPage>
         else
           generateSection(
             title: l10n.logsNodes,
-            footer: l10n.logsNodesFooter,
             items: [
               for (final ip in snapshot.ips)
                 ListItem(

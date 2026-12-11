@@ -202,12 +202,10 @@ class _ProviderManagementPageState
               ListItem(
                 leading: const Icon(TablerIcons.language),
                 title: Text(context.l10n.hubBootstrap),
-                subtitle: Text(context.l10n.hubBootstrapDescription),
                 onTap: () => context.push(HubPaths.bootstrap),
               ),
             ],
           ),
-          ListFooter(text: context.l10n.providerMgmtFooter),
           const SizedBox(height: 24),
         ],
       ),

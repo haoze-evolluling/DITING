@@ -311,7 +311,6 @@ class _SubscriptionEditPageState extends ConsumerState<SubscriptionEditPage> {
           else ...[
             FormSectionCard(
               title: context.l10n.subsInfoSection,
-              footer: _infoHint(isLocal),
               children: [
                 if (isLocal) ...[
                   ListItem(
@@ -325,13 +324,6 @@ class _SubscriptionEditPageState extends ConsumerState<SubscriptionEditPage> {
                           (_isEdit
                               ? context.l10n.subsLocalRuleFile
                               : context.l10n.subsPickFile),
-                    ),
-                    subtitle: Text(
-                      _isEdit
-                          ? context.l10n.subsLocalFileSubscription
-                          : (_localName == null
-                                ? context.l10n.subsLocalFileHint
-                                : context.l10n.subsLocalFileRepick),
                     ),
                     trailing: _isEdit
                         ? null
@@ -388,7 +380,6 @@ class _SubscriptionEditPageState extends ConsumerState<SubscriptionEditPage> {
               ),
             FormSectionCard(
               title: context.l10n.subsGroupLabel,
-              footer: context.l10n.subsGroupHint,
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(

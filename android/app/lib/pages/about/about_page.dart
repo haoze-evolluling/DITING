@@ -60,13 +60,11 @@ class AboutPage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.heart,
                 title: context.l10n.hubSponsor,
-                subtitle: context.l10n.hubSponsorDescription,
                 onPressed: () => context.push(SystemPaths.sponsor),
               ),
               NavEntryRow(
                 glyph: TablerIcons.star,
                 title: context.l10n.aboutSponsorList,
-                subtitle: context.l10n.aboutSponsorListBody,
                 onPressed: () => context.push(HubPaths.sponsorList),
               ),
             ],
@@ -104,7 +102,6 @@ class AboutPage extends ConsumerWidget {
                 url: blockAdsRepositoryUrl,
               ),
             ],
-            footer: context.l10n.aboutCreditsBody,
           ),
           generateSection(
             title: context.l10n.aboutLegal,
@@ -112,7 +109,6 @@ class AboutPage extends ConsumerWidget {
               ListItem.next(
                 leading: const Icon(TablerIcons.gavel),
                 title: Text(context.l10n.aboutDisclaimerEntry),
-                subtitle: Text(context.l10n.aboutDisclaimerEntryBody),
                 widget: const DisclaimerPage(),
               ),
             ],

@@ -31,7 +31,6 @@ class ThemeColorPage extends ConsumerWidget {
                     ref.read(paletteProvider.notifier).select(value),
               ),
             ],
-            footer: context.l10n.appearancePaletteBody,
           ),
         ],
       ),

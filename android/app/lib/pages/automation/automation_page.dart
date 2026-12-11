@@ -86,31 +86,27 @@ class AutomationPage extends ConsumerWidget {
                 subtitle: resources.onDemand
                     ? '${l10n.odAllowlist} · '
                           '${l10n.configItemCount(resources.ssidRules.length)}'
-                    : l10n.odDisableBody,
+                    : null,
                 onTap: () => context.push(AutomationPaths.onDemand),
               ),
               _NavRow(
                 glyph: TablerIcons.file_text,
                 title: l10n.profilesTitle,
-                subtitle: l10n.profilesSubtitle,
                 onTap: () => context.push(AutomationPaths.profiles),
               ),
               _NavRow(
                 glyph: TablerIcons.calendar,
                 title: l10n.timetableTitle,
-                subtitle: l10n.timetableSubtitle,
                 onTap: () => context.push(AutomationPaths.timetable),
               ),
               _NavRow(
                 glyph: TablerIcons.broadcast,
                 title: l10n.netProfileTitle,
-                subtitle: l10n.netProfileSubtitle,
                 onTap: () => context.push(NetworkProfilePaths.root),
               ),
               ListItem.toggle(
                 leading: const Icon(TablerIcons.shield_lock),
                 title: Text(l10n.automationExternalTitle),
-                subtitle: Text(l10n.automationExternalBody),
                 value: externalAutomation,
                 onChanged: (value) => ref
                     .read(externalAutomationEnabledProvider.notifier)
@@ -222,13 +218,13 @@ class _NavRow extends StatelessWidget {
   const _NavRow({
     required this.glyph,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.onTap,
   });
 
   final IconData glyph;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -236,7 +232,7 @@ class _NavRow extends StatelessWidget {
     return ListItem(
       leading: Icon(glyph),
       title: Text(title),
-      subtitle: Text(subtitle),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: const Icon(TablerIcons.chevron_right, size: 18),
       onTap: onTap,
     );

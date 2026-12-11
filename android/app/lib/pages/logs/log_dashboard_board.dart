@@ -141,14 +141,12 @@ class LogDashboardAddSheet extends ConsumerWidget {
                 for (final widget in available)
                   ListItem(
                     title: Text(widget.label(context.l10n)),
-                    subtitle: Text(widget.description(context.l10n)),
                     trailing: const Icon(TablerIcons.circle_plus, size: 20),
                     onTap: () {
                       notifier.add(widget);
                       Navigator.of(context).maybePop();
                     },
                   ),
-                ListFooter(text: context.l10n.logDashboardModeFooter),
               ],
             ),
     );

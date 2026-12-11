@@ -222,7 +222,6 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
                   ],
                   footer: context.l10n.devFooterWarning(_stressRowCount),
                 ),
-                ListFooter(text: context.l10n.devFooterMoved),
                 const DockSpacer(),
               ],
             ),

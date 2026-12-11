@@ -343,6 +343,10 @@ class _OptionsValueButton extends StatelessWidget {
 class ListHeader extends StatelessWidget {
   static const _actionSize = TonalButtonSize.section;
   static const _actionsGap = 6.0;
+  static const _labelPadding = EdgeInsets.symmetric(
+    horizontal: 10,
+    vertical: 4,
+  );
 
   final String title;
   final List<IconButtonData> actions;
@@ -356,6 +360,32 @@ class ListHeader extends StatelessWidget {
     this.actions = const [],
     this.trailing,
   });
+
+  Widget _buildTitle(BuildContext context, TextStyle style) {
+    final colorScheme = context.colorScheme;
+    final translucent = PageBackgroundScope.isActiveOf(context);
+    final opacity = PageBackgroundScope.opacityOf(context);
+    final fill = SurfaceLevel.inset.colorOf(colorScheme);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: opacity == null ? fill : fill.withValues(alpha: opacity),
+        shape: AppShape.standard.copyWith(
+          side: translucent
+              ? PageBackgroundScope.borderSideOf(colorScheme)
+              : BorderSide.none,
+        ),
+      ),
+      child: Padding(
+        padding: _labelPadding * 1.mAp(context),
+        child: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      ),
+    );
+  }
 
   Widget _buildActions() {
     final grouped = actions.length > 1 ? actions.take(2) : null;
@@ -401,11 +431,9 @@ class ListHeader extends StatelessWidget {
           spacing: 12,
           children: [
             Expanded(
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: header.of(context),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _buildTitle(context, header.of(context)),
               ),
             ),
             ?trailing,

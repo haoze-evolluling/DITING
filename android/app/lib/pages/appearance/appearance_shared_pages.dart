@@ -35,7 +35,6 @@ class ThemeDayNightPage extends ConsumerWidget {
                     ref.read(themeModeProvider.notifier).select(value),
               ),
             ],
-            footer: context.l10n.dayNightFooter,
           ),
         ],
       ),
@@ -60,7 +59,6 @@ class ThemeHomeOpacityPage extends ConsumerWidget {
         children: [
           generateSection(
             title: context.l10n.homeOpacityComponents,
-            footer: context.l10n.homeOpacityComponentsFooter,
             items: [
               for (final layer in _interactive)
                 SliderCardRow(
@@ -86,16 +84,6 @@ class ThemeHomeOpacityPage extends ConsumerWidget {
     );
   }
 }
-
-String _destinationSubtitle(AppL10n l10n, BottomBarDestination destination) =>
-    switch (destination) {
-      BottomBarDestination.home => l10n.bottomBarHomeSubtitle,
-      BottomBarDestination.featureHub => l10n.bottomBarFeatureHubSubtitle,
-      BottomBarDestination.logDashboard => l10n.bottomBarLogDashboardSubtitle,
-      BottomBarDestination.appTraffic => l10n.bottomBarAppTrafficSubtitle,
-      BottomBarDestination.networkTools => l10n.bottomBarNetworkToolsSubtitle,
-      BottomBarDestination.settings => l10n.bottomBarSettingsSubtitle,
-    };
 
 class ThemeBottomBarPage extends ConsumerWidget {
   const ThemeBottomBarPage({super.key});
@@ -158,24 +146,17 @@ class ThemeBottomBarPage extends ConsumerWidget {
               },
             ),
           ),
-          ListFooter(
-            text: context.l10n.appearanceBottomBarDragBody(maxDockDestinations),
-          ),
           generateSection(
             title: context.l10n.bottomBarDisabled,
             items: [
               for (final destination in hidden)
                 ListItem.toggle(
                   title: Text(destination.label(context.l10n)),
-                  subtitle: Text(
-                    _destinationSubtitle(context.l10n, destination),
-                  ),
                   leading: Icon(destination.icon),
                   value: false,
                   onChanged: (_) => toggle(destination),
                 ),
             ],
-            footer: context.l10n.bottomBarNewItemFooter,
           ),
         ],
       ),
@@ -198,7 +179,6 @@ class _DockDestinationRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListItem(
       title: Text(destination.label(context.l10n)),
-      subtitle: Text(_destinationSubtitle(context.l10n, destination)),
       leading: Icon(destination.icon),
       padding: const EdgeInsets.only(left: 16, right: 4),
       onTap: onToggle,
@@ -269,7 +249,6 @@ class _ThemeHomeSentencePageState extends ConsumerState<ThemeHomeSentencePage> {
               ],
             ),
           ),
-          ListFooter(text: context.l10n.homeSentenceFooter),
         ],
       ),
     );

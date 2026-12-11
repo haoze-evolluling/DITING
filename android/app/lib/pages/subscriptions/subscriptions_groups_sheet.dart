@@ -116,7 +116,6 @@ class _GroupManageSheet extends ConsumerWidget {
                       ),
                     ),
               ],
-              footer: context.l10n.subsGroupsFooter,
             ),
           const SizedBox(height: 24),
         ],

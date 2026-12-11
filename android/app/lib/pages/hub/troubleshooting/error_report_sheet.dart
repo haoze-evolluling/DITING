@@ -94,7 +94,6 @@ class _ErrorReportSheetState extends ConsumerState<ErrorReportSheet> {
             padding: EdgeInsets.zero,
             leading: const Icon(TablerIcons.logs, size: 20),
             title: Text(l10n.errorReportIncludeEvents),
-            subtitle: Text(l10n.errorReportIncludeEventsBody),
             value: _includeEvents,
             onChanged: _busy
                 ? null

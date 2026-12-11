@@ -96,8 +96,6 @@ abstract class AppL10n {
 
   String get blockPauseDurationTitle;
 
-  String get blockPauseDurationSubtitle;
-
   String blockPausePresetOption(int minutes);
 
   String get blockPauseCustomOption;
@@ -114,8 +112,6 @@ abstract class AppL10n {
 
   String get blockPauseAllowlistTitle;
 
-  String get blockPauseAllowlistSubtitle;
-
   String get blockPauseFailed;
 
   String get hitRankingTitle;
@@ -124,10 +120,6 @@ abstract class AppL10n {
 
   String get hitRankingDomains;
 
-  String get hitRankingDomainsFooter;
-
-  String get hitRankingExplainHint;
-
   String get hitRankingReasons;
 
   String get hitRankingEmpty;
@@ -135,8 +127,6 @@ abstract class AppL10n {
   String get hitRankingEmptyBody;
 
   String get hitRankingLoadFailed;
-
-  String get hitRankingFooter;
 
   String get healthTitle;
 
@@ -241,8 +231,6 @@ abstract class AppL10n {
   String get languageTitle;
 
   String get languageInterfaceSection;
-
-  String get languageInterfaceFooter;
 
   String get languageChinese;
 
@@ -364,10 +352,6 @@ abstract class AppL10n {
 
   String get providerSheetActions;
 
-  String get providerSheetSingleFooter;
-
-  String get providerSheetRaceFooter;
-
   String get providerSheetSearchHint;
 
   String get providerSheetDone;
@@ -484,22 +468,6 @@ abstract class AppL10n {
 
   String get dashboardAvailableCards;
 
-  String get dashboardOrderHint;
-
-  String get dashboardCardProviderDescription;
-
-  String get dashboardCardResolutionDescription;
-
-  String get dashboardCardStatusDescription;
-
-  String get dashboardCardSpeedDescription;
-
-  String get dashboardCardSiteLatencyDescription;
-
-  String get dashboardCardMemoryDescription;
-
-  String get dashboardCardIntranetDescription;
-
   String get intranetIpTitle;
 
   String get intranetCopyAddress;
@@ -572,13 +540,9 @@ abstract class AppL10n {
 
   String get statusCoreState;
 
-  String get statusProviderFooter;
-
   String get statusNoProviderHint;
 
   String get statusTodayCounts;
-
-  String get statusCountsFooter;
 
   String get statusQueries;
 
@@ -614,10 +578,6 @@ abstract class AppL10n {
 
   String get siteLatencySheetNoReply;
 
-  String get siteLatencySheetFallbackFooter;
-
-  String get siteLatencySheetIcmpFooter;
-
   String get trafficStructureLive;
 
   String get trafficStructureFocused;
@@ -644,8 +604,6 @@ abstract class AppL10n {
 
   String get dashboardSitesAtLeastOne;
 
-  String get dashboardSitesFooter;
-
   String get trafficMonitorTitle;
 
   String get trafficMonitorToday;
@@ -666,13 +624,9 @@ abstract class AppL10n {
 
   String get memoryComposition;
 
-  String get memoryCompositionFooter;
-
   String get memoryOtherCode;
 
   String get memorySystemSection;
-
-  String get memorySystemFooter;
 
   String get memorySystemUsed;
 
@@ -924,23 +878,13 @@ abstract class AppL10n {
 
   String get logModeAllLabel;
 
-  String get logModeAllDescription;
-
   String get logModeBlockedLabel;
-
-  String get logModeBlockedDescription;
 
   String get logModeOffLabel;
 
-  String get logModeOffDescription;
-
   String get ipv6ModeTitle;
 
-  String get ipv6ModeSubtitle;
-
   String get ipv6ModeSectionTitle;
-
-  String get ipv6ModeFooter;
 
   String get ipv6ModeIpv4;
 
@@ -950,11 +894,7 @@ abstract class AppL10n {
 
   String get routeIncludeTitle;
 
-  String get routeIncludeSubtitle;
-
   String get routeExcludeTitle;
-
-  String get routeExcludeSubtitle;
 
   String get routeIncludeAll;
 
@@ -970,11 +910,7 @@ abstract class AppL10n {
 
   String get routeCidrEmpty;
 
-  String get routeCidrEmptySubtitle;
-
   String routeCidrCount(int count);
-
-  String get routeCidrFooter;
 
   String get commonToday;
 
@@ -1288,19 +1224,11 @@ abstract class AppL10n {
 
   String get blockResponseNxdomain;
 
-  String get blockResponseNxdomainDescription;
-
   String get blockResponseNodata;
-
-  String get blockResponseNodataDescription;
 
   String get blockResponseRefused;
 
-  String get blockResponseRefusedDescription;
-
   String get blockResponseZeroAddress;
-
-  String get blockResponseZeroAddressDescription;
 
   String get subscriptionSourceRemote;
 
@@ -1352,8 +1280,6 @@ abstract class AppL10n {
 
   String get hubBootstrap;
 
-  String get hubBootstrapDescription;
-
   String get hubResolution;
 
   String get hubResolutionDescription;
@@ -1370,15 +1296,9 @@ abstract class AppL10n {
 
   String get hubBlocklist;
 
-  String get hubBlocklistDescription;
-
   String get hubAllowlist;
 
-  String get hubAllowlistDescription;
-
   String get hubRewrite;
-
-  String get hubRewriteDescription;
 
   String get hubCategoryNetwork;
 
@@ -1392,11 +1312,7 @@ abstract class AppL10n {
 
   String get hubBlockedApps;
 
-  String get hubBlockedAppsDescription;
-
   String get hubExcludedApps;
-
-  String get hubExcludedAppsDescription;
 
   String get hubCategoryAdvanced;
 
@@ -1448,15 +1364,11 @@ abstract class AppL10n {
 
   String get hubTroubleshootingDescription;
 
-  String get hubAutoUpdateDescription;
-
   String get hubAbout;
 
   String get hubAboutDescription;
 
   String get hubSponsor;
-
-  String get hubSponsorDescription;
 
   String get fontSizeSmall;
 
@@ -1465,8 +1377,6 @@ abstract class AppL10n {
   String get fontSizeLarge;
 
   String get fontSizeExtraLarge;
-
-  String get fontSizeFooter;
 
   String get fontSizePreview;
 
@@ -1486,35 +1396,17 @@ abstract class AppL10n {
 
   String get appearanceFeedbackMotionTitle;
 
-  String get appearanceFeedbackMotionSubtitle;
-
   String get appearanceFeedbackSection;
 
   String get appearanceMotionSection;
 
-  String get appearanceHomeOpacitySubtitle;
-
-  String get appearancePureBlackOn;
-
-  String get appearancePureBlackOff;
-
-  String get appearanceHomeSentenceSubtitle;
-
   String get appearanceNotification;
 
-  String get appearanceNotificationSubtitle;
-
   String get appearanceBackgroundSection;
-
-  String get appearanceHapticSubtitle;
 
   String get appearanceBottomBarStyleFloating;
 
   String get appearanceBottomBarStyleDocked;
-
-  String get appearanceTabTransitionSubtitle;
-
-  String get appearanceMotionFooter;
 
   String get launcherIconTitle;
 
@@ -1528,21 +1420,9 @@ abstract class AppL10n {
 
   String get launcherIconAdguardDescription;
 
-  String get launcherIconFooter;
-
   String get launcherIconApplied;
 
   String get launcherIconApplyFailed;
-
-  String get fontFamilySystemDefault;
-
-  String get fontFamilyImported;
-
-  String get fontFamilyEmpty;
-
-  String get fontFamilyFooter;
-
-  String get fontFamilyLocalOnly;
 
   String get fontFamilyImportFailed;
 
@@ -1562,37 +1442,17 @@ abstract class AppL10n {
 
   String get notificationPersistentSection;
 
-  String get notificationPersistentFooter;
-
   String get notificationPersistent;
-
-  String get notificationPersistentSubtitle;
-
-  String get notificationShowSpeedSubtitle;
 
   String get notificationStatsSection;
 
   String get notificationStatsEmpty;
-
-  String get notificationStatsFooter;
 
   String get notificationStatsHidden;
 
   String get notificationStatTotal;
 
   String get notificationStatSpeed;
-
-  String get notificationStatTotalSubtitle;
-
-  String get notificationStatPassedSubtitle;
-
-  String get notificationStatFilteredSubtitle;
-
-  String get notificationStatFailedSubtitle;
-
-  String get notificationStatCachedSubtitle;
-
-  String get notificationStatRewrittenSubtitle;
 
   String get notificationTextRunning;
 
@@ -1602,25 +1462,15 @@ abstract class AppL10n {
 
   String get notificationTextSection;
 
-  String get notificationTextFooter;
-
   String get notificationPermissions;
 
   String get notificationSystemPermission;
-
-  String get notificationSystemPermissionSubtitle;
 
   String get backgroundTitle;
 
   String get backgroundSection;
 
-  String get backgroundFooter;
-
   String get backgroundEnable;
-
-  String get backgroundPickFirst;
-
-  String get backgroundBehindPages;
 
   String get backgroundAddImage;
 
@@ -1662,11 +1512,7 @@ abstract class AppL10n {
 
   String get backgroundEffectOriginal;
 
-  String get backgroundEffectFooter;
-
   String get backgroundFocusSection;
-
-  String get backgroundFocusHint;
 
   String get backgroundAdjustSection;
 
@@ -1684,19 +1530,11 @@ abstract class AppL10n {
 
   String get backgroundCardOpacity;
 
-  String get backgroundOpacityFooter;
-
   String get backgroundLegible;
-
-  String get backgroundLegibleSubtitle;
 
   String get backgroundSeparate;
 
-  String get backgroundSeparateSubtitle;
-
   String get backgroundHide;
-
-  String get backgroundHideSubtitle;
 
   String get foregroundTitle;
 
@@ -1704,45 +1542,21 @@ abstract class AppL10n {
 
   String get foregroundHide;
 
-  String get foregroundHideSubtitle;
-
   String get foregroundRouting;
 
   String get foregroundBypassLan;
 
-  String get foregroundBypassLanSubtitle;
-
   String get foregroundBackgroundPermissions;
-
-  String get foregroundBatteryFooter;
 
   String get foregroundIgnoreBattery;
 
-  String get foregroundIgnoreBatterySubtitle;
-
   String get dayNightTitle;
-
-  String get dayNightFooter;
 
   String get homeOpacityTitle;
 
   String get homeOpacityComponents;
 
-  String get homeOpacityComponentsFooter;
-
   String get homeOpacityText;
-
-  String get bottomBarHomeSubtitle;
-
-  String get bottomBarFeatureHubSubtitle;
-
-  String get bottomBarLogDashboardSubtitle;
-
-  String get bottomBarAppTrafficSubtitle;
-
-  String get bottomBarNetworkToolsSubtitle;
-
-  String get bottomBarSettingsSubtitle;
 
   String get bottomBarMinimumHint;
 
@@ -1750,17 +1564,11 @@ abstract class AppL10n {
 
   String get bottomBarDisabled;
 
-  String get bottomBarNewItemFooter;
-
   String get homeSentenceTitle;
-
-  String get homeSentenceFooter;
 
   String get appearancePaletteTitle;
 
   String get appearancePaletteInfoLabel;
-
-  String get appearancePaletteBody;
 
   String get dayNightInfoLabel;
 
@@ -1842,8 +1650,6 @@ abstract class AppL10n {
 
   String get batchTargetTable;
 
-  String get batchTargetTableSubtitle;
-
   String get batchPlaceholder;
 
   String get batchImportable;
@@ -1879,8 +1685,6 @@ abstract class AppL10n {
   String get ruleCustom;
 
   String get ruleAllowEditDefault;
-
-  String get ruleAllowEditDefaultSubtitle;
 
   String get ruleNoMatch;
 
@@ -1994,10 +1798,6 @@ abstract class AppL10n {
 
   String get subsPickFile;
 
-  String get subsLocalFileHint;
-
-  String get subsLocalFileRepick;
-
   String get subsChoose;
 
   String get subsNameOptional;
@@ -2008,27 +1808,15 @@ abstract class AppL10n {
 
   String get subsNameEmptyUrlTail;
 
-  String get subsGroupHint;
-
   String get subsNewGroupShort;
-
-  String get subsMirrorTemplateFooter;
 
   String get subsAddMirrorTemplate;
 
-  String get subsAddMirrorTemplateSubtitle;
-
-  String get subsMirrorFooter;
-
   String get subsUseMirrorTemplate;
-
-  String get subsUseMirrorTemplateSubtitle;
 
   String get subsMirrorTemplate;
 
   String get subsMirrorFallback;
-
-  String get subsMirrorFallbackSubtitle;
 
   String get subsEffectiveUrl;
 
@@ -2056,17 +1844,9 @@ abstract class AppL10n {
 
   String get subsEmptyDescription;
 
-  String get subsUpdateFooter;
-
   String get subsAllGroups;
 
   String get subsNewGroupTitle;
-
-  String get subsEditRemoteHint;
-
-  String get subsEditLocalHint;
-
-  String get subsAddRemoteHint;
 
   String get subsGroupLabel;
 
@@ -2128,8 +1908,6 @@ abstract class AppL10n {
 
   String get subsGroupsEmptyHint;
 
-  String get subsGroupsFooter;
-
   String subsMirrorName(String mirror);
 
   String get trafficPackageName;
@@ -2147,8 +1925,6 @@ abstract class AppL10n {
   String get trafficStartDate;
 
   String get trafficLastUpdate;
-
-  String get trafficAttributionFooter;
 
   String get trafficAttributionTitle;
 
@@ -2171,8 +1947,6 @@ abstract class AppL10n {
   String get trafficSystemAppsTitle;
 
   String get trafficSystemAppsBody;
-
-  String get trafficUpstreamFooter;
 
   String get trafficTitle;
 
@@ -2215,8 +1989,6 @@ abstract class AppL10n {
   String get trafficAllHistory;
 
   String get trafficLiveRateUnavailable;
-
-  String get trafficHideSystemAppsSubtitle;
 
   String trafficWindowLabelDate(String date);
 
@@ -2338,12 +2110,6 @@ abstract class AppL10n {
 
   String get obsRawRecord;
 
-  String get obsRawRecordFooter;
-
-  String get obsFailedHint;
-
-  String get obsRulesHint;
-
   String get obsCacheHit;
 
   String get obsCopyAddress;
@@ -2357,8 +2123,6 @@ abstract class AppL10n {
   String get obsInAllowlist;
 
   String get obsAddToAllowlist;
-
-  String get obsIpOnlyFooter;
 
   String get obsAnalyzeRequest;
 
@@ -2391,8 +2155,6 @@ abstract class AppL10n {
   String get obsAppsEmpty;
 
   String get obsAppsEmptyBody;
-
-  String get obsAppsFooter;
 
   String obsAppRequestCount(int count);
 
@@ -2480,8 +2242,6 @@ abstract class AppL10n {
 
   String obsExportTruncated(int count);
 
-  String get obsExportFooter;
-
   String get obsExportAtLeastOneColumn;
 
   String obsExportInvalidLimit(int max);
@@ -2491,8 +2251,6 @@ abstract class AppL10n {
   String get logsRefresh;
 
   String get logsTimeRange;
-
-  String get logsSubStatsFooter;
 
   String get logsOverview;
 
@@ -2504,25 +2262,17 @@ abstract class AppL10n {
 
   String get logsMissingSubColumn;
 
-  String get logsMissingSubColumnBody;
-
   String get logsAllRecordedRequests;
 
   String get logsBlockedRequests;
-
-  String get logsAllRecordedFooter;
 
   String get logsNoBlockingSubs;
 
   String get logsNoBlockingSubsBody;
 
-  String get logsBlockingSubsFooter;
-
   String get logsExpired;
 
   String get logsRaceTitle;
-
-  String get logsRaceFooter;
 
   String get logsRaceLoadFailed;
 
@@ -2540,21 +2290,15 @@ abstract class AppL10n {
 
   String get logsStrategyOverview;
 
-  String get logsStrategyFooter;
-
   String get logsWinnerProviders;
 
   String get logsNoWinners;
 
   String get logsNoWinnersBody;
 
-  String get logsWinnerFooter;
-
   String logsAverageWinLatency(String latency);
 
   String get logsSmartPrimary;
-
-  String get logsSmartPrimaryFooter;
 
   String logsPrimaryHit(String percent, String latency);
 
@@ -2592,8 +2336,6 @@ abstract class AppL10n {
 
   String get logsBootstrapTitle;
 
-  String get logsBootstrapFooter;
-
   String get logsBootstrapLoadFailed;
 
   String get logsLoadingBootstrap;
@@ -2612,13 +2354,7 @@ abstract class AppL10n {
 
   String get logsNoProbesBody;
 
-  String get logsNodesFooter;
-
   String get logsCacheDetailTitle;
-
-  String get logsCacheExpiringBody;
-
-  String get logsCacheValidBody;
 
   String get logsExpiring;
 
@@ -2643,8 +2379,6 @@ abstract class AppL10n {
   String get logsResponseSize;
 
   String get logsAnalyzeDomain;
-
-  String get logsCacheDetailFooter;
 
   String get logsAiInsight;
 
@@ -2707,8 +2441,6 @@ abstract class AppL10n {
 
   String get aboutCreditsCore;
 
-  String get aboutCreditsBody;
-
   String get aboutSettings;
 
   String get aboutStartupCheck;
@@ -2719,13 +2451,9 @@ abstract class AppL10n {
 
   String get aboutDisclaimerEntry;
 
-  String get aboutDisclaimerEntryBody;
-
   String get aboutLegal;
 
   String get aboutSponsorList;
-
-  String get aboutSponsorListBody;
 
   String get aboutInstallerFailed;
 
@@ -2811,8 +2539,6 @@ abstract class AppL10n {
 
   String get devIpQuality;
 
-  String get devIpQualityBody;
-
   String get devDataCleanup;
 
   String get devUnlocked;
@@ -2881,8 +2607,6 @@ abstract class AppL10n {
 
   String get ipQualitySources;
 
-  String get ipQualitySourcesFooter;
-
   String get ipQualityQuerying;
 
   String get ipQualityChecking;
@@ -2907,8 +2631,6 @@ abstract class AppL10n {
 
   String devFooterWarning(int count);
 
-  String get devUserAgentBody;
-
   String get devExperimental;
 
   String get unknownRouteTitle;
@@ -2928,8 +2650,6 @@ abstract class AppL10n {
   String get disclaimerImmutable;
 
   String get devWarningTitle;
-
-  String get devFooterMoved;
 
   String get ipTypeResidential;
 
@@ -2958,8 +2678,6 @@ abstract class AppL10n {
   String get modeSelectTitle;
 
   String get modeContinue;
-
-  String get modeSwitchNote;
 
   String get modeSharedNote;
 
@@ -3079,14 +2797,6 @@ abstract class AppL10n {
 
   String get toolTraceroute;
 
-  String get toolSpeedTestDesc;
-
-  String get toolPingDesc;
-
-  String get toolDnsLookupDesc;
-
-  String get toolTracerouteDesc;
-
   String get toolDiagnostics;
 
   String get toolToolsSection;
@@ -3139,8 +2849,6 @@ abstract class AppL10n {
 
   String get toolViaTunnel;
 
-  String get toolViaTunnelPingBody;
-
   String get toolStartPing;
 
   String get toolPinging;
@@ -3163,15 +2871,11 @@ abstract class AppL10n {
 
   String get toolJitter;
 
-  String get toolJitterFooter;
-
   String toolPacketN(String n);
 
   String get toolTimeout;
 
   String toolPingSummary(String failed, String sent);
-
-  String get toolPingFooter;
 
   String get toolDnsSystem;
 
@@ -3184,8 +2888,6 @@ abstract class AppL10n {
   String get toolCustomDnsHint;
 
   String get toolQueryOptions;
-
-  String get toolViaTunnelDnsBody;
 
   String get toolStartQuery;
 
@@ -3201,11 +2903,7 @@ abstract class AppL10n {
 
   String get toolAnswerCount;
 
-  String get toolDnsBlockedBody;
-
   String get toolDnsNoAnswers;
-
-  String get toolDnsFooter;
 
   String get toolTunnelEngine;
 
@@ -3221,8 +2919,6 @@ abstract class AppL10n {
 
   String get toolNoProvidersBody;
 
-  String get toolSpeedSelectionNote;
-
   String get toolTestQueryTime;
 
   String get toolSpeedRunning;
@@ -3232,8 +2928,6 @@ abstract class AppL10n {
   String get toolSpeedResults;
 
   String toolSpeedResultsFooter(String domain);
-
-  String get toolSpeedFooter;
 
   String get toolFastest;
 
@@ -3256,8 +2950,6 @@ abstract class AppL10n {
   String toolHopCountValue(String count, String max);
 
   String get toolNoResponse;
-
-  String get toolTraceFooter;
 
   String get toolTraceHops15;
 
@@ -3282,8 +2974,6 @@ abstract class AppL10n {
   String get uaBuiltin;
 
   String get uaCustom;
-
-  String get uaBuiltinNote;
 
   String get uaHint;
 
@@ -3313,17 +3003,9 @@ abstract class AppL10n {
 
   String get ssidCellular;
 
-  String get ssidCellularBody;
-
-  String get ssidWifiBody;
-
-  String get ssidBothOff;
-
   String get ssidDelay;
 
   String get ssidStartDelay;
-
-  String get ssidStartDelayBody;
 
   String get ssidImmediate;
 
@@ -3335,15 +3017,9 @@ abstract class AppL10n {
 
   String get odDisableBody;
 
-  String get odNote;
-
   String get odAllowlist;
 
   String get odNoSsid;
-
-  String get odNoSsidBody;
-
-  String get odDelayNote;
 
   String get odCellular;
 
@@ -3375,8 +3051,6 @@ abstract class AppL10n {
 
   String get odDecision;
 
-  String get odDecisionFooter;
-
   String get odCurrentNetwork;
 
   String get odWifiName;
@@ -3385,13 +3059,7 @@ abstract class AppL10n {
 
   String get odPermission;
 
-  String get odPermissionBody;
-
   String get odNotGranted;
-
-  String get odWifiUnreadable;
-
-  String get odSsidPrivacy;
 
   String get odBatteryJoined;
 
@@ -3402,14 +3070,6 @@ abstract class AppL10n {
   String get odPrerequisites;
 
   String get odIgnoreBattery;
-
-  String get odBatteryOk;
-
-  String get odBatteryAsk;
-
-  String get odBatteryNoChannel;
-
-  String get odBatteryFooter;
 
   String get odBatteryJoinedHint;
 
@@ -3439,13 +3099,9 @@ abstract class AppL10n {
 
   String get troubleshootRecordLogs;
 
-  String get troubleshootRecordNote;
-
   String get troubleshootLocalDb;
 
   String get troubleshootWriteStatus;
-
-  String get troubleshootWriteStatusNote;
 
   String get troubleshootCaptureWarning;
 
@@ -3504,19 +3160,11 @@ abstract class AppL10n {
 
   String get mirrorDefault;
 
-  String get mirrorNeedTemplate;
-
-  String get mirrorTemplateNote;
-
   String get mirrorTemplate;
-
-  String get mirrorNote;
 
   String get hiddenFeaturesTitle;
 
   String get hiddenFeaturesReset;
-
-  String get hiddenFeaturesFooter;
 
   String get cacheSettingsTitle;
 
@@ -3524,11 +3172,7 @@ abstract class AppL10n {
 
   String get cacheLocalDns;
 
-  String get cacheOffNote;
-
   String get cachePresetSection;
-
-  String get cachePresetNote;
 
   String get cacheCustomScaleLabel;
 
@@ -3592,8 +3236,6 @@ abstract class AppL10n {
 
   String get appRulesSystem;
 
-  String get appRulesIncludeSub;
-
   String get appRulesDelete;
 
   String get appRulesAddDomainTitle;
@@ -3628,15 +3270,9 @@ abstract class AppL10n {
 
   String get logRetentionDnsLogs;
 
-  String get logRetentionOffNote;
-
   String get logRetentionOverlay;
 
   String get logRetentionOverlayLogs;
-
-  String get logRetentionOverlayBody;
-
-  String get logRetentionOverlayNote;
 
   String get logRetentionCleanup;
 
@@ -3674,10 +3310,6 @@ abstract class AppL10n {
 
   String get appSelectionSave;
 
-  String get appSelectionNothingRead;
-
-  String get appSelectionExclusiveNote;
-
   String get bootstrapTitle;
 
   String get bootstrapAdd;
@@ -3685,10 +3317,6 @@ abstract class AppL10n {
   String get bootstrapGlobal;
 
   String get bootstrapEnable;
-
-  String get bootstrapEnableBody;
-
-  String get bootstrapEnableNote;
 
   String get bootstrapBuiltin;
 
@@ -3734,17 +3362,11 @@ abstract class AppL10n {
 
   String get caCertReadFailed;
 
-  String get caCertStatusFooter;
-
   String get caCertSectionActions;
 
   String get caCertGuide;
 
-  String get caCertGuideSubtitle;
-
   String get caCertDownload;
-
-  String get caCertDownloadSubtitle;
 
   String get caCertNoCertificate;
 
@@ -3760,13 +3382,9 @@ abstract class AppL10n {
 
   String get caCertViewPem;
 
-  String get caCertViewPemSubtitle;
-
   String get caCertSectionManage;
 
   String get caCertRegenerate;
-
-  String get caCertRegenerateSubtitle;
 
   String get caCertDownloadsDir;
 
@@ -3830,8 +3448,6 @@ abstract class AppL10n {
 
   String get autoUpdateRulesSwitch;
 
-  String get autoUpdateRulesSwitchSubtitle;
-
   String get autoUpdateIntervalSection;
 
   String autoUpdateEveryHours(int hours);
@@ -3846,12 +3462,6 @@ abstract class AppL10n {
 
   String autoUpdateEveryOtherDayAt(String time);
 
-  String get autoUpdateTimedPickHint;
-
-  String get autoUpdateTimedChangeHint;
-
-  String get autoUpdateIntervalFooter;
-
   String get autoUpdateStatusSection;
 
   String get autoUpdateNext;
@@ -3862,8 +3472,6 @@ abstract class AppL10n {
 
   String autoUpdateRunCount(int count);
 
-  String get autoUpdateStatusFooter;
-
   String get autoUpdateGroupsSection;
 
   String get autoUpdateReadingGroups;
@@ -3871,8 +3479,6 @@ abstract class AppL10n {
   String get autoUpdateNoGroups;
 
   String get autoUpdateNoGroupsSubtitle;
-
-  String get autoUpdateGroupsFooter;
 
   String get autoUpdateReadingSubs;
 
@@ -3899,8 +3505,6 @@ abstract class AppL10n {
   String get mirrorTplActions;
 
   String get mirrorTplFormatExample;
-
-  String get mirrorTplFormatExampleSubtitle;
 
   String get mirrorTplSaved;
 
@@ -3993,23 +3597,15 @@ abstract class AppL10n {
 
   String get ruleControlSubsSubtitle;
 
-  String get ruleControlMirrorSubtitle;
-
   String get blockResponseFixedSection;
-
-  String get blockResponseFixedFooter;
 
   String get blockResponseDynamicSection;
 
   String get blockResponseEnableDynamic;
 
-  String get blockResponseEnableDynamicSubtitle;
-
   String get blockResponseParameters;
 
   String blockResponseParamsSummary(int threshold, int window, int duration);
-
-  String get blockResponseDynamicFooter;
 
   String get blockResponseThresholdError;
 
@@ -4071,17 +3667,9 @@ abstract class AppL10n {
 
   String get httpInspRequestLogs;
 
-  String get httpInspRequestLogsSubtitle;
-
-  String get httpInspBypassFooter;
-
   String httpInspBypassTitle(int count);
 
   String get httpInspBypassEmpty;
-
-  String get httpInspBypassEmptySubtitle;
-
-  String get httpInspBypassRowSubtitle;
 
   String get httpInspCaRequiredTitle;
 
@@ -4115,8 +3703,6 @@ abstract class AppL10n {
 
   String get ruleControlSubsTitle;
 
-  String get cleanupIntro;
-
   String cleanupRunning(String title);
 
   String get cleanupCategorySection;
@@ -4126,48 +3712,6 @@ abstract class AppL10n {
   String cleanupCategoryItemsCount(int count);
 
   String get cleanupDangerSection;
-
-  String get cleanupDescLogs;
-
-  String get cleanupDescTraffic;
-
-  String get cleanupDescCrash;
-
-  String get cleanupDescDnsCache;
-
-  String get cleanupDescProviderWeights;
-
-  String get cleanupDescBootstrapWeights;
-
-  String get cleanupDescDomainRules;
-
-  String get cleanupDescAddressRules;
-
-  String get cleanupDescSubscriptions;
-
-  String get cleanupDescAppRules;
-
-  String get cleanupDescOutboundProxy;
-
-  String get cleanupDescCaCertificate;
-
-  String get cleanupDescDownloadCache;
-
-  String get cleanupDescCustomBackground;
-
-  String get cleanupDescRuntimeLogs;
-
-  String get cleanupDescAutomationEvents;
-
-  String get cleanupDescRuleVersions;
-
-  String get cleanupDescMirrorTemplates;
-
-  String get cleanupDescRecognitionMembers;
-
-  String get cleanupDescSettingsGuides;
-
-  String get cleanupDescAllData;
 
   String get cleanupConfirmLogs;
 
@@ -4239,15 +3783,9 @@ abstract class AppL10n {
 
   String get transferImportJson;
 
-  String get transferImportSubtitle;
-
-  String get transferImportExportFooter;
-
   String get transferAutoBackupSection;
 
   String get transferAutoBackupSwitch;
-
-  String get transferAutoBackupSwitchSubtitle;
 
   String get transferAutoBackupInterval;
 
@@ -4277,15 +3815,11 @@ abstract class AppL10n {
 
   String get transferAutoBackupNow;
 
-  String get transferAutoBackupNowSubtitle;
-
   String get transferAutoBackupBusy;
 
   String transferAutoBackupDone(int items);
 
   String get transferAutoBackupEmpty;
-
-  String get transferAutoBackupFooter;
 
   String crashRecoveryExported(String path);
 
@@ -4293,13 +3827,9 @@ abstract class AppL10n {
 
   String get transferWebdav;
 
-  String get transferWebdavSubtitle;
-
   String get transferEntryIntro;
 
   String get transferIoTitle;
-
-  String get transferIoSubtitle;
 
   String get transferAutoDisabled;
 
@@ -4342,8 +3872,6 @@ abstract class AppL10n {
   String get transferHistoryEmptyHint;
 
   String transferHistoryItemSubtitle(String size);
-
-  String get transferHistoryFooter;
 
   String get transferHistoryRestoreTitle;
 
@@ -4417,8 +3945,6 @@ abstract class AppL10n {
 
   String webdavFooter(String hint);
 
-  String get webdavFooterConnected;
-
   String get webdavNoConfig;
 
   String get webdavUploadFailed;
@@ -4447,63 +3973,33 @@ abstract class AppL10n {
 
   String get backupGroupProviders;
 
-  String get backupGroupProvidersDesc;
-
   String get backupGroupBootstrap;
-
-  String get backupGroupBootstrapDesc;
 
   String get backupGroupCache;
 
-  String get backupGroupCacheDesc;
-
   String get backupGroupOutbound;
-
-  String get backupGroupOutboundDesc;
 
   String get backupGroupSubscriptions;
 
-  String get backupGroupSubscriptionsDesc;
-
   String get backupGroupDomainRules;
-
-  String get backupGroupDomainRulesDesc;
 
   String get backupGroupRewriteDomain;
 
-  String get backupGroupRewriteDomainDesc;
-
   String get backupGroupRewriteCname;
-
-  String get backupGroupRewriteCnameDesc;
 
   String get backupGroupAddressRules;
 
-  String get backupGroupAddressRulesDesc;
-
   String get backupGroupExcluded;
-
-  String get backupGroupExcludedDesc;
 
   String get backupGroupBlocked;
 
-  String get backupGroupBlockedDesc;
-
   String get backupGroupAllowlist;
-
-  String get backupGroupAllowlistDesc;
 
   String get backupGroupHttpInspection;
 
-  String get backupGroupHttpInspectionDesc;
-
   String get backupGroupAppearance;
 
-  String get backupGroupAppearanceDesc;
-
   String get backupGroupSystem;
-
-  String get backupGroupSystemDesc;
 
   String webdavUploadedCount(int groups, int items);
 
@@ -4531,17 +4027,11 @@ abstract class AppL10n {
 
   String agentApiProvidersSubtitle(int count);
 
-  String get agentParamsSubtitle;
-
   String get agentApiSectionTest;
 
   String get agentApiTestDomain;
 
-  String get agentApiTestDomainSubtitle;
-
   String get agentApiTestTraffic;
-
-  String get agentApiTestTrafficSubtitle;
 
   String get agentApiTestFooterReady;
 
@@ -4551,23 +4041,13 @@ abstract class AppL10n {
 
   String get agentApiCacheTable;
 
-  String get agentApiCacheTableSubtitle;
-
   String get agentApiRequests;
 
-  String get agentApiRequestsSubtitle;
-
   String get agentApiDashboard;
-
-  String get agentApiDashboardSubtitle;
-
-  String get agentApiEntriesFooter;
 
   String get agentApiSectionReset;
 
   String get agentApiResetItem;
-
-  String get agentApiResetSubtitle;
 
   String get agentApiFooter;
 
@@ -4590,8 +4070,6 @@ abstract class AppL10n {
   String agentProvidersRow(String model, String baseUrl, String key);
 
   String get agentProvidersKeyMissing;
-
-  String get agentProvidersFooter;
 
   String get agentProvidersAdded;
 
@@ -4643,15 +4121,11 @@ abstract class AppL10n {
 
   String get agentParamsPromptUnset;
 
-  String get agentParamsPromptFooter;
-
   String get agentParamsPromptHint;
 
   String get agentParamsTemperatureSection;
 
   String get agentParamsTemperatureItem;
-
-  String get agentParamsTemperatureFooter;
 
   String get agentParamsTemperatureStrict;
 
@@ -4670,8 +4144,6 @@ abstract class AppL10n {
   String agentSheetRuleAdded(String kind);
 
   String agentSheetRuleExists(String kind);
-
-  String get agentSheetFooter;
 
   String get agentSheetDisabledTitle;
 
@@ -4755,10 +4227,6 @@ abstract class AppL10n {
 
   String get outboundPasswordLabel;
 
-  String get outboundHttpFooter;
-
-  String get outboundSocksFooter;
-
   String get outboundStatusOff;
 
   String get outboundStatusConnecting;
@@ -4779,25 +4247,13 @@ abstract class AppL10n {
 
   String get outboundAppsEmpty;
 
-  String get resolutionSingleDesc;
-
-  String get resolutionSmartDesc;
-
-  String get resolutionParallelDesc;
-
-  String get resolutionPrimaryBackupDesc;
-
   String get resolutionBuiltinProtocol;
-
-  String get resolutionBuiltinNote;
 
   String get resolutionCurrentSection;
 
   String get resolutionBuiltinSection;
 
   String get resolutionConfigSection;
-
-  String get resolutionConfigFooter;
 
   String get resolutionNotConfigured;
 
@@ -4841,15 +4297,9 @@ abstract class AppL10n {
 
   String appRulesConfiguredSummary(int apps, int domains);
 
-  String get appRulesMasterFooter;
-
   String appRulesAppsCount(int count);
 
   String get appRulesNoConfigurableApps;
-
-  String get appRulesFooterNoApps;
-
-  String get appRulesFooterSave;
 
   String get appRulesAddAllowDomain;
 
@@ -4873,8 +4323,6 @@ abstract class AppL10n {
 
   String get appRulesAddDnsRule;
 
-  String get appRulesDnsScopeIntro;
-
   String get appRulesDnsScopeSection;
 
   String get appRulesReadingRules;
@@ -4897,13 +4345,9 @@ abstract class AppL10n {
 
   String get appRulesNoAllowDomainsSubtitle;
 
-  String get appRulesAllowDomainFooter;
-
   String get appRulesIsolationSection;
 
   String get appRulesFullBlockToggle;
-
-  String get appRulesFullBlockToggleSubtitle;
 
   String get appRulesFullBlockOnTitle;
 
@@ -4926,8 +4370,6 @@ abstract class AppL10n {
   String get providerMgmtEmptyCustom;
 
   String get providerMgmtEmptyCustomSubtitle;
-
-  String get providerMgmtFooter;
 
   String get providerMgmtEditTitle;
 
@@ -5105,8 +4547,6 @@ abstract class AppL10n {
 
   String get disclaimerTerm10Content;
 
-  String get settingsModeSubtitle;
-
   String get settingsLogModeSubtitle;
 
   String get settingsRunSection;
@@ -5115,21 +4555,11 @@ abstract class AppL10n {
 
   String get settingsBootAutoStartTitle;
 
-  String get settingsBootAutoStartSubtitle;
-
   String get settingsAutoStartTitle;
-
-  String get settingsAutoStartSubtitle;
 
   String get settingsVpnWatchdogTitle;
 
-  String get settingsVpnWatchdogSubtitle;
-
   String get settingsSystemSection;
-
-  String get settingsLanguageSubtitle;
-
-  String get settingsWizardSubtitle;
 
   String get backupErrEmpty;
 
@@ -5279,10 +4709,6 @@ abstract class AppL10n {
 
   String get outboundScopeApps;
 
-  String get outboundScopeAllFooter;
-
-  String get outboundScopeAppsFooter;
-
   String get outboundTargets;
 
   String get outboundTargetsTitle;
@@ -5294,38 +4720,6 @@ abstract class AppL10n {
   String get logDashboardCardTrafficStructure;
 
   String logDashboardEditHint(String mode);
-
-  String get logDashboardModeFooter;
-
-  String get logDashboardCardHeroDescription;
-
-  String get logDashboardCardTrafficMonitorDescription;
-
-  String get logDashboardCardRequestOverviewDescription;
-
-  String get logDashboardCardHighlightDescription;
-
-  String get logDashboardCardPrivacyDescription;
-
-  String get logDashboardCardOffMetricDescription;
-
-  String get logDashboardCardPerfDescription;
-
-  String get logDashboardCardAiDescription;
-
-  String get logDashboardCardTrafficStructureDescription;
-
-  String get logDashboardCardRecentRequestsDescription;
-
-  String get logDashboardCardRecentBlockedDescription;
-
-  String get logDashboardCardCacheDescription;
-
-  String get logDashboardCardRaceDescription;
-
-  String get logDashboardCardBootstrapDescription;
-
-  String get logDashboardCardRuleBlocksDescription;
 
   String get logStatsTitle;
 
@@ -5344,8 +4738,6 @@ abstract class AppL10n {
   String get logStatsWindow;
 
   String get logStatsRecentActivity;
-
-  String get logDashboardCardStatsDescription;
 
   String get floatingLogOpen;
 
@@ -5376,8 +4768,6 @@ abstract class AppL10n {
   String get floatingLogOpenApp;
 
   String get floatingLogHide;
-
-  String get floatingLogHideHint;
 
   String get floatingLogCopied;
 
@@ -5410,8 +4800,6 @@ abstract class AppL10n {
   String get floatingLogOpacity;
 
   String get floatingLogSizeTitle;
-
-  String get logRetentionOverlayHowTo;
 
   String get permOverlay;
 
@@ -5485,8 +4873,6 @@ abstract class AppL10n {
 
   String get troubleshootLogsTruncated;
 
-  String get troubleshootLogsFooter;
-
   String get troubleshootEventsTitle;
 
   String get troubleshootEventsRecentTitle;
@@ -5525,11 +4911,7 @@ abstract class AppL10n {
 
   String get troubleshootDetailMode;
 
-  String get troubleshootDetailModeNote;
-
   String get automationTitle;
-
-  String get automationSubtitle;
 
   String get automationIntro;
 
@@ -5544,8 +4926,6 @@ abstract class AppL10n {
   String get automationSettingsSection;
 
   String get automationExternalTitle;
-
-  String get automationExternalBody;
 
   String get automationRunNow;
 
@@ -5603,8 +4983,6 @@ abstract class AppL10n {
 
   String get profilesTitle;
 
-  String get profilesSubtitle;
-
   String get profilesAdd;
 
   String get profilesListSection;
@@ -5625,13 +5003,9 @@ abstract class AppL10n {
 
   String get timetableTitle;
 
-  String get timetableSubtitle;
-
   String get timetableAdd;
 
   String get netProfileTitle;
-
-  String get netProfileSubtitle;
 
   String get netProfileAdd;
 
@@ -5713,19 +5087,11 @@ abstract class AppL10n {
 
   String get privacyBlockHttpsSvcb;
 
-  String get privacyBlockHttpsSvcbDesc;
-
   String get privacyRebinding;
-
-  String get privacyRebindingDesc;
 
   String get dns64Title;
 
-  String get dns64Intro;
-
   String get dns64Enable;
-
-  String get dns64EnableDesc;
 
   String get connectionRateLimitTitle;
 
@@ -5737,13 +5103,9 @@ abstract class AppL10n {
 
   String get connectionRateLimitEnable;
 
-  String get connectionRateLimitEnableDesc;
-
   String get connectionRateLimitRate;
 
   String get connectionRateLimitBurst;
-
-  String get connectionRateLimitFooter;
 
   String get ruleVersionsTitle;
 
@@ -6151,8 +5513,6 @@ abstract class AppL10n {
 
   String get serverSettingsRootBody;
 
-  String get serverSettingsRootNote;
-
   String get serverSettingsRootRestartHint;
 
   String get serverSettingsLocalTakeover;
@@ -6163,35 +5523,21 @@ abstract class AppL10n {
 
   String get serverSettingsLocalIpv6Bypass;
 
-  String get serverSettingsLocalIpv6BypassNote;
-
   String get serverLocalIpv6BypassChip;
 
   String get serverSettingsLocalNeedsRoot;
 
   String get serverSettingsBlockDot;
 
-  String get serverSettingsBlockDotBody;
-
-  String get serverSettingsLocalNote;
-
   String get serverSettingsLaunch;
-
-  String get serverSettingsLaunchNote;
 
   String get serverSettingsBootAutoStart;
 
-  String get serverSettingsBootAutoStartBody;
-
   String get serverSettingsAutoRestart;
-
-  String get serverSettingsAutoRestartBody;
 
   String get serverSettingsRuntime;
 
   String get serverSettingsPid;
-
-  String get serverSettingsPidBody;
 
   String get serverSettingsAddresses;
 
@@ -6207,11 +5553,7 @@ abstract class AppL10n {
 
   String get serverPort;
 
-  String get serverPortFixed;
-
   String get serverSettingsProbeRoot;
-
-  String get serverSettingsProbeRootBody;
 
   String get serverSettingsStorage;
 
@@ -6305,8 +5647,6 @@ abstract class AppL10n {
 
   String get errorCodesNoMatchBody;
 
-  String get errorCodesManagedNote;
-
   String get errorDetailsTitle;
 
   String get errorCodeUnknown;
@@ -6377,11 +5717,7 @@ abstract class AppL10n {
 
   String get errorReportIncludeEvents;
 
-  String get errorReportIncludeEventsBody;
-
   String get errorReportExport;
-
-  String get errorReportExportBody;
 
   String get errorReportExported;
 
@@ -6398,10 +5734,6 @@ abstract class AppL10n {
   String get errorReportPrivacy;
 
   String get logRetentionAutoCleanup;
-
-  String get logRetentionAutoCleanupSubtitle;
-
-  String get logRetentionAutoCleanupNote;
 
   String get autoCleanupTitle;
 
@@ -6451,11 +5783,7 @@ abstract class AppL10n {
 
   String get autoCleanupPolicyRequired;
 
-  String get autoCleanupPolicyEitherNote;
-
   String autoCleanupRange(int min, int max);
-
-  String get autoCleanupFooter;
 
   String get autoCleanupFileNote;
 
@@ -6475,25 +5803,7 @@ abstract class AppL10n {
 
   String get autoCleanupCategoryDnsCache;
 
-  String get autoCleanupDescDnsLogs;
-
-  String get autoCleanupDescHttpLogs;
-
-  String get autoCleanupDescRaceLogs;
-
-  String get autoCleanupDescBootstrapLogs;
-
-  String get autoCleanupDescTrafficStats;
-
-  String get autoCleanupDescRuntimeLogs;
-
-  String get autoCleanupDescCrashLogs;
-
-  String get autoCleanupDescDnsCache;
-
   String get autoCleanupInterval;
-
-  String get autoCleanupCycleNote;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -137,9 +137,11 @@ class _BlockPausePageState extends ConsumerState<BlockPausePage> {
                 onCustom: _pickCustomMinutes,
               ),
               ListItem.toggle(
-                leading: const Icon(TablerIcons.rosette_discount_check, size: 22),
+                leading: const Icon(
+                  TablerIcons.rosette_discount_check,
+                  size: 22,
+                ),
                 title: Text(l10n.blockPauseAllowlistTitle),
-                subtitle: Text(l10n.blockPauseAllowlistSubtitle),
                 value: state?.allowlistOnly ?? false,
                 onChanged: _busy
                     ? null
@@ -195,7 +197,9 @@ class _StatusHero extends StatelessWidget {
           spacing: 12,
           children: [
             IconBadge(
-              glyph: paused ? TablerIcons.player_pause : TablerIcons.circle_check,
+              glyph: paused
+                  ? TablerIcons.player_pause
+                  : TablerIcons.circle_check,
               color: color.withValues(alpha: 0.14),
               foregroundColor: color,
             ),
@@ -249,7 +253,6 @@ class _PauseDurationRow extends StatelessWidget {
     return ListItem(
       leading: const Icon(TablerIcons.clock, size: 22),
       title: Text(l10n.blockPauseDurationTitle),
-      subtitle: Text(l10n.blockPauseDurationSubtitle),
       onTap: busy ? null : () => openMenu?.call(),
       trailing: CommonPopupBox(
         targetBuilder: (open) {

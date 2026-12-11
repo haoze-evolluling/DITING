@@ -79,7 +79,6 @@ class RequestDetailSheet extends StatelessWidget {
             glyph: statusGlyph,
             color: statusColor,
             title: request.title.isEmpty ? '—' : request.title,
-            subtitle: request.status.explanation,
             chips: [
               TonalChip(
                 label: request.status.label,
@@ -215,7 +214,6 @@ class RequestDetailSheet extends StatelessWidget {
           if (request.message case final message? when message.isNotEmpty)
             SectionBlock(
               title: context.l10n.obsRawRecord,
-              footer: context.l10n.obsRawRecordFooter,
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: CommonCard(
                 padding: const EdgeInsets.all(14),
@@ -234,11 +232,6 @@ class RequestDetailSheet extends StatelessWidget {
                 ),
               ),
             ),
-          ListFooter(
-            text: request.status == RequestStatus.error
-                ? context.l10n.obsFailedHint
-                : context.l10n.obsRulesHint,
-          ),
           const SizedBox(height: 16),
         ],
       ),
@@ -263,10 +256,7 @@ class _RequestTimeline extends StatelessWidget {
     return Column(
       children: [
         for (var index = 0; index < steps.length; index++)
-          _TimelineRow(
-            step: steps[index],
-            last: index == steps.length - 1,
-          ),
+          _TimelineRow(step: steps[index], last: index == steps.length - 1),
       ],
     );
   }

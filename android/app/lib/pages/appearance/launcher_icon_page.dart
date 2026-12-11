@@ -44,7 +44,6 @@ class LauncherIconPage extends ConsumerWidget {
                 },
               ),
             ],
-            footer: l10n.launcherIconFooter,
           ),
         ],
       ),

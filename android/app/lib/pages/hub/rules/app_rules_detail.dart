@@ -9,7 +9,6 @@ extension _AppRulesDetail on _AppRulesPageState {
         onPressed: () => _addScopedRule(app),
       ),
     ];
-    final footer = context.l10n.appRulesDnsScopeIntro;
     final rules = ref.watch(appScopedRulesProvider(app.packageName));
     if (rules.isLoading) {
       return _scopedNotice(
@@ -38,7 +37,6 @@ extension _AppRulesDetail on _AppRulesPageState {
       title: context.l10n.appRulesScopedCount(scoped.length),
       actions: actions,
       itemCount: scoped.length,
-      footer: footer,
       itemBuilder: (context, index) {
         final rule = scoped[index];
         return AppScopedRuleRow(
@@ -113,7 +111,6 @@ extension _AppRulesDetail on _AppRulesPageState {
           onDelete: () => _removeDomain(draft, app.packageName, domain),
         );
       },
-      footer: context.l10n.appRulesAllowDomainFooter,
     );
   }
 
@@ -127,7 +124,6 @@ extension _AppRulesDetail on _AppRulesPageState {
             ListItem.toggle(
               leading: const Icon(TablerIcons.wifi_off),
               title: Text(context.l10n.appRulesFullBlockToggle),
-              subtitle: Text(context.l10n.appRulesFullBlockToggleSubtitle),
               value: fullBlock,
               onChanged: (value) => _toggleFullBlock(app, value),
             ),

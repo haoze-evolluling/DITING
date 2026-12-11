@@ -101,9 +101,6 @@ class AppL10nZh extends AppL10n {
   String get blockPauseDurationTitle => '暂停时长';
 
   @override
-  String get blockPauseDurationSubtitle => '选择预设或自定义时长';
-
-  @override
   String blockPausePresetOption(int minutes) {
     return '暂停 $minutes 分钟';
   }
@@ -132,9 +129,6 @@ class AppL10nZh extends AppL10n {
   String get blockPauseAllowlistTitle => '仅白名单模式';
 
   @override
-  String get blockPauseAllowlistSubtitle => '只放行显式允许的域名，其余全部拦截';
-
-  @override
   String get blockPauseFailed => '设置失败，请稍后重试';
 
   @override
@@ -147,12 +141,6 @@ class AppL10nZh extends AppL10n {
   String get hitRankingDomains => '被拦截最多的域名';
 
   @override
-  String get hitRankingDomainsFooter => '点击域名用规则测试解释其判定';
-
-  @override
-  String get hitRankingExplainHint => '点击查看规则测试';
-
-  @override
   String get hitRankingReasons => '命中原因（归因）';
 
   @override
@@ -163,9 +151,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get hitRankingLoadFailed => '命中排行加载失败';
-
-  @override
-  String get hitRankingFooter => '统计来自本机 dns_log，按被拦截结果聚合。';
 
   @override
   String get healthTitle => '保护健康';
@@ -322,9 +307,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get languageInterfaceSection => '界面语言';
-
-  @override
-  String get languageInterfaceFooter => '选择应用界面语言。「跟随系统」会跟随设备语言，非中文或英文的系统显示中文。';
 
   @override
   String get languageChinese => '中文';
@@ -519,12 +501,6 @@ class AppL10nZh extends AppL10n {
   String get providerSheetActions => '服务管理';
 
   @override
-  String get providerSheetSingleFooter => '延迟取自上一次解析的健康记录，不是实时值。';
-
-  @override
-  String get providerSheetRaceFooter => '竞速模式下每个查询会并发发往所有选中服务商。';
-
-  @override
   String get providerSheetSearchHint => '搜索服务商';
 
   @override
@@ -716,30 +692,6 @@ class AppL10nZh extends AppL10n {
   String get dashboardAvailableCards => '可添加的卡片';
 
   @override
-  String get dashboardOrderHint => '卡片顺序可在编辑模式下拖拽调整。';
-
-  @override
-  String get dashboardCardProviderDescription => '当前解析服务商，点开即可切换或调整竞速列表';
-
-  @override
-  String get dashboardCardResolutionDescription => '解析模式选择、一句话说明与当前生效的 DNS 地址';
-
-  @override
-  String get dashboardCardStatusDescription => '内核状态、运行时长、当前服务商与今日查询';
-
-  @override
-  String get dashboardCardSpeedDescription => '上下行实时速率曲线与今日累计流量';
-
-  @override
-  String get dashboardCardSiteLatencyDescription => '自定义 4 个站点的实测延迟，详情页可按分类测速';
-
-  @override
-  String get dashboardCardMemoryDescription => '本进程 PSS 与 Java / 原生堆构成';
-
-  @override
-  String get dashboardCardIntranetDescription => '当前局域网地址、监听状态与复制入口';
-
-  @override
   String get intranetIpTitle => '内网 IP';
 
   @override
@@ -848,16 +800,10 @@ class AppL10nZh extends AppL10n {
   String get statusCoreState => '内核状态';
 
   @override
-  String get statusProviderFooter => '延迟是该服务商的最近一次实测值，不是本机到目标的往返。';
-
-  @override
   String get statusNoProviderHint => '还没有选择服务商。在服务商管理里挑一个，解析才会走真实上游。';
 
   @override
   String get statusTodayCounts => '今日计数';
-
-  @override
-  String get statusCountsFooter => '计数从本次内核启动开始累计，重启或切换工作模式后归零；重置只清计数，不动规则与缓存。';
 
   @override
   String get statusQueries => '查询';
@@ -911,14 +857,6 @@ class AppL10nZh extends AppL10n {
   String get siteLatencySheetNoReply => '三个回显请求都没有收到应答，可能是站点限流或当前网络不通。';
 
   @override
-  String get siteLatencySheetFallbackFooter =>
-      '系统 ping 不可用，这次数值来自 TCP 握手 / isReachable，衡量的是建连时延而不是 ICMP 回显，会略高于真实往返。';
-
-  @override
-  String get siteLatencySheetIcmpFooter =>
-      '数值来自系统 ping 的 ICMP 回显（3 次取平均）。本应用自身流量不经过 VPN，测的是物理网络。';
-
-  @override
   String get trafficStructureLive => '实时汇总';
 
   @override
@@ -958,9 +896,6 @@ class AppL10nZh extends AppL10n {
   String get dashboardSitesAtLeastOne => '卡片至少保留 1 个站点';
 
   @override
-  String get dashboardSitesFooter => '这四张卡片用的是同一个仪表盘卡片，改动立刻生效；测速在详情页按分类手动触发。';
-
-  @override
   String get trafficMonitorTitle => '流量监控';
 
   @override
@@ -991,17 +926,10 @@ class AppL10nZh extends AppL10n {
   String get memoryComposition => '进程构成';
 
   @override
-  String get memoryCompositionFooter =>
-      'PSS 按共享页的比例计入本进程，因此 Java 堆与原生堆之和小于 PSS，差额是代码、图形缓冲与共享库。';
-
-  @override
   String get memoryOtherCode => '其它（代码 / 共享库）';
 
   @override
   String get memorySystemSection => '整机内存';
-
-  @override
-  String get memorySystemFooter => '整机占用 = 总量 - 可用量，包含系统与所有应用；本进程只是其中一份。';
 
   @override
   String get memorySystemUsed => '整机已用';
@@ -1433,32 +1361,16 @@ class AppL10nZh extends AppL10n {
   String get logModeAllLabel => '记录全部';
 
   @override
-  String get logModeAllDescription => '请求、命中、竞速与拦截都进日志';
-
-  @override
   String get logModeBlockedLabel => '仅拦截与错误';
-
-  @override
-  String get logModeBlockedDescription => '只记录被拦截与出错的请求';
 
   @override
   String get logModeOffLabel => '关闭日志';
 
   @override
-  String get logModeOffDescription => '不记录任何请求，节省空间';
-
-  @override
   String get ipv6ModeTitle => 'IPv6';
 
   @override
-  String get ipv6ModeSubtitle => '同时作用于 VPN 接口与 DNS；自动模式仅在网络支持时启用';
-
-  @override
   String get ipv6ModeSectionTitle => 'IPv6 模式';
-
-  @override
-  String get ipv6ModeFooter =>
-      '自动和 IPv6 优先模式均在物理网络支持 IPv6 时启用，并保留 IPv4 回退；连接地址由系统和应用选择。';
 
   @override
   String get ipv6ModeIpv4 => '仅 IPv4';
@@ -1473,13 +1385,7 @@ class AppL10nZh extends AppL10n {
   String get routeIncludeTitle => '自定义路由';
 
   @override
-  String get routeIncludeSubtitle => '仅让这些网段走隧道；为空表示全部';
-
-  @override
   String get routeExcludeTitle => '排除路由';
-
-  @override
-  String get routeExcludeSubtitle => '这些网段不走隧道，优先级高于包含列表';
 
   @override
   String get routeIncludeAll => '全部流量';
@@ -1503,15 +1409,9 @@ class AppL10nZh extends AppL10n {
   String get routeCidrEmpty => '还没有自定义网段';
 
   @override
-  String get routeCidrEmptySubtitle => '点击右上角 + 添加';
-
-  @override
   String routeCidrCount(int count) {
     return '已添加 $count 条';
   }
-
-  @override
-  String get routeCidrFooter => '包含列表为空时视为全部流量；排除规则优先。';
 
   @override
   String get commonToday => '今日';
@@ -2014,26 +1914,13 @@ class AppL10nZh extends AppL10n {
   String get blockResponseNxdomain => '返回 NXDOMAIN';
 
   @override
-  String get blockResponseNxdomainDescription => '返回域名不存在，并提供 5 分钟负缓存以减少重复查询';
-
-  @override
   String get blockResponseNodata => '返回 NODATA';
-
-  @override
-  String get blockResponseNodataDescription => '返回域名存在但没有该记录，并提供 5 分钟负缓存';
 
   @override
   String get blockResponseRefused => '返回 REFUSED';
 
   @override
-  String get blockResponseRefusedDescription => '返回服务器拒绝该查询，不提供缓存记录';
-
-  @override
   String get blockResponseZeroAddress => '返回 0.0.0.0 / ::';
-
-  @override
-  String get blockResponseZeroAddressDescription =>
-      'A 返回 0.0.0.0，AAAA 返回 ::，其他类型返回空结果';
 
   @override
   String get subscriptionSourceRemote => '网络订阅';
@@ -2115,9 +2002,6 @@ class AppL10nZh extends AppL10n {
   String get hubBootstrap => '引导解析设置';
 
   @override
-  String get hubBootstrapDescription => '配置用于首次解析加密上游域名的引导 DNS 节点';
-
-  @override
   String get hubResolution => '解析策略';
 
   @override
@@ -2142,19 +2026,10 @@ class AppL10nZh extends AppL10n {
   String get hubBlocklist => '域名黑名单';
 
   @override
-  String get hubBlocklistDescription => '自定义屏蔽域名列表，匹配时返回拦截响应';
-
-  @override
   String get hubAllowlist => '域名白名单';
 
   @override
-  String get hubAllowlistDescription => '自定义放行域名列表，豁免所有规则直接放行';
-
-  @override
   String get hubRewrite => '域名覆写';
-
-  @override
-  String get hubRewriteDescription => '自定义域名覆写指向特定 IPv4/IPv6 或 CNAME';
 
   @override
   String get hubCategoryNetwork => '应用与网络';
@@ -2175,13 +2050,7 @@ class AppL10nZh extends AppL10n {
   String get hubBlockedApps => '禁止联网应用';
 
   @override
-  String get hubBlockedAppsDescription => '在本地隧道层拦截指定应用的全部网络外联';
-
-  @override
   String get hubExcludedApps => '排除应用';
-
-  @override
-  String get hubExcludedAppsDescription => '允许指定应用绕过本软件直连网络';
 
   @override
   String get hubCategoryAdvanced => '高级与诊断';
@@ -2260,9 +2129,6 @@ class AppL10nZh extends AppL10n {
   String get hubTroubleshootingDescription => '导出崩溃日志，手动抓取并导出运行日志发给开发者';
 
   @override
-  String get hubAutoUpdateDescription => '按固定间隔或每天固定时刻自动更新规则订阅';
-
-  @override
   String get hubAbout => '关于';
 
   @override
@@ -2270,9 +2136,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get hubSponsor => '赞助';
-
-  @override
-  String get hubSponsorDescription => '支持谛听项目持续维护与开发';
 
   @override
   String get fontSizeSmall => '小';
@@ -2285,9 +2148,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get fontSizeExtraLarge => '特大';
-
-  @override
-  String get fontSizeFooter => '字号会同时放大正文、标题与列表行，不会改变系统设置；界面已按所选比例排版，无需重启。';
 
   @override
   String get fontSizePreview => '实时预览';
@@ -2317,49 +2177,22 @@ class AppL10nZh extends AppL10n {
   String get appearanceFeedbackMotionTitle => '反馈与动效';
 
   @override
-  String get appearanceFeedbackMotionSubtitle => '纯黑、触感反馈与过渡动效';
-
-  @override
   String get appearanceFeedbackSection => '反馈';
 
   @override
   String get appearanceMotionSection => '动效';
 
   @override
-  String get appearanceHomeOpacitySubtitle => '交互组件与文字的透明度';
-
-  @override
-  String get appearancePureBlackOn => '深色表面折叠为纯黑，OLED 更省电';
-
-  @override
-  String get appearancePureBlackOff => '切到深色模式后才可开启';
-
-  @override
-  String get appearanceHomeSentenceSubtitle => '运行与停止两种状态各一句';
-
-  @override
   String get appearanceNotification => '通知栏设置';
 
   @override
-  String get appearanceNotificationSubtitle => '常驻通知、实时速率与自定义文案';
-
-  @override
   String get appearanceBackgroundSection => '背景与动效';
-
-  @override
-  String get appearanceHapticSubtitle => '点击控件、切换开关或拖动时提供轻震反馈';
 
   @override
   String get appearanceBottomBarStyleFloating => '浮在页面之上';
 
   @override
   String get appearanceBottomBarStyleDocked => '贴底排列';
-
-  @override
-  String get appearanceTabTransitionSubtitle => '切换底部标签时的动画方式';
-
-  @override
-  String get appearanceMotionFooter => '动画与玻璃只作用于浮条；普通底栏始终是实色。';
 
   @override
   String get launcherIconTitle => '应用图标';
@@ -2380,29 +2213,10 @@ class AppL10nZh extends AppL10n {
   String get launcherIconAdguardDescription => '绿色盾牌与白色对勾';
 
   @override
-  String get launcherIconFooter =>
-      '系统没有在运行时替换图标的接口，切换通过启用对应的启动入口实现。返回桌面即可看到；若桌面缓存未刷新，请稍候或重启桌面。';
-
-  @override
   String get launcherIconApplied => '已切换应用图标，返回桌面即可看到';
 
   @override
   String get launcherIconApplyFailed => '切换应用图标失败，请稍后重试';
-
-  @override
-  String get fontFamilySystemDefault => '跟随宿主平台的中文界面字体，最稳妥的选择';
-
-  @override
-  String get fontFamilyImported => '已导入的第三方字体';
-
-  @override
-  String get fontFamilyEmpty => '还没有导入字体。导入后即可在这里切换，字体文件只保存在本机。';
-
-  @override
-  String get fontFamilyFooter => '导入的字体只影响本机显示，删除后会自动回退到系统默认。';
-
-  @override
-  String get fontFamilyLocalOnly => '选择只影响本机显示，不改动服务端规则。';
 
   @override
   String get fontFamilyImportFailed => '导入失败';
@@ -2434,26 +2248,13 @@ class AppL10nZh extends AppL10n {
   String get notificationPersistentSection => '常驻通知';
 
   @override
-  String get notificationPersistentFooter => '关闭后服务运行时不再显示常驻通知，系统可能因此更快回收进程。';
-
-  @override
   String get notificationPersistent => '通知常驻';
-
-  @override
-  String get notificationPersistentSubtitle => '服务运行时保留一条不可划掉的通知';
-
-  @override
-  String get notificationShowSpeedSubtitle => '在通知里显示当前上下行速率';
 
   @override
   String get notificationStatsSection => '通知详情';
 
   @override
   String get notificationStatsEmpty => '未显示任何详情，通知只保留状态文案';
-
-  @override
-  String get notificationStatsFooter =>
-      '统计从本次服务启动开始累计，与日志记录模式无关；已开启的项目按住拖动可调整顺序。';
 
   @override
   String get notificationStatsHidden => '未显示的项目';
@@ -2463,24 +2264,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get notificationStatSpeed => '实时网速';
-
-  @override
-  String get notificationStatTotalSubtitle => '本次运行处理的请求总数（DNS 与 HTTPS）';
-
-  @override
-  String get notificationStatPassedSubtitle => '正常放行的请求，含覆写后返回的结果';
-
-  @override
-  String get notificationStatFilteredSubtitle => '被规则过滤拦截的请求';
-
-  @override
-  String get notificationStatFailedSubtitle => '解析或处理失败的请求';
-
-  @override
-  String get notificationStatCachedSubtitle => '由本机缓存直接应答的请求';
-
-  @override
-  String get notificationStatRewrittenSubtitle => '命中覆写规则、返回改写结果的请求';
 
   @override
   String get notificationTextRunning => 'DNS 服务开启时';
@@ -2495,16 +2278,10 @@ class AppL10nZh extends AppL10n {
   String get notificationTextSection => '通知文案';
 
   @override
-  String get notificationTextFooter => '留空则使用默认文案；文案只影响通知栏，不改变服务行为。';
-
-  @override
   String get notificationPermissions => '权限';
 
   @override
   String get notificationSystemPermission => '系统通知权限';
-
-  @override
-  String get notificationSystemPermissionSubtitle => '打开系统的通知设置页';
 
   @override
   String get backgroundTitle => '软件背景';
@@ -2513,16 +2290,7 @@ class AppL10nZh extends AppL10n {
   String get backgroundSection => '自定义背景';
 
   @override
-  String get backgroundFooter => '壁纸只保存在本机，不随备份导出。';
-
-  @override
   String get backgroundEnable => '启用自定义背景';
-
-  @override
-  String get backgroundPickFirst => '请先添加一张图片';
-
-  @override
-  String get backgroundBehindPages => '在全部页面下垫一层壁纸';
 
   @override
   String get backgroundAddImage => '添加图片';
@@ -2591,13 +2359,7 @@ class AppL10nZh extends AppL10n {
   String get backgroundEffectOriginal => '原图';
 
   @override
-  String get backgroundEffectFooter => '点按切换效果，所有页面实时生效。';
-
-  @override
   String get backgroundFocusSection => '取景位置';
-
-  @override
-  String get backgroundFocusHint => '拖动取景框，选择壁纸上要显示的区域。';
 
   @override
   String get backgroundAdjustSection => '画面调节';
@@ -2624,25 +2386,13 @@ class AppL10nZh extends AppL10n {
   String get backgroundCardOpacity => '卡片';
 
   @override
-  String get backgroundOpacityFooter => '开启自动可读性时，卡片最低保持 50% 不透明。';
-
-  @override
   String get backgroundLegible => '自动可读性';
-
-  @override
-  String get backgroundLegibleSubtitle => '根据壁纸明暗自动调整遮罩与卡片透明度';
 
   @override
   String get backgroundSeparate => '每张单独记忆';
 
   @override
-  String get backgroundSeparateSubtitle => '切换壁纸时保留各自的取景与调节';
-
-  @override
   String get backgroundHide => '暂不显示壁纸';
-
-  @override
-  String get backgroundHideSubtitle => '保留图库，随时可以重新启用';
 
   @override
   String get foregroundTitle => '前后台行为';
@@ -2654,34 +2404,19 @@ class AppL10nZh extends AppL10n {
   String get foregroundHide => '后台隐藏';
 
   @override
-  String get foregroundHideSubtitle => '不在最近任务列表中显示';
-
-  @override
   String get foregroundRouting => '路由与协议';
 
   @override
   String get foregroundBypassLan => '绕过局域网';
 
   @override
-  String get foregroundBypassLanSubtitle => '本地网段与本机地址不走隧道';
-
-  @override
   String get foregroundBackgroundPermissions => '后台与权限';
-
-  @override
-  String get foregroundBatteryFooter => '关闭电池优化后，系统在后台更不容易回收服务进程。';
 
   @override
   String get foregroundIgnoreBattery => '忽略电池优化';
 
   @override
-  String get foregroundIgnoreBatterySubtitle => '请求把本应用加入系统白名单';
-
-  @override
   String get dayNightTitle => '日夜模式';
-
-  @override
-  String get dayNightFooter => '纯黑模式只在深色模式下生效，可在「反馈与动效」中开启。';
 
   @override
   String get homeOpacityTitle => '首页透明度';
@@ -2690,28 +2425,7 @@ class AppL10nZh extends AppL10n {
   String get homeOpacityComponents => '交互组件';
 
   @override
-  String get homeOpacityComponentsFooter => '透明度只影响可见度，不影响这些组件的点击区域。';
-
-  @override
   String get homeOpacityText => '文字';
-
-  @override
-  String get bottomBarHomeSubtitle => '首页与仪表盘';
-
-  @override
-  String get bottomBarFeatureHubSubtitle => '全部功能入口';
-
-  @override
-  String get bottomBarLogDashboardSubtitle => '日志仪表盘';
-
-  @override
-  String get bottomBarAppTrafficSubtitle => '应用流量排行';
-
-  @override
-  String get bottomBarNetworkToolsSubtitle => '测速与网络诊断';
-
-  @override
-  String get bottomBarSettingsSubtitle => '全部设置项';
 
   @override
   String get bottomBarMinimumHint => '底栏至少保留 2 项';
@@ -2723,23 +2437,13 @@ class AppL10nZh extends AppL10n {
   String get bottomBarDisabled => '未启用';
 
   @override
-  String get bottomBarNewItemFooter => '新启用的项排在底栏最右侧。';
-
-  @override
   String get homeSentenceTitle => '首页句子';
-
-  @override
-  String get homeSentenceFooter => '两项均可留空；留空后对应状态下首页不显示句子，句子只在首页电源区下方出现一次。';
 
   @override
   String get appearancePaletteTitle => '主题色配置';
 
   @override
   String get appearancePaletteInfoLabel => '色板';
-
-  @override
-  String get appearancePaletteBody =>
-      '色板只提供种子，上屏的是 HCT 推导出的整套角色色。旧版没有自定义取色，因此这里也不提供。';
 
   @override
   String get dayNightInfoLabel => '模式';
@@ -2876,9 +2580,6 @@ class AppL10nZh extends AppL10n {
   String get batchTargetTable => '目标规则表';
 
   @override
-  String get batchTargetTableSubtitle => '导入的规则将写入所选规则表';
-
-  @override
   String get batchPlaceholder =>
       '每行一条规则，例如：\n||ads.example.com^\n\n空行会被忽略，重复规则自动跳过。';
 
@@ -2932,9 +2633,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get ruleAllowEditDefault => '允许编辑默认白名单';
-
-  @override
-  String get ruleAllowEditDefaultSubtitle => '关闭时预设规则只读，避免误放宽放行范围';
 
   @override
   String get ruleNoMatch => '没有匹配的规则';
@@ -3148,12 +2846,6 @@ class AppL10nZh extends AppL10n {
   String get subsPickFile => '选择规则文件';
 
   @override
-  String get subsLocalFileHint => '仅支持 .txt，点击从存储中选择';
-
-  @override
-  String get subsLocalFileRepick => '点击可重新选择文件';
-
-  @override
   String get subsChoose => '选择';
 
   @override
@@ -3169,38 +2861,19 @@ class AppL10nZh extends AppL10n {
   String get subsNameEmptyUrlTail => '留空则取链接末段';
 
   @override
-  String get subsGroupHint => '分组只影响订阅页的筛选与批量更新，可稍后调整。';
-
-  @override
   String get subsNewGroupShort => '+ 新建';
-
-  @override
-  String get subsMirrorTemplateFooter =>
-      '镜像地址会把原始订阅地址改写成镜像前缀，常用于加速 GitHub 等慢速源。';
 
   @override
   String get subsAddMirrorTemplate => '添加镜像站模板';
 
   @override
-  String get subsAddMirrorTemplateSubtitle => '还没有模板，先去保存一个常用的镜像前缀';
-
-  @override
-  String get subsMirrorFooter => '下载时先请求镜像地址；镜像失败且开启回退时，再试原始地址。';
-
-  @override
   String get subsUseMirrorTemplate => '使用镜像站模板';
-
-  @override
-  String get subsUseMirrorTemplateSubtitle => '订阅源较慢或被限速时，改写下载地址';
 
   @override
   String get subsMirrorTemplate => '镜像模板';
 
   @override
   String get subsMirrorFallback => '失败后回退直连';
-
-  @override
-  String get subsMirrorFallbackSubtitle => '镜像请求失败时，改用原始订阅地址';
 
   @override
   String get subsEffectiveUrl => '实际请求地址';
@@ -3242,23 +2915,10 @@ class AppL10nZh extends AppL10n {
   String get subsEmptyDescription => '订阅可以批量维护规则；更新会下载正文、解析并写入规则库，拦截随之生效。';
 
   @override
-  String get subsUpdateFooter =>
-      '更新会下载正文、解析成黑/白名单与覆写规则并写入规则库，同时替换该订阅上一次贡献的规则；元素隐藏规则本仓不注入，不计入条数。';
-
-  @override
   String get subsAllGroups => '全部';
 
   @override
   String get subsNewGroupTitle => '新建分组';
-
-  @override
-  String get subsEditRemoteHint => '修改链接后会立即重新下载，并替换该订阅原有的规则；订阅方式与本地文件不可更改。';
-
-  @override
-  String get subsEditLocalHint => '本地文件通过系统文件选择器读取，应用只保留读取权限；同一文件的订阅会替换原有规则。';
-
-  @override
-  String get subsAddRemoteHint => '同一条链接只能建立一条订阅（唯一性按链接判定），保存后会立即下载一次正文并写入规则库。';
 
   @override
   String get subsGroupLabel => '所属分组';
@@ -3367,9 +3027,6 @@ class AppL10nZh extends AppL10n {
   String get subsGroupsEmptyHint => '点击右上角新建分组，之后可以在这里重命名或删除。';
 
   @override
-  String get subsGroupsFooter => '分组只影响订阅页的筛选与批量更新；删除分组不会删除订阅或规则。';
-
-  @override
   String subsMirrorName(String mirror) {
     return '镜像 $mirror';
   }
@@ -3397,10 +3054,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get trafficLastUpdate => '最后更新';
-
-  @override
-  String get trafficAttributionFooter =>
-      '流量按 UID 归因到应用（上游 TrafficAttributionDialog 的口径）；同一应用的多进程流量合并计算。';
 
   @override
   String get trafficAttributionTitle => '流量归因说明';
@@ -3438,10 +3091,6 @@ class AppL10nZh extends AppL10n {
   @override
   String get trafficSystemAppsBody =>
       '流量表里没有系统应用标记，页面按旧版 SystemAppClassifier 的同一份前缀表识别（android、com.android.*、各厂商预装前缀等）。「隐藏系统应用」开关的状态落在 traffic_stats_hide_system_apps。';
-
-  @override
-  String get trafficUpstreamFooter =>
-      '上游对应 ui/traffic/TrafficAttributionDialog.kt 与 AppTrafficDetailDialog.kt；本页数字来自 app_traffic_daily。';
 
   @override
   String get trafficTitle => '流量统计';
@@ -3505,9 +3154,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get trafficLiveRateUnavailable => '「按实时网速」需要每秒速率，本仓的按天表里没有速率列';
-
-  @override
-  String get trafficHideSystemAppsSubtitle => '按系统应用标记与厂商预装前缀识别，隐藏后不计入排行';
 
   @override
   String trafficWindowLabelDate(String date) {
@@ -3717,15 +3363,6 @@ class AppL10nZh extends AppL10n {
   String get obsRawRecord => '原始记录';
 
   @override
-  String get obsRawRecordFooter => '引擎写入 message 字段的原文，未经改写。';
-
-  @override
-  String get obsFailedHint => '处理失败的请求可在「连接」页配合查看对应的活动连接。';
-
-  @override
-  String get obsRulesHint => '加入的黑白名单可在「规则」页查看和撤销。';
-
-  @override
   String get obsCacheHit => '缓存命中';
 
   @override
@@ -3745,9 +3382,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get obsAddToAllowlist => '加入白名单';
-
-  @override
-  String get obsIpOnlyFooter => '该记录只有 IP 地址，域名规则无法匹配，因此不能加入黑白名单。';
 
   @override
   String get obsAnalyzeRequest => '分析这条请求';
@@ -3808,9 +3442,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get obsAppsEmptyBody => '请求记录中带有应用包名时，会按应用汇总在这里。';
-
-  @override
-  String get obsAppsFooter => '按请求次数从多到少排列，统计范围为当前保留的全部请求记录。点按一个应用查看它的请求。';
 
   @override
   String obsAppRequestCount(int count) {
@@ -3954,9 +3585,6 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get obsExportFooter => 'CSV 文件（UTF-8），可用表格软件打开。';
-
-  @override
   String get obsExportAtLeastOneColumn => '至少选择一个字段';
 
   @override
@@ -3974,10 +3602,6 @@ class AppL10nZh extends AppL10n {
   String get logsTimeRange => '时间范围';
 
   @override
-  String get logsSubStatsFooter =>
-      '拦截率为所选时间范围内，该订阅拦截请求数占全部已记录请求（DNS + HTTPS）的比例。';
-
-  @override
   String get logsOverview => '概览';
 
   @override
@@ -3993,17 +3617,10 @@ class AppL10nZh extends AppL10n {
   String get logsMissingSubColumn => '当前数据库缺少订阅标记列';
 
   @override
-  String get logsMissingSubColumnBody =>
-      '这张库是在加入「订阅拦截统计」之前创建的，日志行里没有记录 blockSubscriptionId。重新产生请求日志后即可统计，历史数据无法补算。';
-
-  @override
   String get logsAllRecordedRequests => '全部已记录请求';
 
   @override
   String get logsBlockedRequests => '拦截请求';
-
-  @override
-  String get logsAllRecordedFooter => 'DNS 与 HTTPS 日志合计，含通过、屏蔽和失败。';
 
   @override
   String get logsNoBlockingSubs => '暂无屏蔽订阅';
@@ -4012,16 +3629,10 @@ class AppL10nZh extends AppL10n {
   String get logsNoBlockingSubsBody => '导入屏蔽订阅并产生 DNS 或 HTTPS 请求后，此处将显示其拦截率。';
 
   @override
-  String get logsBlockingSubsFooter => '按拦截次数排序；「已删除」表示订阅已移除，但历史命中仍保留。';
-
-  @override
   String get logsExpired => '已过期';
 
   @override
   String get logsRaceTitle => '竞速统计';
-
-  @override
-  String get logsRaceFooter => '只统计真实发出过 DoH 请求的竞速解析；本机缓存命中的查询不进这张表。';
 
   @override
   String get logsRaceLoadFailed => '无法读取竞速记录';
@@ -4050,10 +3661,6 @@ class AppL10nZh extends AppL10n {
   String get logsStrategyOverview => '策略概览';
 
   @override
-  String get logsStrategyFooter =>
-      '缓存命中的请求不触发竞速，因此不进这张表；首选命中率 = 首选服务商即胜出且成功的比例。';
-
-  @override
   String get logsWinnerProviders => '胜出服务商';
 
   @override
@@ -4063,19 +3670,12 @@ class AppL10nZh extends AppL10n {
   String get logsNoWinnersBody => '竞速解析成功后，胜出的服务商会在这里按次数排序。';
 
   @override
-  String get logsWinnerFooter => '按胜出次数排序；平均耗时是该服务商胜出时的耗时均值。';
-
-  @override
   String logsAverageWinLatency(String latency) {
     return '平均胜出耗时 $latency';
   }
 
   @override
   String get logsSmartPrimary => '智能选择首选';
-
-  @override
-  String get logsSmartPrimaryFooter =>
-      '只有智能选择策略下才有意义；首选命中率统计「首选服务商就是胜出者」的比例，兜底救回的查询不计入。';
 
   @override
   String logsPrimaryHit(String percent, String latency) {
@@ -4137,9 +3737,6 @@ class AppL10nZh extends AppL10n {
   String get logsBootstrapTitle => 'Bootstrap 统计';
 
   @override
-  String get logsBootstrapFooter => '成功率为成功次数 ÷ 尝试次数；平均耗时按各节点的尝试次数加权。';
-
-  @override
   String get logsBootstrapLoadFailed => '无法读取 Bootstrap 记录';
 
   @override
@@ -4169,16 +3766,7 @@ class AppL10nZh extends AppL10n {
   String get logsNoProbesBody => '开启「启用 Bootstrap IP」并产生解析后，各节点的尝试与成功率会出现在这里。';
 
   @override
-  String get logsNodesFooter => '按尝试次数排序；显示最近窗口内的聚合值。';
-
-  @override
   String get logsCacheDetailTitle => '缓存详情';
-
-  @override
-  String get logsCacheExpiringBody => '缓存即将过期，过期后下一次查询会重新向上游解析';
-
-  @override
-  String get logsCacheValidBody => '缓存有效，命中时直接返回应答，不再请求上游';
 
   @override
   String get logsExpiring => '即将过期';
@@ -4217,10 +3805,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get logsAnalyzeDomain => '分析这个域名';
-
-  @override
-  String get logsCacheDetailFooter =>
-      '缓存表每 10 秒从引擎内存同步一次，这里是打开时的快照。加入的黑白名单可在「规则」页查看和撤销。';
 
   @override
   String get logsAiInsight => 'AI 研判';
@@ -4339,10 +3923,6 @@ class AppL10nZh extends AppL10n {
   String get aboutCreditsCore => '早期隧道内核魔改自该项目';
 
   @override
-  String get aboutCreditsBody =>
-      '上述两个项目均以 GPL-3.0 协议开源，相关代码与设计的版权归各自作者所有。谛听的界面层大量借鉴了前述界面项目的实现思路，隧道内核也源自 blockads-android 的早期改造；在此向它们的作者与所有贡献者致以诚挚谢意。';
-
-  @override
   String get aboutSettings => '设置';
 
   @override
@@ -4358,16 +3938,10 @@ class AppL10nZh extends AppL10n {
   String get aboutDisclaimerEntry => '使用须知与免责声明';
 
   @override
-  String get aboutDisclaimerEntryBody => '软件说明、运行机制与免责条款全文';
-
-  @override
   String get aboutLegal => '法律与声明';
 
   @override
   String get aboutSponsorList => '赞助者名单';
-
-  @override
-  String get aboutSponsorListBody => '鸣谢支持谛听项目的赞助者';
 
   @override
   String get aboutInstallerFailed => '无法调起系统安装器';
@@ -4519,9 +4093,6 @@ class AppL10nZh extends AppL10n {
   String get devIpQuality => 'IP 质量';
 
   @override
-  String get devIpQualityBody => '实测出口地址与三个公开情报源的类型判断';
-
-  @override
   String get devDataCleanup => '数据清理';
 
   @override
@@ -4627,10 +4198,6 @@ class AppL10nZh extends AppL10n {
   String get ipQualitySources => '来源';
 
   @override
-  String get ipQualitySourcesFooter =>
-      '各来源对「住宅 / 机房」的判断经常互相矛盾：命中数越多越可信，但单一来源的「风险」标签不足以作为结论。';
-
-  @override
   String get ipQualityQuerying => '正在查询出口 IP 与 3 个情报源…';
 
   @override
@@ -4671,9 +4238,6 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get devUserAgentBody => '订阅下载与测速请求携带的 UA';
-
-  @override
   String get devExperimental => '实验动作';
 
   @override
@@ -4704,10 +4268,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get devWarningTitle => '开发者模式';
-
-  @override
-  String get devFooterMoved =>
-      'IP 质量、请求日志、自定义资源等入口已统一收纳到「功能中心」对应分类，开发者选项在此仅保留以下实验动作。';
 
   @override
   String get ipTypeResidential => '住宅';
@@ -4750,9 +4310,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get modeContinue => '继续';
-
-  @override
-  String get modeSwitchNote => '随时可以在设置里重新选择；切换模式会先停止当前模式的服务，两个模式不会同时运行。';
 
   @override
   String get modeSharedNote =>
@@ -4941,18 +4498,6 @@ class AppL10nZh extends AppL10n {
   String get toolTraceroute => '路由追踪';
 
   @override
-  String get toolSpeedTestDesc => '向选中的 DNS 服务商发送真实查询，比较查询耗时，找出当前网络下最快的解析服务。';
-
-  @override
-  String get toolPingDesc => '向目标发送 ICMP 探测，查看往返时延、丢包率与抖动。';
-
-  @override
-  String get toolDnsLookupDesc => '查询域名的 A / AAAA 记录，可使用系统解析器、指定服务器或经隧道解析。';
-
-  @override
-  String get toolTracerouteDesc => '逐跳追踪到目标的路由，定位延迟突增或没有任何回应的一跳。';
-
-  @override
   String get toolDiagnostics => '网络诊断';
 
   @override
@@ -5033,9 +4578,6 @@ class AppL10nZh extends AppL10n {
   String get toolViaTunnel => '通过隧道解析';
 
   @override
-  String get toolViaTunnelPingBody => '域名经运行中的隧道解析（应用覆写与过滤规则），探测仍走物理网络';
-
-  @override
   String get toolStartPing => '开始 Ping';
 
   @override
@@ -5070,9 +4612,6 @@ class AppL10nZh extends AppL10n {
   String get toolJitter => '抖动';
 
   @override
-  String get toolJitterFooter => '抖动按各包时延与均值的平均绝对偏差计算。';
-
-  @override
   String toolPacketN(String n) {
     return '第 $n 个包';
   }
@@ -5084,10 +4623,6 @@ class AppL10nZh extends AppL10n {
   String toolPingSummary(String failed, String sent) {
     return '本次共发送 $sent 个探测包，失败 $failed 个。';
   }
-
-  @override
-  String get toolPingFooter =>
-      'Ping 由原生侧执行：优先调用系统 ping 二进制，不可用时回退到地址可达性与 TCP 端口握手计时，并会明确标注。';
 
   @override
   String get toolDnsSystem => '跟随系统';
@@ -5106,9 +4641,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get toolQueryOptions => '查询选项';
-
-  @override
-  String get toolViaTunnelDnsBody => '开启后由隧道引擎解析，会套用拦截规则与缓存；关闭时直接问系统解析器';
 
   @override
   String get toolStartQuery => '开始查询';
@@ -5132,14 +4664,7 @@ class AppL10nZh extends AppL10n {
   String get toolAnswerCount => '答案条数';
 
   @override
-  String get toolDnsBlockedBody => '该域名被隧道规则拦截，因此没有真实上游应答。';
-
-  @override
   String get toolDnsNoAnswers => '没有返回任何应答记录。若来源是「被规则拦截」，说明该域名在本机规则里被拦掉了。';
-
-  @override
-  String get toolDnsFooter =>
-      '「走隧道查询」问的是本软件的解析链路（含规则与缓存），此时服务器由隧道决定；关闭后可选择跟随系统或指定一台 DNS 服务器，两者结果可能不同。';
 
   @override
   String get toolTunnelEngine => '隧道引擎';
@@ -5166,10 +4691,6 @@ class AppL10nZh extends AppL10n {
   String get toolNoProvidersBody => '在「服务商管理」里添加后即可参与测速';
 
   @override
-  String get toolSpeedSelectionNote =>
-      '可选择 1 个或多个服务商；这里的选择只用于 DNS 查询测速，不影响竞速模式。';
-
-  @override
   String get toolTestQueryTime => '测试查询耗时';
 
   @override
@@ -5186,10 +4707,6 @@ class AppL10nZh extends AppL10n {
   String toolSpeedResultsFooter(String domain) {
     return '测速结果按成功优先、平均耗时从低到高排序；结果只反映本次查询时的网络状态。域名当前为「$domain」。';
   }
-
-  @override
-  String get toolSpeedFooter =>
-      '测速由原生侧执行：向每个服务商分别发送真实的 DoH / DoT / 明文 DNS 查询，只有拿到成功应答的样本才计入耗时。';
 
   @override
   String get toolFastest => '最快';
@@ -5231,10 +4748,6 @@ class AppL10nZh extends AppL10n {
   String get toolNoResponse => '无响应';
 
   @override
-  String get toolTraceFooter =>
-      '星号表示该跳在超时时间内没有回包——不代表链路断了，很多路由器不响应探测包。绿色一行表示已到达目标。';
-
-  @override
   String get toolTraceHops15 => '15 跳';
 
   @override
@@ -5269,9 +4782,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get uaCustom => '自定义';
-
-  @override
-  String get uaBuiltinNote => '内置 UA 不可删除：删掉之后内核回落到默认值，用户会误以为「设置没生效」。';
 
   @override
   String get uaHint =>
@@ -5317,22 +4827,10 @@ class AppL10nZh extends AppL10n {
   String get ssidCellular => '蜂窝网络';
 
   @override
-  String get ssidCellularBody => '在该网络下也启动 VPN';
-
-  @override
-  String get ssidWifiBody => '连上该 SSID 时启动 VPN';
-
-  @override
-  String get ssidBothOff => '两种都关掉，等于把这条 SSID 从白名单里排除（VPN 不会启动）。';
-
-  @override
   String get ssidDelay => '延迟';
 
   @override
   String get ssidStartDelay => '启动延迟';
-
-  @override
-  String get ssidStartDelayBody => '等待网络就绪后再启动 VPN';
 
   @override
   String get ssidImmediate => '立即连接';
@@ -5350,20 +4848,10 @@ class AppL10nZh extends AppL10n {
   String get odDisableBody => '关闭时 VPN 始终在线，不随网络切换';
 
   @override
-  String get odNote =>
-      '开启后，只有连上白名单里的 SSID 时才会自动启动 VPN；其余网络保持断开，省电也更可控。自动判定只在网络变化时启停 VPN，不会覆盖手动开关的结果；点右上角「立即应用」可立即按当前网络重新判定。';
-
-  @override
   String get odAllowlist => 'SSID 白名单';
 
   @override
   String get odNoSsid => '还没有 SSID';
-
-  @override
-  String get odNoSsidBody => '没有白名单时按需连接不会触发';
-
-  @override
-  String get odDelayNote => '延迟用于等 Wi-Fi 完成认证与 DHCP；过早启动 VPN 会让首个请求落到尚未就绪的网络上。';
 
   @override
   String get odCellular => '蜂窝';
@@ -5415,9 +4903,6 @@ class AppL10nZh extends AppL10n {
   String get odDecision => '当前判定';
 
   @override
-  String get odDecisionFooter => '判定按当前网络实时计算：切换 Wi-Fi 后重新读取即可看到结果。SSID 区分大小写。';
-
-  @override
   String get odCurrentNetwork => '当前网络';
 
   @override
@@ -5430,16 +4915,7 @@ class AppL10nZh extends AppL10n {
   String get odPermission => '读取权限';
 
   @override
-  String get odPermissionBody => 'Android 10 起读取 Wi-Fi 名称需要位置权限';
-
-  @override
   String get odNotGranted => '未授权';
-
-  @override
-  String get odWifiUnreadable => '本机当前无法读取 Wi-Fi 名称：请在系统设置里授予本应用位置权限后重新读取。';
-
-  @override
-  String get odSsidPrivacy => 'SSID 只用于匹配白名单，不会被上传；手动添加的 SSID 在无法读取时仍然可用。';
 
   @override
   String get odBatteryJoined => '已加入';
@@ -5455,18 +4931,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get odIgnoreBattery => '忽略电池优化';
-
-  @override
-  String get odBatteryOk => '系统不会在后台冻结 VPN 进程';
-
-  @override
-  String get odBatteryAsk => '未加入时后台 VPN 可能被系统冻结，点击申请';
-
-  @override
-  String get odBatteryNoChannel => '当前构建没有提供电池优化通道';
-
-  @override
-  String get odBatteryFooter => '点击「未加入」会打开系统授权页；返回后会重新读取真实状态，取消则保持未加入。';
 
   @override
   String get odBatteryJoinedHint => '已加入电池优化白名单';
@@ -5519,18 +4983,10 @@ class AppL10nZh extends AppL10n {
   String get troubleshootRecordLogs => '记录运行日志';
 
   @override
-  String get troubleshootRecordNote =>
-      '默认关闭。开启后会在通知栏显示状态，关闭软件或手动关闭后即停止记录；日志只保存在本机，不会自动上传。';
-
-  @override
   String get troubleshootLocalDb => '本地数据库';
 
   @override
   String get troubleshootWriteStatus => '日志写入状态';
-
-  @override
-  String get troubleshootWriteStatusNote =>
-      '日志、竞速记录与流量统计由后台直接写入本地数据库。出现丢弃或打开失败时，多为数据库被长时间占用，点击可重新读取；反复出现请导出运行日志反馈。';
 
   @override
   String get troubleshootCaptureWarning =>
@@ -5626,26 +5082,13 @@ class AppL10nZh extends AppL10n {
   String get mirrorDefault => '默认使用镜像下载';
 
   @override
-  String get mirrorNeedTemplate => '先添加一个模板后才能开启';
-
-  @override
-  String get mirrorTemplateNote => '订阅下载与软件更新都经由所选模板';
-
-  @override
   String get mirrorTemplate => '使用的模板';
-
-  @override
-  String get mirrorNote =>
-      '开启后，未单独设置镜像的订阅、检查更新与下载安装包都会先请求镜像，镜像失败时自动改用原始地址。单独设置过镜像的订阅仍按自己的设置。';
 
   @override
   String get hiddenFeaturesTitle => '隐藏功能';
 
   @override
   String get hiddenFeaturesReset => '恢复全部显示';
-
-  @override
-  String get hiddenFeaturesFooter => '「隐藏功能」卡片固定常驻，确保随时可以在这里恢复。';
 
   @override
   String get cacheSettingsTitle => '缓存设置';
@@ -5657,14 +5100,7 @@ class AppL10nZh extends AppL10n {
   String get cacheLocalDns => '本地 DNS 缓存';
 
   @override
-  String get cacheOffNote => '关闭后每次解析都会请求上游 DNS';
-
-  @override
   String get cachePresetSection => '缓存档位';
-
-  @override
-  String get cachePresetNote =>
-      '标准为推荐档位。缓存时间 = 上游 TTL × 倍率，最长 24 小时；解析失败时可短暂使用 5 分钟内的旧记录应急。';
 
   @override
   String get cacheCustomScaleLabel => 'TTL 倍率';
@@ -5771,9 +5207,6 @@ class AppL10nZh extends AppL10n {
   String get appRulesSystem => '系统';
 
   @override
-  String get appRulesIncludeSub => '包含子域名';
-
-  @override
   String get appRulesDelete => '删除';
 
   @override
@@ -5825,19 +5258,10 @@ class AppL10nZh extends AppL10n {
   String get logRetentionDnsLogs => 'DNS 请求日志';
 
   @override
-  String get logRetentionOffNote => '关闭后不会删除已有日志，重新开启即可继续查看。';
-
-  @override
   String get logRetentionOverlay => '悬浮窗';
 
   @override
   String get logRetentionOverlayLogs => '悬浮窗日志';
-
-  @override
-  String get logRetentionOverlayBody => 'VPN 运行且应用在后台时显示悬浮球，点按查看实时请求';
-
-  @override
-  String get logRetentionOverlayNote => '回到应用前台时悬浮窗会自动隐藏。';
 
   @override
   String get logRetentionCleanup => '自动清理';
@@ -5898,13 +5322,6 @@ class AppL10nZh extends AppL10n {
   String get appSelectionSave => '保存';
 
   @override
-  String get appSelectionNothingRead => '未读取到任何已安装应用；此处的勾选保存后不会命中任何应用。';
-
-  @override
-  String get appSelectionExclusiveNote =>
-      '勾选会同时取消该应用在「排除应用」「禁止联网」「HTTPS 检查」与应用独立规则里的选择。';
-
-  @override
   String get bootstrapTitle => '引导解析设置';
 
   @override
@@ -5915,13 +5332,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get bootstrapEnable => '启用 Bootstrap IP';
-
-  @override
-  String get bootstrapEnableBody => '使用独立递归 DNS 解析加密服务商域名，支持智能权重优选与自动回退';
-
-  @override
-  String get bootstrapEnableNote =>
-      '开启后将通过加权算法动态优选 Bootstrap IP；关闭后将通过系统 DNS 解析加密上游域名。';
 
   @override
   String get bootstrapBuiltin => '内置 Bootstrap IP';
@@ -5995,23 +5405,13 @@ class AppL10nZh extends AppL10n {
   String get caCertReadFailed => '读取失败';
 
   @override
-  String get caCertStatusFooter =>
-      '仅已验证的根证书支持流量检查；启用了证书绑定（SSL Pinning）的应用将自动旁路。';
-
-  @override
   String get caCertSectionActions => '证书操作';
 
   @override
   String get caCertGuide => '安装与卸载指南';
 
   @override
-  String get caCertGuideSubtitle => '查看各机型系统证书的安装、移除及安全说明';
-
-  @override
   String get caCertDownload => '下载根证书';
-
-  @override
-  String get caCertDownloadSubtitle => '保存 .crt 到下载目录，安装请前往系统「安装证书」页面选择它';
 
   @override
   String get caCertNoCertificate => '还没有可用证书，请先点「重新生成根证书」';
@@ -6035,16 +5435,10 @@ class AppL10nZh extends AppL10n {
   String get caCertViewPem => '查看证书内容';
 
   @override
-  String get caCertViewPemSubtitle => '以可复制的 PEM 文本显示，便于拷到别处安装';
-
-  @override
   String get caCertSectionManage => '证书管理';
 
   @override
   String get caCertRegenerate => '重新生成根证书';
-
-  @override
-  String get caCertRegenerateSubtitle => '作废当前私钥并生成新证书，重置后需重新安装';
 
   @override
   String get caCertDownloadsDir => '下载目录';
@@ -6153,9 +5547,6 @@ class AppL10nZh extends AppL10n {
   String get autoUpdateRulesSwitch => '自动更新规则订阅';
 
   @override
-  String get autoUpdateRulesSwitchSubtitle => '启动应用、回到前台或到达设定时刻时检查是否到期';
-
-  @override
   String get autoUpdateIntervalSection => '更新频率';
 
   @override
@@ -6183,16 +5574,6 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get autoUpdateTimedPickHint => '点按选择执行时刻';
-
-  @override
-  String get autoUpdateTimedChangeHint => '点按修改执行时刻';
-
-  @override
-  String get autoUpdateIntervalFooter =>
-      '设置保存在当前工作模式的数据集里（普通 / 简洁 / 服务器各自独立）。按时刻更新使用手机系统时间与时区；新选的时刻若今天已过，从下一次开始计。本机没有后台任务队列：应用在前台时到点立即执行，不在前台时会在下次启动或切回前台时补跑，进程被完全关闭期间不会更新。';
-
-  @override
   String get autoUpdateStatusSection => '执行状态';
 
   @override
@@ -6210,10 +5591,6 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get autoUpdateStatusFooter =>
-      '按间隔时，判据是每条订阅的「上次尝试时间」与间隔；按时刻时，最近一个已到的时刻之后没有尝试过的订阅视为到期。正在手动更新时本轮会让路。';
-
-  @override
   String get autoUpdateGroupsSection => '分组自动更新';
 
   @override
@@ -6224,10 +5601,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get autoUpdateNoGroupsSubtitle => '在规则订阅页新建分组后，可以在这里单独开关';
-
-  @override
-  String get autoUpdateGroupsFooter =>
-      '仅会自动更新已开启的分组中的网络订阅；写入 `subscription_group` 表。';
 
   @override
   String get autoUpdateReadingSubs => '正在读取订阅…';
@@ -6275,9 +5648,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get mirrorTplFormatExample => '镜像站格式示例';
-
-  @override
-  String get mirrorTplFormatExampleSubtitle => '了解占位符如何组成镜像地址';
 
   @override
   String get mirrorTplSaved => '已保存模板';
@@ -6433,14 +5803,7 @@ class AppL10nZh extends AppL10n {
   String get ruleControlSubsSubtitle => '管理域名规则与 IPv4/IPv6 覆写订阅源及分组';
 
   @override
-  String get ruleControlMirrorSubtitle => '维护订阅下载镜像，可在添加订阅时直接选择';
-
-  @override
   String get blockResponseFixedSection => '固定响应';
-
-  @override
-  String get blockResponseFixedFooter =>
-      '动态策略开启时会临时覆盖以上选择：先返回 NODATA，高频请求后返回 NXDOMAIN。';
 
   @override
   String get blockResponseDynamicSection => '动态策略';
@@ -6449,19 +5812,12 @@ class AppL10nZh extends AppL10n {
   String get blockResponseEnableDynamic => '启用动态策略';
 
   @override
-  String get blockResponseEnableDynamicSubtitle => '同一域名的所有记录类型合并计数';
-
-  @override
   String get blockResponseParameters => '动态参数';
 
   @override
   String blockResponseParamsSummary(int threshold, int window, int duration) {
     return '$threshold 次 / $window 秒 / 保持 $duration 秒';
   }
-
-  @override
-  String get blockResponseDynamicFooter =>
-      '正常客户端会缓存 NODATA 响应。动态策略主要用于持续重试或忽略负缓存的请求。';
 
   @override
   String get blockResponseThresholdError => '请求次数需在 2–100 之间';
@@ -6558,25 +5914,12 @@ class AppL10nZh extends AppL10n {
   String get httpInspRequestLogs => '请求日志';
 
   @override
-  String get httpInspRequestLogsSubtitle => '查看解密明细与自动旁路记录';
-
-  @override
-  String get httpInspBypassFooter =>
-      '写入 https_bypass_rules，与 assets/https_passthrough.txt 的内置清单合并后交给引擎的 setExtraPassthroughSuffixes。';
-
-  @override
   String httpInspBypassTitle(int count) {
     return 'HTTPS 绕过规则（$count）';
   }
 
   @override
   String get httpInspBypassEmpty => '未配置自定义绕过规则';
-
-  @override
-  String get httpInspBypassEmptySubtitle => '内置放行清单始终生效；这里是额外追加的域名后缀';
-
-  @override
-  String get httpInspBypassRowSubtitle => '不参与解密，直接透传';
 
   @override
   String get httpInspCaRequiredTitle => '需要先安装根证书';
@@ -6632,9 +5975,6 @@ class AppL10nZh extends AppL10n {
   String get ruleControlSubsTitle => '规则订阅';
 
   @override
-  String get cleanupIntro => '以下操作会立即删除本机数据，删除后无法恢复。重要规则或配置请在执行前备份。';
-
-  @override
   String cleanupRunning(String title) {
     return '正在执行：$title';
   }
@@ -6652,70 +5992,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get cleanupDangerSection => '危险操作';
-
-  @override
-  String get cleanupDescLogs => '清除 DNS、HTTP 请求日志、竞速统计及 Bootstrap 解析日志';
-
-  @override
-  String get cleanupDescTraffic => '清除所有应用的历史流量统计记录与实时统计状态';
-
-  @override
-  String get cleanupDescCrash => '清除本地保存的所有 Java 与 Native 异常崩溃日志';
-
-  @override
-  String get cleanupDescDnsCache => '移除已缓存的解析结果，下次访问会重新查询';
-
-  @override
-  String get cleanupDescProviderWeights => '清除智能选择的健康样本，让它重新按默认权重分配流量';
-
-  @override
-  String get cleanupDescBootstrapWeights => '清除 Bootstrap DNS 解析健康样本，重新按默认权重选择';
-
-  @override
-  String get cleanupDescDomainRules => '清除域名屏蔽、白名单、IPv4/IPv6 覆写及对应订阅，恢复预设白名单';
-
-  @override
-  String get cleanupDescAddressRules => '清除 URL 屏蔽、放行和 CNAME 覆写规则，不影响域名规则';
-
-  @override
-  String get cleanupDescSubscriptions => '清除所有网络与本地规则订阅、订阅分组及自动更新任务';
-
-  @override
-  String get cleanupDescAppRules => '清空分应用排除、禁止联网应用、应用白名单及抓包名单';
-
-  @override
-  String get cleanupDescOutboundProxy => '清空出站代理协议、服务器与鉴权信息，恢复直连';
-
-  @override
-  String get cleanupDescCaCertificate => '清除本地生成的 MITM CA 根证书与私钥';
-
-  @override
-  String get cleanupDescDownloadCache => '删除更新安装包、下载临时文件、应用临时与图片缓存';
-
-  @override
-  String get cleanupDescCustomBackground => '清除已配置的自定义壁纸图片缓存及路径记录，恢复默认背景';
-
-  @override
-  String get cleanupDescRuntimeLogs => '删除故障排查采集的运行日志与事件文件，不影响崩溃日志';
-
-  @override
-  String get cleanupDescAutomationEvents => '清除场景自动化的历史执行记录，不影响自动化规则与场景本身';
-
-  @override
-  String get cleanupDescRuleVersions =>
-      '清除订阅更新时保存的历史规则快照，释放规则数据库空间；删除后无法回滚到历史版本';
-
-  @override
-  String get cleanupDescMirrorTemplates => '清除自定义订阅镜像模板与全局镜像设置，订阅回退到默认线路';
-
-  @override
-  String get cleanupDescRecognitionMembers => '清除本机缓存的识别成员名单与头像，下次进入相关页面会重新拉取';
-
-  @override
-  String get cleanupDescSettingsGuides => '让所有首次进入说明再次显示，需要重新同意使用协议';
-
-  @override
-  String get cleanupDescAllData => '清空全部日志、缓存、规则、订阅、证书与自定义数据，并重置新手引导；应用将退出';
 
   @override
   String get cleanupConfirmLogs =>
@@ -6838,20 +6114,10 @@ class AppL10nZh extends AppL10n {
   String get transferImportJson => '导入应用配置 (JSON)';
 
   @override
-  String get transferImportSubtitle => '从备份文件合并配置，自动跳过本机已存在项目';
-
-  @override
-  String get transferImportExportFooter =>
-      '导出的配置文件包含个人自定义设置，请妥善保管；导入时将合并配置并自动跳过已存在的条目。出站代理的账号密码不在备份范围内。';
-
-  @override
   String get transferAutoBackupSection => '自动备份';
 
   @override
   String get transferAutoBackupSwitch => '启用自动备份';
-
-  @override
-  String get transferAutoBackupSwitchSubtitle => '按设定间隔把全部分组写入应用私有目录';
 
   @override
   String get transferAutoBackupInterval => '备份间隔';
@@ -6906,9 +6172,6 @@ class AppL10nZh extends AppL10n {
   String get transferAutoBackupNow => '立即备份';
 
   @override
-  String get transferAutoBackupNowSubtitle => '按当前设置手动生成一份自动备份';
-
-  @override
   String get transferAutoBackupBusy => '正在生成自动备份…';
 
   @override
@@ -6918,10 +6181,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get transferAutoBackupEmpty => '没有可备份的内容';
-
-  @override
-  String get transferAutoBackupFooter =>
-      '自动备份保存在应用私有目录，超过保留时间的备份会自动删除；连续三次启动失败时，崩溃日志与现有自动备份会打包导出到系统下载目录。';
 
   @override
   String crashRecoveryExported(String path) {
@@ -6935,16 +6194,10 @@ class AppL10nZh extends AppL10n {
   String get transferWebdav => 'WebDAV 云同步';
 
   @override
-  String get transferWebdavSubtitle => '把配置文件同步到自建 WebDAV 服务器';
-
-  @override
   String get transferEntryIntro => '选择要进行的备份、恢复或迁移操作。';
 
   @override
   String get transferIoTitle => '配置导入导出';
-
-  @override
-  String get transferIoSubtitle => '导出、导入或合并 JSON 配置文件';
 
   @override
   String get transferAutoDisabled => '未启用自动备份';
@@ -7019,10 +6272,6 @@ class AppL10nZh extends AppL10n {
   String transferHistoryItemSubtitle(String size) {
     return '$size · 点击恢复此备份';
   }
-
-  @override
-  String get transferHistoryFooter =>
-      '恢复会合并备份中的配置并自动跳过本机已存在项，不会删除备份之后新增的数据。超过保留时间的备份会被自动清理。';
 
   @override
   String get transferHistoryRestoreTitle => '恢复此备份';
@@ -7159,9 +6408,6 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get webdavFooterConnected => '连接成功后即可上传或恢复。';
-
-  @override
   String get webdavNoConfig => '本机没有可备份的配置';
 
   @override
@@ -7208,91 +6454,46 @@ class AppL10nZh extends AppL10n {
   String get backupGroupProviders => '自定义 DNS 服务商';
 
   @override
-  String get backupGroupProvidersDesc => 'DoH、DoT 服务商与解析配置';
-
-  @override
   String get backupGroupBootstrap => '自定义 Bootstrap IP';
-
-  @override
-  String get backupGroupBootstrapDesc => '引导 DNS 节点与启用状态';
 
   @override
   String get backupGroupCache => 'DNS 缓存策略';
 
   @override
-  String get backupGroupCacheDesc => 'DNS 缓存开关、预设与 TTL 控制';
-
-  @override
   String get backupGroupOutbound => '出站代理配置';
-
-  @override
-  String get backupGroupOutboundDesc => 'SOCKS5 / HTTP 代理与代理应用，不含账号密码';
 
   @override
   String get backupGroupSubscriptions => '网络规则订阅';
 
   @override
-  String get backupGroupSubscriptionsDesc => '订阅源链接、镜像加速与自动更新';
-
-  @override
   String get backupGroupDomainRules => '自定义屏蔽域名规则';
-
-  @override
-  String get backupGroupDomainRulesDesc => '手动添加的域名屏蔽规则及状态';
 
   @override
   String get backupGroupRewriteDomain => '自定义复写域名规则';
 
   @override
-  String get backupGroupRewriteDomainDesc => 'IPv4 / IPv6 域名覆写规则';
-
-  @override
   String get backupGroupRewriteCname => '自定义复写 CNAME 规则';
-
-  @override
-  String get backupGroupRewriteCnameDesc => 'CNAME 域名覆写规则';
 
   @override
   String get backupGroupAddressRules => '自定义屏蔽地址规则';
 
   @override
-  String get backupGroupAddressRulesDesc => 'URL 路径屏蔽规则';
-
-  @override
   String get backupGroupExcluded => '排除应用名单';
-
-  @override
-  String get backupGroupExcludedDesc => '绕过过滤使用系统 DNS 的应用';
 
   @override
   String get backupGroupBlocked => '禁止联网名单';
 
   @override
-  String get backupGroupBlockedDesc => '服务运行时禁止联网的应用';
-
-  @override
   String get backupGroupAllowlist => '应用独立规则与放行';
-
-  @override
-  String get backupGroupAllowlistDesc => '单应用放行规则与域名白名单';
 
   @override
   String get backupGroupHttpInspection => 'HTTPS 抓包检测配置';
 
   @override
-  String get backupGroupHttpInspectionDesc => '流量抓包开关与目标应用名单';
-
-  @override
   String get backupGroupAppearance => '外观与界面个性化';
 
   @override
-  String get backupGroupAppearanceDesc => '主题风格、组件透明度与标语';
-
-  @override
   String get backupGroupSystem => '系统与通用设置';
-
-  @override
-  String get backupGroupSystemDesc => '局域网绕行、日志模式、语言与通知';
 
   @override
   String webdavUploadedCount(int groups, int items) {
@@ -7342,22 +6543,13 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get agentParamsSubtitle => '系统提示词与采样温度';
-
-  @override
   String get agentApiSectionTest => '功能测试';
 
   @override
   String get agentApiTestDomain => '分析一个域名';
 
   @override
-  String get agentApiTestDomainSubtitle => '用示例域名真实调用模型，检查安全风险与处置建议';
-
-  @override
   String get agentApiTestTraffic => '分析最近流量';
-
-  @override
-  String get agentApiTestTrafficSubtitle => '汇总最近 DNS 与 HTTPS 记录后真实调用模型';
 
   @override
   String get agentApiTestFooterReady => '两项都会真实请求你配置的厂商并消耗额度。';
@@ -7372,32 +6564,16 @@ class AppL10nZh extends AppL10n {
   String get agentApiCacheTable => 'DNS 缓存表';
 
   @override
-  String get agentApiCacheTableSubtitle => '点按任意一行，分析该域名的安全风险';
-
-  @override
   String get agentApiRequests => '请求记录';
 
   @override
-  String get agentApiRequestsSubtitle => '打开一条请求的详情，底部可分析该域名';
-
-  @override
   String get agentApiDashboard => '日志仪表盘';
-
-  @override
-  String get agentApiDashboardSubtitle => '「AI 研判」卡片可对最近流量发起整体分析';
-
-  @override
-  String get agentApiEntriesFooter =>
-      '分析结果里的域名可以一键写入白名单或屏蔽规则，写入后启动 DNS VPN 生效。';
 
   @override
   String get agentApiSectionReset => '重置设置';
 
   @override
   String get agentApiResetItem => '恢复出厂默认配置';
-
-  @override
-  String get agentApiResetSubtitle => '将清空厂商、API Key、提示词与温度';
 
   @override
   String get agentApiFooter => 'AI 分析用于辅助研判，不会自动修改规则；所有请求由你配置的厂商处理，密钥只存在本机。';
@@ -7433,9 +6609,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get agentProvidersKeyMissing => '缺少密钥';
-
-  @override
-  String get agentProvidersFooter => '点一行可切换当前生效厂商；接口地址、密钥与模型随厂商配置一起保存。';
 
   @override
   String get agentProvidersAdded => '已添加';
@@ -7521,9 +6694,6 @@ class AppL10nZh extends AppL10n {
   String get agentParamsPromptUnset => '未设置（将使用各分析场景的内置提示词）';
 
   @override
-  String get agentParamsPromptFooter => '留空时域名分析与流量分析各用自己那份内置提示词；填写后两者都以此为准。';
-
-  @override
   String get agentParamsPromptHint => '例如：你是一名网络安全与 DNS 威胁情报专家……';
 
   @override
@@ -7531,10 +6701,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get agentParamsTemperatureItem => '生成随机度与创造性';
-
-  @override
-  String get agentParamsTemperatureFooter =>
-      '安全研判建议 0.2–0.4：温度越低，结论越稳定、越少自由发挥。';
 
   @override
   String get agentParamsTemperatureStrict => '严谨精确（适合安全分析与结构化输出）';
@@ -7566,9 +6732,6 @@ class AppL10nZh extends AppL10n {
   String agentSheetRuleExists(String kind) {
     return '该域名已在$kind中';
   }
-
-  @override
-  String get agentSheetFooter => 'AI 只做研判，不会自动修改规则；结论仅供参考。请求由你配置的厂商处理，密钥只存在本机。';
 
   @override
   String get agentSheetDisabledTitle => 'AI 分析功能已关闭';
@@ -7696,14 +6859,6 @@ class AppL10nZh extends AppL10n {
   String get outboundPasswordLabel => '密码（可选）';
 
   @override
-  String get outboundHttpFooter =>
-      'HTTP CONNECT 不支持 UDP；UDP 会被严格阻断，QUIC 可回退到 TCP。代理应用本身将绕过 DITING。';
-
-  @override
-  String get outboundSocksFooter =>
-      'SOCKS5 通过 UDP ASSOCIATE 转发 UDP。代理应用本身将绕过 DITING，防止流量环路。';
-
-  @override
   String get outboundStatusOff => '未运行';
 
   @override
@@ -7736,23 +6891,7 @@ class AppL10nZh extends AppL10n {
   String get outboundAppsEmpty => '设备上没有可选的代理应用';
 
   @override
-  String get resolutionSingleDesc => '所有查询都发往当前选中的服务商。';
-
-  @override
-  String get resolutionSmartDesc => '按历史成功率挑一个，失败后自动换下一个。';
-
-  @override
-  String get resolutionParallelDesc => '同时向所有服务商发起，取最先返回的结果。';
-
-  @override
-  String get resolutionPrimaryBackupDesc => '主服务商优先，超时后才动备用。';
-
-  @override
   String get resolutionBuiltinProtocol => '内置服务协议';
-
-  @override
-  String get resolutionBuiltinNote =>
-      '仅切换内置服务商使用的 DNS / DoT / DoH 协议；自定义服务商按自身协议展示。';
 
   @override
   String get resolutionCurrentSection => '当前设置';
@@ -7762,10 +6901,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get resolutionConfigSection => '模式配置';
-
-  @override
-  String get resolutionConfigFooter =>
-      '解析模式与竞速服务商保存在当前工作模式的数据集里（普通 / 简洁 / 服务器各自独立）。';
 
   @override
   String get resolutionNotConfigured => '未配置';
@@ -7837,23 +6972,12 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String get appRulesMasterFooter =>
-      '为指定应用深度定制网络与解析控制：网络层白名单隔离（只放行列出的域名）、DNS 专属黑/白名单与「默认拦截全部外联」。进入某个应用可分别配置，保存后启动 DNS VPN 时下发。';
-
-  @override
   String appRulesAppsCount(int count) {
     return '应用（$count）';
   }
 
   @override
   String get appRulesNoConfigurableApps => '设备上没有可配置的应用';
-
-  @override
-  String get appRulesFooterNoApps => '未读取到任何已安装应用，无法配置应用独立规则。';
-
-  @override
-  String get appRulesFooterSave =>
-      '保存后写入 app_allowlist_enabled 与 app_allowlist_rules_json，启动 DNS VPN 时下发给引擎。';
 
   @override
   String get appRulesAddAllowDomain => '添加放行域名';
@@ -7889,10 +7013,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get appRulesAddDnsRule => '添加 DNS 规则';
-
-  @override
-  String get appRulesDnsScopeIntro =>
-      '这些规则写入规则库的 block_rule / allow_rule，带 appScope 只对本应用生效，并随规则快照的 appRules 下发，不会扩大成全局拦截。';
 
   @override
   String get appRulesDnsScopeSection => 'DNS 专属黑/白名单';
@@ -7932,17 +7052,10 @@ class AppL10nZh extends AppL10n {
   String get appRulesNoAllowDomainsSubtitle => '网络层白名单为空时，该应用不受额外限制';
 
   @override
-  String get appRulesAllowDomainFooter =>
-      '这些域名会写入 app_allowlist_rules_json，由引擎在下一次启动隧道时下发给 setAppAllowlist。';
-
-  @override
   String get appRulesIsolationSection => '外联与隔离模式';
 
   @override
   String get appRulesFullBlockToggle => '默认拦截全部外联';
-
-  @override
-  String get appRulesFullBlockToggleSubtitle => '开启后阻断该应用的所有网络连接，仅放行白名单';
 
   @override
   String get appRulesFullBlockOnTitle => '已开启全阻断模式';
@@ -7978,9 +7091,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get providerMgmtEmptyCustomSubtitle => '点击右上角「+」添加 DoH、DoT 或传统 DNS 服务';
-
-  @override
-  String get providerMgmtFooter => '内置服务商由应用维护，只能切换；自定义服务商可编辑或删除。';
 
   @override
   String get providerMgmtEditTitle => '编辑 DNS 服务商';
@@ -8286,9 +7396,6 @@ class AppL10nZh extends AppL10n {
       '在继续使用本软件前，请确认你已阅读、理解并同意上述全部条款。若不同意，请立即停止使用并卸载本软件。';
 
   @override
-  String get settingsModeSubtitle => '切换普通模式或简洁模式';
-
-  @override
   String get settingsLogModeSubtitle => '选择 DNS 请求日志的记录范围';
 
   @override
@@ -8301,28 +7408,13 @@ class AppL10nZh extends AppL10n {
   String get settingsBootAutoStartTitle => '开机自启动';
 
   @override
-  String get settingsBootAutoStartSubtitle => '设备重启后自动恢复上次使用的模式与连接';
-
-  @override
   String get settingsAutoStartTitle => '启动时自动开启';
-
-  @override
-  String get settingsAutoStartSubtitle => '上次未手动关闭时，打开应用自动恢复普通或简洁模式';
 
   @override
   String get settingsVpnWatchdogTitle => 'VPN 看门狗';
 
   @override
-  String get settingsVpnWatchdogSubtitle => 'VPN 通道被其他应用占用时持续监测，释放后自动重新连接';
-
-  @override
   String get settingsSystemSection => '应用与系统';
-
-  @override
-  String get settingsLanguageSubtitle => '选择应用界面语言';
-
-  @override
-  String get settingsWizardSubtitle => '架构原理、权限配置与上手指引';
 
   @override
   String get backupErrEmpty => '文件内容为空';
@@ -8563,13 +7655,6 @@ class AppL10nZh extends AppL10n {
   String get outboundScopeApps => '仅选中应用';
 
   @override
-  String get outboundScopeAllFooter => '所有应用的连接以及谛听自身的 DNS 上游查询都经过代理。';
-
-  @override
-  String get outboundScopeAppsFooter =>
-      '只有选中应用的连接经过代理；其他应用、无法识别归属的连接以及谛听自身的 DNS 上游查询直接连接。';
-
-  @override
   String get outboundTargets => '走代理的应用';
 
   @override
@@ -8588,55 +7673,6 @@ class AppL10nZh extends AppL10n {
   String logDashboardEditHint(String mode) {
     return '正在编辑「$mode」模式的布局，切换日志模式后各自独立。拖动手柄排序，点右上角移除。';
   }
-
-  @override
-  String get logDashboardModeFooter => '这里只列出当前日志模式能显示数据的卡片。';
-
-  @override
-  String get logDashboardCardHeroDescription => '页面顶部的标题与一句话说明，随日志模式变化';
-
-  @override
-  String get logDashboardCardTrafficMonitorDescription => '上下行实时速率与今日累计流量';
-
-  @override
-  String get logDashboardCardRequestOverviewDescription => '今日请求、放行、拦截与缓存命中计数';
-
-  @override
-  String get logDashboardCardHighlightDescription => '今日拦截、错误与旁路的重点计数';
-
-  @override
-  String get logDashboardCardPrivacyDescription => '说明日志已关闭、不记录任何请求';
-
-  @override
-  String get logDashboardCardOffMetricDescription =>
-      '缓存条目、缓存命中、竞速与 Bootstrap 次数';
-
-  @override
-  String get logDashboardCardPerfDescription => '平均延迟、缓存命中率与竞速、Bootstrap 成功率';
-
-  @override
-  String get logDashboardCardAiDescription => '用 AI 研判今日流量，复用上一次的报告';
-
-  @override
-  String get logDashboardCardTrafficStructureDescription => '今日请求结果构成的环形图';
-
-  @override
-  String get logDashboardCardRecentRequestsDescription => '最近几条请求记录';
-
-  @override
-  String get logDashboardCardRecentBlockedDescription => '最近几条拦截与错误记录';
-
-  @override
-  String get logDashboardCardCacheDescription => '命中次数最多的缓存域名';
-
-  @override
-  String get logDashboardCardRaceDescription => '竞速中胜出最多的上游';
-
-  @override
-  String get logDashboardCardBootstrapDescription => 'Bootstrap DNS 的解析次数与成功率';
-
-  @override
-  String get logDashboardCardRuleBlocksDescription => '拦截次数最多的规则来源';
 
   @override
   String get logStatsTitle => '统计';
@@ -8664,10 +7700,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get logStatsRecentActivity => '最近的活动';
-
-  @override
-  String get logDashboardCardStatsDescription =>
-      '按今日、本周、本月或全部历史统计拦截、缓存命中与上下行流量';
 
   @override
   String get floatingLogOpen => '打开悬浮窗日志';
@@ -8713,9 +7745,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get floatingLogHide => '本次隐藏';
-
-  @override
-  String get floatingLogHideHint => '回到应用后再次显示';
 
   @override
   String get floatingLogCopied => '已复制';
@@ -8768,9 +7797,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get floatingLogSizeTitle => '面板大小';
-
-  @override
-  String get logRetentionOverlayHowTo => '拖动悬浮球或面板标题栏可移动位置；点按一行展开详情，长按复制域名。';
 
   @override
   String get permOverlay => '悬浮窗';
@@ -8887,9 +7913,6 @@ class AppL10nZh extends AppL10n {
   String get troubleshootLogsTruncated => '内容过长，仅显示开头部分';
 
   @override
-  String get troubleshootLogsFooter => '日志只保存在本机，分享前请确认其中不含敏感信息。';
-
-  @override
   String get troubleshootEventsTitle => '运行事件';
 
   @override
@@ -8951,13 +7974,7 @@ class AppL10nZh extends AppL10n {
   String get troubleshootDetailMode => '详细模式';
 
   @override
-  String get troubleshootDetailModeNote => '详细模式记录所有进程与缓冲区的完整 logcat，更全面但更耗电。';
-
-  @override
   String get automationTitle => '场景自动化';
-
-  @override
-  String get automationSubtitle => '条件-动作编排 · 按需连接';
 
   @override
   String get automationIntro => '用触发、条件与动作把零散入口组合成场景（到家 / 会议 / 游戏 / 低电）。';
@@ -8981,10 +7998,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get automationExternalTitle => '允许外部自动化控制';
-
-  @override
-  String get automationExternalBody =>
-      '开启后 adb、Tasker 等外部应用可发送控制广播；关闭后外部应用无法控制，应用内定时/网络规则不受影响。';
 
   @override
   String get automationRunNow => '立即执行';
@@ -9077,9 +8090,6 @@ class AppL10nZh extends AppL10n {
   String get profilesTitle => '配置档案';
 
   @override
-  String get profilesSubtitle => '一键切换配置快照';
-
-  @override
   String get profilesAdd => '新增档案';
 
   @override
@@ -9112,16 +8122,10 @@ class AppL10nZh extends AppL10n {
   String get timetableTitle => '分时规则';
 
   @override
-  String get timetableSubtitle => '按周编排拦截时段';
-
-  @override
   String get timetableAdd => '新增时段';
 
   @override
   String get netProfileTitle => '网络档案';
-
-  @override
-  String get netProfileSubtitle => '按网络差异化策略';
 
   @override
   String get netProfileAdd => '新增网络档案';
@@ -9248,28 +8252,13 @@ class AppL10nZh extends AppL10n {
   String get privacyBlockHttpsSvcb => '阻断 HTTPS / SVCB 记录';
 
   @override
-  String get privacyBlockHttpsSvcbDesc =>
-      '对 HTTPS(65) 与 SVCB(64) 查询返回空应答，避免通过这些记录暴露访问意图。';
-
-  @override
   String get privacyRebinding => 'DNS 重绑定保护';
-
-  @override
-  String get privacyRebindingDesc => '拒绝把公网域名解析到私有、回环或链路本地地址，防止借 DNS 访问内网服务。';
 
   @override
   String get dns64Title => 'DNS64';
 
   @override
-  String get dns64Intro =>
-      '在只有 IPv6 的网络里，许多站点仍只提供 IPv4 地址。DNS64 会用 A 记录合成 AAAA，让这些站点照常访问。';
-
-  @override
   String get dns64Enable => '启用 DNS64 合成';
-
-  @override
-  String get dns64EnableDesc =>
-      '当上游没有可用 AAAA 时，用固定前缀 64:ff9b::/96 从 A 记录合成 AAAA。仅在 IPv6-only 网络开启，双栈网络开启可能导致访问异常。';
 
   @override
   String get connectionRateLimitTitle => '连接限速';
@@ -9287,17 +8276,10 @@ class AppL10nZh extends AppL10n {
   String get connectionRateLimitEnable => '启用连接限速';
 
   @override
-  String get connectionRateLimitEnableDesc => '按应用 UID 分别计数；关闭时不做任何限制。';
-
-  @override
   String get connectionRateLimitRate => '每秒请求数';
 
   @override
   String get connectionRateLimitBurst => '突发上限';
-
-  @override
-  String get connectionRateLimitFooter =>
-      '每个应用拥有独立的 DNS 查询桶和新建连接桶，两个桶共用这组参数。超限的查询会被丢弃，新建连接会被拒绝。';
 
   @override
   String get ruleVersionsTitle => '订阅版本回滚';
@@ -9945,10 +8927,6 @@ class AppL10nZh extends AppL10n {
   String get serverSettingsRootBody => '使用 su 绑定 53 端口后降权到应用 UID';
 
   @override
-  String get serverSettingsRootNote =>
-      'Root 不可用时自动回退到 1053；Root 模式通过 iptables 把 53 重定向到内核监听端口。';
-
-  @override
   String get serverSettingsRootRestartHint => '已保存，重启 DNS 服务后生效';
 
   @override
@@ -9964,10 +8942,6 @@ class AppL10nZh extends AppL10n {
   String get serverSettingsLocalIpv6Bypass => '已接管 IPv4 DNS；本机 IPv6 DNS 未被接管';
 
   @override
-  String get serverSettingsLocalIpv6BypassNote =>
-      '当前网络使用 IPv6 DNS，且内核不支持 IPv6 NAT；本机 IPv6 查询会绕过接管与日志。';
-
-  @override
   String get serverLocalIpv6BypassChip => 'IPv6 未接管';
 
   @override
@@ -9977,40 +8951,19 @@ class AppL10nZh extends AppL10n {
   String get serverSettingsBlockDot => '阻止 DoT 绕过';
 
   @override
-  String get serverSettingsBlockDotBody =>
-      '拒绝 853 端口，强制应用回退到普通 DNS；可能影响自行使用 DoT 的应用';
-
-  @override
-  String get serverSettingsLocalNote =>
-      '开启本机接管后，系统 Private DNS 会被临时关闭，停止服务时恢复；应用内置的 DoH 仍可能绕过。';
-
-  @override
   String get serverSettingsLaunch => '启动与保活';
-
-  @override
-  String get serverSettingsLaunchNote =>
-      '开机自启动需要已同意用户协议；异常重启最多尝试 5 次，仍失败会停止服务并保留错误信息。';
 
   @override
   String get serverSettingsBootAutoStart => '开机自启动';
 
   @override
-  String get serverSettingsBootAutoStartBody => '设备重启或应用更新后自动启动服务器';
-
-  @override
   String get serverSettingsAutoRestart => '异常退出自动重启';
-
-  @override
-  String get serverSettingsAutoRestartBody => '服务器进程意外退出后按退避策略重新拉起';
 
   @override
   String get serverSettingsRuntime => '运行信息';
 
   @override
   String get serverSettingsPid => '进程 PID';
-
-  @override
-  String get serverSettingsPidBody => '用于排查异常或手动结束进程';
 
   @override
   String get serverSettingsAddresses => '监听地址';
@@ -10034,13 +8987,7 @@ class AppL10nZh extends AppL10n {
   String get serverPort => '监听端口';
 
   @override
-  String get serverPortFixed => '实际端口由 Root 权限与运行状态决定';
-
-  @override
   String get serverSettingsProbeRoot => '检测 Root';
-
-  @override
-  String get serverSettingsProbeRootBody => '通过 su 检测授权状态';
 
   @override
   String get serverSettingsStorage => '数据与存储';
@@ -10192,9 +9139,6 @@ class AppL10nZh extends AppL10n {
   String get errorCodesNoMatchBody => '请检查四位编码，或尝试其他关键词。';
 
   @override
-  String get errorCodesManagedNote => '错误码定义由开发者统一维护。用户可查询和反馈，但不能修改编码含义。';
-
-  @override
   String get errorDetailsTitle => '错误详情';
 
   @override
@@ -10303,13 +9247,7 @@ class AppL10nZh extends AppL10n {
   String get errorReportIncludeEvents => '附加近期运行事件';
 
   @override
-  String get errorReportIncludeEventsBody => '可能包含域名、地址或异常正文，导出后请检查再分享';
-
-  @override
   String get errorReportExport => '导出诊断报告';
-
-  @override
-  String get errorReportExportBody => '填写问题描述，预览选项后通过系统分享导出';
 
   @override
   String get errorReportExported => '已调起系统分享，请选择保存或发送位置';
@@ -10334,13 +9272,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get logRetentionAutoCleanup => '自动清理设置';
-
-  @override
-  String get logRetentionAutoCleanupSubtitle => '按类别设置清理周期、时间与保留策略';
-
-  @override
-  String get logRetentionAutoCleanupNote =>
-      '统一管理 DNS、HTTP、竞速、引导日志、流量统计、运行日志、崩溃日志与 DNS 缓存的保留策略。';
 
   @override
   String get autoCleanupTitle => '自动清理';
@@ -10427,15 +9358,9 @@ class AppL10nZh extends AppL10n {
   String get autoCleanupPolicyRequired => '至少开启一种清理条件';
 
   @override
-  String get autoCleanupPolicyEitherNote => '同时开启时，任一条件满足就会清理。';
-
-  @override
   String autoCleanupRange(int min, int max) {
     return '请输入 $min–$max 之间的数字';
   }
-
-  @override
-  String get autoCleanupFooter => '每个类别独立计算周期与保留条件；文件类数据始终保留正在写入的最新文件。';
 
   @override
   String get autoCleanupFileNote => '日志模式关闭时不会写入新记录，但已有记录仍会按这里的策略清理。';
@@ -10465,32 +9390,5 @@ class AppL10nZh extends AppL10n {
   String get autoCleanupCategoryDnsCache => 'DNS 缓存';
 
   @override
-  String get autoCleanupDescDnsLogs => 'DNS 查询、命中、拦截与错误记录';
-
-  @override
-  String get autoCleanupDescHttpLogs => 'HTTPS 检查产生的 HTTP 请求记录';
-
-  @override
-  String get autoCleanupDescRaceLogs => '多服务商竞速与选择结果';
-
-  @override
-  String get autoCleanupDescBootstrapLogs => 'Bootstrap DNS 的解析尝试与耗时';
-
-  @override
-  String get autoCleanupDescTrafficStats => '按应用、按日期汇总的上下行流量';
-
-  @override
-  String get autoCleanupDescRuntimeLogs => '故障排查采集的 logcat 与运行事件文件';
-
-  @override
-  String get autoCleanupDescCrashLogs => '本地保存的 Java 与 Native 崩溃报告文件';
-
-  @override
-  String get autoCleanupDescDnsCache => '引擎写入本地的 DNS 应答缓存镜像记录';
-
-  @override
   String get autoCleanupInterval => '清理间隔';
-
-  @override
-  String get autoCleanupCycleNote => '按此间隔定时执行；每次删除哪些数据由清理策略决定。';
 }

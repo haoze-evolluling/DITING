@@ -55,14 +55,12 @@ class _ViaTunnelRow extends ConsumerWidget {
   const _ViaTunnelRow({
     required this.storageKey,
     required this.title,
-    required this.subtitle,
     required this.value,
     this.enabled = true,
   });
 
   final String storageKey;
   final String title;
-  final String subtitle;
   final bool value;
   final bool enabled;
 
@@ -71,7 +69,6 @@ class _ViaTunnelRow extends ConsumerWidget {
     return ListItem.toggle(
       leading: const Icon(TablerIcons.link, size: 20),
       title: Text(title),
-      subtitle: Text(subtitle),
       value: value,
       onChanged: enabled
           ? (next) => setNetworkToolFlag(ref, storageKey, next)
@@ -121,11 +118,10 @@ class _ToolNotice extends StatelessWidget {
 }
 
 class _ToolSection extends StatelessWidget {
-  const _ToolSection({this.title, required this.rows, this.footer});
+  const _ToolSection({this.title, required this.rows});
 
   final String? title;
   final List<KeyValueRow> rows;
-  final String? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +139,6 @@ class _ToolSection extends StatelessWidget {
             ),
           ),
         ),
-        if (footer case final footer?) ListFooter(text: footer),
       ],
     );
   }

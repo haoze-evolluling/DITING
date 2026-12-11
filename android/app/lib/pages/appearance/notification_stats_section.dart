@@ -76,7 +76,6 @@ class NotificationStatsSection extends ConsumerWidget {
               },
             ),
           ),
-        ListFooter(text: context.l10n.notificationStatsFooter),
         if (hidden.isNotEmpty)
           generateSection(
             title: context.l10n.notificationStatsHidden,
@@ -84,7 +83,6 @@ class NotificationStatsSection extends ConsumerWidget {
               for (final item in hidden)
                 ListItem.toggle(
                   title: Text(item.label(context.l10n)),
-                  subtitle: Text(item.description(context.l10n)),
                   leading: Icon(item.glyph),
                   value: false,
                   onChanged: enabled ? (_) => toggle(item) : null,
@@ -113,7 +111,6 @@ class _EnabledRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListItem(
       title: Text(item.label(context.l10n)),
-      subtitle: Text(item.description(context.l10n)),
       leading: Icon(item.glyph),
       padding: const EdgeInsets.only(left: 16, right: 4),
       onTap: enabled ? onToggle : null,

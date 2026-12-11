@@ -70,13 +70,10 @@ class _RequestAppsPageState extends ConsumerState<RequestAppsPage> {
       ),
       child: PrismListView(
         padding: EdgeInsets.only(top: context.contentTopPadding, bottom: 16),
-        itemCount: shown.length + 2,
+        itemCount: shown.length + 1,
         estimatedItemExtent: 72,
         itemBuilder: (context, index) {
           if (index == 0) return ListHeader(title: context.l10n.obsAppsHeader);
-          if (index == shown.length + 1) {
-            return ListFooter(text: context.l10n.obsAppsFooter);
-          }
           final app = shown[index - 1];
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

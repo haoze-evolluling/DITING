@@ -38,7 +38,6 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
               ListItem.toggle(
                 leading: const Icon(TablerIcons.refresh),
                 title: Text(context.l10n.autoUpdateRulesSwitch),
-                subtitle: Text(context.l10n.autoUpdateRulesSwitchSubtitle),
                 value: enabled,
                 onChanged: actions.setEnabled,
               ),
@@ -106,11 +105,6 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
                             _clock(settings.timeMinutes),
                           ),
                   ),
-                  subtitle: Text(
-                    settings.schedule == schedule
-                        ? context.l10n.autoUpdateTimedChangeHint
-                        : context.l10n.autoUpdateTimedPickHint,
-                  ),
                   trailing: settings.schedule == schedule
                       ? const SelectionCheck()
                       : null,
@@ -119,7 +113,6 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
                       : null,
                 ),
             ],
-            footer: context.l10n.autoUpdateIntervalFooter,
           ),
           generateSection(
             title: context.l10n.autoUpdateStatusSection,
@@ -133,7 +126,9 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
               ),
               ListItem(
                 leading: Icon(
-                  lastRun == null ? TablerIcons.info_circle : TablerIcons.circle_check,
+                  lastRun == null
+                      ? TablerIcons.info_circle
+                      : TablerIcons.circle_check,
                   size: 20,
                 ),
                 title: Text(context.l10n.autoUpdateLast),
@@ -145,7 +140,6 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
                 ),
               ),
             ],
-            footer: context.l10n.autoUpdateStatusFooter,
           ),
           generateSection(
             title: context.l10n.autoUpdateGroupsSection,
@@ -172,7 +166,6 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
                         : null,
                   ),
             ],
-            footer: context.l10n.autoUpdateGroupsFooter,
           ),
           const SizedBox(height: 24),
         ],

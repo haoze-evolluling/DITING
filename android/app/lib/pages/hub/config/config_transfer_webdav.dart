@@ -132,11 +132,6 @@ class _ConfigTransferWebdavPageState
               ],
             ),
           ),
-          ListFooter(
-            text: context.l10n.webdavFooter(
-              canTransfer ? '' : context.l10n.webdavFooterConnected,
-            ),
-          ),
           const SizedBox(height: 24),
         ],
       ),
@@ -291,8 +286,14 @@ class _DavStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final (color, glyph) = switch (status) {
-      DavStatus.idle => (colorScheme.onSurfaceVariant, TablerIcons.cloud_network),
-      DavStatus.connecting => (colorScheme.warning, TablerIcons.rotate_clockwise),
+      DavStatus.idle => (
+        colorScheme.onSurfaceVariant,
+        TablerIcons.cloud_network,
+      ),
+      DavStatus.connecting => (
+        colorScheme.warning,
+        TablerIcons.rotate_clockwise,
+      ),
       DavStatus.connected => (colorScheme.success, TablerIcons.circle_check),
       DavStatus.failed => (colorScheme.error, TablerIcons.alert_circle),
     };

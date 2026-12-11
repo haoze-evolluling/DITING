@@ -26,11 +26,6 @@ class ThemeFeedbackMotionPage extends ConsumerWidget {
             items: [
               ListItem.toggle(
                 title: Text(context.l10n.appearancePureBlack),
-                subtitle: Text(
-                  dark
-                      ? context.l10n.appearancePureBlackOn
-                      : context.l10n.appearancePureBlackOff,
-                ),
                 leading: const Icon(TablerIcons.device_desktop),
                 value: pureBlack,
                 onChanged: dark
@@ -40,7 +35,6 @@ class ThemeFeedbackMotionPage extends ConsumerWidget {
               ),
               ListItem.toggle(
                 title: Text(context.l10n.appearanceHaptic),
-                subtitle: Text(context.l10n.appearanceHapticSubtitle),
                 leading: const Icon(TablerIcons.device_mobile_vibration),
                 value: ref.watch(hapticProvider),
                 onChanged: (value) =>
@@ -50,11 +44,9 @@ class ThemeFeedbackMotionPage extends ConsumerWidget {
           ),
           generateSection(
             title: context.l10n.appearanceMotionSection,
-            footer: context.l10n.appearanceMotionFooter,
             items: [
               ListItem<TabTransition>.options(
                 title: Text(context.l10n.appearanceTabTransition),
-                subtitle: Text(context.l10n.appearanceTabTransitionSubtitle),
                 leading: const Icon(TablerIcons.wind),
                 options: TabTransition.values,
                 value: transition,
@@ -64,7 +56,6 @@ class ThemeFeedbackMotionPage extends ConsumerWidget {
               ),
               ListItem<LiquidGlassMode>.options(
                 title: Text(context.l10n.appearanceLiquidGlass),
-                subtitle: Text(glass.label(context.l10n)),
                 leading: const Icon(TablerIcons.droplet),
                 options: LiquidGlassMode.values,
                 value: glass,

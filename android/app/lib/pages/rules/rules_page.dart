@@ -348,7 +348,6 @@ class _RulesPageState extends ConsumerState<RulesPage>
                     child: CommonCard(
                       child: ListItem.toggle(
                         title: Text(l10n.ruleAllowEditDefault),
-                        subtitle: Text(l10n.ruleAllowEditDefaultSubtitle),
                         value: allowPresetEditable,
                         onChanged: _togglePresetEditing,
                       ),

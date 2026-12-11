@@ -42,30 +42,4 @@ enum LogDashboardWidget {
     LogDashboardWidget.ruleBlocks => l10n.logRuleBlocks,
   };
 
-  String description(AppL10n l10n) => switch (this) {
-    LogDashboardWidget.hero => l10n.logDashboardCardHeroDescription,
-    LogDashboardWidget.stats => l10n.logDashboardCardStatsDescription,
-    LogDashboardWidget.trafficMonitor =>
-      l10n.logDashboardCardTrafficMonitorDescription,
-    LogDashboardWidget.requestOverview =>
-      l10n.logDashboardCardRequestOverviewDescription,
-    LogDashboardWidget.filteredHighlight =>
-      l10n.logDashboardCardHighlightDescription,
-    LogDashboardWidget.privacyMode => l10n.logDashboardCardPrivacyDescription,
-    LogDashboardWidget.offModeMetric =>
-      l10n.logDashboardCardOffMetricDescription,
-    LogDashboardWidget.resolutionPerf => l10n.logDashboardCardPerfDescription,
-    LogDashboardWidget.aiInsight => l10n.logDashboardCardAiDescription,
-    LogDashboardWidget.trafficStructure =>
-      l10n.logDashboardCardTrafficStructureDescription,
-    LogDashboardWidget.recentRequests =>
-      l10n.logDashboardCardRecentRequestsDescription,
-    LogDashboardWidget.recentBlocked =>
-      l10n.logDashboardCardRecentBlockedDescription,
-    LogDashboardWidget.cacheHotspots => l10n.logDashboardCardCacheDescription,
-    LogDashboardWidget.raceWinners => l10n.logDashboardCardRaceDescription,
-    LogDashboardWidget.bootstrapDns =>
-      l10n.logDashboardCardBootstrapDescription,
-    LogDashboardWidget.ruleBlocks => l10n.logDashboardCardRuleBlocksDescription,
-  };
 }

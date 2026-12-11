@@ -78,7 +78,6 @@ class TroubleshootingIssuesView extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: RecordingSettingsCard(),
               ),
-              ListFooter(text: l10n.troubleshootRecordNote),
             ],
           ),
         ),
@@ -176,9 +175,8 @@ class TroubleshootingIssuesView extends ConsumerWidget {
             ...lazySectionSlivers(
               title: l10n.troubleshootEventsRecentTitle,
               itemCount: filtered.length,
-              itemBuilder: (context, index) => _EventRow(
-                event: filtered[filtered.length - 1 - index],
-              ),
+              itemBuilder: (context, index) =>
+                  _EventRow(event: filtered[filtered.length - 1 - index]),
               footer: l10n.troubleshootEventsCount(filtered.length),
             ),
         ],
@@ -186,7 +184,6 @@ class TroubleshootingIssuesView extends ConsumerWidget {
           title: l10n.troubleshootLocalDb,
           itemCount: 1,
           itemBuilder: (context, _) => const DbHealthStatusCard(),
-          footer: l10n.troubleshootWriteStatusNote,
         ),
         SliverToBoxAdapter(
           child: ListFooter(text: l10n.troubleshootCaptureWarning),

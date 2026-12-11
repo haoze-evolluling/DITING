@@ -40,9 +40,6 @@ class LogsRacePage extends ConsumerWidget {
             ),
           ),
           ..._statsSlivers(context, asyncStats, range),
-          SliverToBoxAdapter(
-            child: ListFooter(text: context.l10n.logsRaceFooter),
-          ),
         ],
       ),
     );
@@ -145,7 +142,6 @@ class LogsRacePage extends ConsumerWidget {
         ...lazySectionSlivers(
           title: l10n.logsStrategyOverview,
           itemCount: snapshot.strategyStats.length,
-          footer: l10n.logsStrategyFooter,
           itemBuilder: (context, index) {
             final item = snapshot.strategyStats[index];
             return ListItem(
@@ -187,7 +183,6 @@ class LogsRacePage extends ConsumerWidget {
         ...lazySectionSlivers(
           title: l10n.logsWinnerProviders,
           itemCount: snapshot.entries.length,
-          footer: l10n.logsWinnerFooter,
           itemBuilder: (context, index) {
             final entry = snapshot.entries[index];
             final topWins = snapshot.entries.first.wins;
@@ -225,7 +220,6 @@ class LogsRacePage extends ConsumerWidget {
         ...lazySectionSlivers(
           title: l10n.logsSmartPrimary,
           itemCount: snapshot.smartSelections.length,
-          footer: l10n.logsSmartPrimaryFooter,
           itemBuilder: (context, index) {
             final item = snapshot.smartSelections[index];
             return ListItem(

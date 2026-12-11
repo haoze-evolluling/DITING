@@ -125,7 +125,6 @@ class _AgentAnalysisSheetState extends ConsumerState<AgentAnalysisSheet> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: CardNoticeRow(message: message),
             ),
-          ListFooter(text: context.l10n.agentSheetFooter),
         ],
       ),
     );

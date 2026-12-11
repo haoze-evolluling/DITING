@@ -27,9 +27,6 @@ class SettingsRouteListPage extends ConsumerWidget {
     final title = kind == RouteListKind.include
         ? l10n.routeIncludeTitle
         : l10n.routeExcludeTitle;
-    final subtitle = kind == RouteListKind.include
-        ? l10n.routeIncludeSubtitle
-        : l10n.routeExcludeSubtitle;
 
     Future<void> add() async {
       final value = await showFloatingDialog<String>(
@@ -78,7 +75,6 @@ class SettingsRouteListPage extends ConsumerWidget {
                 ListItem(
                   leading: const Icon(TablerIcons.link),
                   title: Text(l10n.routeCidrEmpty),
-                  subtitle: Text(l10n.routeCidrEmptySubtitle),
                   onTap: add,
                 )
               else
@@ -92,7 +88,6 @@ class SettingsRouteListPage extends ConsumerWidget {
                     ),
                   ),
             ],
-            footer: '$subtitle\n${l10n.routeCidrFooter}',
           ),
         ],
       ),

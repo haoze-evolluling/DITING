@@ -65,7 +65,6 @@ class _ConfigTransferIoPageState extends ConsumerState<ConfigTransferIoPage> {
                       size: 20,
                     ),
                     title: Text(item.title(context.l10n)),
-                    subtitle: Text(item.description(context.l10n)),
                     trailing: _selected.contains(item)
                         ? const SelectionCheck()
                         : null,
@@ -91,11 +90,9 @@ class _ConfigTransferIoPageState extends ConsumerState<ConfigTransferIoPage> {
               ListItem(
                 leading: const Icon(TablerIcons.file_import),
                 title: Text(context.l10n.transferImportJson),
-                subtitle: Text(context.l10n.transferImportSubtitle),
                 onTap: _busy != null ? null : _import,
               ),
             ],
-            footer: context.l10n.transferImportExportFooter,
           ),
           if (_busy != null)
             Padding(

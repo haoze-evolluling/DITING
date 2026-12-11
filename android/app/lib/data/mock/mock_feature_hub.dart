@@ -268,7 +268,6 @@ class MockHiddenFeature {
   const MockHiddenFeature({
     required this.key,
     required this.title,
-    required this.description,
     required this.glyphName,
     required this.category,
     required this.route,
@@ -276,7 +275,6 @@ class MockHiddenFeature {
 
   final String key;
   final String title;
-  final String description;
   final String glyphName;
   final String category;
   final String route;
@@ -304,7 +302,6 @@ List<MockHiddenFeature> mockHiddenFeatures(
           MockHiddenFeature(
             key: key,
             title: card.title,
-            description: card.description,
             glyphName: card.glyphName,
             category: category.title,
             route: card.route,

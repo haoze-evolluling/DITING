@@ -25,6 +25,7 @@ import 'button.dart';
 import 'card.dart';
 import 'navigation_dock.dart';
 import 'open_container.dart';
+import 'page_background.dart';
 import 'paged_sheet.dart';
 import 'popup.dart';
 import 'scaffold.dart';

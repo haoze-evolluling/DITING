@@ -105,10 +105,6 @@ class AppL10nEn extends AppL10n {
   String get blockPauseDurationTitle => 'Pause duration';
 
   @override
-  String get blockPauseDurationSubtitle =>
-      'Pick a preset or enter a custom length';
-
-  @override
   String blockPausePresetOption(int minutes) {
     return 'Pause $minutes min';
   }
@@ -137,10 +133,6 @@ class AppL10nEn extends AppL10n {
   String get blockPauseAllowlistTitle => 'Allowlist-only mode';
 
   @override
-  String get blockPauseAllowlistSubtitle =>
-      'Pass only explicitly allowed domains; block everything else';
-
-  @override
   String get blockPauseFailed => 'Failed to apply, please retry';
 
   @override
@@ -154,13 +146,6 @@ class AppL10nEn extends AppL10n {
   String get hitRankingDomains => 'Most-blocked domains';
 
   @override
-  String get hitRankingDomainsFooter =>
-      'Tap a domain to explain its verdict with rule test';
-
-  @override
-  String get hitRankingExplainHint => 'Open rule test';
-
-  @override
   String get hitRankingReasons => 'Matched reasons (attribution)';
 
   @override
@@ -172,10 +157,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hitRankingLoadFailed => 'Failed to load hit ranking';
-
-  @override
-  String get hitRankingFooter =>
-      'Aggregated from local dns_log by blocked results.';
 
   @override
   String get healthTitle => 'Protection health';
@@ -342,10 +323,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get languageInterfaceSection => 'Interface language';
-
-  @override
-  String get languageInterfaceFooter =>
-      'Choose the interface language. \"Follow system\" uses the device language and falls back to Chinese for other languages.';
 
   @override
   String get languageChinese => '中文';
@@ -544,14 +521,6 @@ class AppL10nEn extends AppL10n {
   String get providerSheetActions => 'Provider management';
 
   @override
-  String get providerSheetSingleFooter =>
-      'Latency comes from the last resolution health record, not a live measurement.';
-
-  @override
-  String get providerSheetRaceFooter =>
-      'In racing mode every query is sent to all selected resolvers concurrently.';
-
-  @override
   String get providerSheetSearchHint => 'Search resolvers';
 
   @override
@@ -744,38 +713,6 @@ class AppL10nEn extends AppL10n {
   String get dashboardAvailableCards => 'Available cards';
 
   @override
-  String get dashboardOrderHint =>
-      'Drag cards in edit mode to change their order.';
-
-  @override
-  String get dashboardCardProviderDescription =>
-      'The active resolver; open it to switch or adjust the racing list';
-
-  @override
-  String get dashboardCardResolutionDescription =>
-      'Resolution mode, a one-line summary and the DNS address in effect';
-
-  @override
-  String get dashboardCardStatusDescription =>
-      'Core state, uptime, active resolver and today\'s queries';
-
-  @override
-  String get dashboardCardSpeedDescription =>
-      'Live up/down rate curves and today\'s total traffic';
-
-  @override
-  String get dashboardCardSiteLatencyDescription =>
-      'Measured latency of four custom sites; the detail page tests each category';
-
-  @override
-  String get dashboardCardMemoryDescription =>
-      'This process\'s PSS split into Java and native heap';
-
-  @override
-  String get dashboardCardIntranetDescription =>
-      'Current LAN address, listening state and a copy action';
-
-  @override
   String get intranetIpTitle => 'LAN IP';
 
   @override
@@ -889,19 +826,11 @@ class AppL10nEn extends AppL10n {
   String get statusCoreState => 'Core state';
 
   @override
-  String get statusProviderFooter =>
-      'Latency is the resolver\'s last measured value, not this device\'s round trip to the target.';
-
-  @override
   String get statusNoProviderHint =>
       'No resolver selected yet. Pick one in resolver management so resolution uses a real upstream.';
 
   @override
   String get statusTodayCounts => 'Today\'s counts';
-
-  @override
-  String get statusCountsFooter =>
-      'Counts accumulate from this core start and reset when it restarts or the work mode changes; a reset clears only the counts, never rules or cache.';
 
   @override
   String get statusQueries => 'Queries';
@@ -959,14 +888,6 @@ class AppL10nEn extends AppL10n {
       'None of the three echo requests was answered: the site may be rate limiting or the network is down.';
 
   @override
-  String get siteLatencySheetFallbackFooter =>
-      'System ping is unavailable, so these numbers come from the TCP handshake / isReachable: they measure connection setup, not ICMP echo, and read slightly higher than the real round trip.';
-
-  @override
-  String get siteLatencySheetIcmpFooter =>
-      'Numbers come from ICMP echo via system ping (average of three). This app\'s own traffic bypasses the VPN, so the physical network is measured.';
-
-  @override
   String get trafficStructureLive => 'Live summary';
 
   @override
@@ -1006,10 +927,6 @@ class AppL10nEn extends AppL10n {
   String get dashboardSitesAtLeastOne => 'Keep at least one site on the card';
 
   @override
-  String get dashboardSitesFooter =>
-      'These four cards share one dashboard card, so changes apply immediately; tests run per category from the detail page.';
-
-  @override
   String get trafficMonitorTitle => 'Traffic monitor';
 
   @override
@@ -1040,18 +957,10 @@ class AppL10nEn extends AppL10n {
   String get memoryComposition => 'Process composition';
 
   @override
-  String get memoryCompositionFooter =>
-      'PSS counts shared pages proportionally, so the Java and native heaps add up to less than the PSS; the remainder is code, graphics buffers and shared libraries.';
-
-  @override
   String get memoryOtherCode => 'Other (code / shared libraries)';
 
   @override
   String get memorySystemSection => 'System memory';
-
-  @override
-  String get memorySystemFooter =>
-      'System usage = total - available, covering the system and every app; this process is only one part of it.';
 
   @override
   String get memorySystemUsed => 'System used';
@@ -1495,35 +1404,16 @@ class AppL10nEn extends AppL10n {
   String get logModeAllLabel => 'Log everything';
 
   @override
-  String get logModeAllDescription =>
-      'Requests, cache hits, races and blocks all go to the log';
-
-  @override
   String get logModeBlockedLabel => 'Blocks and errors only';
-
-  @override
-  String get logModeBlockedDescription =>
-      'Only blocked and failed requests are recorded';
 
   @override
   String get logModeOffLabel => 'Logging off';
 
   @override
-  String get logModeOffDescription => 'Nothing is recorded, saving space';
-
-  @override
   String get ipv6ModeTitle => 'IPv6';
 
   @override
-  String get ipv6ModeSubtitle =>
-      'Applies to both the VPN interface and DNS; Auto enables IPv6 only when the network supports it';
-
-  @override
   String get ipv6ModeSectionTitle => 'IPv6 mode';
-
-  @override
-  String get ipv6ModeFooter =>
-      'Auto and Prefer IPv6 enable IPv6 when the physical network supports it and retain IPv4 fallback; the system and apps select connection addresses.';
 
   @override
   String get ipv6ModeIpv4 => 'IPv4 only';
@@ -1538,15 +1428,7 @@ class AppL10nEn extends AppL10n {
   String get routeIncludeTitle => 'Custom routes';
 
   @override
-  String get routeIncludeSubtitle =>
-      'Only these networks use the tunnel; empty means all';
-
-  @override
   String get routeExcludeTitle => 'Excluded routes';
-
-  @override
-  String get routeExcludeSubtitle =>
-      'These networks bypass the tunnel; takes precedence';
 
   @override
   String get routeIncludeAll => 'All traffic';
@@ -1570,16 +1452,9 @@ class AppL10nEn extends AppL10n {
   String get routeCidrEmpty => 'No custom networks yet';
 
   @override
-  String get routeCidrEmptySubtitle => 'Tap + in the top right to add one';
-
-  @override
   String routeCidrCount(int count) {
     return '$count added';
   }
-
-  @override
-  String get routeCidrFooter =>
-      'An empty include list means all traffic; excludes win.';
 
   @override
   String get commonToday => 'Today';
@@ -2108,29 +1983,13 @@ class AppL10nEn extends AppL10n {
   String get blockResponseNxdomain => 'Return NXDOMAIN';
 
   @override
-  String get blockResponseNxdomainDescription =>
-      'Answers that the domain does not exist, with a 5-minute negative cache to reduce repeated queries';
-
-  @override
   String get blockResponseNodata => 'Return NODATA';
-
-  @override
-  String get blockResponseNodataDescription =>
-      'Answers that the domain exists but has no such record, with a 5-minute negative cache';
 
   @override
   String get blockResponseRefused => 'Return REFUSED';
 
   @override
-  String get blockResponseRefusedDescription =>
-      'Answers that the server refused the query, with no cached record';
-
-  @override
   String get blockResponseZeroAddress => 'Return 0.0.0.0 / ::';
-
-  @override
-  String get blockResponseZeroAddressDescription =>
-      'A answers 0.0.0.0, AAAA answers ::, other types get an empty answer';
 
   @override
   String get subscriptionSourceRemote => 'Remote subscription';
@@ -2214,10 +2073,6 @@ class AppL10nEn extends AppL10n {
   String get hubBootstrap => 'Bootstrap DNS';
 
   @override
-  String get hubBootstrapDescription =>
-      'Configure the bootstrap DNS nodes used to resolve encrypted upstream hostnames';
-
-  @override
   String get hubResolution => 'Resolution strategy';
 
   @override
@@ -2245,22 +2100,10 @@ class AppL10nEn extends AppL10n {
   String get hubBlocklist => 'Domain block list';
 
   @override
-  String get hubBlocklistDescription =>
-      'Your own blocked domains; matches get the block response';
-
-  @override
   String get hubAllowlist => 'Domain allow list';
 
   @override
-  String get hubAllowlistDescription =>
-      'Your own allowed domains, exempt from every rule';
-
-  @override
   String get hubRewrite => 'Domain rewrite';
-
-  @override
-  String get hubRewriteDescription =>
-      'Point custom domains at a specific IPv4/IPv6 address or CNAME';
 
   @override
   String get hubCategoryNetwork => 'Apps and network';
@@ -2283,15 +2126,7 @@ class AppL10nEn extends AppL10n {
   String get hubBlockedApps => 'Blocked apps';
 
   @override
-  String get hubBlockedAppsDescription =>
-      'Block all outbound traffic of the chosen apps at the local tunnel';
-
-  @override
   String get hubExcludedApps => 'Excluded apps';
-
-  @override
-  String get hubExcludedAppsDescription =>
-      'Let the chosen apps bypass DITING and use the network directly';
 
   @override
   String get hubCategoryAdvanced => 'Advanced and diagnostics';
@@ -2381,10 +2216,6 @@ class AppL10nEn extends AppL10n {
       'Export crash logs and capture runtime logs to send to the developer';
 
   @override
-  String get hubAutoUpdateDescription =>
-      'Update rule subscriptions on a fixed interval or at a daily time';
-
-  @override
   String get hubAbout => 'About';
 
   @override
@@ -2393,10 +2224,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubSponsor => 'Sponsor';
-
-  @override
-  String get hubSponsorDescription =>
-      'Support the ongoing maintenance and development of DITING';
 
   @override
   String get fontSizeSmall => 'Small';
@@ -2409,10 +2236,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get fontSizeExtraLarge => 'Extra large';
-
-  @override
-  String get fontSizeFooter =>
-      'The text size scales body copy, titles and list rows together without touching system settings; the layout follows it immediately, no restart needed.';
 
   @override
   String get fontSizePreview => 'Live preview';
@@ -2443,57 +2266,22 @@ class AppL10nEn extends AppL10n {
   String get appearanceFeedbackMotionTitle => 'Feedback & motion';
 
   @override
-  String get appearanceFeedbackMotionSubtitle =>
-      'Pure black, haptics and transition effects';
-
-  @override
   String get appearanceFeedbackSection => 'Feedback';
 
   @override
   String get appearanceMotionSection => 'Motion';
 
   @override
-  String get appearanceHomeOpacitySubtitle =>
-      'Opacity of interactive components and text';
-
-  @override
-  String get appearancePureBlackOn =>
-      'Dark surfaces collapse to pure black, saving power on OLED';
-
-  @override
-  String get appearancePureBlackOff => 'Available once dark mode is on';
-
-  @override
-  String get appearanceHomeSentenceSubtitle =>
-      'One sentence each for running and stopped';
-
-  @override
   String get appearanceNotification => 'Notification';
 
   @override
-  String get appearanceNotificationSubtitle =>
-      'Persistent notification, live rate and custom text';
-
-  @override
   String get appearanceBackgroundSection => 'Background and motion';
-
-  @override
-  String get appearanceHapticSubtitle =>
-      'Brief vibration for taps, switches and control drags';
 
   @override
   String get appearanceBottomBarStyleFloating => 'Floating above the page';
 
   @override
   String get appearanceBottomBarStyleDocked => 'Docked at the bottom';
-
-  @override
-  String get appearanceTabTransitionSubtitle =>
-      'Animation used when switching tabs';
-
-  @override
-  String get appearanceMotionFooter =>
-      'Animation and glass only apply to the floating bar; the docked bar stays solid.';
 
   @override
   String get launcherIconTitle => 'App icon';
@@ -2516,35 +2304,12 @@ class AppL10nEn extends AppL10n {
       'A green shield with a white check';
 
   @override
-  String get launcherIconFooter =>
-      'Android has no runtime API to replace an installed icon, so switching enables the matching launcher entry. Return to your home screen to see it; if the launcher caches the old icon, wait a moment or restart it.';
-
-  @override
   String get launcherIconApplied =>
       'Launcher icon switched — return to your home screen to see it';
 
   @override
   String get launcherIconApplyFailed =>
       'Couldn\'t switch the launcher icon. Try again later';
-
-  @override
-  String get fontFamilySystemDefault =>
-      'Follows the host platform\'s interface font; the safest choice';
-
-  @override
-  String get fontFamilyImported => 'Imported third-party font';
-
-  @override
-  String get fontFamilyEmpty =>
-      'No imported fonts yet. Once imported you can switch here; font files stay on this device.';
-
-  @override
-  String get fontFamilyFooter =>
-      'Imported fonts only affect this device and fall back to the system default when deleted.';
-
-  @override
-  String get fontFamilyLocalOnly =>
-      'The choice only affects this device and never changes server-side rules.';
 
   @override
   String get fontFamilyImportFailed => 'Import failed';
@@ -2576,19 +2341,7 @@ class AppL10nEn extends AppL10n {
   String get notificationPersistentSection => 'Persistent notification';
 
   @override
-  String get notificationPersistentFooter =>
-      'When off, no persistent notification is shown while the service runs, so the system may reclaim the process sooner.';
-
-  @override
   String get notificationPersistent => 'Persistent notification';
-
-  @override
-  String get notificationPersistentSubtitle =>
-      'Keeps an unswipeable notification while the service runs';
-
-  @override
-  String get notificationShowSpeedSubtitle =>
-      'Shows the current up/down rate in the notification';
 
   @override
   String get notificationStatsSection => 'Notification details';
@@ -2598,10 +2351,6 @@ class AppL10nEn extends AppL10n {
       'No details shown; the notification keeps only the status text';
 
   @override
-  String get notificationStatsFooter =>
-      'Counts start when the service starts and do not depend on the log mode. Press and drag an enabled item to reorder it.';
-
-  @override
   String get notificationStatsHidden => 'Hidden items';
 
   @override
@@ -2609,30 +2358,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get notificationStatSpeed => 'Live rate';
-
-  @override
-  String get notificationStatTotalSubtitle =>
-      'All requests handled in this run (DNS and HTTPS)';
-
-  @override
-  String get notificationStatPassedSubtitle =>
-      'Requests let through, including rewritten answers';
-
-  @override
-  String get notificationStatFilteredSubtitle =>
-      'Requests blocked by the filter rules';
-
-  @override
-  String get notificationStatFailedSubtitle =>
-      'Requests that failed to resolve or be handled';
-
-  @override
-  String get notificationStatCachedSubtitle =>
-      'Requests answered from the local cache';
-
-  @override
-  String get notificationStatRewrittenSubtitle =>
-      'Requests that matched a rewrite rule';
 
   @override
   String get notificationTextRunning => 'When the DNS service is on';
@@ -2647,18 +2372,10 @@ class AppL10nEn extends AppL10n {
   String get notificationTextSection => 'Notification text';
 
   @override
-  String get notificationTextFooter =>
-      'Empty fields use the default text; the wording only affects the notification, never the service.';
-
-  @override
   String get notificationPermissions => 'Permissions';
 
   @override
   String get notificationSystemPermission => 'System notification permission';
-
-  @override
-  String get notificationSystemPermissionSubtitle =>
-      'Opens the system notification settings';
 
   @override
   String get backgroundTitle => 'App background';
@@ -2667,17 +2384,7 @@ class AppL10nEn extends AppL10n {
   String get backgroundSection => 'Custom background';
 
   @override
-  String get backgroundFooter =>
-      'Wallpapers stay on this device and are never exported with backups.';
-
-  @override
   String get backgroundEnable => 'Enable custom background';
-
-  @override
-  String get backgroundPickFirst => 'Add an image first';
-
-  @override
-  String get backgroundBehindPages => 'Puts a wallpaper behind every page';
 
   @override
   String get backgroundAddImage => 'Add image';
@@ -2747,15 +2454,7 @@ class AppL10nEn extends AppL10n {
   String get backgroundEffectOriginal => 'Original';
 
   @override
-  String get backgroundEffectFooter =>
-      'Tap to switch effects; applies to every page instantly.';
-
-  @override
   String get backgroundFocusSection => 'Focus';
-
-  @override
-  String get backgroundFocusHint =>
-      'Drag the frame to choose which part of the image is visible.';
 
   @override
   String get backgroundAdjustSection => 'Adjustments';
@@ -2782,29 +2481,13 @@ class AppL10nEn extends AppL10n {
   String get backgroundCardOpacity => 'Cards';
 
   @override
-  String get backgroundOpacityFooter =>
-      'With auto legibility on, cards stay at least 50% opaque.';
-
-  @override
   String get backgroundLegible => 'Auto legibility';
-
-  @override
-  String get backgroundLegibleSubtitle =>
-      'Tune the scrim and card opacity from the wallpaper\'s brightness';
 
   @override
   String get backgroundSeparate => 'Remember per image';
 
   @override
-  String get backgroundSeparateSubtitle =>
-      'Keep each wallpaper\'s focus and adjustments when switching';
-
-  @override
   String get backgroundHide => 'Hide wallpaper';
-
-  @override
-  String get backgroundHideSubtitle =>
-      'The gallery stays; enable it again anytime';
 
   @override
   String get foregroundTitle => 'Foreground and background';
@@ -2816,38 +2499,19 @@ class AppL10nEn extends AppL10n {
   String get foregroundHide => 'Hide in background';
 
   @override
-  String get foregroundHideSubtitle => 'Not shown in the recent tasks list';
-
-  @override
   String get foregroundRouting => 'Routing and protocol';
 
   @override
   String get foregroundBypassLan => 'Bypass LAN';
 
   @override
-  String get foregroundBypassLanSubtitle =>
-      'Local subnets and this device stay off the tunnel';
-
-  @override
   String get foregroundBackgroundPermissions => 'Background and permissions';
-
-  @override
-  String get foregroundBatteryFooter =>
-      'With battery optimisation off, the system is less likely to reclaim the service process.';
 
   @override
   String get foregroundIgnoreBattery => 'Ignore battery optimisation';
 
   @override
-  String get foregroundIgnoreBatterySubtitle =>
-      'Ask to whitelist this app in the system';
-
-  @override
   String get dayNightTitle => 'Day/night mode';
-
-  @override
-  String get dayNightFooter =>
-      'Pure black only applies in dark mode; turn it on in Feedback & motion.';
 
   @override
   String get homeOpacityTitle => 'Home opacity';
@@ -2856,29 +2520,7 @@ class AppL10nEn extends AppL10n {
   String get homeOpacityComponents => 'Interactive components';
 
   @override
-  String get homeOpacityComponentsFooter =>
-      'Opacity only affects visibility, not the tap targets of these components.';
-
-  @override
   String get homeOpacityText => 'Text';
-
-  @override
-  String get bottomBarHomeSubtitle => 'Home and dashboard';
-
-  @override
-  String get bottomBarFeatureHubSubtitle => 'Every feature entry point';
-
-  @override
-  String get bottomBarLogDashboardSubtitle => 'Log dashboard';
-
-  @override
-  String get bottomBarAppTrafficSubtitle => 'App traffic ranking';
-
-  @override
-  String get bottomBarNetworkToolsSubtitle => 'Speed tests and diagnostics';
-
-  @override
-  String get bottomBarSettingsSubtitle => 'All settings';
 
   @override
   String get bottomBarMinimumHint => 'Keep at least 2 items in the bottom bar';
@@ -2890,25 +2532,13 @@ class AppL10nEn extends AppL10n {
   String get bottomBarDisabled => 'Not in use';
 
   @override
-  String get bottomBarNewItemFooter =>
-      'Newly enabled items go to the far right.';
-
-  @override
   String get homeSentenceTitle => 'Home sentences';
-
-  @override
-  String get homeSentenceFooter =>
-      'Both fields may stay empty; when empty, no sentence is shown in that state. The sentence appears once, below the power button.';
 
   @override
   String get appearancePaletteTitle => 'Palette';
 
   @override
   String get appearancePaletteInfoLabel => 'Palette';
-
-  @override
-  String get appearancePaletteBody =>
-      'The palette only supplies a seed; the screen shows the full HCT-derived role set. The legacy app had no custom picker, so there is none here.';
 
   @override
   String get dayNightInfoLabel => 'Mode';
@@ -3046,10 +2676,6 @@ class AppL10nEn extends AppL10n {
   String get batchTargetTable => 'Target rule list';
 
   @override
-  String get batchTargetTableSubtitle =>
-      'Imported rules go into the selected list';
-
-  @override
   String get batchPlaceholder =>
       'One rule per line, for example:\n||ads.example.com^\n\nBlank lines are ignored and duplicates are skipped automatically.';
 
@@ -3103,10 +2729,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get ruleAllowEditDefault => 'Allow editing the default allow list';
-
-  @override
-  String get ruleAllowEditDefaultSubtitle =>
-      'When off, preset rules are read-only so the allow list cannot widen by accident';
 
   @override
   String get ruleNoMatch => 'No matching rules';
@@ -3326,12 +2948,6 @@ class AppL10nEn extends AppL10n {
   String get subsPickFile => 'Pick a rule file';
 
   @override
-  String get subsLocalFileHint => 'Only .txt; tap to pick from storage';
-
-  @override
-  String get subsLocalFileRepick => 'Tap to pick another file';
-
-  @override
   String get subsChoose => 'Choose';
 
   @override
@@ -3348,43 +2964,19 @@ class AppL10nEn extends AppL10n {
       'Leave empty to use the last part of the URL';
 
   @override
-  String get subsGroupHint =>
-      'Groups only affect filtering and bulk updates on this page; you can change them later.';
-
-  @override
   String get subsNewGroupShort => '+ New';
-
-  @override
-  String get subsMirrorTemplateFooter =>
-      'A mirror rewrites the subscription URL with its prefix, which speeds up slow sources such as GitHub.';
 
   @override
   String get subsAddMirrorTemplate => 'Add a mirror template';
 
   @override
-  String get subsAddMirrorTemplateSubtitle =>
-      'No templates yet; save a commonly used mirror prefix first';
-
-  @override
-  String get subsMirrorFooter =>
-      'Downloads try the mirror first and fall back to the original URL when enabled.';
-
-  @override
   String get subsUseMirrorTemplate => 'Use a mirror template';
-
-  @override
-  String get subsUseMirrorTemplateSubtitle =>
-      'Rewrite the download URL when the source is slow or rate limited';
 
   @override
   String get subsMirrorTemplate => 'Mirror template';
 
   @override
   String get subsMirrorFallback => 'Fall back to direct';
-
-  @override
-  String get subsMirrorFallbackSubtitle =>
-      'Use the original URL when the mirror fails';
 
   @override
   String get subsEffectiveUrl => 'Requested URL';
@@ -3427,26 +3019,10 @@ class AppL10nEn extends AppL10n {
       'Subscriptions maintain rules in bulk: an update downloads the body, parses it into the rule database and blocking follows.';
 
   @override
-  String get subsUpdateFooter =>
-      'An update downloads the body, parses it into block/allow and rewrite rules and stores them, replacing what the subscription contributed last time. Element-hiding rules are not injected by this app and are not counted.';
-
-  @override
   String get subsAllGroups => 'All';
 
   @override
   String get subsNewGroupTitle => 'New group';
-
-  @override
-  String get subsEditRemoteHint =>
-      'Changing the URL downloads again immediately and replaces this subscription\'s rules; the source type and local file cannot be changed.';
-
-  @override
-  String get subsEditLocalHint =>
-      'Local files are read through the system picker and the app only keeps read access; a subscription for the same file replaces its previous rules.';
-
-  @override
-  String get subsAddRemoteHint =>
-      'Each URL can back only one subscription (uniqueness is URL only); saving downloads the body once and stores it.';
 
   @override
   String get subsGroupLabel => 'Group';
@@ -3557,10 +3133,6 @@ class AppL10nEn extends AppL10n {
       'Create a group with the button at the top right, then rename or delete it here.';
 
   @override
-  String get subsGroupsFooter =>
-      'Groups only affect filtering and bulk updates on this page; deleting a group never deletes subscriptions or rules.';
-
-  @override
   String subsMirrorName(String mirror) {
     return 'Mirror $mirror';
   }
@@ -3588,10 +3160,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get trafficLastUpdate => 'Last updated';
-
-  @override
-  String get trafficAttributionFooter =>
-      'Traffic is attributed to apps by UID (the upstream TrafficAttributionDialog rule); processes of one app are merged.';
 
   @override
   String get trafficAttributionTitle => 'How traffic is attributed';
@@ -3631,10 +3199,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get trafficSystemAppsBody =>
       'The traffic table has no system-app flag, so the page uses the same prefix list as the legacy SystemAppClassifier (android, com.android.*, vendor preinstalls and so on). The hide-system-apps switch is stored in traffic_stats_hide_system_apps.';
-
-  @override
-  String get trafficUpstreamFooter =>
-      'Upstream equivalents are ui/traffic/TrafficAttributionDialog.kt and AppTrafficDetailDialog.kt; the numbers here come from app_traffic_daily.';
 
   @override
   String get trafficTitle => 'Traffic';
@@ -3701,10 +3265,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get trafficLiveRateUnavailable =>
       'The live-rate sort needs per-second rates; the daily table has no rate column';
-
-  @override
-  String get trafficHideSystemAppsSubtitle =>
-      'Recognised by system flag and vendor preinstall prefixes; hidden apps are left out of the ranking';
 
   @override
   String trafficWindowLabelDate(String date) {
@@ -3918,18 +3478,6 @@ class AppL10nEn extends AppL10n {
   String get obsRawRecord => 'Raw record';
 
   @override
-  String get obsRawRecordFooter =>
-      'The verbatim message field written by the engine.';
-
-  @override
-  String get obsFailedHint =>
-      'For failed requests, check the matching active connections on the Connections page.';
-
-  @override
-  String get obsRulesHint =>
-      'Rules added here can be reviewed and undone on the Rules page.';
-
-  @override
   String get obsCacheHit => 'Cache hit';
 
   @override
@@ -3949,10 +3497,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get obsAddToAllowlist => 'Allow it';
-
-  @override
-  String get obsIpOnlyFooter =>
-      'This record only has an IP address, which domain rules cannot match, so it cannot be added to the lists.';
 
   @override
   String get obsAnalyzeRequest => 'Analyse this request';
@@ -4015,10 +3559,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get obsAppsEmptyBody =>
       'Requests that carry a package name are grouped by app here.';
-
-  @override
-  String get obsAppsFooter =>
-      'Sorted by request count, across all retained request records. Tap an app to see its requests.';
 
   @override
   String obsAppRequestCount(int count) {
@@ -4163,9 +3703,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get obsExportFooter => 'CSV (UTF-8), opens in spreadsheet apps.';
-
-  @override
   String get obsExportAtLeastOneColumn => 'Select at least one column';
 
   @override
@@ -4181,10 +3718,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get logsTimeRange => 'Time range';
-
-  @override
-  String get logsSubStatsFooter =>
-      'The block rate is this subscription\'s blocked requests as a share of all recorded requests (DNS + HTTPS) in the selected range.';
 
   @override
   String get logsOverview => 'Overview';
@@ -4203,18 +3736,10 @@ class AppL10nEn extends AppL10n {
       'The database has no subscription tag column';
 
   @override
-  String get logsMissingSubColumnBody =>
-      'This database predates subscription block statistics, so log rows have no blockSubscriptionId. New requests can be counted; history cannot be backfilled.';
-
-  @override
   String get logsAllRecordedRequests => 'All recorded requests';
 
   @override
   String get logsBlockedRequests => 'Blocked requests';
-
-  @override
-  String get logsAllRecordedFooter =>
-      'DNS and HTTPS logs combined, including passed, blocked and failed.';
 
   @override
   String get logsNoBlockingSubs => 'No blocking subscriptions';
@@ -4224,18 +3749,10 @@ class AppL10nEn extends AppL10n {
       'Once a blocking subscription is imported and DNS or HTTPS requests arrive, its block rate appears here.';
 
   @override
-  String get logsBlockingSubsFooter =>
-      'Sorted by block count; \"Deleted\" means the subscription is gone but its history is kept.';
-
-  @override
   String get logsExpired => 'Expired';
 
   @override
   String get logsRaceTitle => 'Race statistics';
-
-  @override
-  String get logsRaceFooter =>
-      'Only races that actually sent DoH requests are counted; cache hits never appear here.';
 
   @override
   String get logsRaceLoadFailed => 'Race records cannot be read';
@@ -4264,10 +3781,6 @@ class AppL10nEn extends AppL10n {
   String get logsStrategyOverview => 'Strategy overview';
 
   @override
-  String get logsStrategyFooter =>
-      'Cache hits do not trigger a race and never appear here; the primary hit rate is the share where the primary resolver won and succeeded.';
-
-  @override
   String get logsWinnerProviders => 'Winning resolvers';
 
   @override
@@ -4278,20 +3791,12 @@ class AppL10nEn extends AppL10n {
       'After a successful race the winning resolvers are ranked here by count.';
 
   @override
-  String get logsWinnerFooter =>
-      'Sorted by wins; the average time is the mean when that resolver won.';
-
-  @override
   String logsAverageWinLatency(String latency) {
     return 'Won in $latency on average';
   }
 
   @override
   String get logsSmartPrimary => 'Smart primary';
-
-  @override
-  String get logsSmartPrimaryFooter =>
-      'Only meaningful for the smart strategy: the primary hit rate counts queries where the primary resolver won; queries rescued by a fallback are excluded.';
 
   @override
   String logsPrimaryHit(String percent, String latency) {
@@ -4356,10 +3861,6 @@ class AppL10nEn extends AppL10n {
   String get logsBootstrapTitle => 'Bootstrap statistics';
 
   @override
-  String get logsBootstrapFooter =>
-      'The success rate is successes ÷ attempts; the average time is weighted by each node\'s attempts.';
-
-  @override
   String get logsBootstrapLoadFailed => 'Bootstrap records cannot be read';
 
   @override
@@ -4391,19 +3892,7 @@ class AppL10nEn extends AppL10n {
       'Enable \"Bootstrap IP\" and generate lookups; each node\'s attempts and success rate appear here.';
 
   @override
-  String get logsNodesFooter =>
-      'Sorted by attempts; values are aggregated over the window.';
-
-  @override
   String get logsCacheDetailTitle => 'Cache details';
-
-  @override
-  String get logsCacheExpiringBody =>
-      'This entry is about to expire; the next lookup will go upstream again';
-
-  @override
-  String get logsCacheValidBody =>
-      'The entry is valid; hits are answered without going upstream';
 
   @override
   String get logsExpiring => 'Expiring';
@@ -4442,10 +3931,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get logsAnalyzeDomain => 'Analyse this domain';
-
-  @override
-  String get logsCacheDetailFooter =>
-      'The cache table syncs from engine memory every 10 seconds; this is a snapshot from when the page opened. Rules added here can be reviewed and undone on the Rules page.';
 
   @override
   String get logsAiInsight => 'AI insight';
@@ -4566,10 +4051,6 @@ class AppL10nEn extends AppL10n {
       'The early tunnel core was initially forked from this project';
 
   @override
-  String get aboutCreditsBody =>
-      'Both projects are open source under GPL-3.0, and the copyright of their code and design belongs to their authors. Diting\'s UI layer borrows heavily from the aforementioned UI project, and its tunnel core derives from an early fork of blockads-android; our sincere thanks to their authors and all contributors.';
-
-  @override
   String get aboutSettings => 'Settings';
 
   @override
@@ -4587,17 +4068,10 @@ class AppL10nEn extends AppL10n {
   String get aboutDisclaimerEntry => 'Terms and disclaimer';
 
   @override
-  String get aboutDisclaimerEntryBody =>
-      'The full software description, how it works and the disclaimer';
-
-  @override
   String get aboutLegal => 'Legal';
 
   @override
   String get aboutSponsorList => 'Sponsors';
-
-  @override
-  String get aboutSponsorListBody => 'Thanks to everyone who supported Diting';
 
   @override
   String get aboutInstallerFailed => 'The system installer cannot be launched';
@@ -4757,10 +4231,6 @@ class AppL10nEn extends AppL10n {
   String get devIpQuality => 'IP quality';
 
   @override
-  String get devIpQualityBody =>
-      'Probe the egress address and how three public sources classify it';
-
-  @override
   String get devDataCleanup => 'Data cleanup';
 
   @override
@@ -4870,10 +4340,6 @@ class AppL10nEn extends AppL10n {
   String get ipQualitySources => 'Sources';
 
   @override
-  String get ipQualitySourcesFooter =>
-      'Sources often disagree on residential vs. hosting: more hits means more confidence, but one source\'s \"risky\" label is not conclusive.';
-
-  @override
   String get ipQualityQuerying =>
       'Looking up the egress IP and three intelligence sources…';
 
@@ -4917,10 +4383,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get devUserAgentBody =>
-      'The UA sent with subscription downloads and speed tests';
-
-  @override
   String get devExperimental => 'Experimental actions';
 
   @override
@@ -4951,10 +4413,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get devWarningTitle => 'Developer mode';
-
-  @override
-  String get devFooterMoved =>
-      'IP quality, request logs and custom resources now live under their own categories in the feature hub; the developer options keep only the experimental actions below.';
 
   @override
   String get ipTypeResidential => 'Residential';
@@ -4997,10 +4455,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get modeContinue => 'Continue';
-
-  @override
-  String get modeSwitchNote =>
-      'You can choose again in settings at any time; switching stops the current mode\'s service first, so two modes never run together.';
 
   @override
   String get modeSharedNote =>
@@ -5211,22 +4665,6 @@ class AppL10nEn extends AppL10n {
   String get toolTraceroute => 'Traceroute';
 
   @override
-  String get toolSpeedTestDesc =>
-      'Send real queries to the selected DNS providers, compare their times and find the fastest resolver on this network.';
-
-  @override
-  String get toolPingDesc =>
-      'Send ICMP probes to a target and inspect round-trip latency, packet loss and jitter.';
-
-  @override
-  String get toolDnsLookupDesc =>
-      'Look up A / AAAA records through the system resolver, a custom server or the tunnel.';
-
-  @override
-  String get toolTracerouteDesc =>
-      'Trace the route to a target hop by hop and spot the hop that slows down or stops answering.';
-
-  @override
   String get toolDiagnostics => 'Network diagnostics';
 
   @override
@@ -5311,10 +4749,6 @@ class AppL10nEn extends AppL10n {
   String get toolViaTunnel => 'Resolve through the tunnel';
 
   @override
-  String get toolViaTunnelPingBody =>
-      'Domains are resolved by the running tunnel (rewrites and filter rules apply), while probes still use the physical network';
-
-  @override
   String get toolStartPing => 'Start ping';
 
   @override
@@ -5349,10 +4783,6 @@ class AppL10nEn extends AppL10n {
   String get toolJitter => 'Jitter';
 
   @override
-  String get toolJitterFooter =>
-      'Jitter is the mean absolute deviation of each reply from the average.';
-
-  @override
   String toolPacketN(String n) {
     return 'Packet $n';
   }
@@ -5364,10 +4794,6 @@ class AppL10nEn extends AppL10n {
   String toolPingSummary(String failed, String sent) {
     return '$sent probes sent, $failed failed.';
   }
-
-  @override
-  String get toolPingFooter =>
-      'Ping runs natively: it prefers the system ping binary and falls back to address reachability plus TCP handshake timing, which is always labelled.';
 
   @override
   String get toolDnsSystem => 'Follow system';
@@ -5386,10 +4812,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get toolQueryOptions => 'Query options';
-
-  @override
-  String get toolViaTunnelDnsBody =>
-      'When on, the tunnel engine resolves it with block rules and cache applied; when off, the system resolver is asked directly';
 
   @override
   String get toolStartQuery => 'Start lookup';
@@ -5413,16 +4835,8 @@ class AppL10nEn extends AppL10n {
   String get toolAnswerCount => 'Answers';
 
   @override
-  String get toolDnsBlockedBody =>
-      'This domain was blocked by a tunnel rule, so there is no real upstream answer.';
-
-  @override
   String get toolDnsNoAnswers =>
       'No answer records were returned. If the source is \"blocked by rules\", this domain is blocked by a local rule.';
-
-  @override
-  String get toolDnsFooter =>
-      '\"Resolve through the tunnel\" queries this app\'s resolution path (rules and cache included) and lets the tunnel pick the server; when off you can follow the system or name a DNS server, and the results may differ.';
 
   @override
   String get toolTunnelEngine => 'Tunnel engine';
@@ -5450,10 +4864,6 @@ class AppL10nEn extends AppL10n {
       'Add one under Provider management to include it';
 
   @override
-  String get toolSpeedSelectionNote =>
-      'Choose one or more providers; this selection only affects the DNS speed test and does not change race mode.';
-
-  @override
   String get toolTestQueryTime => 'Measure query time';
 
   @override
@@ -5470,10 +4880,6 @@ class AppL10nEn extends AppL10n {
   String toolSpeedResultsFooter(String domain) {
     return 'Results are sorted by success first, then by average time ascending; they only reflect the network at query time. The current domain is \"$domain\".';
   }
-
-  @override
-  String get toolSpeedFooter =>
-      'The speed test runs natively: real DoH / DoT / plaintext DNS queries are sent to each provider, and only samples with a successful answer count towards the timing.';
 
   @override
   String get toolFastest => 'Fastest';
@@ -5515,10 +4921,6 @@ class AppL10nEn extends AppL10n {
   String get toolNoResponse => 'No response';
 
   @override
-  String get toolTraceFooter =>
-      'An asterisk means that hop did not reply in time; it does not mean the link is down, since many routers ignore probes. A green row marks the destination.';
-
-  @override
   String get toolTraceHops15 => '15 hops';
 
   @override
@@ -5554,10 +4956,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get uaCustom => 'Custom';
-
-  @override
-  String get uaBuiltinNote =>
-      'Built-in UAs cannot be deleted: removing one makes the core fall back to its default, which looks like the setting stopped working.';
 
   @override
   String get uaHint =>
@@ -5604,24 +5002,10 @@ class AppL10nEn extends AppL10n {
   String get ssidCellular => 'Cellular';
 
   @override
-  String get ssidCellularBody => 'Start the VPN on this network too';
-
-  @override
-  String get ssidWifiBody => 'Start the VPN when connected to this SSID';
-
-  @override
-  String get ssidBothOff =>
-      'Turning both off excludes this SSID from the allowlist, so the VPN will not start.';
-
-  @override
   String get ssidDelay => 'Delay';
 
   @override
   String get ssidStartDelay => 'Start delay';
-
-  @override
-  String get ssidStartDelayBody =>
-      'Wait for the network before starting the VPN';
 
   @override
   String get ssidImmediate => 'Connect immediately';
@@ -5640,22 +5024,10 @@ class AppL10nEn extends AppL10n {
       'When off, the VPN stays on and does not follow network changes';
 
   @override
-  String get odNote =>
-      'When enabled, the VPN starts automatically only on allowlisted SSIDs and stays off elsewhere, which is both more power-friendly and more predictable. Automatic decisions only act on network changes and never override the manual switch; tap \"Apply now\" to re-evaluate for the current network immediately.';
-
-  @override
   String get odAllowlist => 'SSID allowlist';
 
   @override
   String get odNoSsid => 'No SSIDs yet';
-
-  @override
-  String get odNoSsidBody =>
-      'On-demand connection never triggers without an allowlist';
-
-  @override
-  String get odDelayNote =>
-      'The delay lets Wi-Fi finish authentication and DHCP; starting the VPN too early sends the first requests over a network that is not ready.';
 
   @override
   String get odCellular => 'Cellular';
@@ -5710,10 +5082,6 @@ class AppL10nEn extends AppL10n {
   String get odDecision => 'Current decision';
 
   @override
-  String get odDecisionFooter =>
-      'The decision is computed from the current network: read it again after switching Wi-Fi. SSIDs are case sensitive.';
-
-  @override
   String get odCurrentNetwork => 'Current network';
 
   @override
@@ -5726,19 +5094,7 @@ class AppL10nEn extends AppL10n {
   String get odPermission => 'Read permission';
 
   @override
-  String get odPermissionBody =>
-      'Reading the Wi-Fi name requires the location permission since Android 10';
-
-  @override
   String get odNotGranted => 'Not granted';
-
-  @override
-  String get odWifiUnreadable =>
-      'The Wi-Fi name cannot be read right now: grant the location permission in system settings and read it again.';
-
-  @override
-  String get odSsidPrivacy =>
-      'SSIDs are only used to match the allowlist and are never uploaded; manually added SSIDs still work when reading fails.';
 
   @override
   String get odBatteryJoined => 'Added';
@@ -5754,22 +5110,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get odIgnoreBattery => 'Ignore battery optimisation';
-
-  @override
-  String get odBatteryOk =>
-      'The system will not freeze the VPN process in the background';
-
-  @override
-  String get odBatteryAsk =>
-      'Without it the background VPN may be frozen; tap to request';
-
-  @override
-  String get odBatteryNoChannel =>
-      'This build has no battery optimisation channel';
-
-  @override
-  String get odBatteryFooter =>
-      'Tapping \"Not added\" opens the system authorisation page; the real state is re-read on return, and cancelling leaves it unchanged.';
 
   @override
   String get odBatteryJoinedHint =>
@@ -5826,18 +5166,10 @@ class AppL10nEn extends AppL10n {
   String get troubleshootRecordLogs => 'Record runtime logs';
 
   @override
-  String get troubleshootRecordNote =>
-      'Off by default. While on, a status notification is shown and recording stops when the app closes or you turn it off; logs stay on this device and are never uploaded automatically.';
-
-  @override
   String get troubleshootLocalDb => 'Local database';
 
   @override
   String get troubleshootWriteStatus => 'Log write status';
-
-  @override
-  String get troubleshootWriteStatusNote =>
-      'Logs, race records and traffic statistics are written straight into the local database in the background. Dropped rows or open failures usually mean the database was locked for a long time; tap to read again, and export the runtime logs if it keeps happening.';
 
   @override
   String get troubleshootCaptureWarning =>
@@ -5936,28 +5268,13 @@ class AppL10nEn extends AppL10n {
   String get mirrorDefault => 'Download through the mirror by default';
 
   @override
-  String get mirrorNeedTemplate => 'Add a template before enabling this';
-
-  @override
-  String get mirrorTemplateNote =>
-      'Subscription downloads and app updates both go through the chosen template';
-
-  @override
   String get mirrorTemplate => 'Template in use';
-
-  @override
-  String get mirrorNote =>
-      'When on, subscriptions without their own mirror, update checks and package downloads all try the mirror first and fall back to the original address if it fails. Subscriptions with their own mirror keep their own settings.';
 
   @override
   String get hiddenFeaturesTitle => 'Hidden features';
 
   @override
   String get hiddenFeaturesReset => 'Show everything again';
-
-  @override
-  String get hiddenFeaturesFooter =>
-      'The \"Hidden features\" card always stays so you can restore cards from here at any time.';
 
   @override
   String get cacheSettingsTitle => 'Cache settings';
@@ -5969,14 +5286,7 @@ class AppL10nEn extends AppL10n {
   String get cacheLocalDns => 'Local DNS cache';
 
   @override
-  String get cacheOffNote => 'When off, every lookup goes to the upstream DNS';
-
-  @override
   String get cachePresetSection => 'Cache preset';
-
-  @override
-  String get cachePresetNote =>
-      'Standard is recommended. Cache time = upstream TTL × multiplier, capped at 24 hours; when resolution fails, records up to 5 minutes old may be reused as a stopgap.';
 
   @override
   String get cacheCustomScaleLabel => 'TTL multiplier';
@@ -6086,9 +5396,6 @@ class AppL10nEn extends AppL10n {
   String get appRulesSystem => 'System';
 
   @override
-  String get appRulesIncludeSub => 'Includes subdomains';
-
-  @override
   String get appRulesDelete => 'Delete';
 
   @override
@@ -6142,22 +5449,10 @@ class AppL10nEn extends AppL10n {
   String get logRetentionDnsLogs => 'DNS request logs';
 
   @override
-  String get logRetentionOffNote =>
-      'Turning this off does not delete existing logs; turn it back on to keep reading them.';
-
-  @override
   String get logRetentionOverlay => 'Floating window';
 
   @override
   String get logRetentionOverlayLogs => 'Floating window logs';
-
-  @override
-  String get logRetentionOverlayBody =>
-      'Shows a floating bubble while the VPN runs in the background; tap it to see live requests';
-
-  @override
-  String get logRetentionOverlayNote =>
-      'The bubble hides automatically when the app returns to the foreground.';
 
   @override
   String get logRetentionCleanup => 'Automatic cleanup';
@@ -6223,14 +5518,6 @@ class AppL10nEn extends AppL10n {
   String get appSelectionSave => 'Save';
 
   @override
-  String get appSelectionNothingRead =>
-      'No installed apps could be read, so any selection saved here matches nothing.';
-
-  @override
-  String get appSelectionExclusiveNote =>
-      'Selecting an app clears its selection under Excluded apps, Blocked apps, HTTPS inspection and per-app rules.';
-
-  @override
   String get bootstrapTitle => 'Bootstrap resolution';
 
   @override
@@ -6241,14 +5528,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get bootstrapEnable => 'Enable Bootstrap IP';
-
-  @override
-  String get bootstrapEnableBody =>
-      'Resolves encrypted provider domains with a separate recursive DNS, with weighted selection and automatic fallback';
-
-  @override
-  String get bootstrapEnableNote =>
-      'When on, Bootstrap IPs are chosen dynamically with a weighted algorithm; when off, encrypted upstream domains are resolved through the system DNS.';
 
   @override
   String get bootstrapBuiltin => 'Built-in Bootstrap IPs';
@@ -6325,25 +5604,13 @@ class AppL10nEn extends AppL10n {
   String get caCertReadFailed => 'Read failed';
 
   @override
-  String get caCertStatusFooter =>
-      'Traffic inspection only works with a verified root certificate; apps that use certificate pinning (SSL Pinning) are bypassed automatically.';
-
-  @override
   String get caCertSectionActions => 'Certificate actions';
 
   @override
   String get caCertGuide => 'Install and remove guide';
 
   @override
-  String get caCertGuideSubtitle =>
-      'How to install, remove and stay safe with the system certificate on each device';
-
-  @override
   String get caCertDownload => 'Download root certificate';
-
-  @override
-  String get caCertDownloadSubtitle =>
-      'Saves the .crt to Downloads; install it yourself from the system \"Install certificate\" screen';
 
   @override
   String get caCertNoCertificate =>
@@ -6370,18 +5637,10 @@ class AppL10nEn extends AppL10n {
   String get caCertViewPem => 'View certificate';
 
   @override
-  String get caCertViewPemSubtitle =>
-      'Shown as copyable PEM text so it can be installed elsewhere';
-
-  @override
   String get caCertSectionManage => 'Certificate management';
 
   @override
   String get caCertRegenerate => 'Regenerate root certificate';
-
-  @override
-  String get caCertRegenerateSubtitle =>
-      'Revokes the current private key and creates a new certificate; reinstall afterwards';
 
   @override
   String get caCertDownloadsDir => 'Downloads';
@@ -6494,10 +5753,6 @@ class AppL10nEn extends AppL10n {
   String get autoUpdateRulesSwitch => 'Auto-update rule subscriptions';
 
   @override
-  String get autoUpdateRulesSwitchSubtitle =>
-      'Checks for due subscriptions on launch, when returning to the foreground, or at the set time';
-
-  @override
   String get autoUpdateIntervalSection => 'Update frequency';
 
   @override
@@ -6526,16 +5781,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get autoUpdateTimedPickHint => 'Tap to pick the time';
-
-  @override
-  String get autoUpdateTimedChangeHint => 'Tap to change the time';
-
-  @override
-  String get autoUpdateIntervalFooter =>
-      'Settings are stored in the dataset of the current work mode (normal, simple and server each keep their own). Timed updates follow the phone\'s clock and time zone; if the chosen time has already passed today, counting starts from the next one. There is no background task queue: while the app is in the foreground the update runs on time, otherwise it catches up on the next launch or return to the foreground, and never runs while the process is closed.';
-
-  @override
   String get autoUpdateStatusSection => 'Run status';
 
   @override
@@ -6553,10 +5798,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get autoUpdateStatusFooter =>
-      'With an interval, each subscription\'s last attempt is compared with the interval; with a set time, a subscription is due when it has not been attempted since the most recent scheduled time. A manual update in progress makes this round step aside.';
-
-  @override
   String get autoUpdateGroupsSection => 'Per-group auto-update';
 
   @override
@@ -6568,10 +5809,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get autoUpdateNoGroupsSubtitle =>
       'Create a group on the rule subscription page to toggle it here';
-
-  @override
-  String get autoUpdateGroupsFooter =>
-      'Only remote subscriptions in enabled groups are updated automatically; stored in the `subscription_group` table.';
 
   @override
   String get autoUpdateReadingSubs => 'Reading subscriptions…';
@@ -6621,10 +5858,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get mirrorTplFormatExample => 'Mirror format example';
-
-  @override
-  String get mirrorTplFormatExampleSubtitle =>
-      'See how placeholders make up a mirror address';
 
   @override
   String get mirrorTplSaved => 'Saved templates';
@@ -6794,15 +6027,7 @@ class AppL10nEn extends AppL10n {
       'Manage domain rule and IPv4/IPv6 override sources and groups';
 
   @override
-  String get ruleControlMirrorSubtitle =>
-      'Manage download mirrors that can be picked when adding a subscription';
-
-  @override
   String get blockResponseFixedSection => 'Fixed response';
-
-  @override
-  String get blockResponseFixedFooter =>
-      'While the dynamic policy is on it overrides the choice above: NODATA first, then NXDOMAIN for frequent requests.';
 
   @override
   String get blockResponseDynamicSection => 'Dynamic policy';
@@ -6811,20 +6036,12 @@ class AppL10nEn extends AppL10n {
   String get blockResponseEnableDynamic => 'Enable dynamic policy';
 
   @override
-  String get blockResponseEnableDynamicSubtitle =>
-      'All record types of a domain share one counter';
-
-  @override
   String get blockResponseParameters => 'Dynamic parameters';
 
   @override
   String blockResponseParamsSummary(int threshold, int window, int duration) {
     return '$threshold requests / $window s / hold $duration s';
   }
-
-  @override
-  String get blockResponseDynamicFooter =>
-      'Well-behaved clients cache the NODATA answer. The dynamic policy mainly targets clients that keep retrying or ignore negative caching.';
 
   @override
   String get blockResponseThresholdError =>
@@ -6931,27 +6148,12 @@ class AppL10nEn extends AppL10n {
   String get httpInspRequestLogs => 'Request logs';
 
   @override
-  String get httpInspRequestLogsSubtitle =>
-      'See decrypted requests and automatic bypasses';
-
-  @override
-  String get httpInspBypassFooter =>
-      'Stored in https_bypass_rules and merged with the built-in list in assets/https_passthrough.txt for the engine\'s setExtraPassthroughSuffixes.';
-
-  @override
   String httpInspBypassTitle(int count) {
     return 'HTTPS bypass rules ($count)';
   }
 
   @override
   String get httpInspBypassEmpty => 'No custom bypass rules';
-
-  @override
-  String get httpInspBypassEmptySubtitle =>
-      'The built-in pass list always applies; these are extra domain suffixes';
-
-  @override
-  String get httpInspBypassRowSubtitle => 'Passed through without decryption';
 
   @override
   String get httpInspCaRequiredTitle => 'Install the root certificate first';
@@ -7010,10 +6212,6 @@ class AppL10nEn extends AppL10n {
   String get ruleControlSubsTitle => 'Rule subscriptions';
 
   @override
-  String get cleanupIntro =>
-      'These actions delete data on this device immediately and cannot be undone. Back up important rules or settings first.';
-
-  @override
   String cleanupRunning(String title) {
     return 'Running: $title';
   }
@@ -7031,90 +6229,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get cleanupDangerSection => 'Danger zone';
-
-  @override
-  String get cleanupDescLogs =>
-      'Clears DNS and HTTP request logs, race statistics and bootstrap resolution logs';
-
-  @override
-  String get cleanupDescTraffic =>
-      'Clears the traffic history and live counters of every app';
-
-  @override
-  String get cleanupDescCrash =>
-      'Clears all Java and native crash logs stored locally';
-
-  @override
-  String get cleanupDescDnsCache =>
-      'Drops cached answers so the next visit queries again';
-
-  @override
-  String get cleanupDescProviderWeights =>
-      'Clears the health samples of smart selection so traffic follows the default weights again';
-
-  @override
-  String get cleanupDescBootstrapWeights =>
-      'Clears bootstrap DNS health samples so the default weights apply again';
-
-  @override
-  String get cleanupDescDomainRules =>
-      'Clears domain block, allow and IPv4/IPv6 override rules plus their subscriptions, restoring the preset allowlist';
-
-  @override
-  String get cleanupDescAddressRules =>
-      'Clears URL block, allow and CNAME override rules without touching domain rules';
-
-  @override
-  String get cleanupDescSubscriptions =>
-      'Clears every remote and local rule subscription, subscription group and auto-update task';
-
-  @override
-  String get cleanupDescAppRules =>
-      'Empties the per-app exclusions, blocked apps, app allowlists and capture lists';
-
-  @override
-  String get cleanupDescOutboundProxy =>
-      'Clears the outbound proxy protocol, server and credentials, restoring direct connections';
-
-  @override
-  String get cleanupDescCaCertificate =>
-      'Clears the locally generated MITM CA root certificate and private key';
-
-  @override
-  String get cleanupDescDownloadCache =>
-      'Deletes update packages, downloaded temporary files, app temporary and image caches';
-
-  @override
-  String get cleanupDescCustomBackground =>
-      'Clears the custom wallpaper cache and its stored path, restoring the default background';
-
-  @override
-  String get cleanupDescRuntimeLogs =>
-      'Deletes the runtime log and event files captured for troubleshooting; crash logs are kept';
-
-  @override
-  String get cleanupDescAutomationEvents =>
-      'Clears automation run history; automation rules and scenes are kept';
-
-  @override
-  String get cleanupDescRuleVersions =>
-      'Clears historical rule snapshots saved on subscription updates to free space; version rollback history becomes unavailable';
-
-  @override
-  String get cleanupDescMirrorTemplates =>
-      'Clears custom subscription mirror templates and global mirror settings, falling back to default routes';
-
-  @override
-  String get cleanupDescRecognitionMembers =>
-      'Clears the cached recognition member list and avatars; they are fetched again when needed';
-
-  @override
-  String get cleanupDescSettingsGuides =>
-      'Shows every first-run guide again and asks for the terms once more';
-
-  @override
-  String get cleanupDescAllData =>
-      'Clears every log, cache, rule, subscription, certificate and custom setting, then exits';
 
   @override
   String get cleanupConfirmLogs =>
@@ -7246,22 +6360,10 @@ class AppL10nEn extends AppL10n {
   String get transferImportJson => 'Import app configuration (JSON)';
 
   @override
-  String get transferImportSubtitle =>
-      'Merges a backup file and skips items this device already has';
-
-  @override
-  String get transferImportExportFooter =>
-      'The exported file contains your personal settings, so keep it safe. Importing merges the settings and skips items that already exist. Outbound proxy credentials are not part of a backup.';
-
-  @override
   String get transferAutoBackupSection => 'Automatic backup';
 
   @override
   String get transferAutoBackupSwitch => 'Enable automatic backup';
-
-  @override
-  String get transferAutoBackupSwitchSubtitle =>
-      'Write all groups to app-private storage at the chosen interval';
 
   @override
   String get transferAutoBackupInterval => 'Backup interval';
@@ -7318,10 +6420,6 @@ class AppL10nEn extends AppL10n {
   String get transferAutoBackupNow => 'Back up now';
 
   @override
-  String get transferAutoBackupNowSubtitle =>
-      'Create an automatic backup now with the current settings';
-
-  @override
   String get transferAutoBackupBusy => 'Creating automatic backup…';
 
   @override
@@ -7331,10 +6429,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get transferAutoBackupEmpty => 'Nothing to back up';
-
-  @override
-  String get transferAutoBackupFooter =>
-      'Automatic backups stay in app-private storage and expire after the retention period. After three consecutive failed starts, crash logs and existing automatic backups are packed into a ZIP in the system Downloads folder.';
 
   @override
   String crashRecoveryExported(String path) {
@@ -7348,19 +6442,11 @@ class AppL10nEn extends AppL10n {
   String get transferWebdav => 'WebDAV sync';
 
   @override
-  String get transferWebdavSubtitle =>
-      'Sync the configuration file to your own WebDAV server';
-
-  @override
   String get transferEntryIntro =>
       'Choose a backup, restore or migration action.';
 
   @override
   String get transferIoTitle => 'Import and export';
-
-  @override
-  String get transferIoSubtitle =>
-      'Export, import or merge a JSON configuration file';
 
   @override
   String get transferAutoDisabled => 'Automatic backup is off';
@@ -7436,10 +6522,6 @@ class AppL10nEn extends AppL10n {
   String transferHistoryItemSubtitle(String size) {
     return '$size · Tap to restore this backup';
   }
-
-  @override
-  String get transferHistoryFooter =>
-      'Restoring merges the backup and skips items that already exist here; data added after the backup is kept. Backups past the retention period are removed automatically.';
 
   @override
   String get transferHistoryRestoreTitle => 'Restore this backup';
@@ -7578,10 +6660,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get webdavFooterConnected =>
-      'Once connected you can upload or restore. ';
-
-  @override
   String get webdavNoConfig =>
       'There is no configuration to back up on this device';
 
@@ -7634,104 +6712,46 @@ class AppL10nEn extends AppL10n {
   String get backupGroupProviders => 'Custom DNS providers';
 
   @override
-  String get backupGroupProvidersDesc =>
-      'DoH and DoT providers and resolution settings';
-
-  @override
   String get backupGroupBootstrap => 'Custom bootstrap IPs';
-
-  @override
-  String get backupGroupBootstrapDesc =>
-      'Bootstrap DNS nodes and their switches';
 
   @override
   String get backupGroupCache => 'DNS cache policy';
 
   @override
-  String get backupGroupCacheDesc =>
-      'DNS cache switches, presets and TTL limits';
-
-  @override
   String get backupGroupOutbound => 'Outbound proxy settings';
-
-  @override
-  String get backupGroupOutboundDesc =>
-      'SOCKS5 / HTTP proxy and proxied apps, without credentials';
 
   @override
   String get backupGroupSubscriptions => 'Online rule subscriptions';
 
   @override
-  String get backupGroupSubscriptionsDesc =>
-      'Subscription links, mirrors and auto-update';
-
-  @override
   String get backupGroupDomainRules => 'Custom blocked domain rules';
-
-  @override
-  String get backupGroupDomainRulesDesc =>
-      'Blocked domains added by hand and their switches';
 
   @override
   String get backupGroupRewriteDomain => 'Custom domain rewrite rules';
 
   @override
-  String get backupGroupRewriteDomainDesc =>
-      'IPv4 / IPv6 domain override rules';
-
-  @override
   String get backupGroupRewriteCname => 'Custom CNAME rewrite rules';
-
-  @override
-  String get backupGroupRewriteCnameDesc => 'CNAME override rules';
 
   @override
   String get backupGroupAddressRules => 'Custom blocked address rules';
 
   @override
-  String get backupGroupAddressRulesDesc => 'URL path blocking rules';
-
-  @override
   String get backupGroupExcluded => 'Excluded apps';
-
-  @override
-  String get backupGroupExcludedDesc =>
-      'Apps that bypass filtering and use the system DNS';
 
   @override
   String get backupGroupBlocked => 'Blocked apps';
 
   @override
-  String get backupGroupBlockedDesc =>
-      'Apps that cannot go online while the service runs';
-
-  @override
   String get backupGroupAllowlist => 'Per-app rules and allow lists';
-
-  @override
-  String get backupGroupAllowlistDesc =>
-      'Per-app pass rules and domain allowlists';
 
   @override
   String get backupGroupHttpInspection => 'HTTPS capture settings';
 
   @override
-  String get backupGroupHttpInspectionDesc =>
-      'Capture switches and target apps';
-
-  @override
   String get backupGroupAppearance => 'Appearance and personalization';
 
   @override
-  String get backupGroupAppearanceDesc =>
-      'Theme, component opacity and taglines';
-
-  @override
   String get backupGroupSystem => 'System and general settings';
-
-  @override
-  String get backupGroupSystemDesc =>
-      'LAN bypass, log mode, language and notifications';
 
   @override
   String webdavUploadedCount(int groups, int items) {
@@ -7784,24 +6804,13 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get agentParamsSubtitle => 'System prompt and sampling temperature';
-
-  @override
   String get agentApiSectionTest => 'Feature test';
 
   @override
   String get agentApiTestDomain => 'Analyse a domain';
 
   @override
-  String get agentApiTestDomainSubtitle =>
-      'Calls the model with a sample domain to check risks and recommended actions';
-
-  @override
   String get agentApiTestTraffic => 'Analyse recent traffic';
-
-  @override
-  String get agentApiTestTrafficSubtitle =>
-      'Summarises recent DNS and HTTPS records and calls the model';
 
   @override
   String get agentApiTestFooterReady =>
@@ -7818,36 +6827,16 @@ class AppL10nEn extends AppL10n {
   String get agentApiCacheTable => 'DNS cache table';
 
   @override
-  String get agentApiCacheTableSubtitle =>
-      'Tap any row to analyse that domain\'s security risk';
-
-  @override
   String get agentApiRequests => 'Request records';
 
   @override
-  String get agentApiRequestsSubtitle =>
-      'Open a request\'s details; the domain can be analysed at the bottom';
-
-  @override
   String get agentApiDashboard => 'Log dashboard';
-
-  @override
-  String get agentApiDashboardSubtitle =>
-      'The \"AI review\" card analyses recent traffic as a whole';
-
-  @override
-  String get agentApiEntriesFooter =>
-      'A domain in the report can be written to the allow or block list in one tap; it takes effect once the DNS VPN starts.';
 
   @override
   String get agentApiSectionReset => 'Reset settings';
 
   @override
   String get agentApiResetItem => 'Restore factory defaults';
-
-  @override
-  String get agentApiResetSubtitle =>
-      'Clears providers, API keys, prompts and temperature';
 
   @override
   String get agentApiFooter =>
@@ -7886,10 +6875,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get agentProvidersKeyMissing => 'Key missing';
-
-  @override
-  String get agentProvidersFooter =>
-      'Tap a row to make that provider active; its endpoint, key and model are saved with the provider configuration.';
 
   @override
   String get agentProvidersAdded => 'Added';
@@ -7980,10 +6965,6 @@ class AppL10nEn extends AppL10n {
       'Not set (each analysis scenario uses its built-in prompt)';
 
   @override
-  String get agentParamsPromptFooter =>
-      'When empty, domain and traffic analysis each use their own built-in prompt; once filled in, both use this one.';
-
-  @override
   String get agentParamsPromptHint =>
       'For example: you are a network security and DNS threat intelligence expert…';
 
@@ -7992,10 +6973,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get agentParamsTemperatureItem => 'Randomness and creativity';
-
-  @override
-  String get agentParamsTemperatureFooter =>
-      'For security judgements 0.2–0.4 is recommended: the lower the temperature, the steadier and more restrained the answer.';
 
   @override
   String get agentParamsTemperatureStrict =>
@@ -8030,10 +7007,6 @@ class AppL10nEn extends AppL10n {
   String agentSheetRuleExists(String kind) {
     return 'This domain is already in $kind';
   }
-
-  @override
-  String get agentSheetFooter =>
-      'AI only helps you judge and never changes rules by itself; the report is for reference. Requests go to the provider you configured and the key stays on this device.';
 
   @override
   String get agentSheetDisabledTitle => 'AI analysis is turned off';
@@ -8168,14 +7141,6 @@ class AppL10nEn extends AppL10n {
   String get outboundPasswordLabel => 'Password (optional)';
 
   @override
-  String get outboundHttpFooter =>
-      'HTTP CONNECT does not support UDP; UDP is blocked outright and QUIC can fall back to TCP. The proxy app itself bypasses DITING.';
-
-  @override
-  String get outboundSocksFooter =>
-      'SOCKS5 forwards UDP through UDP ASSOCIATE. The proxy app itself bypasses DITING so traffic cannot loop.';
-
-  @override
   String get outboundStatusOff => 'Not running';
 
   @override
@@ -8212,27 +7177,7 @@ class AppL10nEn extends AppL10n {
       'There are no proxy apps to pick on this device';
 
   @override
-  String get resolutionSingleDesc =>
-      'Every query goes to the selected provider.';
-
-  @override
-  String get resolutionSmartDesc =>
-      'Picks one by past success rate and moves on to the next if it fails.';
-
-  @override
-  String get resolutionParallelDesc =>
-      'Asks every provider at once and keeps the first answer.';
-
-  @override
-  String get resolutionPrimaryBackupDesc =>
-      'Prefers the primary provider and only uses the backups after a timeout.';
-
-  @override
   String get resolutionBuiltinProtocol => 'Built-in service protocol';
-
-  @override
-  String get resolutionBuiltinNote =>
-      'Only switches the DNS / DoT / DoH protocol used by built-in providers; custom providers keep their own protocol.';
 
   @override
   String get resolutionCurrentSection => 'Current settings';
@@ -8242,10 +7187,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get resolutionConfigSection => 'Mode configuration';
-
-  @override
-  String get resolutionConfigFooter =>
-      'The resolution mode and race providers are stored in the dataset of the current work mode (normal, simple and server each keep their own).';
 
   @override
   String get resolutionNotConfigured => 'Not configured';
@@ -8317,10 +7258,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String get appRulesMasterFooter =>
-      'Deep customisation of network and resolution control for specific apps: network-level allowlist isolation (only the listed domains pass), DNS-only block and allow lists, and \"block all outbound by default\". Open an app to configure each part; the settings are pushed when the DNS VPN starts.';
-
-  @override
   String appRulesAppsCount(int count) {
     return 'Apps ($count)';
   }
@@ -8328,14 +7265,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get appRulesNoConfigurableApps =>
       'There are no configurable apps on this device';
-
-  @override
-  String get appRulesFooterNoApps =>
-      'No installed apps could be read, so per-app rules cannot be configured.';
-
-  @override
-  String get appRulesFooterSave =>
-      'Saving writes app_allowlist_enabled and app_allowlist_rules_json, which are pushed to the engine when the DNS VPN starts.';
 
   @override
   String get appRulesAddAllowDomain => 'Add an allowed domain';
@@ -8373,10 +7302,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get appRulesAddDnsRule => 'Add a DNS rule';
-
-  @override
-  String get appRulesDnsScopeIntro =>
-      'These rules are written to block_rule / allow_rule with an appScope, so they only apply to this app and are pushed with the appRules part of the rule snapshot instead of becoming global blocks.';
 
   @override
   String get appRulesDnsScopeSection => 'DNS-only block and allow lists';
@@ -8419,18 +7344,10 @@ class AppL10nEn extends AppL10n {
       'While the network allowlist is empty this app is not restricted further';
 
   @override
-  String get appRulesAllowDomainFooter =>
-      'These domains are written to app_allowlist_rules_json and pushed to setAppAllowlist the next time the tunnel starts.';
-
-  @override
   String get appRulesIsolationSection => 'Outbound and isolation';
 
   @override
   String get appRulesFullBlockToggle => 'Block all outbound by default';
-
-  @override
-  String get appRulesFullBlockToggleSubtitle =>
-      'Blocks every network connection of this app except the allowlist';
 
   @override
   String get appRulesFullBlockOnTitle => 'Full block is on';
@@ -8468,10 +7385,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get providerMgmtEmptyCustomSubtitle =>
       'Tap \"+\" in the top right to add a DoH, DoT or plain DNS provider';
-
-  @override
-  String get providerMgmtFooter =>
-      'Built-in providers are maintained by the app and can only be selected; custom ones can be edited or deleted.';
 
   @override
   String get providerMgmtEditTitle => 'Edit DNS provider';
@@ -8808,9 +7721,6 @@ class AppL10nEn extends AppL10n {
       'Before continuing, confirm that you have read, understood and agreed to all of the terms above. If you do not agree, stop using the software and uninstall it.';
 
   @override
-  String get settingsModeSubtitle => 'Switch between normal and simple mode';
-
-  @override
   String get settingsLogModeSubtitle =>
       'Choose how much of the DNS request log is recorded';
 
@@ -8825,32 +7735,13 @@ class AppL10nEn extends AppL10n {
   String get settingsBootAutoStartTitle => 'Start on boot';
 
   @override
-  String get settingsBootAutoStartSubtitle =>
-      'Restore the last used mode and connection after the device restarts';
-
-  @override
   String get settingsAutoStartTitle => 'Start on launch';
-
-  @override
-  String get settingsAutoStartSubtitle =>
-      'Restore normal or simple mode when the app opens, unless you stopped it';
 
   @override
   String get settingsVpnWatchdogTitle => 'VPN watchdog';
 
   @override
-  String get settingsVpnWatchdogSubtitle =>
-      'Watch the VPN slot while another app holds it and reconnect once it is free';
-
-  @override
   String get settingsSystemSection => 'App & system';
-
-  @override
-  String get settingsLanguageSubtitle => 'Choose the app language';
-
-  @override
-  String get settingsWizardSubtitle =>
-      'Architecture, permissions and a getting-started guide';
 
   @override
   String get backupErrEmpty => 'The file is empty';
@@ -9125,14 +8016,6 @@ class AppL10nEn extends AppL10n {
   String get outboundScopeApps => 'Selected apps';
 
   @override
-  String get outboundScopeAllFooter =>
-      'Connections from every app and DITING\'s own upstream DNS queries go through the proxy.';
-
-  @override
-  String get outboundScopeAppsFooter =>
-      'Only connections from the selected apps go through the proxy. Other apps, connections whose owner cannot be identified and DITING\'s own upstream DNS queries connect directly.';
-
-  @override
   String get outboundTargets => 'Apps using the proxy';
 
   @override
@@ -9152,69 +8035,6 @@ class AppL10nEn extends AppL10n {
   String logDashboardEditHint(String mode) {
     return 'Editing the layout for $mode; each log mode keeps its own. Drag the handle to reorder, tap the top-right badge to remove.';
   }
-
-  @override
-  String get logDashboardModeFooter =>
-      'Only cards that have data in the current log mode are listed.';
-
-  @override
-  String get logDashboardCardHeroDescription =>
-      'Title and one-line summary at the top, following the log mode';
-
-  @override
-  String get logDashboardCardTrafficMonitorDescription =>
-      'Live up and down rates and today\'s traffic';
-
-  @override
-  String get logDashboardCardRequestOverviewDescription =>
-      'Today\'s requests, passed, blocked and cache hits';
-
-  @override
-  String get logDashboardCardHighlightDescription =>
-      'Today\'s blocks, errors and bypasses';
-
-  @override
-  String get logDashboardCardPrivacyDescription =>
-      'Explains that logging is off and nothing is recorded';
-
-  @override
-  String get logDashboardCardOffMetricDescription =>
-      'Cache entries, cache hits, race and bootstrap counts';
-
-  @override
-  String get logDashboardCardPerfDescription =>
-      'Average latency, cache hit rate, race and bootstrap success';
-
-  @override
-  String get logDashboardCardAiDescription =>
-      'AI review of today\'s traffic, reusing the last report';
-
-  @override
-  String get logDashboardCardTrafficStructureDescription =>
-      'Ring chart of today\'s request results';
-
-  @override
-  String get logDashboardCardRecentRequestsDescription =>
-      'The latest request records';
-
-  @override
-  String get logDashboardCardRecentBlockedDescription =>
-      'The latest blocks and errors';
-
-  @override
-  String get logDashboardCardCacheDescription => 'Most-hit cached domains';
-
-  @override
-  String get logDashboardCardRaceDescription =>
-      'Upstreams that win races most often';
-
-  @override
-  String get logDashboardCardBootstrapDescription =>
-      'Bootstrap DNS lookups and success rate';
-
-  @override
-  String get logDashboardCardRuleBlocksDescription =>
-      'Rule sources that block the most';
 
   @override
   String get logStatsTitle => 'Statistics';
@@ -9242,10 +8062,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get logStatsRecentActivity => 'Recent activity';
-
-  @override
-  String get logDashboardCardStatsDescription =>
-      'Blocks, cache hits and traffic for today, this week, this month or all history';
 
   @override
   String get floatingLogOpen => 'Open floating logs';
@@ -9291,9 +8107,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get floatingLogHide => 'Hide for now';
-
-  @override
-  String get floatingLogHideHint => 'Shows again after you return to the app';
 
   @override
   String get floatingLogCopied => 'Copied';
@@ -9349,10 +8162,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get floatingLogSizeTitle => 'Panel size';
-
-  @override
-  String get logRetentionOverlayHowTo =>
-      'Drag the bubble or the panel\'s title bar to move it. Tap a row for details; long-press to copy the domain.';
 
   @override
   String get permOverlay => 'Overlay';
@@ -9475,10 +8284,6 @@ class AppL10nEn extends AppL10n {
       'Content is too long; showing the beginning only';
 
   @override
-  String get troubleshootLogsFooter =>
-      'Logs stay on this device; check for sensitive information before sharing.';
-
-  @override
   String get troubleshootEventsTitle => 'Runtime events';
 
   @override
@@ -9542,15 +8347,7 @@ class AppL10nEn extends AppL10n {
   String get troubleshootDetailMode => 'Detailed mode';
 
   @override
-  String get troubleshootDetailModeNote =>
-      'Detailed mode records the full logcat of every process and buffer; broader but uses more power.';
-
-  @override
   String get automationTitle => 'Scenario automation';
-
-  @override
-  String get automationSubtitle =>
-      'Compose condition-action scenarios and on-demand connection';
 
   @override
   String get automationIntro =>
@@ -9577,10 +8374,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get automationExternalTitle => 'Allow external automation';
-
-  @override
-  String get automationExternalBody =>
-      'Allow adb, Tasker and other apps to send control broadcasts. When off, external apps cannot control the app; internal schedule and network rules still run.';
 
   @override
   String get automationRunNow => 'Run now';
@@ -9673,9 +8466,6 @@ class AppL10nEn extends AppL10n {
   String get profilesTitle => 'Profiles';
 
   @override
-  String get profilesSubtitle => 'One-tap configuration snapshots';
-
-  @override
   String get profilesAdd => 'Add profile';
 
   @override
@@ -9708,16 +8498,10 @@ class AppL10nEn extends AppL10n {
   String get timetableTitle => 'Timetable';
 
   @override
-  String get timetableSubtitle => 'Weekly blocking windows';
-
-  @override
   String get timetableAdd => 'Add slot';
 
   @override
   String get netProfileTitle => 'Network profiles';
-
-  @override
-  String get netProfileSubtitle => 'Per-network policy';
 
   @override
   String get netProfileAdd => 'Add network profile';
@@ -9848,29 +8632,13 @@ class AppL10nEn extends AppL10n {
   String get privacyBlockHttpsSvcb => 'Block HTTPS / SVCB records';
 
   @override
-  String get privacyBlockHttpsSvcbDesc =>
-      'Answer HTTPS(65) and SVCB(64) queries with an empty reply so these records cannot reveal browsing intent.';
-
-  @override
   String get privacyRebinding => 'DNS rebinding protection';
-
-  @override
-  String get privacyRebindingDesc =>
-      'Refuse public names that resolve to private, loopback or link-local addresses, blocking DNS-based access to internal services.';
 
   @override
   String get dns64Title => 'DNS64';
 
   @override
-  String get dns64Intro =>
-      'On an IPv6-only network many sites still publish only IPv4 addresses. DNS64 synthesizes AAAA from the A record so those sites keep working.';
-
-  @override
   String get dns64Enable => 'Enable DNS64 synthesis';
-
-  @override
-  String get dns64EnableDesc =>
-      'When the upstream has no usable AAAA, synthesize one from the A record behind the well-known prefix 64:ff9b::/96. Enable only on IPv6-only links; on dual-stack it can break access.';
 
   @override
   String get connectionRateLimitTitle => 'Connection rate limiting';
@@ -9889,18 +8657,10 @@ class AppL10nEn extends AppL10n {
   String get connectionRateLimitEnable => 'Enable connection rate limiting';
 
   @override
-  String get connectionRateLimitEnableDesc =>
-      'Counts are kept per app UID; nothing is limited when off.';
-
-  @override
   String get connectionRateLimitRate => 'Requests per second';
 
   @override
   String get connectionRateLimitBurst => 'Burst limit';
-
-  @override
-  String get connectionRateLimitFooter =>
-      'Each app has separate DNS-query and new-connection buckets, and both share these parameters. Queries over the limit are dropped and new connections are rejected.';
 
   @override
   String get ruleVersionsTitle => 'Subscription version rollback';
@@ -10582,10 +9342,6 @@ class AppL10nEn extends AppL10n {
       'Bind port 53 through su, then drop to the app UID';
 
   @override
-  String get serverSettingsRootNote =>
-      'Falls back to port 1053 without root; root mode redirects port 53 to the kernel listener with iptables.';
-
-  @override
   String get serverSettingsRootRestartHint =>
       'Saved. Restart the DNS service to apply';
 
@@ -10605,10 +9361,6 @@ class AppL10nEn extends AppL10n {
       'IPv4 DNS captured; local IPv6 DNS is not';
 
   @override
-  String get serverSettingsLocalIpv6BypassNote =>
-      'This network uses IPv6 DNS and the kernel has no IPv6 NAT, so local IPv6 queries bypass takeover and logging.';
-
-  @override
   String get serverLocalIpv6BypassChip => 'IPv6 not captured';
 
   @override
@@ -10618,43 +9370,19 @@ class AppL10nEn extends AppL10n {
   String get serverSettingsBlockDot => 'Block DoT bypass';
 
   @override
-  String get serverSettingsBlockDotBody =>
-      'Reject port 853 to force apps back to plain DNS; apps with their own DoT may be affected';
-
-  @override
-  String get serverSettingsLocalNote =>
-      'Local takeover temporarily disables the system Private DNS and restores it when the service stops. In-app DoH may still bypass it.';
-
-  @override
   String get serverSettingsLaunch => 'Startup and keep-alive';
-
-  @override
-  String get serverSettingsLaunchNote =>
-      'Auto-start requires the user agreement to be accepted. A crash is retried up to 5 times, then the service stops and keeps the error message.';
 
   @override
   String get serverSettingsBootAutoStart => 'Start on boot';
 
   @override
-  String get serverSettingsBootAutoStartBody =>
-      'Start the server after a device reboot or an app update';
-
-  @override
   String get serverSettingsAutoRestart => 'Restart after crash';
-
-  @override
-  String get serverSettingsAutoRestartBody =>
-      'Bring the server process back with exponential backoff after an unexpected exit';
 
   @override
   String get serverSettingsRuntime => 'Runtime';
 
   @override
   String get serverSettingsPid => 'Process PID';
-
-  @override
-  String get serverSettingsPidBody =>
-      'Useful for troubleshooting or ending the process manually';
 
   @override
   String get serverSettingsAddresses => 'Listen addresses';
@@ -10678,14 +9406,7 @@ class AppL10nEn extends AppL10n {
   String get serverPort => 'Listening port';
 
   @override
-  String get serverPortFixed =>
-      'The effective port depends on root access and runtime state';
-
-  @override
   String get serverSettingsProbeRoot => 'Probe root';
-
-  @override
-  String get serverSettingsProbeRootBody => 'Check authorization through su';
 
   @override
   String get serverSettingsStorage => 'Data and storage';
@@ -10842,10 +9563,6 @@ class AppL10nEn extends AppL10n {
       'Check the four-character code or try another keyword.';
 
   @override
-  String get errorCodesManagedNote =>
-      'Definitions are maintained by developers. Users can look up and report codes but cannot change their meanings.';
-
-  @override
   String get errorDetailsTitle => 'Error details';
 
   @override
@@ -10956,15 +9673,7 @@ class AppL10nEn extends AppL10n {
   String get errorReportIncludeEvents => 'Include recent runtime events';
 
   @override
-  String get errorReportIncludeEventsBody =>
-      'May contain domains, addresses, or exception text. Review before sharing.';
-
-  @override
   String get errorReportExport => 'Export diagnostic report';
-
-  @override
-  String get errorReportExportBody =>
-      'Add a description, review the options, then export through system sharing';
 
   @override
   String get errorReportExported =>
@@ -10992,14 +9701,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get logRetentionAutoCleanup => 'Automatic cleanup settings';
-
-  @override
-  String get logRetentionAutoCleanupSubtitle =>
-      'Set a cleanup cycle, time and retention policy per category';
-
-  @override
-  String get logRetentionAutoCleanupNote =>
-      'Manage retention for DNS, HTTP, race and bootstrap logs, traffic statistics, runtime logs, crash logs and the DNS cache in one place.';
 
   @override
   String get autoCleanupTitle => 'Automatic cleanup';
@@ -11087,17 +9788,9 @@ class AppL10nEn extends AppL10n {
       'Enable at least one cleanup condition';
 
   @override
-  String get autoCleanupPolicyEitherNote =>
-      'When both are on, either condition triggers cleanup.';
-
-  @override
   String autoCleanupRange(int min, int max) {
     return 'Enter a number between $min and $max';
   }
-
-  @override
-  String get autoCleanupFooter =>
-      'Each category tracks its own schedule and retention. For file-based data the newest file being written is always kept.';
 
   @override
   String get autoCleanupFileNote =>
@@ -11128,41 +9821,5 @@ class AppL10nEn extends AppL10n {
   String get autoCleanupCategoryDnsCache => 'DNS cache';
 
   @override
-  String get autoCleanupDescDnsLogs =>
-      'DNS queries, cache hits, blocks and errors';
-
-  @override
-  String get autoCleanupDescHttpLogs =>
-      'HTTP requests recorded by HTTPS inspection';
-
-  @override
-  String get autoCleanupDescRaceLogs =>
-      'Multi-provider races and their selection results';
-
-  @override
-  String get autoCleanupDescBootstrapLogs =>
-      'Bootstrap DNS attempts and timings';
-
-  @override
-  String get autoCleanupDescTrafficStats =>
-      'Per-app, per-day upload and download totals';
-
-  @override
-  String get autoCleanupDescRuntimeLogs =>
-      'Logcat and runtime event files captured for troubleshooting';
-
-  @override
-  String get autoCleanupDescCrashLogs =>
-      'Java and native crash report files stored locally';
-
-  @override
-  String get autoCleanupDescDnsCache =>
-      'DNS answer cache mirror rows written by the engine';
-
-  @override
   String get autoCleanupInterval => 'Cleanup interval';
-
-  @override
-  String get autoCleanupCycleNote =>
-      'Runs at this interval; the cleanup policy below decides which data each run removes.';
 }
