@@ -246,6 +246,8 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
     final glass = LiquidGlassScope.of(context);
     final ultra =
         LiquidGlassScope.qualityOf(context) == LiquidGlassQuality.ultra;
+    final wallpaperOpacity = PageBackgroundScope.opacityOf(context);
+    final fill = SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme);
     final bar = _DockSurface(
       glass: glass,
       style: LiquidGlassStyle.pill(colorScheme),
@@ -254,7 +256,9 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
       child: Material(
         color: glass
             ? Colors.transparent
-            : SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
+            : wallpaperOpacity == null
+            ? fill
+            : fill.withValues(alpha: wallpaperOpacity),
         shape: _dockShape,
         child: Listener(
           behavior: HitTestBehavior.opaque,

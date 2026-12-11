@@ -102,7 +102,6 @@ Future<void> whenRouteSettled(BuildContext context) async {
 bool isRouteArriving(BuildContext context) => routesCarrying(context)
     .any((route) => route.offstage || (route.animation?.isAnimating ?? false));
 
-
 Future<void> _whenSettled(ModalRoute<Object?> route) async {
   while (route.offstage && route.isActive) {
     await SchedulerBinding.instance.endOfFrame;
@@ -174,10 +173,10 @@ class _RootPageRoute<T> extends PageRoute<T> {
         if (covered == 0) {
           return child!;
         }
-        final path = PageBackgroundScope.pathOf(context);
-        final content = path == null
+        final frame = PageBackgroundScope.frameOf(context);
+        final content = frame == null
             ? child!
-            : PageCardSurface(path: path, child: child!);
+            : PageCardSurface(frame: frame, child: child!);
         final width = MediaQuery.sizeOf(context).width;
         return Transform.translate(
           offset: Offset(-cardCoveredSlide * width * covered, 0),

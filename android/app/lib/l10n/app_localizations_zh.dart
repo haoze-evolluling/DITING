@@ -1768,9 +1768,6 @@ class AppL10nZh extends AppL10n {
   String get speedTestEmptyDomain => '请输入用于测速的域名';
 
   @override
-  String get imagePickerUnavailable => '当前设备没有可用的图片选择器';
-
-  @override
   String get recognitionGithubInterrupted => '与 GitHub 的连接被中断，请稍后重试';
 
   @override
@@ -2531,15 +2528,6 @@ class AppL10nZh extends AppL10n {
   String get backgroundAddImage => '添加图片';
 
   @override
-  String get backgroundAddImageSubtitle => '从相册选择一张';
-
-  @override
-  String get backgroundAdded => '已添加壁纸';
-
-  @override
-  String get backgroundAddedFooter => '点一下切换，长按删除。';
-
-  @override
   String get backgroundEmpty => '还没有背景图';
 
   @override
@@ -2550,6 +2538,111 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get backgroundDeleteConfirm => '确定删除这张已添加的壁纸吗？';
+
+  @override
+  String get backgroundGallery => '壁纸图库';
+
+  @override
+  String backgroundGallerySubtitle(int count, int max) {
+    return '已添加 $count 张，最多 $max 张';
+  }
+
+  @override
+  String backgroundGallerySelected(int count) {
+    return '已选择 $count 张';
+  }
+
+  @override
+  String backgroundGalleryLimit(int count) {
+    return '图库已满，最多 $count 张';
+  }
+
+  @override
+  String get backgroundGalleryDelete => '删除所选';
+
+  @override
+  String get backgroundGalleryEdit => '编辑';
+
+  @override
+  String get backgroundImportFailed => '图片导入失败，请重试';
+
+  @override
+  String get backgroundImageInUse => '使用中';
+
+  @override
+  String get backgroundEffectSection => '显示效果';
+
+  @override
+  String get backgroundEffectTop => '顶部渐隐';
+
+  @override
+  String get backgroundEffectClear => '清晰';
+
+  @override
+  String get backgroundEffectMuted => '柔和';
+
+  @override
+  String get backgroundEffectBlur => '模糊';
+
+  @override
+  String get backgroundEffectFade => '渐隐';
+
+  @override
+  String get backgroundEffectOriginal => '原图';
+
+  @override
+  String get backgroundEffectFooter => '点按切换效果，所有页面实时生效。';
+
+  @override
+  String get backgroundFocusSection => '取景位置';
+
+  @override
+  String get backgroundFocusHint => '拖动取景框，选择壁纸上要显示的区域。';
+
+  @override
+  String get backgroundAdjustSection => '画面调节';
+
+  @override
+  String get backgroundFade => '顶部渐隐';
+
+  @override
+  String get backgroundTitleFade => '标题渐隐';
+
+  @override
+  String get backgroundBlurValue => '模糊';
+
+  @override
+  String get backgroundAuto => '自动';
+
+  @override
+  String get backgroundResetAuto => '恢复自动';
+
+  @override
+  String get backgroundOpacitySection => '卡片不透明度';
+
+  @override
+  String get backgroundCardOpacity => '卡片';
+
+  @override
+  String get backgroundOpacityFooter => '开启自动可读性时，卡片最低保持 50% 不透明。';
+
+  @override
+  String get backgroundLegible => '自动可读性';
+
+  @override
+  String get backgroundLegibleSubtitle => '根据壁纸明暗自动调整遮罩与卡片透明度';
+
+  @override
+  String get backgroundSeparate => '每张单独记忆';
+
+  @override
+  String get backgroundSeparateSubtitle => '切换壁纸时保留各自的取景与调节';
+
+  @override
+  String get backgroundHide => '暂不显示壁纸';
+
+  @override
+  String get backgroundHideSubtitle => '保留图库，随时可以重新启用';
 
   @override
   String get foregroundTitle => '前后台行为';

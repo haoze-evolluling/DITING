@@ -112,6 +112,17 @@ extension LegacySettingsParity on LegacySettings {
     ]),
   );
 
+  String? get wallpaperPropsRaw => _string(_ui, 'wallpaper_props');
+
+  void setWallpaperPropsRaw(String raw) =>
+      _store.putString(_ui, 'wallpaper_props', raw);
+
+  bool get wallpaperLegacyMigrated =>
+      _bool(_ui, 'wallpaper_legacy_migrated', false);
+
+  void setWallpaperLegacyMigrated(bool value) =>
+      _store.putBool(_ui, 'wallpaper_legacy_migrated', value);
+
   bool get notificationPersistent => _bool(_notification, 'persistent', true);
 
   void setNotificationPersistent(bool value) =>

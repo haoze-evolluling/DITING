@@ -16,10 +16,11 @@ class DashboardColors {
 
   factory DashboardColors.of(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final opacity = PageBackgroundScope.opacityOf(context);
     final card = SurfaceLevel.card.colorOf(colorScheme);
     return DashboardColors._(
       page: SurfaceLevel.page.colorOf(colorScheme),
-      card: card,
+      card: opacity == null ? card : card.withValues(alpha: opacity),
       tone: SurfaceLevel.block.colorOf(colorScheme),
       tone2: SurfaceLevel.inset.colorOf(colorScheme),
       track: colorScheme.surfaceContainerHighest,

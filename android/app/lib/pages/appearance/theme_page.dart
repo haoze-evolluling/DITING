@@ -9,7 +9,7 @@ import 'package:diting_android/state/appearance_extra_providers.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/font_providers.dart';
 import 'package:diting_android/state/launcher_icon_providers.dart';
-import 'package:diting_android/state/settings_providers.dart';
+import 'package:diting_android/state/wallpaper_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/nav_entry_row.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
@@ -100,7 +100,7 @@ class ThemePage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.photo,
                 title: l10n.backgroundTitle,
-                subtitle: ref.watch(customBackgroundProvider).enabled
+                subtitle: ref.watch(wallpaperPropsProvider).enabled
                     ? l10n.commonEnabled
                     : l10n.commonDisabled,
                 onPressed: () => context.push(SystemPaths.background),

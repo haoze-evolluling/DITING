@@ -1,50 +1,67 @@
-// Portions derived from FlClash (https://github.com/chen08209/FlClash), Copyright (c) the FlClash authors, GPL-3.0-or-later.
-import 'dart:io';
-
+// Portions derived from Bettbox (https://github.com/appshubcc/Bettbox),
+// Copyright (c) the Bettbox authors, GPL-3.0-or-later.
+import 'package:diting_android/data/wallpaper/wallpaper_models.dart';
+import 'package:diting_android/data/wallpaper/wallpaper_render.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PageBackgroundScope extends InheritedWidget {
-  const PageBackgroundScope({super.key, this.path, required super.child});
+  const PageBackgroundScope({super.key, this.frame, required super.child});
 
-  final String? path;
+  final WallpaperFrame? frame;
 
-  bool get isActive => path != null && path!.isNotEmpty;
+  bool get isActive => frame != null;
 
   static PageBackgroundScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PageBackgroundScope>();
 
-  static String? pathOf(BuildContext context) {
-    final path = maybeOf(context)?.path;
-    return path == null || path.isEmpty ? null : path;
-  }
+  static WallpaperFrame? frameOf(BuildContext context) =>
+      maybeOf(context)?.frame;
+
+  static bool isActiveOf(BuildContext context) => frameOf(context) != null;
+
+  static double? opacityOf(BuildContext context) =>
+      maybeOf(context)?.frame?.opacity;
+
+  static BorderSide borderSideOf(ColorScheme colorScheme) => BorderSide(
+    color: colorScheme.brightness == Brightness.light
+        ? colorScheme.surfaceContainerLowest.withValues(alpha: 0.55)
+        : colorScheme.onSurface.withValues(alpha: 0.10),
+    width: 0.8,
+  );
 
   @override
   bool updateShouldNotify(PageBackgroundScope oldWidget) =>
-      path != oldWidget.path;
+      oldWidget.frame != frame;
 }
 
 class PageCardSurface extends StatelessWidget {
-  const PageCardSurface({super.key, required this.path, required this.child});
+  const PageCardSurface({super.key, required this.frame, required this.child});
 
-  final String path;
+  final WallpaperFrame frame;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       fit: StackFit.expand,
       children: [
-        RepaintBoundary(
-          child: Image.file(
-            File(path),
-            fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-        ),
-        ColoredBox(color: Colors.black.withValues(alpha: dark ? 0.34 : 0.16)),
+        RepaintBoundary(child: CustomPaint(painter: WallpaperPainter(frame))),
         child,
       ],
     );
   }
+}
+
+class WallpaperPainter extends CustomPainter {
+  const WallpaperPainter(this.frame);
+
+  final WallpaperFrame frame;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      paintWallpaper(canvas, Offset.zero & size, frame);
+
+  @override
+  bool shouldRepaint(WallpaperPainter oldDelegate) =>
+      oldDelegate.frame != frame;
 }

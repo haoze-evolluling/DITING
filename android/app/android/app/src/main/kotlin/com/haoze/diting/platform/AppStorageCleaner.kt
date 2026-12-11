@@ -27,6 +27,8 @@ internal class AppStorageCleaner(private val context: Context) {
         private const val BACKGROUND_CACHE_FILE = "custom_background_cached.png"
         private const val BACKGROUND_CACHE_TMP = "custom_background_cached.tmp"
         private const val BACKGROUND_MARKER_FILE = "custom_background_uri.txt"
+        private const val BACKGROUND_CACHE_DIR = "background"
+        private const val WALLPAPER_DIR = "wallpaper"
 
         private const val UPDATE_DIR = "app-update"
     }
@@ -97,7 +99,8 @@ internal class AppStorageCleaner(private val context: Context) {
             val file = File(root, name)
             if (file.exists() && file.delete()) removed++
         }
-        removed += deleteContents(File(root, "background"))
+        removed += deleteContents(File(root, BACKGROUND_CACHE_DIR))
+        removed += deleteContents(File(root, WALLPAPER_DIR))
         return removed
     }
 

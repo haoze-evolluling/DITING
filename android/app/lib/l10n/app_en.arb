@@ -564,7 +564,6 @@
   "onDemandNeedsConsent": "Matched the allow list; waiting for system VPN consent",
   "speedTestSelectProvider": "Select at least one resolver to test",
   "speedTestEmptyDomain": "Enter a domain to test",
-  "imagePickerUnavailable": "No image picker is available on this device",
   "recognitionGithubInterrupted": "The connection to GitHub was interrupted; try again later",
   "recognitionGithubTimeout": "Connecting to GitHub timed out; check the network and retry",
   "recognitionNetworkUnavailable": "No network, so the roster cannot be updated",
@@ -807,13 +806,67 @@
   "backgroundPickFirst": "Add an image first",
   "backgroundBehindPages": "Puts a wallpaper behind every page",
   "backgroundAddImage": "Add image",
-  "backgroundAddImageSubtitle": "Pick one from the gallery",
-  "backgroundAdded": "Added wallpapers",
-  "backgroundAddedFooter": "Tap to switch, long-press to delete.",
   "backgroundEmpty": "No background image yet",
   "backgroundEmptyDescription": "Tap \"Add image\" and pick one from the gallery.",
   "backgroundDeleteTitle": "Delete wallpaper",
   "backgroundDeleteConfirm": "Delete this wallpaper?",
+  "backgroundGallery": "Wallpaper gallery",
+  "backgroundGallerySubtitle": "{count} added, up to {max}",
+  "@backgroundGallerySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundGallerySelected": "{count} selected",
+  "@backgroundGallerySelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundGalleryLimit": "Gallery is full, up to {count} images",
+  "@backgroundGalleryLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundGalleryDelete": "Delete selected",
+  "backgroundGalleryEdit": "Edit",
+  "backgroundImportFailed": "Could not import the image. Try again.",
+  "backgroundImageInUse": "In use",
+  "backgroundEffectSection": "Effect",
+  "backgroundEffectTop": "Top fade",
+  "backgroundEffectClear": "Clear",
+  "backgroundEffectMuted": "Muted",
+  "backgroundEffectBlur": "Blur",
+  "backgroundEffectFade": "Fade",
+  "backgroundEffectOriginal": "Original",
+  "backgroundEffectFooter": "Tap to switch effects; applies to every page instantly.",
+  "backgroundFocusSection": "Focus",
+  "backgroundFocusHint": "Drag the frame to choose which part of the image is visible.",
+  "backgroundAdjustSection": "Adjustments",
+  "backgroundFade": "Top fade",
+  "backgroundTitleFade": "Title fade",
+  "backgroundBlurValue": "Blur",
+  "backgroundAuto": "Auto",
+  "backgroundResetAuto": "Reset to auto",
+  "backgroundOpacitySection": "Card opacity",
+  "backgroundCardOpacity": "Cards",
+  "backgroundOpacityFooter": "With auto legibility on, cards stay at least 50% opaque.",
+  "backgroundLegible": "Auto legibility",
+  "backgroundLegibleSubtitle": "Tune the scrim and card opacity from the wallpaper's brightness",
+  "backgroundSeparate": "Remember per image",
+  "backgroundSeparateSubtitle": "Keep each wallpaper's focus and adjustments when switching",
+  "backgroundHide": "Hide wallpaper",
+  "backgroundHideSubtitle": "The gallery stays; enable it again anytime",
   "foregroundTitle": "Foreground and background",
   "foregroundStartupSection": "Startup and connection",
   "foregroundHide": "Hide in background",

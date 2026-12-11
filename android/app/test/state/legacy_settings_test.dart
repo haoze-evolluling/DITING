@@ -7,6 +7,7 @@ import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/settings_providers.dart';
+import 'package:diting_android/state/wallpaper_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -428,27 +429,39 @@ void _settingsCatalog() {
       ]);
     });
 
-    test('背景图：添加会同时更新当前与清单，移除当前会退到清单末尾', () {
+    test('壁纸：导入会更新当前与历史，移除当前会退到剩余图片', () async {
       final c = container();
-      final notifier = c.read(customBackgroundProvider.notifier);
-      notifier.add('content://1');
-      notifier.add('content://2');
-      var state = c.read(customBackgroundProvider);
-      expect(state.uris, ['content://1', 'content://2']);
-      expect(state.currentUri, 'content://2');
-      expect(state.enabled, isTrue, reason: '添加一张后应自动启用');
+      final notifier = c.read(wallpaperPropsProvider.notifier);
+      final fake = bridge!;
+      fake.picks.addAll(['a.jpg', 'b.jpg']);
+      await notifier.pickAndAdd();
+      await notifier.pickAndAdd();
+      var state = c.read(wallpaperPropsProvider);
+      expect(state.files, {'a.jpg', 'b.jpg'});
+      expect(state.file, 'b.jpg');
+      expect(state.enabled, isTrue, reason: '导入一张后应自动启用');
 
-      notifier.remove('content://2');
-      state = c.read(customBackgroundProvider);
-      expect(state.uris, ['content://1']);
-      expect(state.currentUri, 'content://1');
-      expect(bridge!.released, ['content://2']);
+      await notifier.removeAll({'b.jpg'});
+      state = c.read(wallpaperPropsProvider);
+      expect(state.file, 'a.jpg');
+      expect(state.enabled, isTrue);
+      expect(state.files, {'a.jpg'});
     });
   });
 }
 
 class _FakeBackgroundBridge extends BackgroundBridge {
   final List<String> released = [];
+  final List<String> picks = [];
+
+  @override
+  Future<WallpaperPickResult> pick() async {
+    if (picks.isEmpty) return const WallpaperPickResult.cancelled();
+    return WallpaperPickResult.picked(file: picks.removeAt(0), path: null);
+  }
+
+  @override
+  Future<String?> wallpaperDir() async => null;
 
   @override
   Future<bool> release(String uri) async {

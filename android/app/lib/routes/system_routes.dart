@@ -8,6 +8,7 @@ import 'package:diting_android/pages/appearance/settings_ipv6_page.dart';
 import 'package:diting_android/pages/appearance/settings_parity_pages.dart';
 import 'package:diting_android/pages/appearance/settings_route_pages.dart';
 import 'package:diting_android/pages/appearance/theme_page.dart';
+import 'package:diting_android/pages/appearance/wallpaper_page.dart';
 import 'package:diting_android/pages/system/developer_page.dart';
 import 'package:diting_android/pages/system/ip_quality_page.dart';
 import 'package:diting_android/pages/system/sponsor_page.dart';

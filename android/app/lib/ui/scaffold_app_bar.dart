@@ -26,9 +26,10 @@ extension CommonScaffoldStateAppBar on CommonScaffoldState {
   Widget _buildFloatingHeader(Widget appBar) {
     final top = MediaQuery.paddingOf(context).top;
     return FloatingHeader(
-      backgroundColor:
-          widget.backgroundColor ??
-          SurfaceLevel.page.colorOf(context.colorScheme),
+      backgroundColor: PageBackgroundScope.isActiveOf(context)
+          ? Colors.transparent
+          : widget.backgroundColor ??
+                SurfaceLevel.page.colorOf(context.colorScheme),
       fadeStart: top / (top + pageToolbarHeight),
       overhang: _headerOverhang,
       child: appBar,

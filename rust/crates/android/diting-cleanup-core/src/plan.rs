@@ -127,6 +127,8 @@ pub fn plan() -> Value {
                 "custom_background_enabled",
                 "custom_background_uri",
                 "custom_background_uris",
+                "wallpaper_props",
+                "wallpaper_legacy_migrated",
             ],
         },
         "runtimeLogs": {},

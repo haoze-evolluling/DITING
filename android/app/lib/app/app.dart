@@ -21,10 +21,11 @@ import 'package:diting_android/state/db_health_providers.dart';
 import 'package:diting_android/state/deep_link_providers.dart';
 import 'package:diting_android/state/on_demand_runner.dart';
 import 'package:diting_android/state/settings_providers.dart';
+import 'package:diting_android/state/wallpaper_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_snack.dart';
-import 'package:diting_android/widgets/background_layer.dart';
+import 'package:diting_android/widgets/wallpaper_backdrop.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -347,9 +348,12 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     final textScale = ref.watch(textScaleProvider);
     final haptic = ref.watch(hapticProvider);
     final fontFamily = ref.watch(selectedFontFamilyProvider);
-    final background = ref.watch(customBackgroundProvider);
-    final backgroundUri = background.enabled ? background.currentUri : null;
-    final showBackground = backgroundUri != null && backgroundUri.isNotEmpty;
+    final showBackground = ref.watch(
+      wallpaperPropsProvider.select(
+        (props) =>
+            props.enabled && props.file != null && props.file!.isNotEmpty,
+      ),
+    );
     final pair = AppThemePair(
       seedColor: palette.effectiveSeed,
       pureBlack: pureBlack,
@@ -397,12 +401,11 @@ class _DitingAppState extends ConsumerState<DitingApp> {
                     child: LiquidGlassHost(
                       enabled: glass.enabled,
                       child: InitialAgreementGate(
-                        child: showBackground
-                            ? AppBackgroundLayer(
-                                uri: backgroundUri,
-                                child: content,
-                              )
-                            : content,
+                        child: WallpaperHost(
+                          child: showBackground
+                              ? WallpaperBackdrop(child: content)
+                              : content,
+                        ),
                       ),
                     ),
                   ),

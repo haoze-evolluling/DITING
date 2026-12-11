@@ -77,7 +77,6 @@ String destinationLocation(BottomBarDestination destination) =>
       BottomBarDestination.settings => Routes.settings,
     };
 
-
 class _Dock extends StatelessWidget {
   const _Dock({
     required this.destinations,
@@ -142,7 +141,6 @@ bool _wantsFallbackBar(
       destinations.length > maxDockDestinations;
 }
 
-
 class _FallbackBar extends StatelessWidget {
   const _FallbackBar({
     required this.destinations,
@@ -179,10 +177,26 @@ class _FallbackBar extends StatelessWidget {
           ),
       ],
     );
-    if (selectedIndex >= 0) return bar;
-
     final theme = Theme.of(context);
     final navigationBarTheme = theme.navigationBarTheme;
+    final wallpaperOpacity = PageBackgroundScope.opacityOf(context);
+    NavigationBarThemeData wallpaperTheme(NavigationBarThemeData data) {
+      if (wallpaperOpacity == null) return data;
+      final fallback = SurfaceLevel.floatingOf(theme.colorScheme)
+          .colorOf(theme.colorScheme);
+      final background = data.backgroundColor ?? fallback;
+      return data.copyWith(
+        backgroundColor: background.withValues(alpha: wallpaperOpacity),
+      );
+    }
+
+    if (selectedIndex >= 0) {
+      return NavigationBarTheme(
+        data: wallpaperTheme(navigationBarTheme),
+        child: bar,
+      );
+    }
+
     final muted = theme.colorScheme.onSurfaceVariant;
     final iconTheme =
         navigationBarTheme.iconTheme?.resolve(const <WidgetState>{}) ??
@@ -191,11 +205,13 @@ class _FallbackBar extends StatelessWidget {
         navigationBarTheme.labelTextStyle?.resolve(const <WidgetState>{}) ??
         AppTextRole.dockLabel.of(context);
     return NavigationBarTheme(
-      data: navigationBarTheme.copyWith(
-        indicatorColor: Colors.transparent,
-        iconTheme: WidgetStatePropertyAll(iconTheme.copyWith(color: muted)),
-        labelTextStyle: WidgetStatePropertyAll(
-          labelStyle.copyWith(color: muted),
+      data: wallpaperTheme(
+        navigationBarTheme.copyWith(
+          indicatorColor: Colors.transparent,
+          iconTheme: WidgetStatePropertyAll(iconTheme.copyWith(color: muted)),
+          labelTextStyle: WidgetStatePropertyAll(
+            labelStyle.copyWith(color: muted),
+          ),
         ),
       ),
       child: bar,

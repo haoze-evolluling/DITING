@@ -1,6 +1,7 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 
 import 'package:diting_android/ui/context.dart';
+import 'package:diting_android/ui/page_background.dart';
 import 'package:diting_android/ui/press_surface.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
@@ -15,7 +16,6 @@ class Info {
 
   const Info({required this.label, this.glyph});
 }
-
 
 const commonCardIconSize = 20.0;
 
@@ -53,10 +53,9 @@ class CommonCard extends StatelessWidget {
 
   static const _minimumTapTarget = 48.0;
 
-  static BoxConstraints _minimumOf(BuildContext context) =>
-      Theme.of(context).visualDensity.effectiveConstraints(
-        const BoxConstraints(minWidth: 64, minHeight: 40),
-      );
+  static BoxConstraints _minimumOf(BuildContext context) => Theme.of(context)
+      .visualDensity
+      .effectiveConstraints(const BoxConstraints(minWidth: 64, minHeight: 40));
 
   static Size _tapTargetOf(BuildContext context) {
     final theme = Theme.of(context);
@@ -80,7 +79,9 @@ class CommonCard extends StatelessWidget {
     if (_filled) {
       return colorScheme.primary;
     }
-    return level.colorOf(colorScheme);
+    final color = level.colorOf(colorScheme);
+    final opacity = PageBackgroundScope.opacityOf(context);
+    return opacity == null ? color : color.withValues(alpha: opacity);
   }
 
   ({Color text, Color icon}) _contentColorsOf(BuildContext context) {
@@ -107,11 +108,16 @@ class CommonCard extends StatelessWidget {
     final theme = Theme.of(context);
     final textStyle = (theme.textTheme.labelLarge ?? const TextStyle())
         .copyWith(color: content.text);
+    final translucent =
+        !isError && !_filled && PageBackgroundScope.isActiveOf(context);
     return Material(
       type: MaterialType.transparency,
       child: PressSurface(
         fill: _buildBackgroundColor(context, level),
         shape: shape ?? AppShape.all(radius ?? AppCorner.standard),
+        side: translucent
+            ? PageBackgroundScope.borderSideOf(colorScheme)
+            : BorderSide.none,
         ringColor: isError ? colorScheme.error : null,
         padding: padding ?? EdgeInsets.zero,
         minimum: _minimumOf(context),
@@ -136,10 +142,7 @@ class CommonCard extends StatelessWidget {
     );
   }
 
-  static KeyEventResult _enterActionOnRight(
-    FocusNode _,
-    KeyEvent event,
-  ) {
+  static KeyEventResult _enterActionOnRight(FocusNode _, KeyEvent event) {
     if (event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.arrowRight) {
       return KeyEventResult.ignored;

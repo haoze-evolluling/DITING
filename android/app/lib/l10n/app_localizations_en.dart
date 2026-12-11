@@ -1849,10 +1849,6 @@ class AppL10nEn extends AppL10n {
   String get speedTestEmptyDomain => 'Enter a domain to test';
 
   @override
-  String get imagePickerUnavailable =>
-      'No image picker is available on this device';
-
-  @override
   String get recognitionGithubInterrupted =>
       'The connection to GitHub was interrupted; try again later';
 
@@ -2687,15 +2683,6 @@ class AppL10nEn extends AppL10n {
   String get backgroundAddImage => 'Add image';
 
   @override
-  String get backgroundAddImageSubtitle => 'Pick one from the gallery';
-
-  @override
-  String get backgroundAdded => 'Added wallpapers';
-
-  @override
-  String get backgroundAddedFooter => 'Tap to switch, long-press to delete.';
-
-  @override
   String get backgroundEmpty => 'No background image yet';
 
   @override
@@ -2707,6 +2694,117 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get backgroundDeleteConfirm => 'Delete this wallpaper?';
+
+  @override
+  String get backgroundGallery => 'Wallpaper gallery';
+
+  @override
+  String backgroundGallerySubtitle(int count, int max) {
+    return '$count added, up to $max';
+  }
+
+  @override
+  String backgroundGallerySelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String backgroundGalleryLimit(int count) {
+    return 'Gallery is full, up to $count images';
+  }
+
+  @override
+  String get backgroundGalleryDelete => 'Delete selected';
+
+  @override
+  String get backgroundGalleryEdit => 'Edit';
+
+  @override
+  String get backgroundImportFailed => 'Could not import the image. Try again.';
+
+  @override
+  String get backgroundImageInUse => 'In use';
+
+  @override
+  String get backgroundEffectSection => 'Effect';
+
+  @override
+  String get backgroundEffectTop => 'Top fade';
+
+  @override
+  String get backgroundEffectClear => 'Clear';
+
+  @override
+  String get backgroundEffectMuted => 'Muted';
+
+  @override
+  String get backgroundEffectBlur => 'Blur';
+
+  @override
+  String get backgroundEffectFade => 'Fade';
+
+  @override
+  String get backgroundEffectOriginal => 'Original';
+
+  @override
+  String get backgroundEffectFooter =>
+      'Tap to switch effects; applies to every page instantly.';
+
+  @override
+  String get backgroundFocusSection => 'Focus';
+
+  @override
+  String get backgroundFocusHint =>
+      'Drag the frame to choose which part of the image is visible.';
+
+  @override
+  String get backgroundAdjustSection => 'Adjustments';
+
+  @override
+  String get backgroundFade => 'Top fade';
+
+  @override
+  String get backgroundTitleFade => 'Title fade';
+
+  @override
+  String get backgroundBlurValue => 'Blur';
+
+  @override
+  String get backgroundAuto => 'Auto';
+
+  @override
+  String get backgroundResetAuto => 'Reset to auto';
+
+  @override
+  String get backgroundOpacitySection => 'Card opacity';
+
+  @override
+  String get backgroundCardOpacity => 'Cards';
+
+  @override
+  String get backgroundOpacityFooter =>
+      'With auto legibility on, cards stay at least 50% opaque.';
+
+  @override
+  String get backgroundLegible => 'Auto legibility';
+
+  @override
+  String get backgroundLegibleSubtitle =>
+      'Tune the scrim and card opacity from the wallpaper\'s brightness';
+
+  @override
+  String get backgroundSeparate => 'Remember per image';
+
+  @override
+  String get backgroundSeparateSubtitle =>
+      'Keep each wallpaper\'s focus and adjustments when switching';
+
+  @override
+  String get backgroundHide => 'Hide wallpaper';
+
+  @override
+  String get backgroundHideSubtitle =>
+      'The gallery stays; enable it again anytime';
 
   @override
   String get foregroundTitle => 'Foreground and background';

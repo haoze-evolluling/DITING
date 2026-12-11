@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/haptic_feedback.dart';
+import 'package:diting_android/ui/page_background.dart';
 import 'package:diting_android/ui/surface.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/foundation.dart';

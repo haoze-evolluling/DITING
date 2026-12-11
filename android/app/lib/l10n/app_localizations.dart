@@ -1140,8 +1140,6 @@ abstract class AppL10n {
 
   String get speedTestEmptyDomain;
 
-  String get imagePickerUnavailable;
-
   String get recognitionGithubInterrupted;
 
   String get recognitionGithubTimeout;
@@ -1626,12 +1624,6 @@ abstract class AppL10n {
 
   String get backgroundAddImage;
 
-  String get backgroundAddImageSubtitle;
-
-  String get backgroundAdded;
-
-  String get backgroundAddedFooter;
-
   String get backgroundEmpty;
 
   String get backgroundEmptyDescription;
@@ -1639,6 +1631,72 @@ abstract class AppL10n {
   String get backgroundDeleteTitle;
 
   String get backgroundDeleteConfirm;
+
+  String get backgroundGallery;
+
+  String backgroundGallerySubtitle(int count, int max);
+
+  String backgroundGallerySelected(int count);
+
+  String backgroundGalleryLimit(int count);
+
+  String get backgroundGalleryDelete;
+
+  String get backgroundGalleryEdit;
+
+  String get backgroundImportFailed;
+
+  String get backgroundImageInUse;
+
+  String get backgroundEffectSection;
+
+  String get backgroundEffectTop;
+
+  String get backgroundEffectClear;
+
+  String get backgroundEffectMuted;
+
+  String get backgroundEffectBlur;
+
+  String get backgroundEffectFade;
+
+  String get backgroundEffectOriginal;
+
+  String get backgroundEffectFooter;
+
+  String get backgroundFocusSection;
+
+  String get backgroundFocusHint;
+
+  String get backgroundAdjustSection;
+
+  String get backgroundFade;
+
+  String get backgroundTitleFade;
+
+  String get backgroundBlurValue;
+
+  String get backgroundAuto;
+
+  String get backgroundResetAuto;
+
+  String get backgroundOpacitySection;
+
+  String get backgroundCardOpacity;
+
+  String get backgroundOpacityFooter;
+
+  String get backgroundLegible;
+
+  String get backgroundLegibleSubtitle;
+
+  String get backgroundSeparate;
+
+  String get backgroundSeparateSubtitle;
+
+  String get backgroundHide;
+
+  String get backgroundHideSubtitle;
 
   String get foregroundTitle;
 

@@ -196,9 +196,21 @@ extension _BackupExportSnapshot on BackupExporter {
     );
   }
 
+  WallpaperProps? _wallpaperProps(LegacySettings settings) {
+    final raw = settings.wallpaperPropsRaw;
+    if (raw == null || raw.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map ? WallpaperProps.fromJson(decoded) : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
   Map<String, Object?> _appearance(BackupExportSource source) {
     final settings = source.settings;
     final sentences = settings.homeSentences;
+    final wallpaper = _wallpaperProps(settings);
     return {
       'themeMode': settings.themeModeRaw,
       'palette': settings.paletteRaw,
@@ -208,7 +220,8 @@ extension _BackupExportSnapshot on BackupExporter {
       'componentOpacity': settings.componentOpacity,
       'hapticEnabled': settings.hapticEnabled,
       'bottomBarIds': settings.bottomBarIds,
-      'customBackgroundEnabled': settings.customBackgroundEnabled,
+      'customBackgroundEnabled':
+          wallpaper?.enabled ?? settings.customBackgroundEnabled,
       'homePowerButtonOpacity': settings.homeOpacity(
         'home_power_button_opacity',
       ),
@@ -220,7 +233,7 @@ extension _BackupExportSnapshot on BackupExporter {
       'homeDnsDetailOpacity': settings.homeOpacity('home_dns_detail_opacity'),
       'homeSentenceRunning': sentences.running,
       'homeSentenceStopped': sentences.stopped,
-      'customBackgroundUri': settings.customBackgroundUri,
+      'customBackgroundUri': wallpaper?.file ?? settings.customBackgroundUri,
     };
   }
 

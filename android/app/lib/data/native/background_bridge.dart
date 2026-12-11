@@ -4,33 +4,34 @@ import 'package:flutter/services.dart';
 
 const _backgroundChannelName = 'com.haoze.diting/background';
 
-class BackgroundPickResult {
-  const BackgroundPickResult.picked({required this.uri, required this.path})
+class WallpaperPickResult {
+  const WallpaperPickResult.picked({required this.file, required this.path})
     : cancelled = false;
 
-  const BackgroundPickResult.cancelled()
-    : uri = null,
+  const WallpaperPickResult.cancelled()
+    : file = null,
       path = null,
       cancelled = true;
 
-  const BackgroundPickResult.failed()
-    : uri = null,
+  const WallpaperPickResult.failed()
+    : file = null,
       path = null,
       cancelled = false;
 
-  final String? uri;
-
+  final String? file;
   final String? path;
   final bool cancelled;
 
-  bool get ok => uri != null;
+  bool get ok => file != null && file!.isNotEmpty;
 
-  static BackgroundPickResult fromMap(Object? raw) {
+  static WallpaperPickResult fromMap(Object? raw) {
     final map = raw is Map ? Map<Object?, Object?>.from(raw) : const {};
-    if (map['cancelled'] == true) return const BackgroundPickResult.cancelled();
-    final uri = map['uri'] as String?;
-    if (uri == null) return const BackgroundPickResult.failed();
-    return BackgroundPickResult.picked(uri: uri, path: map['path'] as String?);
+    if (map['cancelled'] == true) return const WallpaperPickResult.cancelled();
+    final file = map['file'] as String?;
+    if (file == null || file.trim().isEmpty) {
+      return const WallpaperPickResult.failed();
+    }
+    return WallpaperPickResult.picked(file: file, path: map['path'] as String?);
   }
 }
 
@@ -40,14 +41,24 @@ class BackgroundBridge {
 
   final MethodChannel _channel;
 
-  Future<BackgroundPickResult> pick() async {
+  Future<WallpaperPickResult> pick() async {
     try {
       final raw = await _channel.invokeMethod<Object?>('pick');
-      return BackgroundPickResult.fromMap(raw);
+      return WallpaperPickResult.fromMap(raw);
     } on MissingPluginException {
-      return const BackgroundPickResult.failed();
+      return const WallpaperPickResult.failed();
     } on PlatformException {
-      return const BackgroundPickResult.failed();
+      return const WallpaperPickResult.failed();
+    }
+  }
+
+  Future<String?> wallpaperDir() async {
+    try {
+      return await _channel.invokeMethod<String>('dir');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
     }
   }
 

@@ -288,7 +288,11 @@ class DataCleanupService {
 
   Future<CleanupResult> _clearCustomBackground() async {
     var removed = await _platformCall(_platform.clearCustomBackgroundCache);
-    for (final key in _plan.customBackgroundKeys) {
+    for (final key in {
+      ..._plan.customBackgroundKeys,
+      'wallpaper_props',
+      'wallpaper_legacy_migrated',
+    }) {
       if (_removeKey(_plan.customBackgroundContainer, key)) removed++;
     }
     return _result(CleanupAction.customBackground, removed);

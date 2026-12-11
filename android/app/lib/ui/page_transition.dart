@@ -65,7 +65,6 @@ Rect _scaleTowardCenter(Rect rect, Size size, double scale) {
 Rect recededRect(Rect rect, Size size, double covered) =>
     _scaleTowardCenter(rect, size, 1 - _recededShrinkOf(size) * covered);
 
-
 var _measuringAtRest = false;
 
 T measureAtRest<T>(T Function() measure) {
@@ -288,10 +287,10 @@ mixin CardRouteMixin<T> on ModalRoute<T> {
     if (!snapshotWhileMoving) {
       return child;
     }
-    final path = PageBackgroundScope.pathOf(context);
-    final content = path == null
+    final frame = PageBackgroundScope.frameOf(context);
+    final content = frame == null
         ? child
-        : PageCardSurface(path: path, child: child);
+        : PageCardSurface(frame: frame, child: child);
     return SnapshotWidget(
       controller: _motionSnapshot,
       mode: SnapshotMode.permissive,
@@ -345,7 +344,6 @@ mixin CardRouteMixin<T> on ModalRoute<T> {
     }
     return popped;
   }
-
 
   @override
   Widget buildTransitions(
