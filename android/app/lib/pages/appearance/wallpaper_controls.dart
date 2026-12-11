@@ -91,6 +91,8 @@ class _WallpaperEffectOption extends StatelessWidget {
     required this.onPressed,
   });
 
+  static const _corner = 12.0;
+
   final String label;
   final double aspectRatio;
   final WallpaperFrame? frame;
@@ -137,6 +139,7 @@ class _WallpaperEffectOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final frame = this.frame;
+    final shape = AppShape.all(_corner);
     final border = isSelected
         ? BorderSide(color: colorScheme.primary, width: 2)
         : BorderSide(color: colorScheme.outlineVariant);
@@ -153,10 +156,10 @@ class _WallpaperEffectOption extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               decoration: ShapeDecoration(
                 color: SurfaceLevel.page.colorOf(colorScheme),
-                shape: AppShape.standard,
+                shape: shape,
               ),
               foregroundDecoration: ShapeDecoration(
-                shape: AppShape.standard.copyWith(side: border),
+                shape: shape.copyWith(side: border),
               ),
               child: frame == null
                   ? null
