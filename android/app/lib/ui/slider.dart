@@ -29,7 +29,6 @@ class CommonSlider extends StatelessWidget {
       child: SliderTheme(
         data: SliderThemeData(
           trackHeight: 4,
-          padding: EdgeInsets.zero,
           activeTrackColor: colorScheme.primary,
           inactiveTrackColor: colorScheme.primary.withValues(alpha: 0.2),
           thumbColor: colorScheme.primary,

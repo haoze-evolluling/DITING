@@ -437,12 +437,15 @@ class WallpaperSliderRow extends StatelessWidget {
                 const SizedBox(width: 32, height: 32),
             ],
           ),
-          CommonSlider(
-            value: value.clamp(min, max).toDouble(),
-            min: min,
-            max: max,
-            divisions: divisions ?? ((max - min) * 100).round(),
-            onChanged: (next) => onChanged(next),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: CommonSlider(
+              value: value.clamp(min, max).toDouble(),
+              min: min,
+              max: max,
+              divisions: divisions ?? ((max - min) * 100).round(),
+              onChanged: (next) => onChanged(next),
+            ),
           ),
         ],
       ),
