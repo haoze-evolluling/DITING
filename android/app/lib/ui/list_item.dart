@@ -363,6 +363,21 @@ class ListHeader extends StatelessWidget {
 
   Widget _buildTitle(BuildContext context, TextStyle style) {
     final colorScheme = context.colorScheme;
+    final label = Padding(
+      padding: _labelPadding * 1.mAp(context),
+      child: Text(
+        title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      ),
+    );
+    if (LiquidGlassScope.of(context)) {
+      return LiquidGlass(
+        style: LiquidGlassStyle.regular(colorScheme),
+        child: label,
+      );
+    }
     final translucent = PageBackgroundScope.isActiveOf(context);
     final opacity = PageBackgroundScope.opacityOf(context);
     final fill = SurfaceLevel.inset.colorOf(colorScheme);
@@ -375,15 +390,7 @@ class ListHeader extends StatelessWidget {
               : BorderSide.none,
         ),
       ),
-      child: Padding(
-        padding: _labelPadding * 1.mAp(context),
-        child: Text(
-          title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: style,
-        ),
-      ),
+      child: label,
     );
   }
 
