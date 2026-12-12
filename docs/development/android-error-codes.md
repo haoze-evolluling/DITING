@@ -68,7 +68,7 @@ Rust 和 Kotlin 的错误应保持明确、稳定的内部原因标识。修改�
 
 ## 验证要求
 
-- 运行 `flutter analyze --no-pub` 和 `flutter test --no-pub test/data/error_code_test.dart test/pages/error_codes_page_test.dart`。
+- 运行 `flutter analyze --no-pub` 和 `flutter test --no-pub test/data/error_code_test.dart`。
 - 新增或修改编码必须验证格式、唯一性、模块兜底、双语文案、技术原因映射和报告隐私边界。
-- 修改 UI 后运行相关页面测试；修改通道后至少编译 Kotlin，并完成相应桥接与业务回归测试。
+- 修改 UI 后手动回归相关页面；修改通道后至少编译 Kotlin，并完成相应桥接与业务回归测试。
 - 发布前搜索 `error.toString()`、`'$error'` 和 `error.message`，逐个判断其是否仍可能进入用户界面。

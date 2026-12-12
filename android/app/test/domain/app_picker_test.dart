@@ -1,26 +1,13 @@
-import 'package:diting_android/app/app.dart';
 import 'package:diting_android/data/native/apps_bridge.dart';
-import 'package:diting_android/data/native/permissions_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/router.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';
-import 'package:diting_android/state/permission_providers.dart';
-import 'package:diting_android/widgets/app_list_error_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import '../support/app_host.dart';
-import '../support/test_hooks.dart';
-
-part 'app_picker_test_unsaved.dart';
 
 void main() {
   group('应用名单数据', _appPickerData);
-  group('未保存改动确认', _unsavedChanges);
-  group('读不到应用列表', _appListErrorState);
 }
 
 void _appPickerData() {

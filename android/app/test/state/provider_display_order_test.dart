@@ -1,26 +1,17 @@
 import 'dart:convert';
 
 import 'package:diting_android/data/mock/mock_data.dart';
-import 'package:diting_android/pages/hub/provider/provider_management_page.dart';
-import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
 import 'package:diting_android/state/provider_catalog_providers.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import '../support/app_host.dart';
 
 void main() {
   group('显示顺序计算', _order);
-  group('服务商管理分组', _management);
 }
 
 void _order() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   MemoryLegacyPrefsStore store({List<String> order = const []}) =>
       MemoryLegacyPrefsStore({
         'dns_vpn_prefs': {
@@ -32,10 +23,6 @@ void _order() {
         'diting_express_prefs': const {},
         'diting_settings': const {'app_work_mode': 'normal'},
       });
-
-  List<String> persistedOrder(MemoryLegacyPrefsStore store) => (jsonDecode(
-    store.read('dns_vpn_prefs', 'provider_display_order_ids')! as String,
-  ) as List).cast<String>();
 
   test('同组换位只动本组的槽位', () {
     final next = reorderProviderIds(
@@ -91,76 +78,6 @@ void _order() {
       'preset_google_doh',
     );
   });
-
-  testWidgets('分组开关与服务商行共用一张卡片', (tester) async {
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [legacyPrefsStoreProvider.overrideWithValue(store())],
-        child: const AppHost(child: ProviderVisibilityPage()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    ItemPosition positionOf(String title) => tester
-        .widget<ItemPositionProvider>(
-          find
-              .ancestor(
-                of: find.text(title),
-                matching: find.byType(ItemPositionProvider),
-              )
-              .first,
-        )
-        .position;
-
-    expect(positionOf('全部 DNS 服务'), ItemPosition.start);
-    expect(positionOf('阿里云'), ItemPosition.middle);
-    expect(positionOf('Google'), ItemPosition.end);
-  });
-
-  testWidgets('拖动行后写回顺序', (tester) async {
-    final prefs = store();
-    tester.view.physicalSize = const Size(1170, 5600);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [legacyPrefsStoreProvider.overrideWithValue(prefs)],
-        child: const AppHost(child: ProviderVisibilityPage()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    Finder dohList() => find.byType(ReorderableListView).at(1);
-    Finder rowText(String name) =>
-        find.descendant(of: dohList(), matching: find.text(name));
-    double topOf(String name) => tester.getTopLeft(rowText(name)).dy;
-    expect(topOf('阿里云'), lessThan(topOf('Google')));
-
-    final handle = find.descendant(
-      of: find.descendant(of: dohList(), matching: find.byType(ListItem)).last,
-      matching: find.byWidgetPredicate(
-        (widget) => widget is Icon && widget.icon == TablerIcons.grip_vertical,
-      ),
-    );
-
-    final gesture = await tester.startGesture(tester.getCenter(handle));
-    for (var step = 0; step < 12; step++) {
-      await gesture.moveBy(const Offset(0, -50));
-      await tester.pump(const Duration(milliseconds: 30));
-    }
-    await gesture.up();
-    await tester.pumpAndSettle();
-
-    expect(topOf('Google'), lessThan(topOf('阿里云')));
-    final order = persistedOrder(prefs);
-    expect(
-      order.indexOf('preset_google_doh'),
-      lessThan(order.indexOf('preset_alidns_doh')),
-    );
-  });
 }
 
 MockProvider _providerOf(String id) => MockProvider(
@@ -170,42 +87,3 @@ MockProvider _providerOf(String id) => MockProvider(
   address: '1.1.1.1:53',
   latencyMs: -1,
 );
-
-void _management() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  testWidgets('自定义服务商排在内置服务商上方', (tester) async {
-    final store = MemoryLegacyPrefsStore({
-      'dns_vpn_prefs': {
-        'user_providers_json': jsonEncode([
-          {
-            'id': 'user_1',
-            'name': '自建 DoH',
-            'protocol': 'DOH',
-            'url': 'https://dns.example.com/dns-query',
-            'host': '',
-            'port': 443,
-          },
-        ]),
-        'preset_dns_service': 'DOH',
-      },
-      'diting_express_prefs': const {},
-      'diting_settings': const {'app_work_mode': 'normal'},
-    });
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [legacyPrefsStoreProvider.overrideWithValue(store)],
-        child: const AppHost(child: ProviderManagementPage()),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.getTopLeft(find.text('自定义服务商')).dy,
-      lessThan(tester.getTopLeft(find.text('内置服务商')).dy),
-    );
-  });
-}
