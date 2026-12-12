@@ -125,7 +125,6 @@ class SliderCardRow extends StatelessWidget {
             min: min,
             max: max,
             divisions: divisions,
-            label: percent,
             onChanged: onChanged,
           ),
         ],

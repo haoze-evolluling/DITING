@@ -288,6 +288,7 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
                 ),
               ],
             ),
+            const ListSectionGap(),
             generateSection(
               items: [
                 ListItem.toggle(
@@ -304,6 +305,7 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
                 ),
               ],
             ),
+            const ListSectionGap(),
             generateSection(
               items: [
                 ListItem(

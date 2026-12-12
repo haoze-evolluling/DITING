@@ -159,7 +159,6 @@ class _ScaleEditor extends StatelessWidget {
               (DnsCachePolicy.maxScalePercent -
                   DnsCachePolicy.minScalePercent) ~/
               DnsCachePolicy.scaleStepPercent,
-          label: multiplier,
           onChanged: (value) =>
               onChanged(DnsCachePolicy.clampScale(value.round())),
         ),

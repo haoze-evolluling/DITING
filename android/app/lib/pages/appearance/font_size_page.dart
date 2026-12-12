@@ -72,7 +72,6 @@ class FontSizePage extends ConsumerWidget {
                     min: minTextScale,
                     max: maxTextScale,
                     divisions: ((maxTextScale - minTextScale) / _step).round(),
-                    label: '${(scale * 100).round()}%',
                     onChanged: set,
                   ),
                   Padding(

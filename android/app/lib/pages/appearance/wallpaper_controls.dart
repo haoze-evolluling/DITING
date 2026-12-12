@@ -442,7 +442,6 @@ class WallpaperSliderRow extends StatelessWidget {
             min: min,
             max: max,
             divisions: divisions ?? ((max - min) * 100).round(),
-            label: _textOf(context, value),
             onChanged: (next) => onChanged(next),
           ),
         ],
