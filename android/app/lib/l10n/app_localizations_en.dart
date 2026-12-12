@@ -4044,6 +4044,11 @@ class AppL10nEn extends AppL10n {
       'Updates are not checked automatically at startup; you can check manually anytime';
 
   @override
+  String aboutStartupUpdateFound(String version) {
+    return 'Version $version is available; tap to view';
+  }
+
+  @override
   String get aboutDisclaimerEntry => 'Terms and disclaimer';
 
   @override
@@ -5718,6 +5723,9 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get commonCopy => 'Copy';
+
+  @override
+  String get commonView => 'View';
 
   @override
   String get commonUnknownReason => 'Unknown reason';

@@ -21,6 +21,7 @@ import 'package:diting_android/state/db_health_providers.dart';
 import 'package:diting_android/state/deep_link_providers.dart';
 import 'package:diting_android/state/on_demand_runner.dart';
 import 'package:diting_android/state/settings_providers.dart';
+import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/state/wallpaper_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -76,10 +77,17 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     String text, {
     BannerLevel level = BannerLevel.info,
     Duration? duration,
+    VoidCallback? onTap,
   }) {
     final context = rootNavigatorKey.currentContext;
     if (context != null &&
-        showAppBanner(context, text, level: level, duration: duration)) {
+        showAppBanner(
+          context,
+          text,
+          level: level,
+          duration: duration,
+          onTap: onTap,
+        )) {
       return;
     }
     _messengerKey.currentState?.showSnackBar(
@@ -87,6 +95,9 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         content: Text(text),
         behavior: SnackBarBehavior.floating,
         duration: duration ?? const Duration(seconds: 4),
+        action: onTap == null
+            ? null
+            : SnackBarAction(label: currentL10n.commonView, onPressed: onTap),
       ),
     );
   }
@@ -94,6 +105,8 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   bool _dbHealthReported = false;
 
   bool _ruleRecoveryReported = false;
+
+  bool _startupUpdateCheckStarted = false;
 
   Timer? _deferredStartupTimer;
 
@@ -123,11 +136,33 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     _maybeApplyDeepLink();
     _maybeRunAutoUpdate();
     _maybeRunAutoBackup();
+    _maybeCheckStartupUpdate();
     _maybeReportCrashRecovery();
     _maybeReportRuleRecovery();
     if (immediate) return;
     _maybeApplyOnDemand();
     _maybeReportDbHealth();
+  }
+
+  void _maybeCheckStartupUpdate() {
+    if (_startupUpdateCheckStarted || !mounted || !_agreementAccepted) return;
+    if (!ref.read(appAutoUpdateProvider)) return;
+    _startupUpdateCheckStarted = true;
+    unawaited(_runStartupUpdateCheck());
+  }
+
+  Future<void> _runStartupUpdateCheck() async {
+    await ref.read(updateProvider.notifier).check();
+    if (!mounted) return;
+    final update = ref.read(updateProvider);
+    final version = update.info?.version;
+    if (update.stage != UpdateStage.available || version == null) return;
+    _showNotice(
+      currentL10n.aboutStartupUpdateFound(version),
+      level: BannerLevel.info,
+      duration: const Duration(seconds: 8),
+      onTap: () => _router.push(Routes.about),
+    );
   }
 
   void _maybeReportRuleRecovery() {
@@ -321,6 +356,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
       if (accepted) {
         _router.refresh();
         _maybeRunAutoBackup();
+        _maybeCheckStartupUpdate();
         _maybeReportCrashRecovery();
         final deferred = _deferredImportUrl;
         if (deferred != null) {

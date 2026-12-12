@@ -2439,6 +2439,8 @@ abstract class AppL10n {
 
   String get aboutAutoUpdateOff;
 
+  String aboutStartupUpdateFound(String version);
+
   String get aboutDisclaimerEntry;
 
   String get aboutLegal;
@@ -3429,6 +3431,8 @@ abstract class AppL10n {
   String get caCertRiskPinning;
 
   String get commonCopy;
+
+  String get commonView;
 
   String get commonUnknownReason;
 

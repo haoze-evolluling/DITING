@@ -2347,6 +2347,14 @@
   "aboutAutoUpdate": "自动更新",
   "aboutAutoUpdateOn": "应用启动时自动检查新版本",
   "aboutAutoUpdateOff": "应用启动时不自动检查，可随时手动检查",
+  "aboutStartupUpdateFound": "发现新版本 {version}，点按查看",
+  "@aboutStartupUpdateFound": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "aboutDisclaimerEntry": "使用须知与免责声明",
   "aboutLegal": "法律与声明",
   "aboutSponsorList": "赞助者名单",
@@ -3235,6 +3243,7 @@
   "caCertRiskWarning": "根证书一旦装进用户信任区，任何持有对应私钥的软件都能解密本机流量。不再使用时请到系统设置里删除它，并在本页「重新生成根证书」作废旧私钥。",
   "caCertRiskPinning": "部分应用使用证书绑定（SSL Pinning），装证书后仍会连接失败；这类应用应加入绕过规则，而不是反复重装证书。",
   "commonCopy": "复制",
+  "commonView": "查看",
   "commonUnknownReason": "未知原因",
   "autoUpdateTitle": "自动更新",
   "autoUpdateSection": "自动更新",

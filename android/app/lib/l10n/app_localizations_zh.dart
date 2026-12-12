@@ -3915,6 +3915,11 @@ class AppL10nZh extends AppL10n {
   String get aboutAutoUpdateOff => '应用启动时不自动检查，可随时手动检查';
 
   @override
+  String aboutStartupUpdateFound(String version) {
+    return '发现新版本 $version，点按查看';
+  }
+
+  @override
   String get aboutDisclaimerEntry => '使用须知与免责声明';
 
   @override
@@ -5513,6 +5518,9 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get commonCopy => '复制';
+
+  @override
+  String get commonView => '查看';
 
   @override
   String get commonUnknownReason => '未知原因';
