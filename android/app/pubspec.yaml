@@ -1,7 +1,7 @@
 name: diting_android
 description: "谛听 DITING — Android client (Flutter), compatible with the 1.4.3 data format."
 publish_to: 'none'
-version: 2.8.4+20804
+version: 2.9.0+20900
 
 environment:
   sdk: ^3.14.0
@@ -17,7 +17,7 @@ dependencies:
   path_parsing: ^1.1.0
   collection: ^1.19.1
   flutter_tabler_icons: ^1.43.0
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
 
   super_sliver_list: ^0.4.1
 
