@@ -122,7 +122,13 @@ class _RequestLogExportAppPickerState
                     onTap: () => _toggle(app.packageName),
                   ),
               ],
-              footer: visible.isEmpty ? l10n.obsAppsEmpty : null,
+              footer: visible.isEmpty
+                  ? SectionNoteCard(
+                      text: l10n.obsAppsEmpty,
+                      tone: SectionNoteTone.info,
+                      glyph: TablerIcons.info_circle,
+                    )
+                  : null,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),

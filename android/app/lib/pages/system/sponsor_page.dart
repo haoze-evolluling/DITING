@@ -55,7 +55,11 @@ class SponsorPage extends StatelessWidget {
               _BulletRow(text: context.l10n.sponsorFreeShare),
             ],
           ),
-          ListFooter(text: context.l10n.sponsorFooter),
+          SectionNoteCard(
+            text: context.l10n.sponsorFooter,
+            tone: SectionNoteTone.info,
+            glyph: TablerIcons.heart,
+          ),
           const SizedBox(height: 24),
         ],
       ),
@@ -152,8 +156,7 @@ class _PaymentSection extends StatelessWidget {
               ),
               Expanded(
                 child: _PaymentCard(
-                  asset:
-                      'assets/pay/wechatpay_code.webp',
+                  asset: 'assets/pay/wechatpay_code.webp',
                   label: context.l10n.sponsorWechat,
                 ),
               ),
@@ -190,9 +193,8 @@ class _PaymentCard extends StatelessWidget {
                   child: Image.asset(
                     asset,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Center(
-                      child: Icon(TablerIcons.qrcode, size: 32),
-                    ),
+                    errorBuilder: (_, _, _) =>
+                        const Center(child: Icon(TablerIcons.qrcode, size: 32)),
                   ),
                 ),
               ),

@@ -122,7 +122,10 @@ class _TroubleshootingLogsViewState
         generateSection(
           title: l10n.troubleshootLogsAll,
           items: [for (final entry in entries) _row(entry)],
-          footer: l10n.troubleshootLogsCount(entries.length),
+          footer: SectionNoteCard(
+            text: l10n.troubleshootLogsCount(entries.length),
+            compact: true,
+          ),
         ),
         const SizedBox(height: 24),
       ],

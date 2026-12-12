@@ -239,7 +239,7 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
                 onTap: () => context.push('/hub/outbound-proxy/apps'),
               ),
             ],
-            footer: _statusFooter(context.l10n, config),
+            footer: _statusNote(context, config),
           ),
           _scopeSection(context, config),
           const SizedBox(height: 12),
@@ -387,14 +387,30 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
     };
   }
 
-  static String? _statusFooter(AppL10n l10n, OutboundProxyConfig config) {
+  static SectionNoteCard? _statusNote(
+    BuildContext context,
+    OutboundProxyConfig config,
+  ) {
     if (!config.enabled) {
       return null;
     }
+    final l10n = context.l10n;
     return switch (config.status) {
-      'error' => l10n.outboundFooterError,
-      'ready' => l10n.outboundFooterReady,
-      'connecting' => l10n.outboundFooterConnecting,
+      'error' => SectionNoteCard(
+        text: l10n.outboundFooterError,
+        tone: SectionNoteTone.error,
+        glyph: TablerIcons.alert_circle,
+      ),
+      'ready' => SectionNoteCard(
+        text: l10n.outboundFooterReady,
+        tone: SectionNoteTone.success,
+        glyph: TablerIcons.circle_check,
+      ),
+      'connecting' => SectionNoteCard(
+        text: l10n.outboundFooterConnecting,
+        tone: SectionNoteTone.info,
+        glyph: TablerIcons.clock,
+      ),
       _ => null,
     };
   }

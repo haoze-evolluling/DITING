@@ -166,10 +166,10 @@ class TroubleshootingIssuesView extends ConsumerWidget {
               child: ListHeader(title: l10n.troubleshootEventsRecentTitle),
             ),
             SliverToBoxAdapter(
-              child: _NoMatch(message: l10n.troubleshootEventsNoMatch),
-            ),
-            SliverToBoxAdapter(
-              child: ListFooter(text: l10n.troubleshootEventsCount(0)),
+              child: _NoMatch(
+                message: l10n.troubleshootEventsNoMatch,
+                detail: l10n.troubleshootEventsCount(0),
+              ),
             ),
           ] else
             ...lazySectionSlivers(
@@ -177,7 +177,10 @@ class TroubleshootingIssuesView extends ConsumerWidget {
               itemCount: filtered.length,
               itemBuilder: (context, index) =>
                   _EventRow(event: filtered[filtered.length - 1 - index]),
-              footer: l10n.troubleshootEventsCount(filtered.length),
+              footer: SectionNoteCard(
+                text: l10n.troubleshootEventsCount(filtered.length),
+                compact: true,
+              ),
             ),
         ],
         ...lazySectionSlivers(
@@ -186,7 +189,11 @@ class TroubleshootingIssuesView extends ConsumerWidget {
           itemBuilder: (context, _) => const DbHealthStatusCard(),
         ),
         SliverToBoxAdapter(
-          child: ListFooter(text: l10n.troubleshootCaptureWarning),
+          child: SectionNoteCard(
+            text: l10n.troubleshootCaptureWarning,
+            tone: SectionNoteTone.warning,
+            glyph: TablerIcons.alert_triangle,
+          ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
@@ -289,9 +296,10 @@ class _FilterCaption extends StatelessWidget {
 }
 
 class _NoMatch extends StatelessWidget {
-  const _NoMatch({required this.message});
+  const _NoMatch({required this.message, this.detail});
 
   final String message;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -299,21 +307,34 @@ class _NoMatch extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: CommonCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              TablerIcons.filter,
-              size: 18,
-              color: context.colorScheme.onSurfaceVariant,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8,
+              children: [
+                Icon(
+                  TablerIcons.filter,
+                  size: 18,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+                Flexible(
+                  child: Text(
+                    message,
+                    style: AppTextRole.supportingText.of(context),
+                  ),
+                ),
+              ],
             ),
-            Flexible(
-              child: Text(
-                message,
+            if (detail case final detail?) ...[
+              const SizedBox(height: 6),
+              Text(
+                detail,
+                textAlign: TextAlign.center,
                 style: AppTextRole.supportingText.of(context),
               ),
-            ),
+            ],
           ],
         ),
       ),

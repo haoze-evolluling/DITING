@@ -166,7 +166,7 @@ class SectionBlock extends StatelessWidget {
 
   final String? title;
   final Widget child;
-  final String? footer;
+  final SectionNoteCard? footer;
   final EdgeInsets padding;
 
   @override
@@ -185,7 +185,7 @@ class SectionBlock extends StatelessWidget {
             ),
             child: child,
           ),
-          if (footer case final footer?) ListFooter(text: footer),
+          ?footer,
         ],
       ),
     );

@@ -284,7 +284,12 @@ class _StatusFooter extends StatelessWidget {
     if (parts.isEmpty) {
       parts.add(context.l10n.recognitionCloudNote);
     }
-    return ListFooter(text: parts.join(' · '));
+    final hasError = state.error != null;
+    return SectionNoteCard(
+      text: parts.join(' · '),
+      tone: hasError ? SectionNoteTone.error : SectionNoteTone.info,
+      glyph: hasError ? TablerIcons.alert_circle : TablerIcons.info_circle,
+    );
   }
 
   static String _formatTime(DateTime time) {

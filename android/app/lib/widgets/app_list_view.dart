@@ -18,7 +18,7 @@ List<Widget> appListSlivers({
   List<IconButtonData> actions = const [],
   required int itemCount,
   required NullableIndexedWidgetBuilder itemBuilder,
-  String? footer,
+  SectionNoteCard? footer,
   EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 16),
 }) {
   return lazySectionSlivers(

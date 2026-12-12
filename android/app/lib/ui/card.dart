@@ -26,6 +26,8 @@ class CommonCard extends StatelessWidget {
     this.onPressed,
     this.radius,
     this.padding,
+    this.minimum,
+    this.tapTarget,
     this.enterAnimated = false,
     this.shape,
     this.isError = false,
@@ -47,6 +49,8 @@ class CommonCard extends StatelessWidget {
   final Widget child;
 
   final EdgeInsets? padding;
+  final BoxConstraints? minimum;
+  final Size? tapTarget;
   final double? radius;
   final OutlinedBorder? shape;
   final WidgetStatesController? statesController;
@@ -120,8 +124,8 @@ class CommonCard extends StatelessWidget {
             : BorderSide.none,
         ringColor: isError ? colorScheme.error : null,
         padding: padding ?? EdgeInsets.zero,
-        minimum: _minimumOf(context),
-        tapTarget: _tapTargetOf(context),
+        minimum: minimum ?? _minimumOf(context),
+        tapTarget: tapTarget ?? _tapTargetOf(context),
         onPressed: inert ? null : onPressed,
         inert: inert,
         selected: isSelected,

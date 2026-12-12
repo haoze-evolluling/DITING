@@ -2,22 +2,6 @@
 
 part of 'list.dart';
 
-class ListFooter extends StatelessWidget {
-  final String text;
-
-  const ListFooter({super.key, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerLeft,
-      padding:
-          const EdgeInsets.only(left: 16, right: 16, top: 8) * 1.mAp(context),
-      child: Text(text, style: AppTextRole.supportingText.of(context)),
-    );
-  }
-}
-
 class ListSectionGap extends StatelessWidget {
   const ListSectionGap({super.key});
 
@@ -45,7 +29,7 @@ Widget generateSection({
   String? title,
   required Iterable<Widget> items,
   List<IconButtonData> actions = const [],
-  String? footer,
+  SectionNoteCard? footer,
   EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 16),
 }) {
   return Column(
@@ -53,7 +37,7 @@ Widget generateSection({
       if (items.isNotEmpty && title != null)
         ListHeader(title: title, actions: actions),
       Padding(padding: padding, child: generateGroup(items)),
-      if (items.isNotEmpty && footer != null) ListFooter(text: footer),
+      if (items.isNotEmpty && footer != null) footer,
     ],
   );
 }

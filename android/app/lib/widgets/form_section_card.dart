@@ -11,7 +11,7 @@ class FormSectionCard extends StatelessWidget {
 
   final String title;
   final List<Widget> children;
-  final String? footer;
+  final SectionNoteCard? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +29,7 @@ class FormSectionCard extends StatelessWidget {
             ),
           ),
         ),
-        if (footer != null) ListFooter(text: footer),
+        ?footer,
       ],
     );
   }

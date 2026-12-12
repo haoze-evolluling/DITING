@@ -243,9 +243,13 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
           ...appListSlivers(
             title: context.l10n.trafficRankingTitle,
             itemCount: visible.length,
-            footer: context.l10n.trafficShareWindow(
-              window.label(context.l10n),
-              _windowLabel(snapshot, context.l10n),
+            footer: SectionNoteCard(
+              text: context.l10n.trafficShareWindow(
+                window.label(context.l10n),
+                _windowLabel(snapshot, context.l10n),
+              ),
+              tone: SectionNoteTone.info,
+              glyph: TablerIcons.info_circle,
             ),
             itemBuilder: (context, index) {
               final row = visible[index];

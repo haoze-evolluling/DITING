@@ -87,12 +87,15 @@ class LogsRacePage extends ConsumerWidget {
       SliverToBoxAdapter(
         child: generateSection(
           title: l10n.logsOverview,
-          footer: hasData
-              ? l10n.logsRaceSummary(
-                  range.label(l10n),
-                  countOf(summary.requests),
-                )
-              : l10n.logsRaceEmptyRange,
+          footer: SectionNoteCard(
+            text: hasData
+                ? l10n.logsRaceSummary(
+                    range.label(l10n),
+                    countOf(summary.requests),
+                  )
+                : l10n.logsRaceEmptyRange,
+            compact: true,
+          ),
           items: [
             LogsOverviewCard(
               tiles: [

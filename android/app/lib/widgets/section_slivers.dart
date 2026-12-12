@@ -40,7 +40,7 @@ List<Widget> lazySectionSlivers({
   List<IconButtonData> actions = const [],
   required int itemCount,
   required NullableIndexedWidgetBuilder itemBuilder,
-  String? footer,
+  SectionNoteCard? footer,
   EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 16),
   double? itemExtent,
   double estimatedItemExtent = SliverPrismList.defaultEstimatedItemExtent,
@@ -62,8 +62,7 @@ List<Widget> lazySectionSlivers({
         ),
       ),
     ),
-    if (itemCount > 0 && footer != null)
-      SliverToBoxAdapter(child: ListFooter(text: footer)),
+    if (itemCount > 0 && footer != null) SliverToBoxAdapter(child: footer),
   ];
 }
 
@@ -72,7 +71,7 @@ List<Widget> lazySectionOrEmpty({
   List<IconButtonData> actions = const [],
   required int itemCount,
   required NullableIndexedWidgetBuilder itemBuilder,
-  String? footer,
+  SectionNoteCard? footer,
   EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 16),
   double? itemExtent,
   double estimatedItemExtent = SliverPrismList.defaultEstimatedItemExtent,

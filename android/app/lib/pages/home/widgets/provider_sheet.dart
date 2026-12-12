@@ -85,10 +85,14 @@ class _ProviderSheetState extends ConsumerState<ProviderSheet> {
             ),
           ),
           if (visible.isEmpty)
-            ListFooter(
+            SectionNoteCard(
               text: _query.trim().isEmpty
                   ? context.l10n.resolutionNoProviders
                   : UiLocalizations.of(context).noSearchResults,
+              tone: SectionNoteTone.info,
+              glyph: _query.trim().isEmpty
+                  ? TablerIcons.info_circle
+                  : TablerIcons.search,
             )
           else
             for (final (protocol, providers) in groups)

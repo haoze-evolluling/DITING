@@ -109,7 +109,10 @@ class _TroubleshootingCodesViewState
                   onTap: () => context.push(errorCodeDetailsPath(entry.code)),
                 ),
             ],
-            footer: l10n.errorCodesCount(entries.length),
+            footer: SectionNoteCard(
+              text: l10n.errorCodesCount(entries.length),
+              compact: true,
+            ),
           ),
         const SizedBox(height: 24),
       ],

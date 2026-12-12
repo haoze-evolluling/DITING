@@ -68,6 +68,7 @@ export 'scroll.dart';
 export 'scroll_activity.dart';
 export 'scroll_behavior.dart';
 export 'search_field.dart';
+export 'section_note_card.dart';
 export 'segmented_control.dart';
 export 'select_field.dart';
 export 'selection_mark.dart';

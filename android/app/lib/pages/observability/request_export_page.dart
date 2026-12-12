@@ -294,7 +294,10 @@ class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
           ),
           FormSectionCard(
             title: l10n.obsExportColumnsSection,
-            footer: l10n.obsExportSelectedColumns(_columns.length),
+            footer: SectionNoteCard(
+              text: l10n.obsExportSelectedColumns(_columns.length),
+              compact: true,
+            ),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

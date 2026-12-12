@@ -87,12 +87,15 @@ class _LogsBootstrapPageState extends ConsumerState<LogsBootstrapPage>
       children: [
         generateSection(
           title: l10n.logsOverview,
-          footer: hasData
-              ? l10n.logsBootstrapSummary(
-                  range.label(l10n),
-                  countOf(snapshot.attempts),
-                )
-              : l10n.logsBootstrapEmptyRange,
+          footer: SectionNoteCard(
+            text: hasData
+                ? l10n.logsBootstrapSummary(
+                    range.label(l10n),
+                    countOf(snapshot.attempts),
+                  )
+                : l10n.logsBootstrapEmptyRange,
+            compact: true,
+          ),
           items: [
             LogsOverviewCard(
               tiles: [

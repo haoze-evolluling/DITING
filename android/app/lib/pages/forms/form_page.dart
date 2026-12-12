@@ -18,7 +18,6 @@ class FormPage extends StatelessWidget {
     this.error,
     this.saving = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
-    this.footer,
   });
 
   final String title;
@@ -32,7 +31,6 @@ class FormPage extends StatelessWidget {
 
   final bool saving;
   final EdgeInsets padding;
-  final String? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +49,6 @@ class FormPage extends StatelessWidget {
             children: [
               if (title.isNotEmpty) ListHeader(title: title),
               generateSection(padding: EdgeInsets.zero, items: children),
-              if (footer case final footer?) ListFooter(text: footer),
             ],
           ),
         ),

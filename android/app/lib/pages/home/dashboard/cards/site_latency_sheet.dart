@@ -77,12 +77,18 @@ class SiteLatencyTargetSheet extends StatelessWidget {
             trailing: Text(elapsedAgoLabel(lastRunAt)),
           ),
           if (summary == null)
-            ListFooter(text: context.l10n.siteLatencySheetNotTested)
+            SectionNoteCard(
+              text: context.l10n.siteLatencySheetNotTested,
+              tone: SectionNoteTone.info,
+              glyph: TablerIcons.info_circle,
+            )
           else if (!summary.success)
-            ListFooter(
+            SectionNoteCard(
               text: summary.message?.isNotEmpty == true
                   ? summary.message!
                   : context.l10n.siteLatencySheetNoReply,
+              tone: SectionNoteTone.error,
+              glyph: TablerIcons.alert_circle,
             ),
         ],
       ),

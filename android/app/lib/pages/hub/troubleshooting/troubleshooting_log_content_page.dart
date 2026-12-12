@@ -74,51 +74,64 @@ class _TroubleshootingLogContentPageState
         children: [
           SectionBlock(
             title: l10n.troubleshootLogsLogContent,
-            footer: '${_kindLabel()} · ${widget.name}',
             child: CommonCard(
               padding: const EdgeInsets.all(14),
               inert: true,
-              child: FutureBuilder<TroubleshootLogRead>(
-                future: _read,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(16),
-                        child: CommonCircleLoading(),
-                      ),
-                    );
-                  }
-                  final result = snapshot.data ?? TroubleshootLogRead.empty;
-                  final text = result.content;
-                  if (text == null || text.isEmpty) {
-                    return Text(
-                      l10n.troubleshootLogsEmptyContent,
-                      style: AppTextRole.supportingText
-                          .of(context)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      SelectableText(
-                        text,
-                        style: AppTextRole.code
-                            .of(context)
-                            .copyWith(color: colorScheme.onSurface),
-                      ),
-                      if (result.truncated)
-                        Text(
-                          l10n.troubleshootLogsTruncated,
-                          style: AppTextRole.micro
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Text(
+                    '${_kindLabel()} · ${widget.name}',
+                    style: AppTextRole.supportingText
+                        .of(context)
+                        .copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                  FutureBuilder<TroubleshootLogRead>(
+                    future: _read,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState != ConnectionState.done) {
+                        return const Center(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CommonCircleLoading(),
+                          ),
+                        );
+                      }
+                      final result = snapshot.data ?? TroubleshootLogRead.empty;
+                      final text = result.content;
+                      if (text == null || text.isEmpty) {
+                        return Text(
+                          l10n.troubleshootLogsEmptyContent,
+                          style: AppTextRole.supportingText
                               .of(context)
                               .copyWith(color: colorScheme.onSurfaceVariant),
-                        ),
-                    ],
-                  );
-                },
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 8,
+                        children: [
+                          SelectableText(
+                            text,
+                            style: AppTextRole.code
+                                .of(context)
+                                .copyWith(color: colorScheme.onSurface),
+                          ),
+                          if (result.truncated)
+                            Text(
+                              l10n.troubleshootLogsTruncated,
+                              style: AppTextRole.micro
+                                  .of(context)
+                                  .copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
           ),

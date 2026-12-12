@@ -129,9 +129,15 @@ class AgentApiPage extends ConsumerWidget {
                     openAgentAnalysis(context, const AgentTrafficTarget()),
               ),
             ],
-            footer: ready
-                ? context.l10n.agentApiTestFooterReady
-                : context.l10n.agentApiTestFooterNotReady,
+            footer: SectionNoteCard(
+              text: ready
+                  ? context.l10n.agentApiTestFooterReady
+                  : context.l10n.agentApiTestFooterNotReady,
+              tone: ready ? SectionNoteTone.success : SectionNoteTone.warning,
+              glyph: ready
+                  ? TablerIcons.circle_check
+                  : TablerIcons.alert_triangle,
+            ),
           ),
           generateSection(
             title: context.l10n.agentApiSectionEntries,
