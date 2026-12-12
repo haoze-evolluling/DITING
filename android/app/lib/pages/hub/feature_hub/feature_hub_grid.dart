@@ -120,49 +120,48 @@ class _FeatureCardState extends State<_FeatureCard> {
           scale: _pressed ? 0.90 : 1,
           duration: const Duration(milliseconds: 140),
           curve: Curves.easeOut,
-          child: Container(
+          child: SizedBox(
             height: _CardGrid._cardHeight * _heightScale(context),
-            padding: const EdgeInsets.all(12),
-            decoration: ShapeDecoration(
-              shape: AppShape.standard,
-              color: SurfaceLevel.card.colorOf(colorScheme),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                Row(
-                  children: [
-                    Icon(card.glyph, size: 20, color: colorScheme.primary),
-                    const Spacer(),
-                    if (card.hint != null)
-                      Text(
-                        card.hint!,
-                        style: AppTextRole.micro
-                            .of(context)
-                            .copyWith(color: colorScheme.onSurfaceVariant),
-                      ),
-                  ],
-                ),
-                Text(
-                  card.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextRole.bodyStrong
-                      .of(context)
-                      .copyWith(color: colorScheme.onSurface),
-                ),
-                Text(
-                  card.description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextRole.micro
-                      .of(context)
-                      .copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-              ],
+            child: CommonCard(
+              inert: true,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  Row(
+                    children: [
+                      Icon(card.glyph, size: 20, color: colorScheme.primary),
+                      const Spacer(),
+                      if (card.hint != null)
+                        Text(
+                          card.hint!,
+                          style: AppTextRole.micro
+                              .of(context)
+                              .copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                    ],
+                  ),
+                  Text(
+                    card.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextRole.bodyStrong
+                        .of(context)
+                        .copyWith(color: colorScheme.onSurface),
+                  ),
+                  Text(
+                    card.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextRole.micro
+                        .of(context)
+                        .copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
