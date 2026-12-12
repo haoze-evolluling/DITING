@@ -2427,8 +2427,6 @@ abstract class AppL10n {
 
   String get aboutCreditsBettbox;
 
-  String get aboutCreditsBody;
-
   String get aboutUpdateSettings;
 
   String get aboutUpdateSection;

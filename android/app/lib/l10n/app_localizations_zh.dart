@@ -3896,10 +3896,6 @@ class AppL10nZh extends AppL10n {
   String get aboutCreditsBettbox => '壁纸、页面背景与滑块等界面实现参考自该项目';
 
   @override
-  String get aboutCreditsBody =>
-      '以上项目均以 GPL-3.0 协议开源，相关代码与设计的版权归各自作者所有。谛听的界面层与部分外观实现参考自 FlClash 与 Bettbox，早期隧道内核源自 BlockAds 的改造；在此向它们的作者与所有贡献者致以诚挚谢意。';
-
-  @override
   String get aboutUpdateSettings => '更新设置';
 
   @override

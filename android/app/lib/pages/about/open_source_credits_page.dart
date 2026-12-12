@@ -38,7 +38,6 @@ class OpenSourceCreditsPage extends StatelessWidget {
                 url: bettboxRepositoryUrl,
               ),
             ],
-            footer: l10n.aboutCreditsBody,
           ),
           const SizedBox(height: 24),
         ],

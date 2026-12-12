@@ -4023,10 +4023,6 @@ class AppL10nEn extends AppL10n {
       'Wallpaper, page background and slider implementations reference this project';
 
   @override
-  String get aboutCreditsBody =>
-      'These projects are open source under GPL-3.0, and the copyright of their code and design belongs to their respective authors. Diting\'s UI layer and some appearance features reference FlClash and Bettbox, and its early tunnel core derives from BlockAds; our sincere thanks to their authors and all contributors.';
-
-  @override
   String get aboutUpdateSettings => 'Update settings';
 
   @override
