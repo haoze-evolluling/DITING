@@ -71,8 +71,6 @@ class AppTrafficRepository {
 
   Future<List<AppTrafficDaily>> today() => byDate(todayKey());
 
-  Future<int> clearAll() => _db.delete('app_traffic_daily');
-
   static String dateKey(DateTime time) {
     String two(int value) => value.toString().padLeft(2, '0');
     return '${time.year}-${two(time.month)}-${two(time.day)}';

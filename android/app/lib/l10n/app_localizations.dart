@@ -1926,35 +1926,9 @@ abstract class AppL10n {
 
   String get trafficLastUpdate;
 
-  String get trafficAttributionTitle;
-
-  String get trafficScopeTitle;
-
-  String get trafficScopeBody;
-
-  String get trafficWhyLowerTitle;
-
-  String get trafficWhyLowerBody;
-
-  String get trafficWhyNoRateTitle;
-
-  String get trafficWhyNoRateBody;
-
-  String get trafficRetentionTitle;
-
-  String get trafficRetentionBody;
-
-  String get trafficSystemAppsTitle;
-
-  String get trafficSystemAppsBody;
-
   String get trafficTitle;
 
-  String get trafficClearHistory;
-
   String get trafficRefresh;
-
-  String get trafficAttribution;
 
   String get trafficLoadFailed;
 
@@ -1969,12 +1943,6 @@ abstract class AppL10n {
   String get trafficNoMatchingApps;
 
   String get trafficRankingTitle;
-
-  String get trafficClearTitle;
-
-  String get trafficConfirmClear;
-
-  String get trafficClearBody;
 
   String get trafficRangeAllHistory;
 
@@ -2009,8 +1977,6 @@ abstract class AppL10n {
   String trafficOptionUnavailable(String label, String reason);
 
   String get trafficNoSourceReason;
-
-  String trafficCleared(int count);
 
   String trafficShareBarTooltip(String sort, String value);
 

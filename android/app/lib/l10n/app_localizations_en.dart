@@ -3162,55 +3162,10 @@ class AppL10nEn extends AppL10n {
   String get trafficLastUpdate => 'Last updated';
 
   @override
-  String get trafficAttributionTitle => 'How traffic is attributed';
-
-  @override
-  String get trafficScopeTitle => 'What is counted';
-
-  @override
-  String get trafficScopeBody =>
-      'Traffic is attributed by UID: the engine accumulates each app\'s bytes by UID and stores them per day (table app_traffic_daily, keyed by date + package). No package matching is involved, so apps sharing a UID are merged.';
-
-  @override
-  String get trafficWhyLowerTitle =>
-      'Why the numbers are lower than in system settings';
-
-  @override
-  String get trafficWhyLowerBody =>
-      'Only traffic that goes through the local tunnel is counted; direct traffic outside the tunnel is not. System settings cover all interfaces.';
-
-  @override
-  String get trafficWhyNoRateTitle => 'Why there is no live rate';
-
-  @override
-  String get trafficWhyNoRateBody =>
-      'A live rate needs a per-second series from the core; the daily table only holds date, package and cumulative bytes, with no rate column. That is why the session window and the live-rate sort are unavailable and there is no rate chart: every number shown is a real byte count.';
-
-  @override
-  String get trafficRetentionTitle => 'How long records are kept';
-
-  @override
-  String get trafficRetentionBody =>
-      'Rows are kept per day and expired ones are removed by the native cleanup policy; the all-history window sums every date still in the table.';
-
-  @override
-  String get trafficSystemAppsTitle => 'How system apps are recognised';
-
-  @override
-  String get trafficSystemAppsBody =>
-      'The traffic table has no system-app flag, so the page uses the same prefix list as the legacy SystemAppClassifier (android, com.android.*, vendor preinstalls and so on). The hide-system-apps switch is stored in traffic_stats_hide_system_apps.';
-
-  @override
   String get trafficTitle => 'Traffic';
 
   @override
-  String get trafficClearHistory => 'Clear history';
-
-  @override
   String get trafficRefresh => 'Refresh';
-
-  @override
-  String get trafficAttribution => 'Attribution';
 
   @override
   String get trafficLoadFailed => 'Traffic records cannot be read';
@@ -3232,16 +3187,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get trafficRankingTitle => 'App traffic ranking';
-
-  @override
-  String get trafficClearTitle => 'Clear all traffic records?';
-
-  @override
-  String get trafficConfirmClear => 'Clear';
-
-  @override
-  String get trafficClearBody =>
-      'This clears every stored per-app traffic record and cannot be undone.';
 
   @override
   String get trafficRangeAllHistory => 'covering all history';
@@ -3312,11 +3257,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get trafficNoSourceReason => 'no matching data source here';
-
-  @override
-  String trafficCleared(int count) {
-    return 'Cleared $count traffic records';
-  }
 
   @override
   String trafficShareBarTooltip(String sort, String value) {

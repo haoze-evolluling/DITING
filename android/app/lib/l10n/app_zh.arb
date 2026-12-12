@@ -1728,21 +1728,8 @@
   "trafficShare": "占比",
   "trafficStartDate": "统计起始日",
   "trafficLastUpdate": "最后更新",
-  "trafficAttributionTitle": "流量归因说明",
-  "trafficScopeTitle": "统计口径",
-  "trafficScopeBody": "流量按 UID 归因：每个应用的上下行字节数由引擎按 UID 累计后按天落库（表 app_traffic_daily，主键是「日期 + 包名」），不走包名匹配，因此共享 UID 的应用会合并成一项。",
-  "trafficWhyLowerTitle": "为什么数字比系统设置里少",
-  "trafficWhyLowerBody": "这里只统计经过本机隧道处理的流量，未进入隧道的直连流量不计入；系统设置里的统计包含全部网卡流量。",
-  "trafficWhyNoRateTitle": "为什么没有实时速率",
-  "trafficWhyNoRateBody": "实时速率需要内核每秒回报的速率序列；本仓的按天流量表只有「日期 + 包名 + 上下行累计字节」，没有速率列。因此「本次会话」窗口与「按实时速率」排序不可用，页面上也没有速率曲线——页面里出现的每个数字都是真实字节数。",
-  "trafficRetentionTitle": "记录保留多久",
-  "trafficRetentionBody": "按天保留，由原生侧的清理策略删除过期行；「全部历史」档位汇总表里现存的全部日期。",
-  "trafficSystemAppsTitle": "系统应用怎么识别",
-  "trafficSystemAppsBody": "流量表里没有系统应用标记，页面按旧版 SystemAppClassifier 的同一份前缀表识别（android、com.android.*、各厂商预装前缀等）。「隐藏系统应用」开关的状态落在 traffic_stats_hide_system_apps。",
   "trafficTitle": "流量统计",
-  "trafficClearHistory": "清除历史",
   "trafficRefresh": "刷新",
-  "trafficAttribution": "归因说明",
   "trafficLoadFailed": "无法读取流量记录",
   "trafficLoading": "正在读取流量记录",
   "trafficAppCount": "应用数",
@@ -1750,9 +1737,6 @@
   "trafficNoData": "暂无流量数据",
   "trafficNoMatchingApps": "没有匹配的应用",
   "trafficRankingTitle": "应用流量排行",
-  "trafficClearTitle": "清除全部流量记录？",
-  "trafficConfirmClear": "确认清除",
-  "trafficClearBody": "此操作将清空所有已持久化的应用历史流量统计，清除后无法恢复。",
   "trafficRangeAllHistory": "范围为全部历史记录",
   "trafficSessionRange": "本次会话",
   "trafficSessionUnavailable": "「本次会话」需要内核按会话回报流量，本仓只有按天落库的历史记录",
@@ -1838,14 +1822,6 @@
     }
   },
   "trafficNoSourceReason": "本仓没有对应的数据来源",
-  "trafficCleared": "已清除 {count} 条流量记录",
-  "@trafficCleared": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "trafficShareBarTooltip": "占比条长度是这一行按「{sort}」在当前窗口总量里的份额（当前 {value}），与列表排序一致。",
   "@trafficShareBarTooltip": {
     "placeholders": {

@@ -72,19 +72,9 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
       title: context.l10n.trafficTitle,
       iconActions: [
         IconButtonData(
-          glyph: TablerIcons.brush,
-          tooltip: context.l10n.trafficClearHistory,
-          onPressed: () => _confirmClear(context),
-        ),
-        IconButtonData(
           glyph: TablerIcons.refresh,
           tooltip: context.l10n.trafficRefresh,
           onPressed: () => ref.read(dnsLogRevisionProvider.notifier).bump(),
-        ),
-        IconButtonData(
-          glyph: TablerIcons.info_circle,
-          tooltip: context.l10n.trafficAttribution,
-          onPressed: _openAttributionSheet,
         ),
       ],
       body: _body(context, asyncSnapshot, window, sort, search, hideSystemApps),
@@ -311,13 +301,6 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
     setState(() => _showTotals = !_showTotals);
   }
 
-  void _openAttributionSheet() {
-    showSheet<void>(
-      context: context,
-      builder: (_) => const _AttributionSheet(),
-    );
-  }
-
   void _explainUnavailable(String label, String? reason) {
     showAppSnack(
       context,
@@ -326,38 +309,6 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
         reason ?? context.l10n.trafficNoSourceReason,
       ),
     );
-  }
-
-  Future<void> _confirmClear(BuildContext context) async {
-    final confirmed = await showFloatingDialog<bool>(
-      context: context,
-      child: CommonDialog(
-        title: context.l10n.trafficClearTitle,
-        destructive: true,
-        actions: [
-          TextButton(
-            onPressed: () => popFloatingDialog(context, false),
-            child: Text(context.l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => popFloatingDialog(context, true),
-            child: Text(context.l10n.trafficConfirmClear),
-          ),
-        ],
-        child: Text(context.l10n.trafficClearBody),
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    try {
-      final deleted = await ref
-          .read(trafficClearHistoryProvider.notifier)
-          .clear();
-      if (!context.mounted) return;
-      showAppSnack(context, context.l10n.trafficCleared(deleted));
-    } catch (error) {
-      if (!context.mounted) return;
-      showCaughtAppError(context, error, domain: 'DB', source: 'traffic_clear');
-    }
   }
 
   static String _windowLabel(TrafficSnapshot snapshot, AppL10n l10n) {

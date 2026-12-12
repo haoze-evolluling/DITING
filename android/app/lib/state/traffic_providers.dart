@@ -203,27 +203,3 @@ final trafficHideSystemAppsProvider =
     NotifierProvider<TrafficHideSystemAppsNotifier, bool>(
       TrafficHideSystemAppsNotifier.new,
     );
-
-class TrafficClearHistoryNotifier extends Notifier<AsyncValue<int?>> {
-  @override
-  AsyncValue<int?> build() => const AsyncValue<int?>.data(null);
-
-  Future<int> clear() async {
-    state = const AsyncValue<int?>.loading();
-    try {
-      final repository = await ref.read(appTrafficRepositoryProvider.future);
-      final deleted = await repository?.clearAll() ?? 0;
-      state = AsyncValue<int?>.data(deleted);
-      ref.read(dnsLogRevisionProvider.notifier).bump();
-      return deleted;
-    } catch (error, stack) {
-      state = AsyncValue<int?>.error(error, stack);
-      rethrow;
-    }
-  }
-}
-
-final trafficClearHistoryProvider =
-    NotifierProvider<TrafficClearHistoryNotifier, AsyncValue<int?>>(
-      TrafficClearHistoryNotifier.new,
-    );

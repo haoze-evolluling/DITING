@@ -3056,53 +3056,10 @@ class AppL10nZh extends AppL10n {
   String get trafficLastUpdate => '最后更新';
 
   @override
-  String get trafficAttributionTitle => '流量归因说明';
-
-  @override
-  String get trafficScopeTitle => '统计口径';
-
-  @override
-  String get trafficScopeBody =>
-      '流量按 UID 归因：每个应用的上下行字节数由引擎按 UID 累计后按天落库（表 app_traffic_daily，主键是「日期 + 包名」），不走包名匹配，因此共享 UID 的应用会合并成一项。';
-
-  @override
-  String get trafficWhyLowerTitle => '为什么数字比系统设置里少';
-
-  @override
-  String get trafficWhyLowerBody =>
-      '这里只统计经过本机隧道处理的流量，未进入隧道的直连流量不计入；系统设置里的统计包含全部网卡流量。';
-
-  @override
-  String get trafficWhyNoRateTitle => '为什么没有实时速率';
-
-  @override
-  String get trafficWhyNoRateBody =>
-      '实时速率需要内核每秒回报的速率序列；本仓的按天流量表只有「日期 + 包名 + 上下行累计字节」，没有速率列。因此「本次会话」窗口与「按实时速率」排序不可用，页面上也没有速率曲线——页面里出现的每个数字都是真实字节数。';
-
-  @override
-  String get trafficRetentionTitle => '记录保留多久';
-
-  @override
-  String get trafficRetentionBody => '按天保留，由原生侧的清理策略删除过期行；「全部历史」档位汇总表里现存的全部日期。';
-
-  @override
-  String get trafficSystemAppsTitle => '系统应用怎么识别';
-
-  @override
-  String get trafficSystemAppsBody =>
-      '流量表里没有系统应用标记，页面按旧版 SystemAppClassifier 的同一份前缀表识别（android、com.android.*、各厂商预装前缀等）。「隐藏系统应用」开关的状态落在 traffic_stats_hide_system_apps。';
-
-  @override
   String get trafficTitle => '流量统计';
 
   @override
-  String get trafficClearHistory => '清除历史';
-
-  @override
   String get trafficRefresh => '刷新';
-
-  @override
-  String get trafficAttribution => '归因说明';
 
   @override
   String get trafficLoadFailed => '无法读取流量记录';
@@ -3124,15 +3081,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get trafficRankingTitle => '应用流量排行';
-
-  @override
-  String get trafficClearTitle => '清除全部流量记录？';
-
-  @override
-  String get trafficConfirmClear => '确认清除';
-
-  @override
-  String get trafficClearBody => '此操作将清空所有已持久化的应用历史流量统计，清除后无法恢复。';
 
   @override
   String get trafficRangeAllHistory => '范围为全部历史记录';
@@ -3201,11 +3149,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get trafficNoSourceReason => '本仓没有对应的数据来源';
-
-  @override
-  String trafficCleared(int count) {
-    return '已清除 $count 条流量记录';
-  }
 
   @override
   String trafficShareBarTooltip(String sort, String value) {
