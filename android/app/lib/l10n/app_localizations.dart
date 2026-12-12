@@ -1534,8 +1534,6 @@ abstract class AppL10n {
 
   String get backgroundSeparate;
 
-  String get backgroundHide;
-
   String get foregroundTitle;
 
   String get foregroundStartupSection;

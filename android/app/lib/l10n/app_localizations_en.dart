@@ -2487,9 +2487,6 @@ class AppL10nEn extends AppL10n {
   String get backgroundSeparate => 'Remember per image';
 
   @override
-  String get backgroundHide => 'Hide wallpaper';
-
-  @override
   String get foregroundTitle => 'Foreground and background';
 
   @override

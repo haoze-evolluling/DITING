@@ -1255,7 +1255,6 @@
   "backgroundCardOpacity": "卡片",
   "backgroundLegible": "自动可读性",
   "backgroundSeparate": "每张单独记忆",
-  "backgroundHide": "暂不显示壁纸",
   "foregroundTitle": "前后台行为",
   "foregroundStartupSection": "启动与连接",
   "foregroundHide": "后台隐藏",

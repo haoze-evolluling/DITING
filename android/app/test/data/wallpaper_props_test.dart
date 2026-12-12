@@ -33,17 +33,13 @@ void main() {
     expect(decoded, props);
   });
 
-  test('壁纸历史：切换、隐藏与删除当前', () {
+  test('壁纸历史：切换与删除当前', () {
     const props = WallpaperProps();
     final first = props.showFile('a.jpg');
     final second = first.showFile('b.jpg');
     expect(second.file, 'b.jpg');
     expect(second.files, {'a.jpg', 'b.jpg'});
     expect(second.history.map((item) => item.file), ['a.jpg']);
-
-    final hidden = second.hide();
-    expect(hidden.enabled, isFalse);
-    expect(hidden.file, 'b.jpg');
 
     final deleted = second.forget('b.jpg');
     expect(deleted.file, 'a.jpg');

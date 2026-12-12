@@ -170,9 +170,6 @@ class WallpaperProps {
     );
   }
 
-  WallpaperProps hide() =>
-      copyWith(enabled: false, history: _keep(file, _withCurrent));
-
   WallpaperProps forget(String file) {
     final deletingCurrent = this.file == file;
     final kept = [

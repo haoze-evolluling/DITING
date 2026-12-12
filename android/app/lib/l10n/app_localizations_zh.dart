@@ -2392,9 +2392,6 @@ class AppL10nZh extends AppL10n {
   String get backgroundSeparate => '每张单独记忆';
 
   @override
-  String get backgroundHide => '暂不显示壁纸';
-
-  @override
   String get foregroundTitle => '前后台行为';
 
   @override

@@ -152,8 +152,6 @@ class WallpaperSettingsNotifier extends Notifier<WallpaperProps> {
     await _cleanDisk();
   }
 
-  void hideCurrent() => _commit(state.hide());
-
   void resetLook() => _commit(state.resetLook());
 
   void setEffect(WallpaperEffect effect) =>

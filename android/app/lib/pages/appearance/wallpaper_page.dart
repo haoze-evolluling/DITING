@@ -305,16 +305,6 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
                 ),
               ],
             ),
-            const ListSectionGap(),
-            generateSection(
-              items: [
-                ListItem(
-                  leading: const Icon(TablerIcons.photo_off),
-                  title: Text(l10n.backgroundHide),
-                  onTap: notifier.hideCurrent,
-                ),
-              ],
-            ),
           ],
         ],
       ),
