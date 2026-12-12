@@ -22,6 +22,43 @@ extension LegacyAppearanceSettings on LegacySettings {
     storageValue,
   );
 
+  String? get themeColorsRaw =>
+      _string(LegacySettings.uiContainer, 'theme_color_schemes');
+
+  void setThemeColorsRaw(String? raw) {
+    if (raw == null || raw.isEmpty) {
+      _store.remove(LegacySettings.uiContainer, 'theme_color_schemes');
+      return;
+    }
+    _store.putString(
+      LegacySettings.uiContainer,
+      'theme_color_schemes',
+      raw,
+    );
+  }
+
+  List<int>? get themeColors {
+    final raw = themeColorsRaw;
+    if (raw == null) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return null;
+      }
+      return [
+        for (final item in decoded)
+          if (item is int) item & 0xFFFFFFFF,
+      ];
+    } on FormatException {
+      return null;
+    }
+  }
+
+  void setThemeColors(List<int> colors) =>
+      setThemeColorsRaw(jsonEncode(colors));
+
   String get liquidGlassModeRaw =>
       _string(LegacySettings.uiContainer, 'liquid_glass_mode') ?? 'none';
 

@@ -10,6 +10,7 @@ import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/datasets.dart';
 import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:diting_android/data/fonts/font_repository.dart';
+import 'package:diting_android/data/native/theme_color_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:diting_android/overlay/floating_log_data.dart';
@@ -92,12 +93,28 @@ class FloatingLogApp extends StatefulWidget {
 
 class _FloatingLogAppState extends State<FloatingLogApp> {
   final _themes = AppThemeCache();
+  Color? _systemColor;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadSystemColor());
+  }
+
+  Future<void> _loadSystemColor() async {
+    final value = await ThemeColorBridge().systemColor();
+    if (!mounted || value == null) {
+      return;
+    }
+    setState(() => _systemColor = Color(value));
+  }
 
   @override
   Widget build(BuildContext context) {
     final settings = widget.settings;
+    final selected = decodeThemeColor(settings.paletteRaw);
     final pair = AppThemePair(
-      seedColor: AppPalette.fromStorageValue(settings.paletteRaw).effectiveSeed,
+      seedColor: themeSeedOf(selected, _systemColor),
       pureBlack: settings.pureBlackEnabled,
       fontFamily: settings.fontFamily,
     );

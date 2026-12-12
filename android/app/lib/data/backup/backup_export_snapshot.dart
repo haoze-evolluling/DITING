@@ -214,6 +214,7 @@ extension _BackupExportSnapshot on BackupExporter {
     return {
       'themeMode': settings.themeModeRaw,
       'palette': settings.paletteRaw,
+      'themeColors': settings.themeColorsRaw,
       'liquidGlassMode': settings.liquidGlassModeRaw,
       'bottomBarStyle': settings.bottomBarStyleRaw,
       'tabTransition': settings.tabTransitionRaw,

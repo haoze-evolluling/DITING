@@ -2,7 +2,6 @@ library;
 
 import 'dart:async';
 
-import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,9 +22,10 @@ final _warmingSchemes = <(Color, Brightness, bool)>{};
 void warmDemoSchemes({
   required Brightness brightness,
   required bool pureBlack,
+  required Iterable<Color> seeds,
 }) {
-  for (final palette in AppPalette.values) {
-    final key = (palette.effectiveSeed, brightness, pureBlack);
+  for (final seed in seeds) {
+    final key = (seed, brightness, pureBlack);
     if (_demoSchemes.containsKey(key) || !_warmingSchemes.add(key)) continue;
     unawaited(
       SchedulerBinding.instance.scheduleTask(() {

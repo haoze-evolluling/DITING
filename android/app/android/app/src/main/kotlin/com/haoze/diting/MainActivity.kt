@@ -26,6 +26,7 @@ import com.haoze.diting.platform.PlatformBridge
 import com.haoze.diting.platform.RecognitionAvatarBridge
 import com.haoze.diting.platform.RuleImportBridge
 import com.haoze.diting.platform.RuntimeLogBridge
+import com.haoze.diting.platform.ThemeColorBridge
 import com.haoze.diting.platform.TroubleshootingLogBridge
 import com.haoze.diting.platform.UpdateBridge
 import com.haoze.diting.proxy.OutboundProxyBridge
@@ -88,6 +89,7 @@ class MainActivity : FlutterActivity() {
         TileBridge(this).register(messenger)
         deepLinkBridge = DeepLinkBridge(this).also { it.register(messenger) }
         LauncherIconBridge(this).register(messenger)
+        ThemeColorBridge(applicationContext).register(messenger)
         RecognitionAvatarBridge(applicationContext).register(messenger)
         RuntimeLogBridge(applicationContext).register(messenger)
         RuntimeLogBridge.restore(applicationContext)

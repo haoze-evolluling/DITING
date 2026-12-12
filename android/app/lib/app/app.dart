@@ -343,7 +343,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
       (_, _) => _maybeRunAutoBackup(),
     );
     final mode = ref.watch(themeModeProvider);
-    final palette = ref.watch(paletteProvider);
+    final seedColor = ref.watch(themeSeedProvider);
     final pureBlack = ref.watch(pureBlackProvider);
     final textScale = ref.watch(textScaleProvider);
     final haptic = ref.watch(hapticProvider);
@@ -355,7 +355,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
       ),
     );
     final pair = AppThemePair(
-      seedColor: palette.effectiveSeed,
+      seedColor: seedColor,
       pureBlack: pureBlack,
       transparentPage: showBackground,
       fontFamily: fontFamily,

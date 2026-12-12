@@ -1,12 +1,17 @@
 library;
 
+import 'dart:async';
+
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/layout.dart';
+import 'package:diting_android/data/native/theme_color_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/ui/haptic_feedback.dart';
 import 'package:diting_android/ui/icons/icons.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 LegacySettings _settings(Ref ref) => ref.read(legacySettingsProvider);
 
@@ -25,19 +30,131 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, AppThemeMode>(
   ThemeModeNotifier.new,
 );
 
-class PaletteNotifier extends Notifier<AppPalette> {
-  @override
-  AppPalette build() => AppPalette.fromStorageValue(_settings(ref).paletteRaw);
+@immutable
+class ThemeColorState {
+  const ThemeColorState({required this.selected, required this.colors});
 
-  void select(AppPalette palette) {
-    state = palette;
-    _settings(ref).setPaletteRaw(palette.storageValue);
+  final int? selected;
+
+  final List<int> colors;
+
+  bool get isDefault =>
+      selected == null && listEquals(colors, defaultThemeColors);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ThemeColorState &&
+          other.selected == selected &&
+          listEquals(other.colors, colors);
+
+  @override
+  int get hashCode => Object.hash(selected, Object.hashAll(colors));
+}
+
+List<int> _normalizeThemeColors(Iterable<int> colors) {
+  final seen = <int>{};
+  return [
+    for (final color in colors)
+      if (seen.add(color)) color,
+  ];
+}
+
+class ThemeColorNotifier extends Notifier<ThemeColorState> {
+  @override
+  ThemeColorState build() {
+    final settings = _settings(ref);
+    final raw = settings.paletteRaw;
+    final stored = settings.themeColors;
+    final colors = _normalizeThemeColors(stored ?? defaultThemeColors);
+    final selected = decodeThemeColor(raw);
+    final legacy = isLegacyThemeColor(raw);
+    if (legacy && selected != null && !colors.contains(selected)) {
+      colors.add(selected);
+    }
+    if (legacy) {
+      settings.setPaletteRaw(encodeThemeColor(selected));
+    }
+    if (stored == null || legacy) {
+      settings.setThemeColors(colors);
+    }
+    return ThemeColorState(
+      selected: selected,
+      colors: List.unmodifiable(colors),
+    );
+  }
+
+  void select(int? color) {
+    state = ThemeColorState(selected: color, colors: state.colors);
+    _settings(ref).setPaletteRaw(encodeThemeColor(color));
+  }
+
+  bool add(int color) {
+    if (state.colors.contains(color)) {
+      return false;
+    }
+    final colors = List<int>.unmodifiable([...state.colors, color]);
+    state = ThemeColorState(selected: state.selected, colors: colors);
+    _settings(ref).setThemeColors(colors);
+    return true;
+  }
+
+  void remove(int color) {
+    final colors = List<int>.unmodifiable(
+      state.colors.where((item) => item != color),
+    );
+    state = ThemeColorState(
+      selected: state.selected == color ? null : state.selected,
+      colors: colors,
+    );
+    _settings(ref)
+      ..setPaletteRaw(encodeThemeColor(state.selected))
+      ..setThemeColors(colors);
+  }
+
+  void reset() {
+    state = const ThemeColorState(
+      selected: null,
+      colors: defaultThemeColors,
+    );
+    _settings(ref)
+      ..setPaletteRaw(encodeThemeColor(null))
+      ..setThemeColors(defaultThemeColors);
   }
 }
 
-final paletteProvider = NotifierProvider<PaletteNotifier, AppPalette>(
-  PaletteNotifier.new,
+final themeColorProvider =
+    NotifierProvider<ThemeColorNotifier, ThemeColorState>(
+      ThemeColorNotifier.new,
+    );
+
+class SystemColorNotifier extends Notifier<Color?> {
+  var _disposed = false;
+
+  @override
+  Color? build() {
+    ref.onDispose(() => _disposed = true);
+    unawaited(_load());
+    return null;
+  }
+
+  Future<void> _load() async {
+    final value = await ref.read(themeColorBridgeProvider).systemColor();
+    if (_disposed || value == null) {
+      return;
+    }
+    state = Color(value);
+  }
+}
+
+final systemColorProvider = NotifierProvider<SystemColorNotifier, Color?>(
+  SystemColorNotifier.new,
 );
+
+final themeSeedProvider = Provider<Color>((ref) {
+  final selected = ref.watch(themeColorProvider).selected;
+  return themeSeedOf(selected, ref.watch(systemColorProvider));
+});
 
 class PureBlackNotifier extends Notifier<bool> {
   @override

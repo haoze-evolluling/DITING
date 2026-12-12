@@ -2535,7 +2535,29 @@ class AppL10nEn extends AppL10n {
   String get appearancePaletteTitle => 'Palette';
 
   @override
-  String get appearancePaletteInfoLabel => 'Palette';
+  String get appearancePaletteInfoLabel => 'Theme colors';
+
+  @override
+  String get appearanceDynamicColor => 'Dynamic color';
+
+  @override
+  String get appearanceAddColor => 'Add color';
+
+  @override
+  String get appearanceColor => 'Color';
+
+  @override
+  String get appearanceColorFormatError => 'Invalid color format';
+
+  @override
+  String get appearanceColorExists => 'This color is already in the palette';
+
+  @override
+  String get appearanceColorDeleteTitle => 'Delete color?';
+
+  @override
+  String get appearanceColorDeleteMessage =>
+      'This color will be removed from the palette.';
 
   @override
   String get dayNightInfoLabel => 'Mode';

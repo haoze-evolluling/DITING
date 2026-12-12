@@ -2440,7 +2440,28 @@ class AppL10nZh extends AppL10n {
   String get appearancePaletteTitle => '主题色配置';
 
   @override
-  String get appearancePaletteInfoLabel => '色板';
+  String get appearancePaletteInfoLabel => '主题色彩';
+
+  @override
+  String get appearanceDynamicColor => '莫奈取色';
+
+  @override
+  String get appearanceAddColor => '添加颜色';
+
+  @override
+  String get appearanceColor => '颜色';
+
+  @override
+  String get appearanceColorFormatError => '颜色格式不正确';
+
+  @override
+  String get appearanceColorExists => '该颜色已在色板中';
+
+  @override
+  String get appearanceColorDeleteTitle => '删除颜色？';
+
+  @override
+  String get appearanceColorDeleteMessage => '删除后该颜色会从色板中移除。';
 
   @override
   String get dayNightInfoLabel => '模式';

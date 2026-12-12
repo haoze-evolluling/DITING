@@ -135,6 +135,8 @@ extension _BackupImportApply on BackupImporter {
         settings.setThemeModeRaw('$value');
       case 'appearance.palette':
         settings.setPaletteRaw('$value');
+      case 'appearance.themeColors':
+        settings.setThemeColorsRaw(value == null ? null : '$value');
       case 'appearance.bottomBarIds':
         settings.setBottomBarIds(_strings(value));
       case 'appearance.liquidGlassMode':

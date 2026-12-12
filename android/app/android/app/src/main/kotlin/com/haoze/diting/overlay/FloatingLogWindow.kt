@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import com.haoze.diting.platform.LegacyPrefsBridge
+import com.haoze.diting.platform.ThemeColorBridge
 import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView
@@ -85,6 +86,7 @@ internal class FloatingLogWindow(
         engine = flutterEngine
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         LegacyPrefsBridge(context).register(messenger)
+        ThemeColorBridge(context).register(messenger)
         channel = MethodChannel(messenger, CHANNEL).also { it.setMethodCallHandler(::onMethodCall) }
         flutterEngine.platformChannel.setPlatformMessageHandler(platformHandler)
 

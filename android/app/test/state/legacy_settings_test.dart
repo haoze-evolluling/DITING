@@ -178,10 +178,9 @@ void _legacySettings() {
   });
 
   group('枚举落盘值', () {
-    test('GOLD 色板仍存历史值 indigo', () {
-      expect(AppPalette.gold.storageValue, 'indigo');
-      expect(AppPalette.fromStorageValue('indigo'), AppPalette.gold);
-      expect(AppPalette.fromStorageValue('nope'), AppPalette.system);
+    test('历史色板值 indigo 仍能解析', () {
+      expect(decodeThemeColor('indigo'), 0xFFD4A017);
+      expect(decodeThemeColor('nope'), isNull);
     });
 
     test('未知的旧工作模式安全回退普通模式', () {
@@ -222,7 +221,11 @@ void _legacySettings() {
       final container = containerWith(store);
 
       expect(container.read(themeModeProvider), AppThemeMode.dark);
-      expect(container.read(paletteProvider), AppPalette.gold);
+      expect(container.read(themeColorProvider).selected, 0xFFD4A017);
+      expect(
+        container.read(themeColorProvider).colors,
+        contains(0xFFD4A017),
+      );
       expect(container.read(hapticProvider), isFalse);
       expect(container.read(homeOpacityProvider)[HomeLayer.poem], 0.4);
       expect(container.read(homeSentenceProvider).running, '运行句子');
@@ -241,7 +244,7 @@ void _legacySettings() {
       final container = containerWith(store);
 
       container.read(themeModeProvider.notifier).select(AppThemeMode.light);
-      container.read(paletteProvider.notifier).select(AppPalette.gold);
+      container.read(themeColorProvider.notifier).select(0xFFD4A017);
       container.read(hapticProvider.notifier).toggle(false);
       container
           .read(homeOpacityProvider.notifier)
@@ -255,7 +258,7 @@ void _legacySettings() {
           .select(ResolutionMode.primaryBackup);
 
       expect(store.read('dns_vpn_prefs', 'app_theme_mode'), 'light');
-      expect(store.read('dns_vpn_prefs', 'theme_color_style'), 'indigo');
+      expect(store.read('dns_vpn_prefs', 'theme_color_style'), '#FFD4A017');
       expect(store.read('dns_vpn_prefs', 'bottom_bar_haptic_enabled'), false);
       expect(store.read('dns_vpn_prefs', 'home_power_button_opacity'), 0.6);
       expect(store.read('dns_vpn_prefs', 'home_sentence_running'), '新句子');

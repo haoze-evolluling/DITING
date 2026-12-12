@@ -53,26 +53,28 @@ void _appLayer() {
     });
   });
 
-  group('AppPalette', () {
-    test('system 用默认种子色；blue 就是默认蓝，两者 effectiveSeed 相同', () {
-      expect(AppPalette.system.effectiveSeed, defaultPrimaryColor);
-      expect(AppPalette.blue.effectiveSeed, defaultPrimaryColor);
-      for (final palette in AppPalette.values) {
-        if (palette == AppPalette.system || palette == AppPalette.blue) {
-          continue;
-        }
-        expect(palette.seed, isNotNull, reason: '${palette.name} 缺种子色');
-        expect(
-          palette.effectiveSeed,
-          isNot(defaultPrimaryColor),
-          reason: '${palette.name} 不该复用默认蓝',
-        );
-      }
+  group('主题色', () {
+    test('编解码与历史色板值', () {
+      expect(decodeThemeColor(null), isNull);
+      expect(decodeThemeColor('system'), isNull);
+      expect(decodeThemeColor('indigo'), 0xFFD4A017);
+      expect(decodeThemeColor('#FF007AFF'), 0xFF007AFF);
+      expect(decodeThemeColor('nope'), isNull);
+      expect(encodeThemeColor(0xFF1E293B), '#FF1E293B');
+      expect(themeColorHex(0xFF007AFF), '#007AFF');
     });
 
-    test('fromSeed 能还原色板，未知种子回退 system', () {
-      expect(AppPalette.fromSeed(AppPalette.purple.seed!), AppPalette.purple);
-      expect(AppPalette.fromSeed(const Color(0xFF123456)), AppPalette.system);
+    test('主题色标签', () {
+      final l10n = lookupAppL10n(const Locale('zh'));
+      expect(
+        themeColorLabel(l10n, null, dynamic: true),
+        l10n.appearanceDynamicColor,
+      );
+      expect(
+        themeColorLabel(l10n, null, dynamic: false),
+        l10n.commonFollowSystem,
+      );
+      expect(themeColorLabel(l10n, 0xFF007AFF, dynamic: false), '#007AFF');
     });
   });
 
@@ -83,14 +85,28 @@ void _appLayer() {
       return c;
     }
 
-    test('切换色板后 effectiveSeed 跟着变', () {
+    test('切换主题色后 seed 跟着变', () {
       final c = container();
-      expect(c.read(paletteProvider), AppPalette.system);
-      c.read(paletteProvider.notifier).select(AppPalette.purple);
-      expect(
-        c.read(paletteProvider).effectiveSeed,
-        AppPalette.purple.effectiveSeed,
-      );
+      expect(c.read(themeColorProvider).selected, isNull);
+      expect(c.read(themeSeedProvider), defaultPrimaryColor);
+      final color = defaultThemeColors.first;
+      c.read(themeColorProvider.notifier).select(color);
+      expect(c.read(themeColorProvider).selected, color);
+      expect(c.read(themeSeedProvider), Color(color));
+    });
+
+    test('添加、删除与重置自定义颜色', () {
+      final c = container();
+      final notifier = c.read(themeColorProvider.notifier);
+      expect(notifier.add(defaultThemeColors.first), isFalse);
+      const custom = 0xFF123456;
+      expect(notifier.add(custom), isTrue);
+      notifier.select(custom);
+      notifier.remove(custom);
+      expect(c.read(themeColorProvider).selected, isNull);
+      expect(c.read(themeColorProvider).colors, isNot(contains(custom)));
+      notifier.reset();
+      expect(c.read(themeColorProvider).isDefault, isTrue);
     });
 
     test('底栏至少留 2 项、最多 $maxDockDestinations 项', () {
@@ -312,12 +328,6 @@ void _enumDisplay(AppL10n l10n) {
         expectNoRawEnumLiteral(
           destination.label(l10n),
           'BottomBarDestination.${destination.name}',
-        );
-      }
-      for (final palette in AppPalette.values) {
-        expectNoRawEnumLiteral(
-          palette.label(l10n),
-          'AppPalette.${palette.name}',
         );
       }
       for (final themeMode in AppThemeMode.values) {

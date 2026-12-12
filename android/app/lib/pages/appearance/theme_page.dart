@@ -24,6 +24,8 @@ class ThemePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final barStyle = ref.watch(bottomBarStyleProvider);
+    final themeColors = ref.watch(themeColorProvider);
+    final systemColor = ref.watch(systemColorProvider);
     return CommonScaffold(
       title: l10n.appearanceTitle,
       body: PageBody(
@@ -41,7 +43,11 @@ class ThemePage extends ConsumerWidget {
               NavEntryRow(
                 glyph: TablerIcons.palette,
                 title: l10n.appearancePaletteTitle,
-                subtitle: ref.watch(paletteProvider).label(l10n),
+                subtitle: themeColorLabel(
+                  l10n,
+                  themeColors.selected,
+                  dynamic: systemColor != null,
+                ),
                 onPressed: () => context.push(SystemPaths.colorStyle),
               ),
               NavEntryRow(
@@ -185,14 +191,20 @@ class _ThemePreviewState extends ConsumerState<_ThemePreview>
     final floating = ref.watch(bottomBarStyleProvider).isFloating;
     final glass = ref.watch(liquidGlassModeProvider).enabled;
     final transition = ref.watch(tabTransitionProvider);
+    final seed = ref.watch(themeSeedProvider);
+    final colors = ref.watch(themeColorProvider.select((state) => state.colors));
     final brightness = switch (mode) {
       AppThemeMode.light => Brightness.light,
       AppThemeMode.dark => Brightness.dark,
       AppThemeMode.system => MediaQuery.platformBrightnessOf(context),
     };
-    warmDemoSchemes(brightness: brightness, pureBlack: pureBlack);
+    warmDemoSchemes(
+      brightness: brightness,
+      pureBlack: pureBlack,
+      seeds: [seed, for (final color in colors) Color(color)],
+    );
     final scheme = demoColorScheme(
-      seed: ref.watch(paletteProvider).effectiveSeed,
+      seed: seed,
       brightness: brightness,
       pureBlack: pureBlack,
     );

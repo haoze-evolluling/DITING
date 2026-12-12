@@ -1568,6 +1568,20 @@ abstract class AppL10n {
 
   String get appearancePaletteInfoLabel;
 
+  String get appearanceDynamicColor;
+
+  String get appearanceAddColor;
+
+  String get appearanceColor;
+
+  String get appearanceColorFormatError;
+
+  String get appearanceColorExists;
+
+  String get appearanceColorDeleteTitle;
+
+  String get appearanceColorDeleteMessage;
+
   String get dayNightInfoLabel;
 
   String get appearanceFontSizeLabel;

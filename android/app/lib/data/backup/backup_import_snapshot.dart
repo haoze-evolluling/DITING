@@ -67,6 +67,7 @@ extension _BackupImportSnapshot on BackupImporter {
       'appearance': {
         'themeMode': settings.themeModeRaw,
         'palette': settings.paletteRaw,
+        'themeColors': settings.themeColorsRaw,
         'liquidGlassMode': settings.liquidGlassModeRaw,
         'hapticEnabled': settings.hapticEnabled,
         'bottomBarIds': settings.bottomBarIds,
