@@ -1,3 +1,5 @@
+import 'package:diting_android/pages/about/app_update_settings_page.dart';
+import 'package:diting_android/pages/about/open_source_credits_page.dart';
 import 'package:diting_android/pages/appearance/appearance_color_page.dart';
 import 'package:diting_android/pages/appearance/appearance_shared_pages.dart';
 import 'package:diting_android/pages/appearance/feedback_motion_page.dart';
@@ -48,6 +50,9 @@ abstract final class SystemPaths {
   static const sponsor = '/sponsor';
 
   static const ipQuality = '/ip-quality';
+
+  static const credits = '/about/credits';
+  static const updateSettings = '/about/update';
 }
 
 GoRoute _route(String path, Widget page) => GoRoute(
@@ -83,4 +88,6 @@ List<RouteBase> systemRoutes() => [
   _route(SystemPaths.developer, const DeveloperPage()),
   _route(SystemPaths.sponsor, const SponsorPage()),
   _route(SystemPaths.ipQuality, const IpQualityPage()),
+  _route(SystemPaths.credits, const OpenSourceCreditsPage()),
+  _route(SystemPaths.updateSettings, const AppUpdateSettingsPage()),
 ];

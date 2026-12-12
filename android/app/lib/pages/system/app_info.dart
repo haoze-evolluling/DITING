@@ -9,10 +9,12 @@ const projectRepositoryUrl = 'https://github.com/haoze-evolluling/DITING';
 
 const sponsorReadmeUrl = '$projectRepositoryUrl#sponsorship';
 
-const flClashRepositoryUrl = 'https://github.com/chen08209/FlClash';
+const flClashRepositoryUrl = 'https://github.com/concord-net/FlClash';
 
 const blockAdsRepositoryUrl =
     'https://github.com/pass-with-high-score/blockads-android';
+
+const bettboxRepositoryUrl = 'https://github.com/appshubcc/Bettbox';
 
 const qqGroupNumber = '1078502371';
 
@@ -41,7 +43,6 @@ Future<void> openLinkOrCopy(
   if (!context.mounted) return;
   await copyToClipboard(context, url, fallbackMessage);
 }
-
 
 Future<void> copyToClipboard(
   BuildContext context,

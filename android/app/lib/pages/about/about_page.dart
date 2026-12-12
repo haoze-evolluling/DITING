@@ -5,7 +5,6 @@ import 'package:diting_android/pages/system/app_info.dart';
 import 'package:diting_android/pages/system/disclaimer_page.dart';
 import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/routes/system_routes.dart';
-import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_snack.dart';
@@ -24,9 +23,15 @@ class AboutPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final update = ref.watch(updateProvider);
     final notifier = ref.read(updateProvider.notifier);
-    final disableStartupCheck = ref.watch(startupUpdateCheckProvider);
     return CommonScaffold(
       title: context.l10n.aboutTitle,
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.settings,
+          tooltip: context.l10n.aboutUpdateSettings,
+          onPressed: () => context.push(SystemPaths.updateSettings),
+        ),
+      ],
       body: PageBody(
         children: [
           _AboutHero(
@@ -70,36 +75,13 @@ class AboutPage extends ConsumerWidget {
             ],
           ),
           generateSection(
-            title: context.l10n.aboutSettings,
+            title: context.l10n.aboutCreditsSection,
             items: [
-              ListItem.toggle(
-                leading: const Icon(TablerIcons.clock),
-                title: Text(context.l10n.aboutStartupCheck),
-                subtitle: Text(
-                  disableStartupCheck
-                      ? context.l10n.aboutStartupCheckOn
-                      : context.l10n.aboutStartupCheckOff,
-                ),
-                value: disableStartupCheck,
-                onChanged: (value) =>
-                    ref.read(startupUpdateCheckProvider.notifier).toggle(value),
-              ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.aboutCredits,
-            items: [
-              _LinkRow(
-                glyph: TablerIcons.palette,
-                title: '',
-                label: context.l10n.aboutCreditsUi,
-                url: flClashRepositoryUrl,
-              ),
-              _LinkRow(
-                glyph: TablerIcons.shield_lock,
-                title: 'blockads-android',
-                label: context.l10n.aboutCreditsCore,
-                url: blockAdsRepositoryUrl,
+              NavEntryRow(
+                glyph: TablerIcons.code,
+                title: context.l10n.aboutCredits,
+                subtitle: context.l10n.aboutCreditsEntry,
+                onPressed: () => context.push(SystemPaths.credits),
               ),
             ],
           ),

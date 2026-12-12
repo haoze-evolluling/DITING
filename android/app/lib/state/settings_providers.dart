@@ -301,21 +301,20 @@ final backgroundBridgeProvider = Provider<BackgroundBridge>(
   (ref) => BackgroundBridge(),
 );
 
-class StartupUpdateCheckNotifier extends Notifier<bool> {
+class AppAutoUpdateNotifier extends Notifier<bool> {
   @override
-  bool build() => _settings(ref).disableStartupUpdateCheck;
+  bool build() => !_settings(ref).disableStartupUpdateCheck;
 
-  void toggle(bool value) {
-    state = value;
-    _settings(ref).setDisableStartupUpdateCheck(value);
+  void toggle(bool enabled) {
+    state = enabled;
+    _settings(ref).setDisableStartupUpdateCheck(!enabled);
     _bump(ref);
   }
 }
 
-final startupUpdateCheckProvider =
-    NotifierProvider<StartupUpdateCheckNotifier, bool>(
-      StartupUpdateCheckNotifier.new,
-    );
+final appAutoUpdateProvider = NotifierProvider<AppAutoUpdateNotifier, bool>(
+  AppAutoUpdateNotifier.new,
+);
 
 class VpnWatchdogNotifier extends Notifier<bool> {
   @override

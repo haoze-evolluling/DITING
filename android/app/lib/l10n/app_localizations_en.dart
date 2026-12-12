@@ -3999,7 +3999,16 @@ class AppL10nEn extends AppL10n {
   String get aboutSupport => 'Support Diting';
 
   @override
-  String get aboutCredits => 'Open-source credits';
+  String get aboutCredits => 'Open-source acknowledgments';
+
+  @override
+  String get aboutCreditsSection => 'Open-source projects';
+
+  @override
+  String get aboutCreditsEntry => 'FlClash, BlockAds, Bettbox';
+
+  @override
+  String get aboutCreditsProjects => 'Projects';
 
   @override
   String get aboutCreditsUi =>
@@ -4010,18 +4019,29 @@ class AppL10nEn extends AppL10n {
       'The early tunnel core was initially forked from this project';
 
   @override
-  String get aboutSettings => 'Settings';
+  String get aboutCreditsBettbox =>
+      'Wallpaper, page background and slider implementations reference this project';
 
   @override
-  String get aboutStartupCheck => 'Skip the update check at startup';
+  String get aboutCreditsBody =>
+      'These projects are open source under GPL-3.0, and the copyright of their code and design belongs to their respective authors. Diting\'s UI layer and some appearance features reference FlClash and Bettbox, and its early tunnel core derives from BlockAds; our sincere thanks to their authors and all contributors.';
 
   @override
-  String get aboutStartupCheckOn =>
-      'Updates are not checked automatically at startup; you can check manually anytime';
+  String get aboutUpdateSettings => 'Update settings';
 
   @override
-  String get aboutStartupCheckOff =>
+  String get aboutUpdateSection => 'Updates';
+
+  @override
+  String get aboutAutoUpdate => 'Automatic updates';
+
+  @override
+  String get aboutAutoUpdateOn =>
       'New versions are checked automatically at startup';
+
+  @override
+  String get aboutAutoUpdateOff =>
+      'Updates are not checked automatically at startup; you can check manually anytime';
 
   @override
   String get aboutDisclaimerEntry => 'Terms and disclaimer';

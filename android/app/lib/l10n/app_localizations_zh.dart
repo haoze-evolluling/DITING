@@ -3875,7 +3875,16 @@ class AppL10nZh extends AppL10n {
   String get aboutSupport => '支持谛听';
 
   @override
-  String get aboutCredits => '开源致谢';
+  String get aboutCredits => '开源项目致谢';
+
+  @override
+  String get aboutCreditsSection => '开源项目';
+
+  @override
+  String get aboutCreditsEntry => 'FlClash、BlockAds、Bettbox';
+
+  @override
+  String get aboutCreditsProjects => '致谢项目';
 
   @override
   String get aboutCreditsUi => '界面组件与交互实现复用自该项目';
@@ -3884,16 +3893,26 @@ class AppL10nZh extends AppL10n {
   String get aboutCreditsCore => '早期隧道内核魔改自该项目';
 
   @override
-  String get aboutSettings => '设置';
+  String get aboutCreditsBettbox => '壁纸、页面背景与滑块等界面实现参考自该项目';
 
   @override
-  String get aboutStartupCheck => '关闭启动时检查更新';
+  String get aboutCreditsBody =>
+      '以上项目均以 GPL-3.0 协议开源，相关代码与设计的版权归各自作者所有。谛听的界面层与部分外观实现参考自 FlClash 与 Bettbox，早期隧道内核源自 BlockAds 的改造；在此向它们的作者与所有贡献者致以诚挚谢意。';
 
   @override
-  String get aboutStartupCheckOn => '应用启动时不自动检查，可随时手动检查';
+  String get aboutUpdateSettings => '更新设置';
 
   @override
-  String get aboutStartupCheckOff => '应用启动时自动检查新版本';
+  String get aboutUpdateSection => '更新';
+
+  @override
+  String get aboutAutoUpdate => '自动更新';
+
+  @override
+  String get aboutAutoUpdateOn => '应用启动时自动检查新版本';
+
+  @override
+  String get aboutAutoUpdateOff => '应用启动时不自动检查，可随时手动检查';
 
   @override
   String get aboutDisclaimerEntry => '使用须知与免责声明';

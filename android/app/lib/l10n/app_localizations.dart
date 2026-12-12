@@ -2415,17 +2415,29 @@ abstract class AppL10n {
 
   String get aboutCredits;
 
+  String get aboutCreditsSection;
+
+  String get aboutCreditsEntry;
+
+  String get aboutCreditsProjects;
+
   String get aboutCreditsUi;
 
   String get aboutCreditsCore;
 
-  String get aboutSettings;
+  String get aboutCreditsBettbox;
 
-  String get aboutStartupCheck;
+  String get aboutCreditsBody;
 
-  String get aboutStartupCheckOn;
+  String get aboutUpdateSettings;
 
-  String get aboutStartupCheckOff;
+  String get aboutUpdateSection;
+
+  String get aboutAutoUpdate;
+
+  String get aboutAutoUpdateOn;
+
+  String get aboutAutoUpdateOff;
 
   String get aboutDisclaimerEntry;
 
