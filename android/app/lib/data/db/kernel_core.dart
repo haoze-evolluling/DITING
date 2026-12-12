@@ -99,7 +99,8 @@ class KernelCore {
     throw StateError(
       '$errorPrefix unavailable '
       '(${failures.isEmpty ? 'no candidate for this platform' : failures.join('; ')}): '
-      'build it with `python rust/build_android.py`',
+      'build it with '
+      '${Platform.isAndroid ? '`python rust/build_android.py`' : '`cd rust && cargo build`'}',
     );
   }
 

@@ -121,4 +121,4 @@ cd rust && cargo build
 
 已有 `rust/target/` 产物时可跳过。
 
-本机验收（2026-11，`cd android/app && flutter test`）：697 通过、4 跳过。
+本机验收（2026-12，`cd android/app && flutter test`）：660 通过、0 跳过。
