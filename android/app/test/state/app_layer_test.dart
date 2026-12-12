@@ -95,6 +95,19 @@ void _appLayer() {
       expect(c.read(themeSeedProvider), Color(color));
     });
 
+    test('预载系统色在首帧直接作为 Monet 种子色', () {
+      const system = Color(0xFF336699);
+      final c = ProviderContainer(
+        overrides: [
+          systemColorProvider.overrideWith(
+            () => SystemColorNotifier(initial: system),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      expect(c.read(themeSeedProvider), system);
+    });
+
     test('添加、删除与重置自定义颜色', () {
       final c = container();
       final notifier = c.read(themeColorProvider.notifier);

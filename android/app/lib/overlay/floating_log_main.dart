@@ -23,10 +23,17 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> runFloatingLog() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final systemColorTask = ThemeColorBridge().systemColor();
   final store = await loadLegacyPrefsStore();
   final settings = LegacySettings(store);
   await FontRepository(settings: settings).registerAll();
-  runApp(FloatingLogApp(settings: settings));
+  final systemColor = await systemColorTask;
+  runApp(
+    FloatingLogApp(
+      settings: settings,
+      initialSystemColor: systemColor == null ? null : Color(systemColor),
+    ),
+  );
 }
 
 class FloatingLogWindowChannel {
@@ -80,12 +87,14 @@ class FloatingLogApp extends StatefulWidget {
     required this.settings,
     this.window,
     this.source,
+    this.initialSystemColor,
   });
 
   final LegacySettings settings;
 
   final FloatingLogWindowChannel? window;
   final FloatingLogSource? source;
+  final Color? initialSystemColor;
 
   @override
   State<FloatingLogApp> createState() => _FloatingLogAppState();
@@ -93,21 +102,7 @@ class FloatingLogApp extends StatefulWidget {
 
 class _FloatingLogAppState extends State<FloatingLogApp> {
   final _themes = AppThemeCache();
-  Color? _systemColor;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_loadSystemColor());
-  }
-
-  Future<void> _loadSystemColor() async {
-    final value = await ThemeColorBridge().systemColor();
-    if (!mounted || value == null) {
-      return;
-    }
-    setState(() => _systemColor = Color(value));
-  }
+  late final Color? _systemColor = widget.initialSystemColor;
 
   @override
   Widget build(BuildContext context) {

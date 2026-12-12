@@ -22,8 +22,13 @@ class WallpaperHost extends ConsumerStatefulWidget {
 
 class _WallpaperHostState extends ConsumerState<WallpaperHost>
     with WidgetsBindingObserver {
+  static const _firstFrameLimit = Duration(milliseconds: 400);
+
   bool _scheduled = false;
+  bool _firstUpdate = true;
+  bool _holdingFirstFrame = false;
   Timer? _restoreTimer;
+  Timer? _firstFrameTimer;
 
   @override
   void initState() {
@@ -38,7 +43,47 @@ class _WallpaperHostState extends ConsumerState<WallpaperHost>
     super.didChangeDependencies();
     MediaQuery.maybeOf(context);
     Theme.of(context);
+    if (_firstUpdate) {
+      _firstUpdate = false;
+      _startFirstUpdate();
+      return;
+    }
     _scheduleUpdate();
+  }
+
+  bool get _shouldHoldFirstFrame {
+    final props = ref.read(wallpaperPropsProvider);
+    if (!props.enabled || props.file == null || props.file!.isEmpty) {
+      return false;
+    }
+    if (ref.read(wallpaperFrameProvider) != null) return false;
+    final media = MediaQuery.maybeOf(context);
+    return media != null && !media.size.isEmpty;
+  }
+
+  void _startFirstUpdate() {
+    if (_shouldHoldFirstFrame) {
+      _holdingFirstFrame = true;
+      WidgetsBinding.instance.deferFirstFrame();
+      _firstFrameTimer = Timer(_firstFrameLimit, _releaseFirstFrame);
+    }
+    unawaited(_runFirstUpdate());
+  }
+
+  Future<void> _runFirstUpdate() async {
+    try {
+      await _update();
+    } finally {
+      _releaseFirstFrame();
+    }
+  }
+
+  void _releaseFirstFrame() {
+    _firstFrameTimer?.cancel();
+    _firstFrameTimer = null;
+    if (!_holdingFirstFrame) return;
+    _holdingFirstFrame = false;
+    WidgetsBinding.instance.allowFirstFrame();
   }
 
   void _scheduleUpdate() {
@@ -46,11 +91,11 @@ class _WallpaperHostState extends ConsumerState<WallpaperHost>
     _scheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scheduled = false;
-      if (mounted) _update();
+      if (mounted) unawaited(_update());
     });
   }
 
-  void _update() {
+  Future<void> _update() async {
     final props = ref.read(wallpaperPropsProvider);
     final media = MediaQuery.maybeOf(context);
     final enabled = props.enabled && props.file != null;
@@ -65,7 +110,9 @@ class _WallpaperHostState extends ConsumerState<WallpaperHost>
         blend: 0,
       );
     }
-    unawaited(ref.read(wallpaperFrameProvider.notifier).update(request));
+    await Future<void>.value();
+    if (!mounted) return;
+    await ref.read(wallpaperFrameProvider.notifier).update(request);
   }
 
   @override
@@ -89,6 +136,7 @@ class _WallpaperHostState extends ConsumerState<WallpaperHost>
 
   @override
   void dispose() {
+    _releaseFirstFrame();
     _restoreTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();

@@ -21,10 +21,12 @@ import 'package:diting_android/data/native/diagnostics_bridge.dart';
 import 'package:diting_android/data/native/dns_latency_bridge.dart';
 import 'package:diting_android/data/native/launcher_icon_bridge.dart';
 import 'package:diting_android/data/native/outbound_proxy_bridge.dart';
+import 'package:diting_android/data/native/theme_color_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/server/server_legacy_migration.dart';
 import 'package:diting_android/overlay/floating_log_main.dart';
+import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/system_providers.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/state/diagnostics_providers.dart';
@@ -56,6 +58,7 @@ Future<void> main() async {
 
   final storeTask = loadLegacyPrefsStore();
   final versionTask = loadAppVersion();
+  final systemColorTask = ThemeColorBridge().systemColor();
   final store = await storeTask;
   _stage('prefs');
   final settings = LegacySettings(store);
@@ -63,11 +66,20 @@ Future<void> main() async {
     reconcileLauncherIcon(LauncherIconBridge(), settings.launcherIconStyleRaw),
   );
   final version = await versionTask;
+  final systemColor = await systemColorTask;
   _stage('version');
-  await _startApp(store, version);
+  await _startApp(
+    store,
+    version,
+    systemColor == null ? null : Color(systemColor),
+  );
 }
 
-Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
+Future<void> _startApp(
+  LegacyPrefsStore store,
+  AppVersion version,
+  Color? initialSystemColor,
+) async {
   final settings = LegacySettings(store);
   final dataSet = DataSet.fromWorkModeValue(settings.workModeRaw);
   if (dataSet == DataSet.server) {
@@ -107,6 +119,9 @@ Future<void> _startApp(LegacyPrefsStore store, AppVersion version) async {
       ),
       dnsLatencyRunnerProvider.overrideWithValue(
         MethodChannelDnsLatencyRunner(),
+      ),
+      systemColorProvider.overrideWith(
+        () => SystemColorNotifier(initial: initialSystemColor),
       ),
     ],
   );

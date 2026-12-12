@@ -129,11 +129,18 @@ final themeColorProvider =
     );
 
 class SystemColorNotifier extends Notifier<Color?> {
+  SystemColorNotifier({this.initial});
+
+  final Color? initial;
+
   var _disposed = false;
 
   @override
   Color? build() {
     ref.onDispose(() => _disposed = true);
+    if (initial case final color?) {
+      return color;
+    }
     unawaited(_load());
     return null;
   }
