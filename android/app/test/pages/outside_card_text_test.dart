@@ -5,9 +5,51 @@ import 'package:diting_android/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _footerArgument = RegExp(r'\bfooter\s*:');
+
 /// 页面说明文字必须使用卡片内的 [SectionNoteCard]。
 /// 旧的卡片外 [ListFooter] 已移除，此测试防止它被重新引入。
 void main() {
+  test('页面的 footer 必须是卡片内说明', () {
+    final pages = _pagesDirectory();
+    final violations = <String>[];
+    for (final entity in pages.listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final relative = entity.path
+          .substring(pages.path.length + 1)
+          .replaceAll(Platform.pathSeparator, '/');
+      final lines = entity.readAsLinesSync();
+      for (var index = 0; index < lines.length; index++) {
+        final text = lines[index].trim();
+        if (text.isEmpty ||
+            text.startsWith('//') ||
+            !_footerArgument.hasMatch(text)) {
+          continue;
+        }
+        if (RegExp(r'footer:\s*null\b').hasMatch(text)) continue;
+        final sameLine =
+            text.contains('SectionNoteCard(') || text.contains('_statusNote(');
+        final next = _nextCodeLine(lines, index + 1);
+        final conditionalNote =
+            next != null &&
+            next.startsWith('?') &&
+            (next.contains('SectionNoteCard(') ||
+                next.contains('_statusNote('));
+        if (!sameLine && !conditionalNote) {
+          violations.add('$relative:${index + 1}: $text');
+        }
+      }
+    }
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          '发现未使用卡片内 SectionNoteCard 的页面 footer。'
+          '页面 footer 只能是 SectionNoteCard 或返回 SectionNoteCard 的局部方法。\n'
+          '${violations.join('\n')}',
+    );
+  });
+
   test('页面不再使用卡片外 ListFooter', () {
     final lib = _libDirectory();
     final hits = <String>[];
@@ -73,11 +115,27 @@ Widget _testApp(Widget child) {
   );
 }
 
+String? _nextCodeLine(List<String> lines, int start) {
+  for (var index = start; index < lines.length; index++) {
+    final text = lines[index].trim();
+    if (text.isEmpty || text.startsWith('//')) continue;
+    return text;
+  }
+  return null;
+}
+
 Directory _libDirectory() {
   final direct = Directory('lib');
   if (direct.existsSync()) return direct;
   final root = _repoRoot();
   return Directory('${root.path}/android/app/lib');
+}
+
+Directory _pagesDirectory() {
+  final direct = Directory('lib/pages');
+  if (direct.existsSync()) return direct;
+  final root = _repoRoot();
+  return Directory('${root.path}/android/app/lib/pages');
 }
 
 Directory _repoRoot() {
