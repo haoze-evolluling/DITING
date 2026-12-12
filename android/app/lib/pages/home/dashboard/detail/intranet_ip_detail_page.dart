@@ -75,7 +75,7 @@ class IntranetIpDetailPage extends ConsumerWidget {
         DashboardDetailCard(
           glyph: TablerIcons.wifi,
           title: context.l10n.intranetInterfaces,
-          footer: info == null || info.interfaceName.isEmpty
+          caption: info == null || info.interfaceName.isEmpty
               ? context.l10n.intranetNoInterface
               : null,
           child: DashboardDetailRows(
@@ -108,7 +108,7 @@ class IntranetIpDetailPage extends ConsumerWidget {
         DashboardDetailCard(
           glyph: TablerIcons.server_2,
           title: 'DNS',
-          footer: info != null && info.privateDns != 'off'
+          caption: info != null && info.privateDns != 'off'
               ? context.l10n.intranetPrivateDnsOn(info.privateDns)
               : context.l10n.intranetPrivateDnsOff,
           child: dnsServers.isEmpty

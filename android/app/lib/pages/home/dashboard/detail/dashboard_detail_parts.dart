@@ -57,7 +57,7 @@ class DashboardDetailCard extends StatelessWidget {
     this.glyph,
     this.title,
     this.trailing = const [],
-    this.footer,
+    this.caption,
     this.semanticLabel,
     this.onTap,
     this.padding = const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -67,7 +67,7 @@ class DashboardDetailCard extends StatelessWidget {
   final IconData? glyph;
   final String? title;
   final List<Widget> trailing;
-  final String? footer;
+  final String? caption;
   final String? semanticLabel;
   final VoidCallback? onTap;
   final EdgeInsets padding;
@@ -87,9 +87,9 @@ class DashboardDetailCard extends StatelessWidget {
             const SizedBox(height: 14),
           ],
           child,
-          if (footer case final footer?) ...[
+          if (caption case final caption?) ...[
             const SizedBox(height: 12),
-            Text(footer, style: _captionStyle(context)),
+            Text(caption, style: _captionStyle(context)),
           ],
         ],
       ),

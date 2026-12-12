@@ -34,7 +34,7 @@ class DashboardDetailChart extends StatelessWidget {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return DashboardDetailCard(
       title: title,
-      footer: caption,
+      caption: caption,
       child: SizedBox(
         height: height * scale.clamp(1, 1.4),
         child: Stack(
