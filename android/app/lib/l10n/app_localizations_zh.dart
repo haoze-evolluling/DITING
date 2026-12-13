@@ -6224,9 +6224,6 @@ class AppL10nZh extends AppL10n {
   String get transferWebdav => 'WebDAV 云同步';
 
   @override
-  String get transferEntryIntro => '选择要进行的备份、恢复或迁移操作。';
-
-  @override
   String get transferIoTitle => '配置导入导出';
 
   @override

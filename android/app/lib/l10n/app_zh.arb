@@ -3763,7 +3763,6 @@
   },
   "transferCloudSection": "云端备份",
   "transferWebdav": "WebDAV 云同步",
-  "transferEntryIntro": "选择要进行的备份、恢复或迁移操作。",
   "transferIoTitle": "配置导入导出",
   "transferAutoDisabled": "未启用自动备份",
   "transferAutoBackupSettingsSection": "备份设置",

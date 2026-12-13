@@ -3841,8 +3841,6 @@ abstract class AppL10n {
 
   String get transferWebdav;
 
-  String get transferEntryIntro;
-
   String get transferIoTitle;
 
   String get transferAutoDisabled;

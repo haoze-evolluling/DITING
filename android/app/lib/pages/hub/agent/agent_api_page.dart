@@ -7,7 +7,6 @@ import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/routes/standalone_routes.dart';
 import 'package:diting_android/state/hub_settings_providers.dart';
 import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/page_intro.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -173,7 +172,11 @@ class AgentApiPage extends ConsumerWidget {
               ),
             ],
           ),
-          PageIntroText(text: context.l10n.agentApiFooter),
+          SectionNoteCard(
+            text: context.l10n.agentApiFooter,
+            tone: SectionNoteTone.info,
+            glyph: TablerIcons.info_circle,
+          ),
           const SizedBox(height: 24),
         ],
       ),

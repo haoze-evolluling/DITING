@@ -4,7 +4,6 @@ import 'package:diting_android/routes/branches.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
-import 'package:diting_android/widgets/page_intro.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,7 +52,11 @@ class _ModeSelectPageState extends ConsumerState<ModeSelectPage> {
       title: context.l10n.modeSelectTitle,
       body: PageBody(
         children: [
-          PageIntroText(text: context.l10n.modeSharedNote),
+          SectionNoteCard(
+            text: context.l10n.modeSharedNote,
+            tone: SectionNoteTone.info,
+            glyph: TablerIcons.info_circle,
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Column(

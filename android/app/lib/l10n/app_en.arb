@@ -1990,7 +1990,6 @@
   "crashRecoveryExported": "Consecutive failed starts detected. Crash logs and backups were exported to: {path}",
   "transferCloudSection": "Cloud backup",
   "transferWebdav": "WebDAV sync",
-  "transferEntryIntro": "Choose a backup, restore or migration action.",
   "transferIoTitle": "Import and export",
   "transferAutoDisabled": "Automatic backup is off",
   "transferAutoBackupSettingsSection": "Backup settings",

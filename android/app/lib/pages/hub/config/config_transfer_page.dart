@@ -3,7 +3,6 @@ import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/state/auto_backup_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
-import 'package:diting_android/widgets/page_intro.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +20,6 @@ class ConfigTransferPage extends ConsumerWidget {
       title: context.l10n.transferTitle,
       body: PageBody(
         children: [
-          PageIntroText(text: context.l10n.transferEntryIntro),
           generateSection(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             items: [

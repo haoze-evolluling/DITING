@@ -6470,10 +6470,6 @@ class AppL10nEn extends AppL10n {
   String get transferWebdav => 'WebDAV sync';
 
   @override
-  String get transferEntryIntro =>
-      'Choose a backup, restore or migration action.';
-
-  @override
   String get transferIoTitle => 'Import and export';
 
   @override

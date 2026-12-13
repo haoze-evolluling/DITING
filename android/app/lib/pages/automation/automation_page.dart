@@ -7,7 +7,6 @@ import 'package:diting_android/state/automation_providers.dart';
 import 'package:diting_android/state/config_providers_resources.dart';
 import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
-import 'package:diting_android/widgets/page_intro.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
@@ -55,12 +54,14 @@ class AutomationPage extends ConsumerWidget {
               onCreate: () => context.push(AutomationPaths.edit('new')),
             )
           else if (rules.hasError)
-            PageIntroText(
+            SectionNoteCard(
               text: presentAppError(
                 rules.error!,
                 domain: 'DB',
                 source: 'automation',
               ),
+              tone: SectionNoteTone.error,
+              glyph: TablerIcons.alert_circle,
             ),
           if (list != null && list.isNotEmpty)
             generateSection(
@@ -127,8 +128,10 @@ class AutomationPage extends ConsumerWidget {
               ],
             ),
             loading: () => const SizedBox.shrink(),
-            error: (error, _) => PageIntroText(
+            error: (error, _) => SectionNoteCard(
               text: presentAppError(error, domain: 'DB', source: 'automation'),
+              tone: SectionNoteTone.error,
+              glyph: TablerIcons.alert_circle,
             ),
           ),
         ],

@@ -73,6 +73,30 @@ void main() {
     );
   });
 
+  test('不再使用卡片外的 PageIntroText', () {
+    final lib = _libDirectory();
+    final hits = <String>[];
+    for (final entity in lib.listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final relative = entity.path
+          .substring(lib.path.length + 1)
+          .replaceAll(Platform.pathSeparator, '/');
+      for (final (index, line) in entity.readAsLinesSync().indexed) {
+        if (line.contains('PageIntroText') ||
+            line.contains('page_intro.dart')) {
+          hits.add('$relative:${index + 1}');
+        }
+      }
+    }
+    expect(
+      hits,
+      isEmpty,
+      reason:
+          '发现卡片外的 PageIntroText。页面说明文字请使用 SectionNoteCard，'
+          '它会渲染在 CommonCard 内部。\n${hits.join('\n')}',
+    );
+  });
+
   testWidgets('SectionNoteCard 的文本位于卡片内部', (tester) async {
     await tester.pumpWidget(_testApp(const SectionNoteCard(text: '卡片内说明文字')));
     expect(find.text('卡片内说明文字'), findsOneWidget);
