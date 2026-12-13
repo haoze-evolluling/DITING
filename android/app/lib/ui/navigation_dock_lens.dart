@@ -200,7 +200,7 @@ class _FloatingBarItem extends StatefulWidget {
     required this.index,
     required this.part,
     required this.lens,
-    required this.lensWidth,
+    required this.slots,
     required this.jelly,
     required this.parallax,
     required this.lift,
@@ -216,7 +216,7 @@ class _FloatingBarItem extends StatefulWidget {
 
   final _LensPart part;
   final _Spring lens;
-  final double lensWidth;
+  final _DockLayout slots;
   final ValueListenable<double> jelly;
   final ValueListenable<double> parallax;
   final ValueListenable<double> lift;
@@ -259,7 +259,7 @@ class _FloatingBarItemState extends State<_FloatingBarItem> {
       part: widget.part,
       active: widget.selected || widget.part == _LensPart.inside,
       lens: widget.lens,
-      lensWidth: widget.lensWidth,
+      slots: widget.slots,
       jelly: widget.jelly,
       lift: widget.lift,
       parallax: widget.parallax,

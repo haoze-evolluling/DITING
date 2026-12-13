@@ -7,7 +7,7 @@ class _LensTint extends SingleChildRenderObjectWidget {
     required this.part,
     this.active = true,
     required this.lens,
-    required this.lensWidth,
+    required this.slots,
     required this.jelly,
     required this.lift,
     required this.parallax,
@@ -21,7 +21,7 @@ class _LensTint extends SingleChildRenderObjectWidget {
 
   final bool active;
   final _Spring lens;
-  final double lensWidth;
+  final _DockLayout slots;
   final ValueListenable<double> jelly;
   final ValueListenable<double> lift;
   final ValueListenable<double> parallax;
@@ -35,7 +35,7 @@ class _LensTint extends SingleChildRenderObjectWidget {
       part: part,
       active: active,
       lens: lens,
-      lensWidth: lensWidth,
+      slots: slots,
       jelly: jelly,
       lift: lift,
       parallax: parallax,
@@ -51,7 +51,7 @@ class _LensTint extends SingleChildRenderObjectWidget {
       ..part = part
       ..active = active
       ..lens = lens
-      ..lensWidth = lensWidth
+      ..slots = slots
       ..jelly = jelly
       ..lift = lift
       ..parallax = parallax
@@ -66,7 +66,7 @@ class _RenderLensTint extends RenderProxyBox {
     required _LensPart part,
     required bool active,
     required _Spring lens,
-    required double lensWidth,
+    required _DockLayout slots,
     required ValueListenable<double> jelly,
     required ValueListenable<double> lift,
     required ValueListenable<double> parallax,
@@ -76,7 +76,7 @@ class _RenderLensTint extends RenderProxyBox {
   }) : _part = part,
        _active = active,
        _lens = lens,
-       _lensWidth = lensWidth,
+       _slots = slots,
        _jelly = jelly,
        _lift = lift,
        _parallax = parallax,
@@ -121,12 +121,12 @@ class _RenderLensTint extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  double _lensWidth;
-  set lensWidth(double value) {
-    if (value == _lensWidth) {
+  _DockLayout _slots;
+  set slots(_DockLayout value) {
+    if (value == _slots) {
       return;
     }
-    _lensWidth = value;
+    _slots = value;
     markNeedsPaint();
   }
 
@@ -225,14 +225,14 @@ class _RenderLensTint extends RenderProxyBox {
   }
 
   Rect get _lensBounds {
-    final rect = _lensRect(
-      position: _lens.value - _index,
-      stretch: _jelly.value,
-      pitch: size.width,
-      width: _lensWidth,
-      height: size.height,
-      lift: _lift.value,
-    );
+    final rect = _slots
+        .lensRect(
+          position: _lens.value,
+          stretch: _jelly.value,
+          height: size.height,
+          lift: _lift.value,
+        )
+        .shift(Offset(-_slots.cellStart(_index), 0));
     return _textDirection == TextDirection.ltr
         ? rect
         : Rect.fromLTRB(

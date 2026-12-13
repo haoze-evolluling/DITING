@@ -2,7 +2,6 @@
 
 part of 'navigation_dock.dart';
 
-
 extension _FloatingNavigationBarPointer on _FloatingNavigationBarState {
   void _handleHover(PointerHoverEvent event) {
     if (event.kind == PointerDeviceKind.touch) {
@@ -112,7 +111,7 @@ extension _FloatingNavigationBarPointer on _FloatingNavigationBarState {
     if (!_dragging || pressed == null) {
       return;
     }
-    final extent = _layout.pitch;
+    final extent = _layout.pitchAt(_lens.target);
     final direction = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
     final lead =
         velocityX /

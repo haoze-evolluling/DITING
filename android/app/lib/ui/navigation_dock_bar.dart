@@ -54,10 +54,43 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
   bool get _hasSelection =>
       widget.destinations.isNotEmpty && widget.selectedIndex >= 0;
 
-  ({double pitch, double lens, double inset}) get _layout => _dockLayout(
-    context.size!.width - _barPadding * 2,
-    widget.destinations.length,
-  );
+  _DockLayout _layout = _DockLayout.even(0, 0, 0);
+  ({
+    List<String> labels,
+    TextStyle style,
+    TextScaler scaler,
+    TextDirection direction,
+    Locale? locale,
+  })?
+  _measuredFor;
+  List<({double width, double height})> _labelSizes = const [];
+
+  // Text layout is the dear part of setting out the bar, so it runs only when
+  // a label or what shapes it changes, not on every rebuild.
+  List<({double width, double height})> _measureLabels(TextStyle style) {
+    final key = (
+      labels: [
+        for (final destination in widget.destinations) destination.label,
+      ],
+      style: style,
+      scaler: MediaQuery.textScalerOf(context),
+      direction: Directionality.of(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    final last = _measuredFor;
+    if (last == null ||
+        !listEquals(last.labels, key.labels) ||
+        last.style != key.style ||
+        last.scaler != key.scaler ||
+        last.direction != key.direction ||
+        last.locale != key.locale) {
+      _measuredFor = key;
+      _labelSizes = [
+        for (final label in key.labels) _measureLabel(context, label, style),
+      ];
+    }
+    return _labelSizes;
+  }
 
   @override
   void initState() {
@@ -71,8 +104,11 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
     _glow.addListener(_shine);
     _glowSpread.addListener(_shine);
     _hoverAt.addListener(_leanContent);
+    PaintingBinding.instance.systemFonts.addListener(_remeasureLabels);
     _syncParallax();
   }
+
+  void _remeasureLabels() => setState(() => _measuredFor = null);
 
   @override
   void didUpdateWidget(covariant FloatingNavigationBar oldWidget) {
@@ -101,6 +137,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
     _glowSpread.dispose();
     _touchGlow.dispose();
     _hoverAt.dispose();
+    PaintingBinding.instance.systemFonts.removeListener(_remeasureLabels);
     super.dispose();
   }
 
@@ -171,8 +208,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
     final dx = Directionality.of(context) == TextDirection.ltr
         ? localPosition.dx
         : width - localPosition.dx;
-    final layout = _layout;
-    final position = (dx - _barPadding - layout.inset) / layout.pitch - 0.5;
+    final position = _layout.positionOf(dx - _barPadding);
     if (position < 0) {
       return _rubberBand(position, _overdrag);
     }
@@ -182,7 +218,8 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
     return position;
   }
 
-  int _indexAt(double position) => position.round().clamp(0, _lastIndex);
+  int _indexAt(double position) =>
+      _layout.indexAt(_layout.centerAt(position)).clamp(0, _lastIndex);
 
   double _leanAt(double position) {
     final index = _indexAt(position);
@@ -235,10 +272,7 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final labelStyle = AppTextRole.dockLabel.of(context);
-    final labels = [
-      for (final destination in widget.destinations)
-        _measureLabel(context, destination.label, labelStyle),
-    ];
+    final labels = _measureLabels(labelStyle);
     final lineHeight = labels.fold(
       0.0,
       (height, label) => math.max(height, label.height),
@@ -274,26 +308,25 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
               child: _FilledBoundary(
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final layout = _dockLayout(
-                      constraints.maxWidth,
-                      widget.destinations.length,
-                    );
-                    final room = layout.pitch - _labelInset * 2;
-                    Rect lensRect() => _lensRect(
+                    final layout = _layout = _dockLayout(constraints.maxWidth, [
+                      for (final label in labels) label.width,
+                    ]);
+                    double roomOf(int index) =>
+                        layout.cells[index] - _labelInset * 2;
+                    Rect lensRect() => layout.lensRect(
                       position: _lens.value,
                       stretch: _jelly.value,
-                      pitch: layout.pitch,
-                      width: layout.lens,
                       height: constraints.maxHeight,
                       lift: _lift.value,
-                    ).shift(Offset(layout.inset, 0));
+                    );
                     Widget items(_LensPart part) => Padding(
                       padding: EdgeInsets.symmetric(horizontal: layout.inset),
                       child: Row(
                         children: [
                           for (final (index, destination)
                               in widget.destinations.indexed)
-                            Expanded(
+                            SizedBox(
+                              width: layout.cells[index],
                               child: _FloatingBarItem(
                                 destination: destination,
                                 selected:
@@ -301,13 +334,14 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
                                 index: index,
                                 part: part,
                                 lens: _lens,
-                                lensWidth: layout.lens,
+                                slots: layout,
                                 jelly: _jelly,
                                 parallax: _parallax[index],
                                 lift: _lift,
                                 labelStyle: labelStyle,
                                 labelHeight: lineHeight,
-                                labelOverflows: labels[index].width > room,
+                                labelOverflows:
+                                    labels[index].width > roomOf(index),
                                 onActivate: () => widget.onSelected(index),
                               ),
                             ),
@@ -332,10 +366,9 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
                             animation: _hoverMotion,
                             builder: (_, _) => _HoverHighlight(
                               start:
-                                  layout.inset +
-                                  (_hover.value + 0.5) * layout.pitch -
-                                  layout.lens / 2,
-                              width: layout.lens,
+                                  layout.centerAt(_hover.value) -
+                                  layout.lensAt(_hover.value) / 2,
+                              width: layout.lensAt(_hover.value),
                               opacity: _hoverShow.value,
                             ),
                           ),

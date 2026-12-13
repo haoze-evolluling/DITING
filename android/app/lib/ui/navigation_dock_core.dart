@@ -193,6 +193,23 @@ class NavigationDock extends StatelessWidget {
         labelSize;
   }
 
+  /// Where each lens rests on a bar [barWidth] wide whose labels are
+  /// [labelWidths] wide, from the bar's start edge.
+  @visibleForTesting
+  static List<({double start, double width})> restingLensesOf(
+    double barWidth,
+    List<double> labelWidths,
+  ) {
+    final layout = _dockLayout(barWidth - _barPadding * 2, labelWidths);
+    return [
+      for (final (index, center) in layout.centers.indexed)
+        (
+          start: _barPadding + center - layout.lenses[index] / 2,
+          width: layout.lenses[index],
+        ),
+    ];
+  }
+
   static double _bottomMarginOf(BuildContext context) =>
       math.max(_edgeMargin, MediaQuery.paddingOf(context).bottom);
 
@@ -221,7 +238,7 @@ class NavigationDock extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: destinations.length >= _fullWidthCount
-                          ? double.infinity
+                          ? _widestPhone - _edgeMargin * 2
                           : destinations.length * _maxItemExtent +
                                 _barPadding * 4,
                     ),
