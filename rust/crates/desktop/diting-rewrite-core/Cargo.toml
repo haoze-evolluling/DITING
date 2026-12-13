@@ -9,5 +9,6 @@ crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
 base64 = "0.23"
+diting-ffi-core = { path = "../../shared/diting-ffi-core" }
 diting-go-compat = { path = "../../shared/diting-go-compat" }
 idna = "1"

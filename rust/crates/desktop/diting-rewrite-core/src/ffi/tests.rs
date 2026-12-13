@@ -335,7 +335,7 @@ fn an_engine_handle_answers_lookup_ptr_and_reverse() {
     assert_eq!(reply[1], 1, "present");
     unsafe { diting_rewrite_free_bytes(out, out_len) };
 
-    unsafe { diting_rewrite_engine_free(handle) };
+    diting_rewrite_engine_free(handle);
 }
 
 #[test]
@@ -381,5 +381,56 @@ fn an_engine_build_rejects_a_mismatched_layout_and_bad_arguments() {
         )
     };
     assert_eq!(status, STATUS_BAD_ARGS);
-    unsafe { diting_rewrite_engine_free(std::ptr::null_mut()) };
+    diting_rewrite_engine_free(std::ptr::null_mut());
+}
+
+#[test]
+fn released_and_forged_engine_handles_fail_safely() {
+    let request = engine_request();
+    let mut handle: *mut Engine = std::ptr::null_mut();
+    let mut out: *mut u8 = std::ptr::null_mut();
+    let mut out_len = 0usize;
+    let status = unsafe {
+        diting_rewrite_engine_build(
+            request.as_ptr(),
+            request.len(),
+            &mut handle,
+            &mut out,
+            &mut out_len,
+        )
+    };
+    assert_eq!(status, STATUS_OK);
+    unsafe { diting_rewrite_free_bytes(out, out_len) };
+    diting_rewrite_engine_free(handle);
+    diting_rewrite_engine_free(handle);
+
+    let name = b"nas.lan";
+    let ip = [192u8, 168, 1, 100];
+    for forged in [handle, std::ptr::null_mut(), usize::MAX as *mut Engine] {
+        let status = unsafe {
+            diting_rewrite_engine_lookup(
+                forged,
+                name.as_ptr(),
+                name.len(),
+                1,
+                &mut out,
+                &mut out_len,
+            )
+        };
+        assert_eq!(status, STATUS_BAD_ARGS);
+        let status = unsafe {
+            diting_rewrite_engine_ptr_lookup(forged, ip.as_ptr(), ip.len(), &mut out, &mut out_len)
+        };
+        assert_eq!(status, STATUS_BAD_ARGS);
+        let status = unsafe {
+            diting_rewrite_engine_reverse_lookup(
+                forged,
+                ip.as_ptr(),
+                ip.len(),
+                &mut out,
+                &mut out_len,
+            )
+        };
+        assert_eq!(status, STATUS_BAD_ARGS);
+    }
 }

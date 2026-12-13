@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use crate::stamp::{self, Stamp};
 
 pub const ABI_VERSION: u32 = 1;
@@ -54,6 +52,17 @@ pub extern "C" fn diting_stamp_abi_version() -> u32 {
     ABI_VERSION
 }
 
+/// Parses a DNS stamp into the encoded record layout.
+///
+/// On return, `out_ptr` and `out_len` describe the payload buffer, which the
+/// caller releases with [`diting_stamp_free`]. The buffer is null and empty
+/// when the parse is rejected.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_ptr` and `out_len` must be valid,
+/// writable, aligned pointers to their respective types.
 #[no_mangle]
 pub unsafe extern "C" fn diting_stamp_parse(
     input: *const u8,
@@ -88,6 +97,13 @@ pub unsafe extern "C" fn diting_stamp_parse(
     status
 }
 
+/// Releases a payload buffer returned by [`diting_stamp_parse`].
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer returned by this library together with
+/// the exact `len` it reported. The buffer must not be used or freed twice
+/// after this call.
 #[no_mangle]
 pub unsafe extern "C" fn diting_stamp_free(pointer: *mut u8, len: usize) {
     if pointer.is_null() {

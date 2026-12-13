@@ -1,7 +1,8 @@
-#![allow(clippy::missing_safety_doc)]
-
 use std::ffi::c_void;
 use std::slice;
+use std::sync::OnceLock;
+
+use diting_ffi_core::HandleRegistry;
 
 use crate::index::FilterIndex;
 use crate::parse::{parse_document, parse_line};
@@ -14,11 +15,34 @@ const STATUS_OK: u32 = 0;
 const STATUS_REJECTED: u32 = 1;
 const STATUS_BAD_ARGS: u32 = 2;
 
+static INDEXES: OnceLock<HandleRegistry<FilterIndex>> = OnceLock::new();
+
+fn index_registry() -> &'static HandleRegistry<FilterIndex> {
+    INDEXES.get_or_init(HandleRegistry::new)
+}
+
+fn handle_key(handle: *mut c_void) -> u64 {
+    handle as usize as u64
+}
+
 #[no_mangle]
 pub extern "C" fn diting_filter_abi_version() -> u32 {
     ABI_VERSION
 }
 
+/// Builds a filter index and returns its opaque handle.
+///
+/// The handle stays valid until it is released with [`diting_filter_free`].
+/// Stale, forged, and null handles are rejected with the bad-arguments status
+/// when they are used.
+///
+/// # Safety
+///
+/// `input` must point to `input_len` readable bytes for the duration of the
+/// call, or be null when `input_len` is zero. `handle_out`, `payload_out`, and
+/// `payload_len` must be valid, writable, aligned pointers to their respective
+/// types. The returned payload buffer is released with
+/// [`diting_filter_free_bytes`] and the length written to `payload_len`.
 #[no_mangle]
 pub unsafe extern "C" fn diting_filter_build(
     input: *const u8,
@@ -42,10 +66,10 @@ pub unsafe extern "C" fn diting_filter_build(
 
     match decode_rules(data) {
         Ok(rules) => {
-            let index = Box::new(FilterIndex::build(rules));
+            let index = FilterIndex::build(rules);
             let stats = encode_stats(&index);
             write_payload(stats, payload_out, payload_len);
-            *handle_out = Box::into_raw(index).cast::<c_void>();
+            *handle_out = index_registry().insert(index) as usize as *mut c_void;
             STATUS_OK
         }
         Err(error) => {
@@ -55,6 +79,17 @@ pub unsafe extern "C" fn diting_filter_build(
     }
 }
 
+/// Matches one query against an index built by [`diting_filter_build`].
+///
+/// Stale, forged, and null handles are rejected with the bad-arguments status.
+///
+/// # Safety
+///
+/// `domain` must point to `domain_len` readable bytes for the duration of the
+/// call, or be null when `domain_len` is zero. `payload_out` and `payload_len`
+/// must be valid, writable, aligned pointers to their respective types. The
+/// returned payload buffer is released with [`diting_filter_free_bytes`] and
+/// the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_filter_match(
     handle: *mut c_void,
@@ -64,14 +99,16 @@ pub unsafe extern "C" fn diting_filter_match(
     payload_out: *mut *mut u8,
     payload_len: *mut usize,
 ) -> u32 {
-    if handle.is_null() || payload_out.is_null() || payload_len.is_null() {
+    let Some(index) = index_registry().get(handle_key(handle)) else {
+        return STATUS_BAD_ARGS;
+    };
+    if payload_out.is_null() || payload_len.is_null() {
         return STATUS_BAD_ARGS;
     }
     if domain.is_null() && domain_len > 0 {
         return STATUS_BAD_ARGS;
     }
 
-    let index = &*handle.cast::<FilterIndex>();
     let bytes = if domain_len == 0 {
         &[][..]
     } else {
@@ -89,6 +126,15 @@ pub unsafe extern "C" fn diting_filter_match(
     STATUS_OK
 }
 
+/// Parses a rules document into the encoded line list.
+///
+/// # Safety
+///
+/// `input` must point to `input_len` readable bytes for the duration of the
+/// call, or be null when `input_len` is zero. `payload_out` and `payload_len`
+/// must be valid, writable, aligned pointers to their respective types. The
+/// returned payload buffer is released with [`diting_filter_free_bytes`] and
+/// the length written to `payload_len`.
 #[no_mangle]
 pub unsafe extern "C" fn diting_filter_parse_rules(
     input: *const u8,
@@ -99,6 +145,15 @@ pub unsafe extern "C" fn diting_filter_parse_rules(
     run_parse(input, input_len, payload_out, payload_len, true)
 }
 
+/// Parses a single rules line into the encoded line list.
+///
+/// # Safety
+///
+/// `input` must point to `input_len` readable bytes for the duration of the
+/// call, or be null when `input_len` is zero. `payload_out` and `payload_len`
+/// must be valid, writable, aligned pointers to their respective types. The
+/// returned payload buffer is released with [`diting_filter_free_bytes`] and
+/// the length written to `payload_len`.
 #[no_mangle]
 pub unsafe extern "C" fn diting_filter_parse_rule(
     input: *const u8,
@@ -109,6 +164,9 @@ pub unsafe extern "C" fn diting_filter_parse_rule(
     run_parse(input, input_len, payload_out, payload_len, false)
 }
 
+/// # Safety
+///
+/// See [`diting_filter_parse_rules`].
 unsafe fn run_parse(
     input: *const u8,
     input_len: usize,
@@ -146,13 +204,21 @@ unsafe fn run_parse(
     }
 }
 
+/// Releases an index built by [`diting_filter_build`].
+///
+/// Stale, forged, and null handles are ignored.
 #[no_mangle]
-pub unsafe extern "C" fn diting_filter_free(handle: *mut c_void) {
-    if !handle.is_null() {
-        drop(Box::from_raw(handle.cast::<FilterIndex>()));
-    }
+pub extern "C" fn diting_filter_free(handle: *mut c_void) {
+    let _ = index_registry().remove(handle_key(handle));
 }
 
+/// Releases a payload buffer returned by these entry points.
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer returned by this library together with
+/// the exact `length` it reported. The buffer must not be used or freed twice
+/// after this call.
 #[no_mangle]
 pub unsafe extern "C" fn diting_filter_free_bytes(pointer: *mut u8, length: usize) {
     if !pointer.is_null() && length > 0 {
@@ -160,6 +226,10 @@ pub unsafe extern "C" fn diting_filter_free_bytes(pointer: *mut u8, length: usiz
     }
 }
 
+/// # Safety
+///
+/// `out` and `out_len` must be valid, writable, aligned pointers. `out_len`
+/// must be readable and writable.
 unsafe fn write_payload(bytes: Vec<u8>, out: *mut *mut u8, out_len: *mut usize) {
     let mut boxed = bytes.into_boxed_slice();
     *out_len = boxed.len();
@@ -233,7 +303,7 @@ mod tests {
         assert_eq!(decision[7], 0);
         unsafe { diting_filter_free_bytes(out, out_len) };
 
-        unsafe { diting_filter_free(handle) };
+        diting_filter_free(handle);
     }
 
     #[test]
@@ -269,10 +339,8 @@ mod tests {
         assert_eq!(decision[1], crate::index::Action::Pass.code());
         assert_eq!(decision[2], NO_CODE);
         assert_eq!(&decision[3..7], &NO_INDEX.to_le_bytes());
-        unsafe {
-            diting_filter_free_bytes(out, out_len);
-            diting_filter_free(handle);
-        }
+        unsafe { diting_filter_free_bytes(out, out_len) };
+        diting_filter_free(handle);
     }
 
     #[test]
@@ -318,9 +386,43 @@ mod tests {
             )
         };
         assert_eq!(status, STATUS_BAD_ARGS);
-        unsafe {
-            diting_filter_free(std::ptr::null_mut());
-            diting_filter_free_bytes(std::ptr::null_mut(), 0);
+        diting_filter_free(std::ptr::null_mut());
+        unsafe { diting_filter_free_bytes(std::ptr::null_mut(), 0) };
+    }
+
+    #[test]
+    fn released_and_forged_handles_fail_safely() {
+        let payload = rule_payload();
+        let mut handle: *mut c_void = std::ptr::null_mut();
+        let mut out: *mut u8 = std::ptr::null_mut();
+        let mut out_len = 0usize;
+        let status = unsafe {
+            diting_filter_build(
+                payload.as_ptr(),
+                payload.len(),
+                &mut handle,
+                &mut out,
+                &mut out_len,
+            )
+        };
+        assert_eq!(status, STATUS_OK);
+        unsafe { diting_filter_free_bytes(out, out_len) };
+        diting_filter_free(handle);
+        diting_filter_free(handle);
+
+        let domain = b"ads.test";
+        for forged in [handle, std::ptr::null_mut(), usize::MAX as *mut c_void] {
+            let status = unsafe {
+                diting_filter_match(
+                    forged,
+                    domain.as_ptr(),
+                    domain.len(),
+                    1,
+                    &mut out,
+                    &mut out_len,
+                )
+            };
+            assert_eq!(status, STATUS_BAD_ARGS);
         }
     }
 

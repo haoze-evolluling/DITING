@@ -957,6 +957,7 @@ version = "0.1.0"
 name = "diting-filter-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "diting-go-compat",
  "idna",
  "regex",
@@ -1203,6 +1204,7 @@ name = "diting-rewrite-core"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "diting-ffi-core",
  "diting-go-compat",
  "idna",
 ]
