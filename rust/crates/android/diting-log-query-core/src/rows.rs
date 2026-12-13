@@ -168,6 +168,15 @@ fn traffic_row(map: &Map<String, Value>) -> Value {
     })
 }
 
+fn traffic_series(map: &Map<String, Value>) -> Value {
+    json!({
+        "date": util::s(map, "date"),
+        "hour": payload::integer_in(map, "hour"),
+        "txBytes": util::i(map, "tx_bytes"),
+        "rxBytes": util::i(map, "rx_bytes"),
+    })
+}
+
 fn subscription_row(map: &Map<String, Value>) -> Value {
     json!({
         "id": util::i(map, "id"),
@@ -236,6 +245,7 @@ pub fn rows(request: &Value) -> Option<Value> {
             "bootstrap.stat" => bootstrap_stat(map),
             "cache.entry" => cache_entry(map, now),
             "traffic.row" => traffic_row(map),
+            "traffic.series" => traffic_series(map),
             "subscription.row" => subscription_row(map),
             "subscriptionHit" => json!({
                 "id": payload::integer_in(map, "id"),
@@ -347,6 +357,17 @@ mod tests {
         );
         assert_eq!(row["packageName"], json!("p"));
         assert_eq!(row["txBytes"], json!(2));
+        let hourly = parse_one(
+            "traffic.series",
+            json!({ "date": "2026-12-13", "hour": 9, "tx_bytes": 2, "rx_bytes": 3 }),
+        );
+        assert_eq!(hourly["hour"], json!(9));
+        assert_eq!(hourly["rxBytes"], json!(3));
+        let daily = parse_one(
+            "traffic.series",
+            json!({ "date": "2026-12-13", "tx_bytes": 2, "rx_bytes": 3 }),
+        );
+        assert_eq!(daily["hour"], Value::Null);
         let sub = parse_one("subscription.row", json!({ "id": 3, "enabled": 1 }));
         assert_eq!(sub["enabled"], json!(true));
     }

@@ -22,6 +22,8 @@ abstract final class DatabaseSchema {
       ..._httpRequestLogIndexes,
       _appTrafficDaily,
       ..._appTrafficDailyIndexes,
+      _appTrafficHourly,
+      ..._appTrafficHourlyIndexes,
       ..._logIndexes,
     ],
     DatabaseKind.global => [..._automationTables, ..._automationIndexes],
@@ -186,6 +188,7 @@ CREATE TABLE `rule_list_cache_dirty` (`id` INTEGER PRIMARY KEY)''';
   static const httpTrafficTableNames = <String>[
     'http_request_log',
     'app_traffic_daily',
+    'app_traffic_hourly',
   ];
 
   static const automationTableNames = <String>[
@@ -238,6 +241,9 @@ CREATE TABLE `http_request_log` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL
 
   static const _appTrafficDaily = '''
 CREATE TABLE `app_traffic_daily` (`date` TEXT NOT NULL, `package_name` TEXT NOT NULL, `app_name` TEXT NOT NULL, `tx_bytes` INTEGER NOT NULL, `rx_bytes` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`date`, `package_name`))''';
+
+  static const _appTrafficHourly = '''
+CREATE TABLE `app_traffic_hourly` (`date` TEXT NOT NULL, `hour` INTEGER NOT NULL, `package_name` TEXT NOT NULL, `app_name` TEXT NOT NULL, `tx_bytes` INTEGER NOT NULL, `rx_bytes` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`date`, `hour`, `package_name`))''';
 
   static const _ruleIndexes = <String>[
     'CREATE INDEX `index_block_rule_appScope` ON `block_rule` (`appScope`)',
@@ -304,6 +310,11 @@ CREATE TABLE `app_traffic_daily` (`date` TEXT NOT NULL, `package_name` TEXT NOT 
   static const _appTrafficDailyIndexes = <String>[
     'CREATE INDEX `index_app_traffic_daily_date` ON `app_traffic_daily` (`date`)',
     'CREATE INDEX `index_app_traffic_daily_package_name` ON `app_traffic_daily` (`package_name`)',
+  ];
+
+  static const _appTrafficHourlyIndexes = <String>[
+    'CREATE INDEX `index_app_traffic_hourly_date` ON `app_traffic_hourly` (`date`)',
+    'CREATE INDEX `index_app_traffic_hourly_package_name` ON `app_traffic_hourly` (`package_name`)',
   ];
 
   static const _automationRule = '''

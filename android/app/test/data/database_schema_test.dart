@@ -11,8 +11,10 @@ void main() {
 
     expect(normal.contains('http_request_log'), isTrue);
     expect(normal.contains('app_traffic_daily'), isTrue);
+    expect(normal.contains('app_traffic_hourly'), isTrue);
     expect(express, contains('http_request_log'));
     expect(express, contains('app_traffic_daily'));
+    expect(express, contains('app_traffic_hourly'));
     expect(express, normal, reason: '两种模式的日志库表集合应完全一致');
   });
 
@@ -42,6 +44,8 @@ void main() {
     }
     expect(logs, contains('index_dns_log_clientIp_timestamp'));
     expect(logs, contains('index_dns_log_upstream_provider_timestamp'));
+    expect(logs, contains('app_traffic_hourly'));
+    expect(logs, contains('index_app_traffic_hourly_date'));
   });
 
   group('schema v4 迁移', () {

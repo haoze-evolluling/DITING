@@ -3050,6 +3050,88 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
+  String get trafficPeriodDay => '日';
+
+  @override
+  String get trafficPeriodWeek => '周';
+
+  @override
+  String get trafficPeriodMonth => '月';
+
+  @override
+  String get trafficPeriodToday => '今天';
+
+  @override
+  String get trafficPeriodYesterday => '昨天';
+
+  @override
+  String get trafficPeriodThisWeek => '本周';
+
+  @override
+  String get trafficPeriodLastWeek => '上周';
+
+  @override
+  String get trafficPeriodThisMonth => '本月';
+
+  @override
+  String get trafficPeriodLastMonth => '上月';
+
+  @override
+  String trafficPeriodDaysAgo(int count) {
+    return '$count 天前';
+  }
+
+  @override
+  String trafficPeriodWeeksAgo(int count) {
+    return '$count 周前';
+  }
+
+  @override
+  String trafficPeriodMonthsAgo(int count) {
+    return '$count 个月前';
+  }
+
+  @override
+  String get trafficPreviousPeriod => '上一段';
+
+  @override
+  String get trafficNextPeriod => '下一段';
+
+  @override
+  String get trafficAppsSection => '应用';
+
+  @override
+  String get trafficAllApps => '全部应用';
+
+  @override
+  String trafficDownShare(String percent) {
+    return '下行占比 $percent';
+  }
+
+  @override
+  String trafficHourRange(int start, int end) {
+    return '$start:00 – $end:00';
+  }
+
+  @override
+  String trafficSelectedDayNote(String date) {
+    return '应用排行只统计 $date；再次点按该柱形可回到整段范围。';
+  }
+
+  @override
+  String trafficShareOfRange(String value) {
+    return '占当前统计范围总流量的 $value。';
+  }
+
+  @override
+  String get trafficNoHourlyData => '这一天只有按天汇总数据；小时记录从升级后开始统计。';
+
+  @override
+  String trafficNoRecordsPeriod(String period) {
+    return '「$period」还没有流量记录。启动隧道并产生流量后再看。';
+  }
+
+  @override
   String get trafficPackageName => '包名';
 
   @override

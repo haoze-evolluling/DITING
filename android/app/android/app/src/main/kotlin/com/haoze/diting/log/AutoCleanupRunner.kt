@@ -85,38 +85,40 @@ internal object AutoCleanupRunner {
         policy: AutoCleanupPolicy,
         now: Long,
     ): Int {
-        val table = category.table ?: return 0
+        if (category.tables.isEmpty()) return 0
         val timeColumn = category.timeColumn ?: return 0
         val cutoff = now - policy.keepDays * DAY_MS
         val cutoffText = dayStringAt(cutoff)
         var removed = 0
         for (dataset in RuleDataset.values()) {
             val db = AppDatabase.writable(context, dataset.logsDatabase()) ?: continue
-            if (!AppDatabase.hasTable(db, table)) continue
-            removed += runCatching {
-                var count = 0
-                if (policy.useDays) {
-                    count += deleteOlderThan(
-                        db = db,
-                        table = table,
-                        timeColumn = timeColumn,
-                        dateColumn = category.dateColumn,
-                        cutoffMs = cutoff,
-                        cutoffText = cutoffText,
-                    )
-                }
-                if (policy.useMaxRows) {
-                    count += trimToLimit(
-                        db = db,
-                        table = table,
-                        orderColumn = category.orderColumn ?: timeColumn,
-                        maxRows = policy.maxRows,
-                    )
-                }
-                count
-            }.onFailure {
-                Log.w(TAG, "clean ${category.name} failed for ${dataset.name}", it)
-            }.getOrDefault(0)
+            for (table in category.tables) {
+                if (!AppDatabase.hasTable(db, table)) continue
+                removed += runCatching {
+                    var count = 0
+                    if (policy.useDays) {
+                        count += deleteOlderThan(
+                            db = db,
+                            table = table,
+                            timeColumn = timeColumn,
+                            dateColumn = category.dateColumn,
+                            cutoffMs = cutoff,
+                            cutoffText = cutoffText,
+                        )
+                    }
+                    if (policy.useMaxRows) {
+                        count += trimToLimit(
+                            db = db,
+                            table = table,
+                            orderColumn = category.orderColumn ?: timeColumn,
+                            maxRows = policy.maxRows,
+                        )
+                    }
+                    count
+                }.onFailure {
+                    Log.w(TAG, "clean ${category.name} failed for ${dataset.name}", it)
+                }.getOrDefault(0)
+            }
         }
         return removed
     }

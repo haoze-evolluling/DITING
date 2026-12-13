@@ -1,34 +1,48 @@
 part of 'traffic_page.dart';
 
-int _highlightedBytes(AppTrafficDaily row, TrafficSort sort) => switch (sort) {
-  TrafficSort.total => row.totalBytes,
-  TrafficSort.download => row.rxBytes,
-  TrafficSort.upload => row.txBytes,
-};
+List<AppTrafficDaily> _ranked(
+  List<AppTrafficDaily> rows,
+  TrafficSort sort,
+  String search, {
+  bool hideSystemApps = false,
+}) {
+  final query = search.toLowerCase();
+  final filtered = <AppTrafficDaily>[
+    for (final row in rows)
+      if (!(hideSystemApps && isKnownSystemPackagePrefix(row.packageName)) &&
+          (query.isEmpty ||
+              row.appName.toLowerCase().contains(query) ||
+              row.packageName.toLowerCase().contains(query)))
+        row,
+  ];
+  filtered.sort((a, b) {
+    final result = switch (sort) {
+      TrafficSort.total => a.totalBytes.compareTo(b.totalBytes),
+      TrafficSort.download => a.rxBytes.compareTo(b.rxBytes),
+      TrafficSort.upload => a.txBytes.compareTo(b.txBytes),
+    };
+    return -result;
+  });
+  return filtered;
+}
 
-class AppTrafficRow extends StatelessWidget {
-  const AppTrafficRow({
-    super.key,
+class _AppTrafficRow extends StatelessWidget {
+  const _AppTrafficRow({
     required this.row,
     required this.total,
-    required this.sort,
     required this.onTap,
   });
 
   final AppTrafficDaily row;
   final int total;
-
-  final TrafficSort sort;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final highlighted = _highlightedBytes(row, sort);
-
     return ListItem(
       leading: AppIconAvatar(packageName: row.packageName),
       title: Row(
+        spacing: 12,
         children: [
           Expanded(
             child: Text(
@@ -37,49 +51,61 @@ class AppTrafficRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 8),
           Text(
-            obsFormatBytes(highlighted),
-            style: AppTextRole.supportingText
-                .of(context)
-                .copyWith(color: colorScheme.onSurfaceVariant),
+            obsFormatBytes(row.totalBytes),
+            maxLines: 1,
+            style: AppTextRole.rowTitle.of(context).toTabular,
           ),
         ],
       ),
       subtitle: Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 4,
-          children: [
-            ShareBar(share: total <= 0 ? 0 : highlighted / total),
-            Text(
-              '${row.packageName} · ↓ ${obsFormatBytes(row.rxBytes)} '
-              '↑ ${obsFormatBytes(row.txBytes)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
+        padding: const EdgeInsets.only(top: 7),
+        child: _ShareBar(share: total <= 0 ? 0 : row.totalBytes / total),
       ),
-      trailing: const Icon(TablerIcons.chevron_right, size: 18),
       onTap: onTap,
     );
   }
 }
 
-class ShareBar extends StatelessWidget {
-  const ShareBar({super.key, required this.share});
+class _AllAppsRow extends StatelessWidget {
+  const _AllAppsRow({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListItem(
+      title: Text(context.l10n.trafficAllApps),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Text('$count', style: AppTextRole.numeric.of(context)),
+          Icon(
+            TablerIcons.chevron_right,
+            size: 18,
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+class _ShareBar extends StatelessWidget {
+  const _ShareBar({required this.share});
 
   final double share;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    return ClipRRect(
-      borderRadius: AppRadius.standard,
+    return ClipRSuperellipse(
+      borderRadius: AppRadius.full,
       child: SizedBox(
-        height: 6,
+        height: 4,
         child: Stack(
           children: [
             Positioned.fill(
@@ -102,21 +128,15 @@ class ShareBar extends StatelessWidget {
 }
 
 class _AppTrafficDetailSheet extends StatelessWidget {
-  const _AppTrafficDetailSheet({
-    required this.row,
-    required this.total,
-    required this.sort,
-  });
+  const _AppTrafficDetailSheet({required this.row, required this.total});
 
   final AppTrafficDaily row;
   final int total;
-  final TrafficSort sort;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final share = row.shareOf(total);
-    final highlighted = _highlightedBytes(row, sort);
 
     return CommonScaffold(
       title: row.appName.isEmpty ? row.packageName : row.appName,
@@ -177,14 +197,13 @@ class _AppTrafficDetailSheet extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: ShareBar(share: share),
+            child: _ShareBar(share: share),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Text(
-              context.l10n.trafficShareBarTooltip(
-                sort.label(context.l10n),
-                obsFormatBytes(highlighted),
+              context.l10n.trafficShareOfRange(
+                '${(share * 100).toStringAsFixed(1)} %',
               ),
               style: AppTextRole.supportingText
                   .of(context)

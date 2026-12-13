@@ -1,6 +1,7 @@
 package com.haoze.diting.log
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteStatement
 import android.util.Log
 import com.haoze.diting.log.DbWriteHealth.DropReason
@@ -24,6 +25,8 @@ class TrafficIngest(
     @Volatile
     private var closed = false
 
+    private var hourlyMissingLogged = false
+
     private val flushTask = executor.scheduleWithFixedDelay(
         { writeBuffered() },
         FLUSH_INTERVAL_MS,
@@ -39,11 +42,11 @@ class TrafficIngest(
             return
         }
 
-        val date = todayString().toByteArray(Charsets.UTF_8)
-        val packed = ByteArray(Int.SIZE_BYTES + date.size + rows.size)
-        ByteBuffer.wrap(packed).putInt(0, date.size)
-        date.copyInto(packed, Int.SIZE_BYTES)
-        rows.copyInto(packed, Int.SIZE_BYTES + date.size)
+        val slot = slotString().toByteArray(Charsets.UTF_8)
+        val packed = ByteArray(Int.SIZE_BYTES + slot.size + rows.size)
+        ByteBuffer.wrap(packed).putInt(0, slot.size)
+        slot.copyInto(packed, Int.SIZE_BYTES)
+        rows.copyInto(packed, Int.SIZE_BYTES + slot.size)
 
         val outcome = LogNative.trafficOnTick(traffic, packed)
         if (outcome.droppedDate != null) {
@@ -113,6 +116,13 @@ class TrafficIngest(
             }
         }
 
+        val hourly = AppDatabase.tableState(db, HOURLY_TABLE) ==
+            AppDatabase.TableState.PRESENT
+        if (!hourly && !hourlyMissingLogged) {
+            hourlyMissingLogged = true
+            Log.w(TAG, "$databaseName has no $HOURLY_TABLE; hourly traffic is dropped")
+        }
+
         val failed = ArrayList<LogTrafficBatch>(snapshot.size)
         val now = System.currentTimeMillis()
         for (batch in snapshot) {
@@ -121,9 +131,19 @@ class TrafficIngest(
                 try {
                     db.compileStatement(UPDATE_SQL).use { update ->
                         db.compileStatement(INSERT_SQL).use { insert ->
-                            for (row in batch.rows) {
-                                if (row.tx <= 0 && row.rx <= 0) continue
-                                applyDelta(update, insert, batch.date, row, now)
+                            withHourlyStatements(db, hourly) { hourlyUpdate, hourlyInsert ->
+                                for (row in batch.rows) {
+                                    if (row.tx <= 0 && row.rx <= 0) continue
+                                    applyDelta(
+                                        update = update,
+                                        insert = insert,
+                                        hourlyUpdate = hourlyUpdate,
+                                        hourlyInsert = hourlyInsert,
+                                        slot = batch.slot,
+                                        row = row,
+                                        now = now,
+                                    )
+                                }
                             }
                         }
                     }
@@ -132,7 +152,7 @@ class TrafficIngest(
                     db.endTransaction()
                 }
             } catch (t: Throwable) {
-                DbWriteHealth.warn(TAG, "Unable to persist traffic batch for ${batch.date}", t)
+                DbWriteHealth.warn(TAG, "Unable to persist traffic batch for ${batch.slot}", t)
                 failed += batch
             }
         }
@@ -155,13 +175,31 @@ class TrafficIngest(
     private fun rowCount(batches: List<LogTrafficBatch>): Int =
         batches.sumOf { it.rows.size }
 
+    /// Compiling a statement fails when its table is absent, so skip the hourly
+    /// pair entirely on databases that never repaired in the hourly table.
+    private inline fun <T> withHourlyStatements(
+        db: SQLiteDatabase,
+        hourly: Boolean,
+        block: (SQLiteStatement?, SQLiteStatement?) -> T,
+    ): T {
+        if (!hourly) return block(null, null)
+        return db.compileStatement(HOURLY_UPDATE_SQL).use { update ->
+            db.compileStatement(HOURLY_INSERT_SQL).use { insert ->
+                block(update, insert)
+            }
+        }
+    }
+
     private fun applyDelta(
         update: SQLiteStatement,
         insert: SQLiteStatement,
-        date: String,
+        hourlyUpdate: SQLiteStatement?,
+        hourlyInsert: SQLiteStatement?,
+        slot: String,
         row: LogTrafficRow,
         now: Long,
     ) {
+        val (date, hour) = splitSlot(slot)
         val appName = appLabelFor(row.packageName)
         update.clearBindings()
         update.bindString(1, appName)
@@ -181,6 +219,36 @@ class TrafficIngest(
             insert.bindLong(6, now)
             insert.executeInsert()
         }
+        if (hour == null) return
+        hourlyUpdate ?: return
+        hourlyInsert ?: return
+        hourlyUpdate.clearBindings()
+        hourlyUpdate.bindString(1, appName)
+        hourlyUpdate.bindString(2, appName)
+        hourlyUpdate.bindLong(3, row.tx)
+        hourlyUpdate.bindLong(4, row.rx)
+        hourlyUpdate.bindLong(5, now)
+        hourlyUpdate.bindString(6, date)
+        hourlyUpdate.bindLong(7, hour.toLong())
+        hourlyUpdate.bindString(8, row.packageName)
+        if (hourlyUpdate.executeUpdateDelete() == 0) {
+            hourlyInsert.clearBindings()
+            hourlyInsert.bindString(1, date)
+            hourlyInsert.bindLong(2, hour.toLong())
+            hourlyInsert.bindString(3, row.packageName)
+            hourlyInsert.bindString(4, appName)
+            hourlyInsert.bindLong(5, row.tx)
+            hourlyInsert.bindLong(6, row.rx)
+            hourlyInsert.bindLong(7, now)
+            hourlyInsert.executeInsert()
+        }
+    }
+
+    private fun splitSlot(slot: String): Pair<String, Int?> {
+        val separator = slot.indexOf(SLOT_SEPARATOR)
+        if (separator < 0) return slot to null
+        return slot.substring(0, separator) to
+            slot.substring(separator + 1).toIntOrNull()
     }
 
     private val labels = HashMap<String, String>()
@@ -195,12 +263,18 @@ class TrafficIngest(
         return label
     }
 
-    private fun todayString(): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    private fun slotString(): String {
+        val now = Date()
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)
+        val hour = SimpleDateFormat("HH", Locale.US).format(now)
+        return "$day$SLOT_SEPARATOR$hour"
+    }
 
     private companion object {
         const val TAG = "TrafficIngest"
         const val TABLE = "app_traffic_daily"
+        const val HOURLY_TABLE = "app_traffic_hourly"
+        const val SLOT_SEPARATOR = '|'
         const val FLUSH_INTERVAL_MS = 15_000L
         const val CLOSE_TIMEOUT_MS = 500L
 
@@ -216,6 +290,21 @@ class TrafficIngest(
         const val INSERT_SQL = """
             INSERT INTO app_traffic_daily (date, package_name, app_name, tx_bytes, rx_bytes, updated_at)
             VALUES (?, ?, ?, ?, ?, ?)
+        """
+
+        const val HOURLY_UPDATE_SQL = """
+            UPDATE app_traffic_hourly SET
+                app_name = CASE WHEN ? != '' THEN ? ELSE app_name END,
+                tx_bytes = tx_bytes + ?,
+                rx_bytes = rx_bytes + ?,
+                updated_at = ?
+            WHERE date = ? AND hour = ? AND package_name = ?
+        """
+
+        const val HOURLY_INSERT_SQL = """
+            INSERT INTO app_traffic_hourly
+                (date, hour, package_name, app_name, tx_bytes, rx_bytes, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         """
     }
 }

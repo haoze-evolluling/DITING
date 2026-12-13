@@ -1,163 +1,94 @@
 part of 'traffic_page.dart';
 
-class _RangeOption {
-  const _RangeOption({
-    required this.label,
-    this.window,
-    this.unavailableReason,
-  });
-
-  final String label;
-
-  final TrafficWindow? window;
-
-  final String? unavailableReason;
+extension TrafficPeriodL10n on TrafficPeriod {
+  String label(AppL10n l10n) => switch (this) {
+    TrafficPeriod.day => l10n.trafficPeriodDay,
+    TrafficPeriod.week => l10n.trafficPeriodWeek,
+    TrafficPeriod.month => l10n.trafficPeriodMonth,
+  };
 }
 
-List<_RangeOption> _rangeOptions(AppL10n l10n) => <_RangeOption>[
-  _RangeOption(
-    label: l10n.trafficSessionRange,
-    unavailableReason: l10n.trafficSessionUnavailable,
-  ),
-  _RangeOption(label: l10n.commonToday, window: TrafficWindow.today),
-  _RangeOption(label: l10n.trafficWindowWeek, window: TrafficWindow.week),
-  _RangeOption(label: l10n.trafficWindowMonth, window: TrafficWindow.month),
-  _RangeOption(label: l10n.trafficAllHistory, window: TrafficWindow.all),
-];
+String _localeOf(BuildContext context) =>
+    Localizations.localeOf(context).toString();
 
-List<_SortOption> _sortOptions(AppL10n l10n) => <_SortOption>[
-  _SortOption(label: l10n.trafficSortTotal, sort: TrafficSort.total),
-  _SortOption(label: l10n.trafficSortDownload, sort: TrafficSort.download),
-  _SortOption(label: l10n.trafficSortUpload, sort: TrafficSort.upload),
-  _SortOption(
-    label: l10n.trafficLiveRate,
-    unavailableReason: l10n.trafficLiveRateUnavailable,
-  ),
-];
+String _dayLabel(BuildContext context, DateTime date) {
+  final locale = _localeOf(context);
+  return '${DateFormat.MMMd(locale).format(date)} '
+      '${DateFormat.E(locale).format(date)}';
+}
+
+String _monthLabel(BuildContext context, DateTime date) =>
+    DateFormat.yMMM(_localeOf(context)).format(date);
+
+String _rangeTitle(BuildContext context, TrafficRange range) {
+  final l10n = context.l10n;
+  return switch ((range.period, range.offset)) {
+    (TrafficPeriod.day, 0) => l10n.trafficPeriodToday,
+    (TrafficPeriod.day, 1) => l10n.trafficPeriodYesterday,
+    (TrafficPeriod.week, 0) => l10n.trafficPeriodThisWeek,
+    (TrafficPeriod.week, 1) => l10n.trafficPeriodLastWeek,
+    (TrafficPeriod.month, 0) => l10n.trafficPeriodThisMonth,
+    (TrafficPeriod.month, 1) => l10n.trafficPeriodLastMonth,
+    (TrafficPeriod.day, _) => l10n.trafficPeriodDaysAgo(range.offset),
+    (TrafficPeriod.week, _) => l10n.trafficPeriodWeeksAgo(range.offset),
+    (TrafficPeriod.month, _) => l10n.trafficPeriodMonthsAgo(range.offset),
+  };
+}
+
+String _rangeSubtitle(BuildContext context, TrafficRange range) {
+  return switch (range.period) {
+    TrafficPeriod.day => _dayLabel(context, range.first),
+    TrafficPeriod.week =>
+      '${DateFormat.MMMd(_localeOf(context)).format(range.first)} – '
+          '${DateFormat.MMMd(_localeOf(context)).format(range.last)}',
+    TrafficPeriod.month => _monthLabel(context, range.first),
+  };
+}
+
+String _barTitle(BuildContext context, TrafficRange range, int index) {
+  if (range.period == TrafficPeriod.day) {
+    return context.l10n.trafficHourRange(index, index + 1);
+  }
+  return _dayLabel(context, range.dateOfBar(index));
+}
+
+String _axisLabel(BuildContext context, TrafficRange range, int index) {
+  return switch (range.period) {
+    TrafficPeriod.day => index % 6 == 0 ? '$index' : '',
+    TrafficPeriod.week =>
+      AppTrafficRepository.dateKey(range.dateOfBar(index)) ==
+              AppTrafficRepository.todayKey()
+          ? context.l10n.trafficPeriodToday
+          : DateFormat.E(_localeOf(context)).format(range.dateOfBar(index)),
+    TrafficPeriod.month => index % 7 == 0 ? '${index + 1}' : '',
+  };
+}
+
+String _scopeNote(BuildContext context, TrafficViewData data) {
+  final selected = data.selected;
+  if (selected != null && !data.scopeIsDay) {
+    return context.l10n.trafficSelectedDayNote(
+      _dayLabel(context, data.range.dateOfBar(selected)),
+    );
+  }
+  return context.l10n.trafficShareWindow(
+    _rangeTitle(context, data.range),
+    _rangeSubtitle(context, data.range),
+  );
+}
 
 class _SortOption {
-  const _SortOption({required this.label, this.sort, this.unavailableReason});
+  const _SortOption(this.label, this.sort);
 
   final String label;
-  final TrafficSort? sort;
-  final String? unavailableReason;
-}
-
-class _TrafficFilterBar extends StatelessWidget {
-  const _TrafficFilterBar({
-    required this.searchController,
-    required this.sort,
-    required this.hideSystemApps,
-    required this.onSearchChanged,
-    required this.onSortSelected,
-    required this.onHideSystemAppsChanged,
-  });
-
-  final TextEditingController searchController;
   final TrafficSort sort;
-  final bool hideSystemApps;
-  final ValueChanged<String> onSearchChanged;
-  final ValueChanged<_SortOption> onSortSelected;
-  final ValueChanged<bool> onHideSystemAppsChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: SearchField(
-            controller: searchController,
-            hintText: context.l10n.trafficSearchPlaceholder,
-            onChanged: onSearchChanged,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: ChipRow(
-            children: [
-              for (final option in _sortOptions(context.l10n))
-                FilterPill(
-                  label: option.label,
-                  selected: option.sort == sort,
-                  disabled: option.unavailableReason != null,
-                  onPressed: () => onSortSelected(option),
-                ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: CommonCard(
-            child: ListItem.toggle(
-              padding: const EdgeInsets.fromLTRB(28, 4, 20, 4),
-              leading: const Icon(TablerIcons.list, size: 20),
-              title: Text(context.l10n.trafficHideSystemApps),
-              value: hideSystemApps,
-              onChanged: onHideSystemAppsChanged,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
-class _LiveRateCard extends ConsumerWidget {
-  const _LiveRateCard({required this.windowLabel});
-
-  final String windowLabel;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colorScheme = context.colorScheme;
-    final series = ref.watch(speedSeriesProvider);
-    final last = series.last;
-    final missing = series.unsupported;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: CommonCard(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
-          children: [
-            Row(
-              spacing: 8,
-              children: [
-                Icon(
-                  TablerIcons.gauge,
-                  size: 18,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                Text(
-                  context.l10n.trafficLiveRateTitle,
-                  style: AppTextRole.rowTitle.of(context),
-                ),
-              ],
-            ),
-            if (missing)
-              Text(
-                context.l10n.trafficNoLiveRate(windowLabel),
-                style: AppTextRole.supportingText.of(context),
-              )
-            else ...[
-              Text(
-                series.samples.isEmpty
-                    ? '—'
-                    : '↓ ${obsFormatBytes(last.down.round())} /s   '
-                          '↑ ${obsFormatBytes(last.up.round())} /s',
-                style: AppTextRole.rowTitle.of(context),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
+List<_SortOption> _sortOptions(AppL10n l10n) => [
+  _SortOption(l10n.trafficSortTotal, TrafficSort.total),
+  _SortOption(l10n.trafficSortDownload, TrafficSort.download),
+  _SortOption(l10n.trafficSortUpload, TrafficSort.upload),
+];
 
 const _knownSystemPrefixes = <String>[
   'android',

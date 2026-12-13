@@ -3157,6 +3157,89 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
+  String get trafficPeriodDay => 'Day';
+
+  @override
+  String get trafficPeriodWeek => 'Week';
+
+  @override
+  String get trafficPeriodMonth => 'Month';
+
+  @override
+  String get trafficPeriodToday => 'Today';
+
+  @override
+  String get trafficPeriodYesterday => 'Yesterday';
+
+  @override
+  String get trafficPeriodThisWeek => 'This week';
+
+  @override
+  String get trafficPeriodLastWeek => 'Last week';
+
+  @override
+  String get trafficPeriodThisMonth => 'This month';
+
+  @override
+  String get trafficPeriodLastMonth => 'Last month';
+
+  @override
+  String trafficPeriodDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String trafficPeriodWeeksAgo(int count) {
+    return '$count weeks ago';
+  }
+
+  @override
+  String trafficPeriodMonthsAgo(int count) {
+    return '$count months ago';
+  }
+
+  @override
+  String get trafficPreviousPeriod => 'Previous period';
+
+  @override
+  String get trafficNextPeriod => 'Next period';
+
+  @override
+  String get trafficAppsSection => 'Apps';
+
+  @override
+  String get trafficAllApps => 'All apps';
+
+  @override
+  String trafficDownShare(String percent) {
+    return 'Download share $percent';
+  }
+
+  @override
+  String trafficHourRange(int start, int end) {
+    return '$start:00 – $end:00';
+  }
+
+  @override
+  String trafficSelectedDayNote(String date) {
+    return 'The app ranking covers only $date; tap the bar again to return to the whole range.';
+  }
+
+  @override
+  String trafficShareOfRange(String value) {
+    return '$value of the current range\'s total traffic.';
+  }
+
+  @override
+  String get trafficNoHourlyData =>
+      'This day has only its daily total; hourly records start after the update.';
+
+  @override
+  String trafficNoRecordsPeriod(String period) {
+    return 'No traffic recorded for $period yet. Start the tunnel and generate traffic, then check again.';
+  }
+
+  @override
   String get trafficPackageName => 'Package';
 
   @override

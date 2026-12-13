@@ -131,9 +131,12 @@ class DataCleanupService {
 
   Future<CleanupResult> _clearTraffic() async {
     final db = await _databases.main;
-    final removed = db == null
-        ? 0
-        : await deleteAllRows(db, _plan.trafficTable);
+    var removed = 0;
+    if (db != null) {
+      for (final table in _plan.trafficTables) {
+        removed += await deleteAllRows(db, table);
+      }
+    }
     return _result(CleanupAction.traffic, removed);
   }
 

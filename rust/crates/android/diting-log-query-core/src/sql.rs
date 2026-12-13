@@ -406,6 +406,20 @@ ORDER BY (tx_bytes + rx_bytes) DESC",
         )
         .arg(Value::String(payload::text_or_empty(request, "date")))
         .answer(),
+        "traffic.hours" => Plan::new(
+            "SELECT hour, sum(tx_bytes) AS tx_bytes, sum(rx_bytes) AS rx_bytes \
+FROM app_traffic_hourly WHERE date = ? GROUP BY hour ORDER BY hour",
+        )
+        .arg(Value::String(payload::text_or_empty(request, "date")))
+        .answer(),
+        "traffic.days" => Plan::new(
+            "SELECT date, sum(tx_bytes) AS tx_bytes, sum(rx_bytes) AS rx_bytes \
+FROM app_traffic_daily WHERE date >= ? AND date <= ? \
+GROUP BY date ORDER BY date",
+        )
+        .arg(Value::String(payload::text_or_empty(request, "startDate")))
+        .arg(Value::String(payload::text_or_empty(request, "endDate")))
+        .answer(),
         "traffic.dateRange" => Plan::new(
             "SELECT min(date) as date, package_name, max(app_name) as app_name, \
 sum(tx_bytes) as tx_bytes, sum(rx_bytes) as rx_bytes, \
@@ -566,6 +580,23 @@ mod tests {
         let with = plan_of(json!({ "name": "race.summary", "since": 7 }));
         assert!(with.sql.ends_with("WHERE timestamp >= ?"));
         assert_eq!(with.args, vec![json!(7)]);
+    }
+
+    #[test]
+    fn traffic_series_plans_aggregate_by_bucket() {
+        let hours = plan_of(json!({ "name": "traffic.hours", "date": "2026-12-13" }));
+        assert!(hours.sql.contains("FROM app_traffic_hourly"));
+        assert!(hours.sql.contains("GROUP BY hour ORDER BY hour"));
+        assert_eq!(hours.args, vec![json!("2026-12-13")]);
+
+        let days = plan_of(json!({
+            "name": "traffic.days",
+            "startDate": "2026-12-07",
+            "endDate": "2026-12-13",
+        }));
+        assert!(days.sql.contains("FROM app_traffic_daily"));
+        assert!(days.sql.contains("GROUP BY date ORDER BY date"));
+        assert_eq!(days.args, vec![json!("2026-12-07"), json!("2026-12-13")]);
     }
 
     #[test]

@@ -5,6 +5,7 @@ import 'package:diting_android/state/log_race_providers.dart';
 import 'package:diting_android/state/log_stats_providers.dart';
 import 'package:diting_android/state/subscription_providers.dart';
 import 'package:diting_android/state/traffic_providers.dart';
+import 'package:diting_android/state/traffic_view_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -259,5 +260,70 @@ void main() {
     expect(snapshot.txBytes, 110);
     expect(snapshot.rxBytes, 220);
     expect(snapshot.totalBytes, 330);
+  });
+
+  test('流量页：日视图读取小时序列并按时段排行', () async {
+    final today = AppTrafficRepository.todayKey();
+    await insertTrafficHourRow(db, today, 9, 'com.a', tx: 10, rx: 20);
+    await insertTrafficHourRow(db, today, 9, 'com.b', tx: 1, rx: 2);
+    await insertTrafficHourRow(db, today, 21, 'com.a', tx: 5, rx: 7);
+    await insertTrafficRow(db, today, 'com.a', tx: 15, rx: 27);
+    await insertTrafficRow(db, today, 'com.b', tx: 1, rx: 2);
+
+    final data = await container().read(trafficViewDataProvider.future);
+    expect(data.points, hasLength(24));
+    expect(data.points[9].up, 11);
+    expect(data.points[9].down, 22);
+    expect(data.points[21].total, 12);
+    expect(data.points[0].total, 0);
+    expect(data.total.up, 16);
+    expect(data.total.down, 29);
+    expect(data.ranking.rows.map((row) => row.packageName), ['com.a', 'com.b']);
+    expect(data.ranking.totalBytes, 45);
+  });
+
+  test('流量页：周视图按天聚合，选中某天只排行该天', () async {
+    final now = DateTime.now();
+    final today = AppTrafficRepository.dateKey(now);
+    await insertTrafficRow(db, today, 'com.today', tx: 10, rx: 20);
+    final hasYesterday = now.weekday > 1;
+    if (hasYesterday) {
+      final yesterday = AppTrafficRepository.dateKey(
+        now.subtract(const Duration(days: 1)),
+      );
+      await insertTrafficRow(db, yesterday, 'com.prev', tx: 1, rx: 2);
+    }
+    await insertTrafficRow(
+      db,
+      AppTrafficRepository.dateKey(now.subtract(const Duration(days: 7))),
+      'com.old',
+      tx: 100,
+      rx: 100,
+    );
+
+    final c = container();
+    c.read(trafficViewProvider.notifier).selectPeriod(TrafficPeriod.week);
+    final week = await c.read(trafficViewDataProvider.future);
+    expect(week.points, hasLength(7));
+    expect(week.points[now.weekday - 1].total, 30);
+    expect(
+      week.ranking.rows.map((row) => row.packageName),
+      hasYesterday ? unorderedEquals(['com.today', 'com.prev']) : ['com.today'],
+    );
+
+    c.read(trafficViewProvider.notifier).selectBar(now.weekday - 1);
+    final selected = await c.read(trafficViewDataProvider.future);
+    expect(selected.selected, now.weekday - 1);
+    expect(selected.scopeIsDay, isTrue);
+    expect(selected.shown.total, 30);
+    expect(selected.ranking.rows.map((row) => row.packageName), ['com.today']);
+  });
+
+  test('流量页：月视图给出当月天数个柱', () async {
+    final now = DateTime.now();
+    final c = container();
+    c.read(trafficViewProvider.notifier).selectPeriod(TrafficPeriod.month);
+    final month = await c.read(trafficViewDataProvider.future);
+    expect(month.points, hasLength(DateTime(now.year, now.month + 1, 0).day));
   });
 }

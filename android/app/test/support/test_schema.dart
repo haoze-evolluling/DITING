@@ -46,6 +46,17 @@ Future<void> createTestSchema(Database db) async {
     'updated_at INTEGER NOT NULL, '
     'PRIMARY KEY(date, package_name))',
   );
+  await db.execute(
+    'CREATE TABLE app_traffic_hourly ('
+    'date TEXT NOT NULL, '
+    'hour INTEGER NOT NULL, '
+    'package_name TEXT NOT NULL, '
+    'app_name TEXT NOT NULL, '
+    'tx_bytes INTEGER NOT NULL, '
+    'rx_bytes INTEGER NOT NULL, '
+    'updated_at INTEGER NOT NULL, '
+    'PRIMARY KEY(date, hour, package_name))',
+  );
 }
 
 Future<int> insertHttpRow(
@@ -96,6 +107,25 @@ Future<int> insertTrafficRow(
   int updatedAt = 1,
 }) => db.insert('app_traffic_daily', {
   'date': date,
+  'package_name': packageName,
+  'app_name': appName,
+  'tx_bytes': tx,
+  'rx_bytes': rx,
+  'updated_at': updatedAt,
+});
+
+Future<int> insertTrafficHourRow(
+  Database db,
+  String date,
+  int hour,
+  String packageName, {
+  required int tx,
+  required int rx,
+  String appName = '',
+  int updatedAt = 1,
+}) => db.insert('app_traffic_hourly', {
+  'date': date,
+  'hour': hour,
   'package_name': packageName,
   'app_name': appName,
   'tx_bytes': tx,

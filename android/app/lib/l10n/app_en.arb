@@ -979,6 +979,87 @@
   "subsGroupsEmpty": "No groups yet",
   "subsGroupsEmptyHint": "Create a group with the button at the top right, then rename or delete it here.",
   "subsMirrorName": "Mirror {mirror}",
+  "trafficPeriodDay": "Day",
+  "trafficPeriodWeek": "Week",
+  "trafficPeriodMonth": "Month",
+  "trafficPeriodToday": "Today",
+  "trafficPeriodYesterday": "Yesterday",
+  "trafficPeriodThisWeek": "This week",
+  "trafficPeriodLastWeek": "Last week",
+  "trafficPeriodThisMonth": "This month",
+  "trafficPeriodLastMonth": "Last month",
+  "trafficPeriodDaysAgo": "{count} days ago",
+  "@trafficPeriodDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficPeriodWeeksAgo": "{count} weeks ago",
+  "@trafficPeriodWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficPeriodMonthsAgo": "{count} months ago",
+  "@trafficPeriodMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficPreviousPeriod": "Previous period",
+  "trafficNextPeriod": "Next period",
+  "trafficAppsSection": "Apps",
+  "trafficAllApps": "All apps",
+  "trafficDownShare": "Download share {percent}",
+  "@trafficDownShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "trafficHourRange": "{start}:00 – {end}:00",
+  "@trafficHourRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficSelectedDayNote": "The app ranking covers only {date}; tap the bar again to return to the whole range.",
+  "@trafficSelectedDayNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trafficShareOfRange": "{value} of the current range's total traffic.",
+  "@trafficShareOfRange": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trafficNoHourlyData": "This day has only its daily total; hourly records start after the update.",
+  "trafficNoRecordsPeriod": "No traffic recorded for {period} yet. Start the tunnel and generate traffic, then check again.",
+  "@trafficNoRecordsPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "trafficPackageName": "Package",
   "trafficAppName": "App name",
   "trafficDown": "Download",

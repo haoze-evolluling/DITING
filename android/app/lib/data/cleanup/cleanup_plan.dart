@@ -91,7 +91,7 @@ class CleanupPlan {
   bool affectsEngine(String action) => _action(action)['affectsEngine'] as bool;
 
   List<String> get logTables => _strings('logs', 'tables');
-  String get trafficTable => _string('traffic', 'table');
+  List<String> get trafficTables => _strings('traffic', 'tables');
   String get dnsCacheTable => _string('dnsCache', 'table');
 
   List<String> get weightContainers => _strings('weights', 'containers');

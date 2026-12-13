@@ -10,6 +10,7 @@ internal object DatabaseSchemaRepair {
         "CREATE TABLE IF NOT EXISTS bootstrap_log (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, timestamp INTEGER NOT NULL, ipId TEXT NOT NULL, ipName TEXT NOT NULL, ip TEXT NOT NULL, host TEXT NOT NULL, success INTEGER NOT NULL, elapsedMs INTEGER NOT NULL, fallbackUsed INTEGER NOT NULL, message TEXT)",
         "CREATE TABLE IF NOT EXISTS http_request_log (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, timestamp INTEGER NOT NULL, packageName TEXT NOT NULL, authority TEXT, protocol TEXT NOT NULL, outcome TEXT NOT NULL, matchedRule TEXT, blockSubscriptionId INTEGER)",
         "CREATE TABLE IF NOT EXISTS app_traffic_daily (date TEXT NOT NULL, package_name TEXT NOT NULL, app_name TEXT NOT NULL, tx_bytes INTEGER NOT NULL, rx_bytes INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(date, package_name))",
+        "CREATE TABLE IF NOT EXISTS app_traffic_hourly (date TEXT NOT NULL, hour INTEGER NOT NULL, package_name TEXT NOT NULL, app_name TEXT NOT NULL, tx_bytes INTEGER NOT NULL, rx_bytes INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY(date, hour, package_name))",
         "CREATE TABLE IF NOT EXISTS dns_cache (key TEXT NOT NULL, queryName TEXT NOT NULL, queryType INTEGER NOT NULL, queryClass INTEGER NOT NULL, createdAt INTEGER NOT NULL, expiresAt INTEGER NOT NULL, lastHitAt INTEGER, hitCount INTEGER NOT NULL DEFAULT 0, originalTtlSeconds INTEGER NOT NULL, ttlOffsets TEXT NOT NULL, response BLOB NOT NULL, responseSize INTEGER NOT NULL, PRIMARY KEY(key))",
     )
 
@@ -45,6 +46,8 @@ internal object DatabaseSchemaRepair {
         "CREATE INDEX IF NOT EXISTS index_http_request_log_block_subscription_timestamp ON http_request_log (blockSubscriptionId, timestamp)",
         "CREATE INDEX IF NOT EXISTS index_app_traffic_daily_date ON app_traffic_daily (date)",
         "CREATE INDEX IF NOT EXISTS index_app_traffic_daily_package_name ON app_traffic_daily (package_name)",
+        "CREATE INDEX IF NOT EXISTS index_app_traffic_hourly_date ON app_traffic_hourly (date)",
+        "CREATE INDEX IF NOT EXISTS index_app_traffic_hourly_package_name ON app_traffic_hourly (package_name)",
     )
 
     private val automationIndexes = listOf(

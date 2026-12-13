@@ -45,7 +45,7 @@ pub fn plan() -> Value {
         "logs": {
             "tables": ["dns_log", "http_request_log", "dns_race_log", "bootstrap_log"],
         },
-        "traffic": { "table": "app_traffic_daily" },
+        "traffic": { "tables": ["app_traffic_daily", "app_traffic_hourly"] },
         "dnsCache": { "table": "dns_cache" },
         "weights": {
             "containers": [
@@ -222,7 +222,10 @@ mod tests {
                 "bootstrap_log"
             ]
         );
-        assert_eq!(plan["traffic"]["table"], "app_traffic_daily");
+        assert_eq!(
+            strings(&plan["traffic"], "tables"),
+            ["app_traffic_daily", "app_traffic_hourly"]
+        );
         assert_eq!(plan["dnsCache"]["table"], "dns_cache");
     }
 

@@ -1726,6 +1726,87 @@
       }
     }
   },
+  "trafficPeriodDay": "日",
+  "trafficPeriodWeek": "周",
+  "trafficPeriodMonth": "月",
+  "trafficPeriodToday": "今天",
+  "trafficPeriodYesterday": "昨天",
+  "trafficPeriodThisWeek": "本周",
+  "trafficPeriodLastWeek": "上周",
+  "trafficPeriodThisMonth": "本月",
+  "trafficPeriodLastMonth": "上月",
+  "trafficPeriodDaysAgo": "{count} 天前",
+  "@trafficPeriodDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficPeriodWeeksAgo": "{count} 周前",
+  "@trafficPeriodWeeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficPeriodMonthsAgo": "{count} 个月前",
+  "@trafficPeriodMonthsAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficPreviousPeriod": "上一段",
+  "trafficNextPeriod": "下一段",
+  "trafficAppsSection": "应用",
+  "trafficAllApps": "全部应用",
+  "trafficDownShare": "下行占比 {percent}",
+  "@trafficDownShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "trafficHourRange": "{start}:00 – {end}:00",
+  "@trafficHourRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "trafficSelectedDayNote": "应用排行只统计 {date}；再次点按该柱形可回到整段范围。",
+  "@trafficSelectedDayNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trafficShareOfRange": "占当前统计范围总流量的 {value}。",
+  "@trafficShareOfRange": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trafficNoHourlyData": "这一天只有按天汇总数据；小时记录从升级后开始统计。",
+  "trafficNoRecordsPeriod": "「{period}」还没有流量记录。启动隧道并产生流量后再看。",
+  "@trafficNoRecordsPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "trafficPackageName": "包名",
   "trafficAppName": "应用名",
   "trafficDown": "下行流量",

@@ -228,9 +228,9 @@ internal class LogNative private constructor() {
                 },
             )
             return List(reader.count()) {
-                val date = reader.string()
+                val slot = reader.string()
                 LogTrafficBatch(
-                    date = date,
+                    slot = slot,
                     rows = List(reader.count()) {
                         LogTrafficRow(
                             packageName = reader.string(),
@@ -246,7 +246,7 @@ internal class LogNative private constructor() {
             val packed = LogPayload.pack { out ->
                 out.writeInt(batches.size)
                 for (batch in batches) {
-                    LogPayload.writeString(out, batch.date)
+                    LogPayload.writeString(out, batch.slot)
                     out.writeInt(batch.rows.size)
                     for (row in batch.rows) {
                         LogPayload.writeString(out, row.packageName)

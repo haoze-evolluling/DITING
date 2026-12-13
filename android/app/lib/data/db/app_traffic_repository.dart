@@ -45,12 +45,39 @@ class AppTrafficDaily {
   };
 }
 
+class TrafficSeriesPoint {
+  const TrafficSeriesPoint({
+    required this.date,
+    this.hour,
+    required this.txBytes,
+    required this.rxBytes,
+  });
+
+  factory TrafficSeriesPoint.fromParsed(Map<String, Object?> row) =>
+      TrafficSeriesPoint(
+        date: row['date'] as String? ?? '',
+        hour: (row['hour'] as num?)?.toInt(),
+        txBytes: (row['txBytes'] as num?)?.toInt() ?? 0,
+        rxBytes: (row['rxBytes'] as num?)?.toInt() ?? 0,
+      );
+
+  final String date;
+  final int? hour;
+  final int txBytes;
+  final int rxBytes;
+
+  int get totalBytes => txBytes + rxBytes;
+}
+
 class AppTrafficRepository {
   AppTrafficRepository(this._db);
 
   final Database _db;
 
-  Future<List<AppTrafficDaily>> _query(String name, [Map<String, Object?> params = const {}]) async {
+  Future<List<AppTrafficDaily>> _query(
+    String name, [
+    Map<String, Object?> params = const {},
+  ]) async {
     final plan = RustLogQueryCore.instance.plan(name, params);
     final rows = await _db.rawQuery(plan.sql, plan.args);
     return [
@@ -59,15 +86,33 @@ class AppTrafficRepository {
     ];
   }
 
-  Future<List<AppTrafficDaily>> byDate(String date) => _query('traffic.byDate', {'date': date});
+  Future<List<TrafficSeriesPoint>> _series(
+    String name, [
+    Map<String, Object?> params = const {},
+  ]) async {
+    final plan = RustLogQueryCore.instance.plan(name, params);
+    final rows = await _db.rawQuery(plan.sql, plan.args);
+    return [
+      for (final row in RustLogQueryCore.instance.rows('traffic.series', rows))
+        TrafficSeriesPoint.fromParsed(row),
+    ];
+  }
+
+  Future<List<AppTrafficDaily>> byDate(String date) =>
+      _query('traffic.byDate', {'date': date});
 
   Future<List<AppTrafficDaily>> dateRange(String startDate, String endDate) =>
-      _query('traffic.dateRange', {
-        'startDate': startDate,
-        'endDate': endDate,
-      });
+      _query('traffic.dateRange', {'startDate': startDate, 'endDate': endDate});
 
   Future<List<AppTrafficDaily>> allHistory() => _query('traffic.all');
+
+  Future<List<TrafficSeriesPoint>> hourlySeries(String date) =>
+      _series('traffic.hours', {'date': date});
+
+  Future<List<TrafficSeriesPoint>> dailySeries(
+    String startDate,
+    String endDate,
+  ) => _series('traffic.days', {'startDate': startDate, 'endDate': endDate});
 
   Future<List<AppTrafficDaily>> today() => byDate(todayKey());
 

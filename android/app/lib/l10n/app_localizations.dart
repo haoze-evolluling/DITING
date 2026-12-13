@@ -26,9 +26,7 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   static const List<Locale> supportedLocales = <Locale>[
@@ -1921,6 +1919,50 @@ abstract class AppL10n {
   String get subsGroupsEmptyHint;
 
   String subsMirrorName(String mirror);
+
+  String get trafficPeriodDay;
+
+  String get trafficPeriodWeek;
+
+  String get trafficPeriodMonth;
+
+  String get trafficPeriodToday;
+
+  String get trafficPeriodYesterday;
+
+  String get trafficPeriodThisWeek;
+
+  String get trafficPeriodLastWeek;
+
+  String get trafficPeriodThisMonth;
+
+  String get trafficPeriodLastMonth;
+
+  String trafficPeriodDaysAgo(int count);
+
+  String trafficPeriodWeeksAgo(int count);
+
+  String trafficPeriodMonthsAgo(int count);
+
+  String get trafficPreviousPeriod;
+
+  String get trafficNextPeriod;
+
+  String get trafficAppsSection;
+
+  String get trafficAllApps;
+
+  String trafficDownShare(String percent);
+
+  String trafficHourRange(int start, int end);
+
+  String trafficSelectedDayNote(String date);
+
+  String trafficShareOfRange(String value);
+
+  String get trafficNoHourlyData;
+
+  String trafficNoRecordsPeriod(String period);
 
   String get trafficPackageName;
 

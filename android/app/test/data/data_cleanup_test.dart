@@ -44,6 +44,11 @@ void _dataCleanup() {
         'package_name TEXT NOT NULL, tx_bytes INTEGER NOT NULL, '
         'rx_bytes INTEGER NOT NULL, PRIMARY KEY(date, package_name))',
       );
+      await db.execute(
+        'CREATE TABLE app_traffic_hourly (date TEXT NOT NULL, hour INTEGER '
+        'NOT NULL, package_name TEXT NOT NULL, tx_bytes INTEGER NOT NULL, '
+        'rx_bytes INTEGER NOT NULL, PRIMARY KEY(date, hour, package_name))',
+      );
     }
     await db.execute(
       'CREATE TABLE http_request_log (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, '
@@ -182,17 +187,25 @@ void _dataCleanup() {
       expect(await main.query('dns_log'), hasLength(1));
     });
 
-    test('删除流量统计只清 app_traffic_daily', () async {
+    test('删除流量统计清按天与按小时表', () async {
       await main.insert('app_traffic_daily', {
         'date': '2026-10-22',
         'package_name': 'com.example',
         'tx_bytes': 1,
         'rx_bytes': 2,
       });
+      await main.insert('app_traffic_hourly', {
+        'date': '2026-10-22',
+        'hour': 9,
+        'package_name': 'com.example',
+        'tx_bytes': 1,
+        'rx_bytes': 2,
+      });
       await main.insert('dns_log', {'timestamp': 1});
       final result = await buildService().run(CleanupAction.traffic);
-      expect(result.removed, 1);
+      expect(result.removed, 2);
       expect(await main.query('app_traffic_daily'), isEmpty);
+      expect(await main.query('app_traffic_hourly'), isEmpty);
       expect(await main.query('dns_log'), hasLength(1));
     });
 
@@ -451,6 +464,13 @@ void _dataCleanup() {
         'tx_bytes': 1,
         'rx_bytes': 2,
       });
+      await main.insert('app_traffic_hourly', {
+        'date': '2026-10-22',
+        'hour': 9,
+        'package_name': 'com.example',
+        'tx_bytes': 1,
+        'rx_bytes': 2,
+      });
       await main.insert('block_rule', {'pattern': 'a.com'});
       await main.insert('mirror_template', {'name': 'm'});
       await main.insert('rule_version', {
@@ -469,6 +489,7 @@ void _dataCleanup() {
       expect(result.removed, greaterThan(0));
       expect(await main.query('dns_log'), isEmpty);
       expect(await main.query('app_traffic_daily'), isEmpty);
+      expect(await main.query('app_traffic_hourly'), isEmpty);
       expect(await main.query('mirror_template'), isEmpty);
       expect(await main.query('rule_version'), isEmpty);
       expect(await main.query('automation_event'), isEmpty);

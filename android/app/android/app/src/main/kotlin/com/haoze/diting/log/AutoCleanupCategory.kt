@@ -1,34 +1,34 @@
 package com.haoze.diting.log
 
 internal enum class AutoCleanupCategory(
-    val table: String? = null,
+    val tables: List<String> = emptyList(),
     val timeColumn: String? = null,
     val orderColumn: String? = null,
     val dateColumn: Boolean = false,
     val files: FilesKind = FilesKind.NONE,
 ) {
     dnsLogs(
-        table = "dns_log",
+        tables = listOf("dns_log"),
         timeColumn = "timestamp",
         orderColumn = "timestamp",
     ),
     httpLogs(
-        table = "http_request_log",
+        tables = listOf("http_request_log"),
         timeColumn = "timestamp",
         orderColumn = "timestamp",
     ),
     raceLogs(
-        table = "dns_race_log",
+        tables = listOf("dns_race_log"),
         timeColumn = "timestamp",
         orderColumn = "timestamp",
     ),
     bootstrapLogs(
-        table = "bootstrap_log",
+        tables = listOf("bootstrap_log"),
         timeColumn = "timestamp",
         orderColumn = "timestamp",
     ),
     trafficStats(
-        table = "app_traffic_daily",
+        tables = listOf("app_traffic_daily", "app_traffic_hourly"),
         timeColumn = "date",
         orderColumn = "date",
         dateColumn = true,
@@ -36,7 +36,7 @@ internal enum class AutoCleanupCategory(
     runtimeLogs(files = FilesKind.RUNTIME),
     crashLogs(files = FilesKind.CRASH),
     dnsCache(
-        table = "dns_cache",
+        tables = listOf("dns_cache"),
         timeColumn = "COALESCE(lastHitAt, createdAt)",
         orderColumn = "COALESCE(lastHitAt, createdAt)",
     );

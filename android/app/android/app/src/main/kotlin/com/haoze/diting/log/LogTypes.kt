@@ -29,7 +29,7 @@ internal data class LogTrafficOutcome(
 
 internal data class LogTrafficRow(val packageName: String, val tx: Long, val rx: Long)
 
-internal data class LogTrafficBatch(val date: String, val rows: List<LogTrafficRow>)
+internal data class LogTrafficBatch(val slot: String, val rows: List<LogTrafficRow>)
 
 internal data class LogHealthSnapshot(
     val droppedRows: Long,
