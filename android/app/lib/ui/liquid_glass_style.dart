@@ -20,6 +20,7 @@ class LiquidGlassStyle {
     this.rimAdded = 0,
     this.endShade = 0,
     this.dispersion = 0,
+    this.ground = const Color(0xFF000000),
     this.rimBlur = 0,
     this.hairline = 0,
     this.hairlineSide,
@@ -229,6 +230,11 @@ class LiquidGlassStyle {
   final double endShade;
   final double dispersion;
 
+  /// The opaque color under a pane that reads content drawn alone, as the
+  /// segmented control's bent labels do: where [dispersion] reaches past that
+  /// content, the channels it left show this.
+  final Color ground;
+
   final double rimBlur;
   final double hairline;
   final double? hairlineSide;
@@ -252,19 +258,26 @@ class LiquidGlassStyle {
       rimAdded: rimAdded,
       endShade: endShade * amount,
       dispersion: dispersion * amount,
+      ground: ground,
       rimBlur: rimBlur * amount,
       hairline: hairline * amount,
       hairlineSide: hairlineSide == null ? null : hairlineSide! * amount,
     );
   }
 
-  LiquidGlassStyle copyWith({double? blur}) => LiquidGlassStyle(
+  LiquidGlassStyle copyWith({
+    double? blur,
+    double? refraction,
+    double? dispersion,
+    Color? ground,
+    double? rimBlur,
+  }) => LiquidGlassStyle(
     tint: tint,
     contrast: contrast,
     blur: blur ?? this.blur,
     haze: haze,
     hazeBlur: hazeBlur,
-    refraction: refraction,
+    refraction: refraction ?? this.refraction,
     bevel: bevel,
     saturation: saturation,
     brightness: brightness,
@@ -274,8 +287,9 @@ class LiquidGlassStyle {
     rimFocus: rimFocus,
     rimAdded: rimAdded,
     endShade: endShade,
-    dispersion: dispersion,
-    rimBlur: rimBlur,
+    dispersion: dispersion ?? this.dispersion,
+    ground: ground ?? this.ground,
+    rimBlur: rimBlur ?? this.rimBlur,
     hairline: hairline,
     hairlineSide: hairlineSide,
   );
@@ -303,6 +317,7 @@ class LiquidGlassStyle {
       rimAdded: between(a.rimAdded, b.rimAdded),
       endShade: between(a.endShade, b.endShade),
       dispersion: between(a.dispersion, b.dispersion),
+      ground: Color.lerp(a.ground, b.ground, t)!,
       rimBlur: between(a.rimBlur, b.rimBlur),
       hairline: between(a.hairline, b.hairline),
       hairlineSide: between(a._hairlineSide, b._hairlineSide),
@@ -328,6 +343,7 @@ class LiquidGlassStyle {
       other.rimAdded == rimAdded &&
       other.endShade == endShade &&
       other.dispersion == dispersion &&
+      other.ground == ground &&
       other.rimBlur == rimBlur &&
       other.hairline == hairline &&
       other.hairlineSide == hairlineSide;
@@ -350,6 +366,7 @@ class LiquidGlassStyle {
     rimAdded,
     endShade,
     dispersion,
+    ground,
     rimBlur,
     hairline,
     hairlineSide,
@@ -375,6 +392,7 @@ class LiquidGlassStyle {
       rimFocus: rimFocus,
       rimAdded: rimAdded,
       endShade: endShade,
+      ground: ground,
       rimBlur: rimBlur,
       hairline: hairline,
       hairlineSide: hairlineSide,

@@ -22,6 +22,9 @@ uniform vec3 uLight;
 uniform vec4 uGlow;
 uniform vec2 uGlowSpread;
 uniform vec3 uEdge;
+// Straight color of what lies under a pane that reads content drawn alone, as
+// LiquidGlassStyle.ground.
+uniform vec3 uGround;
 uniform vec4 uRim;
 uniform float uOutlined;
 uniform vec4 uProfile[16];
@@ -382,7 +385,15 @@ void main() {
         * (1.0 - smoothstep(kPartHold, kPartReach, inset));
     vec4 red = sampleFrosted(point + shift + part, frost);
     vec4 blue = sampleFrosted(point + shift - part, frost);
-    base = vec4(red.r, base.g, blue.b, max(base.a, max(red.a, blue.a)));
+    // At the edge of content drawn alone a channel reaches past the others,
+    // so the cover is the widest of them and each channel short of it shows
+    // the ground for the rest; left empty it would composite as black.
+    vec3 covers = vec3(red.a, base.a, blue.a);
+    float widest = max(base.a, max(red.a, blue.a));
+    base = vec4(
+      vec3(red.r, base.g, blue.b) + (widest - covers) * uGround,
+      widest
+    );
   }
   if (uHaze > 0.0) {
     base = mix(base, sampleHaze(point + shift), uHaze);

@@ -265,6 +265,9 @@ class LiquidGlassPane {
     Object? group,
   }) {
     final pane = _layer.layer ??= _LiquidGlassLayer();
+    // A lens refracts outward, so its shadow paints over the pane; were it
+    // under, the clear lens would read it as a grey smudge.
+    final over = style.refraction < 0 || hold != null;
     assert(rim == null || shape is LiquidGlassCorners);
     switch (shape) {
       case LiquidGlassCorners(:final radius):
@@ -276,7 +279,7 @@ class LiquidGlassPane {
           bottomRight: radius.bottomRight.clamp(maximum: limit),
         );
         _profiled = null;
-        if (hold == null) {
+        if (!over) {
           _paintShadows(context.canvas, rect, corners, shadows);
         }
         pane
@@ -315,7 +318,7 @@ class LiquidGlassPane {
       ..rim = rim
       ..group = group;
     context.addLayer(pane);
-    if (hold != null) {
+    if (over) {
       _paintShadows(context.canvas, rect, pane.corners, shadows);
     }
   }

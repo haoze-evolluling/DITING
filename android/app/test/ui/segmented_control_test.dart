@@ -23,6 +23,49 @@ Finder _thumb() => find.descendant(
   ),
 );
 
+final _panes = find.descendant(
+  of: _control,
+  matching: find.byType(LiquidGlass),
+);
+final _lensPane = find.descendant(
+  of: _thumb(),
+  matching: find.byType(LiquidGlass),
+);
+final _bent = find.descendant(
+  of: _control,
+  matching: find.byWidgetPredicate(
+    (widget) => widget.runtimeType.toString() == '_BentLabels',
+  ),
+);
+final _bend = find.descendant(of: _bent, matching: find.byType(LiquidGlass));
+
+Color _thumbFill(WidgetTester tester) =>
+    ((tester
+                .widget<DecoratedBox>(
+                  find.descendant(
+                    of: _thumb(),
+                    matching: find.byType(DecoratedBox),
+                  ),
+                )
+                .decoration)
+            as ShapeDecoration)
+        .color!;
+
+final _lensLabelsPaint = find.descendant(
+  of: _control,
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        widget is CustomPaint &&
+        widget.painter.runtimeType.toString() == '_LensLabels',
+  ),
+);
+
+Color _lensInk(WidgetTester tester) {
+  final painter = tester.widget<CustomPaint>(_lensLabelsPaint).painter!;
+  final labels = (painter as dynamic).labels as List<TextPainter>;
+  return labels.first.text!.style!.color!;
+}
+
 Future<void> _frames(WidgetTester tester, int milliseconds) async {
   for (var elapsed = 0; elapsed <= milliseconds; elapsed += 16) {
     await tester.pump(const Duration(milliseconds: 16));
@@ -296,6 +339,156 @@ void main() {
     expect(up, greaterThan(_liftY - 4));
   });
 
+  testWidgets('关闭液态玻璃时分段保持实心胶囊', (tester) async {
+    tester.view.physicalSize = const Size(400, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(onChanged: (_) {}, value: 0));
+    await tester.pumpAndSettle();
+    final colorScheme = Theme.of(tester.element(_control)).colorScheme;
+
+    expect(_thumbFill(tester), colorScheme.primary);
+    expect(_lensInk(tester), colorScheme.onPrimary);
+    final gesture = await tester.startGesture(tester.getCenter(_thumb()));
+    await tester.pumpAndSettle();
+    expect(_panes, findsNothing);
+    expect(_lensInk(tester), colorScheme.onPrimary);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('分段控件采用 connected tabs 胶囊形态', (tester) async {
+    tester.view.physicalSize = const Size(400, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(onChanged: (_) {}, value: 0));
+    await tester.pumpAndSettle();
+
+    final track = tester.widget<DecoratedBox>(
+      find.descendant(of: _control, matching: find.byType(DecoratedBox)).first,
+    );
+    expect((track.decoration as ShapeDecoration).shape, AppShape.full);
+    final fill = tester.widget<DecoratedBox>(
+      find.descendant(of: _thumb(), matching: find.byType(DecoratedBox)),
+    );
+    expect((fill.decoration as ShapeDecoration).shape, AppShape.full);
+  });
+
+  for (final quality in LiquidGlassQuality.values) {
+    testWidgets('${quality.name} 玻璃下按住的 thumb 变成透镜，松手恢复实心', (tester) async {
+      tester.view.physicalSize = const Size(400, 200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(onChanged: (_) {}, value: 0, glass: quality),
+      );
+      await tester.pumpAndSettle();
+      final colorScheme = Theme.of(tester.element(_control)).colorScheme;
+      expect(_panes, findsNothing);
+      expect(_thumbFill(tester), colorScheme.primary);
+      expect(_lensInk(tester), colorScheme.onPrimary);
+
+      final gesture = await tester.startGesture(tester.getCenter(_thumb()));
+      await tester.pumpAndSettle();
+
+      final lens = tester.widget<LiquidGlass>(_lensPane);
+      expect(
+        lens.style,
+        LiquidGlassStyle.lens(colorScheme).copyWith(dispersion: 0),
+      );
+      expect(lens.shadows.single.color.a, moreOrLessEquals(0.06));
+      expect(_thumbFill(tester).a, 0);
+      expect(_lensInk(tester), colorScheme.onSurface);
+      expect(
+        _bend,
+        quality == LiquidGlassQuality.ultra ? findsOneWidget : findsNothing,
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(_panes, findsNothing);
+      expect(_thumbFill(tester), colorScheme.primary);
+      expect(_lensInk(tester), colorScheme.onPrimary);
+    });
+  }
+
+  testWidgets('ultra 玻璃下透镜折射标签，并带轨道底色', (tester) async {
+    tester.view.physicalSize = const Size(400, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(onChanged: (_) {}, value: 0, glass: LiquidGlassQuality.ultra),
+    );
+    await tester.pumpAndSettle();
+    expect(_bend, findsNothing);
+
+    final gesture = await tester.startGesture(tester.getCenter(_thumb()));
+    await tester.pumpAndSettle();
+    final context = tester.element(_control);
+    final colorScheme = Theme.of(context).colorScheme;
+    final pane = tester.widget<LiquidGlass>(_bend);
+    expect(pane.style.refraction, 8);
+    expect(pane.style.ground, context.raisedSurfaceLevel.colorOf(colorScheme));
+    expect(
+      tester.getRect(_bend),
+      rectMoreOrLessEquals(tester.getRect(_thumb()), epsilon: 0.01),
+    );
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(_bend, findsNothing);
+  });
+
+  testWidgets('松手后 thumb 仍在滑动时已恢复实心', (tester) async {
+    tester.view.physicalSize = const Size(400, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(onChanged: (_) {}, value: 0, glass: LiquidGlassQuality.ultra),
+    );
+    await tester.pumpAndSettle();
+
+    final gesture = await tester.startGesture(tester.getCenter(_thumb()));
+    await _frames(tester, 300);
+    for (var index = 0; index < 4; index++) {
+      await gesture.moveBy(const Offset(25, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await _frames(tester, 480);
+
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    expect(_panes, findsNothing);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('深色模式下玻璃透镜的标签与恢复后的实心填充正确', (tester) async {
+    tester.view.physicalSize = const Size(400, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        onChanged: (_) {},
+        value: 0,
+        glass: LiquidGlassQuality.ultra,
+        brightness: Brightness.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
+    final colorScheme = Theme.of(tester.element(_control)).colorScheme;
+
+    final gesture = await tester.startGesture(tester.getCenter(_thumb()));
+    await tester.pumpAndSettle();
+    expect(_thumbFill(tester).a, 0);
+    expect(_lensInk(tester), colorScheme.onSurface);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(_thumbFill(tester), colorScheme.primary);
+    expect(_lensInk(tester), colorScheme.onPrimary);
+  });
+
   testWidgets('选中分段对读屏暴露选中态与按钮角色', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(_app(onChanged: (_) {}, value: 1));
@@ -338,10 +531,14 @@ Widget _app({
   int value = 0,
   TextDirection direction = TextDirection.ltr,
   bool reducedMotion = false,
+  LiquidGlassQuality? glass,
+  Brightness brightness = Brightness.light,
 }) {
   return _shell(
     reducedMotion: reducedMotion,
     direction: direction,
+    glass: glass,
+    brightness: brightness,
     child: SizedBox(
       width: 304,
       child: SegmentedControl<int>(
@@ -359,20 +556,23 @@ Widget _shell({
   required Widget child,
   TextDirection direction = TextDirection.ltr,
   bool reducedMotion = false,
+  LiquidGlassQuality? glass,
+  Brightness brightness = Brightness.light,
 }) {
+  final content = glass == null
+      ? Center(child: child)
+      : LiquidGlassScope(
+          enabled: true,
+          quality: glass,
+          child: Center(child: child),
+        );
   return MaterialApp(
     theme: buildAppTheme(
-      const AppThemeSpec(
-        seedColor: Color(0xFF007AFF),
-        brightness: Brightness.light,
-      ),
+      AppThemeSpec(seedColor: const Color(0xFF007AFF), brightness: brightness),
     ),
     home: MediaQuery(
       data: MediaQueryData(disableAnimations: reducedMotion),
-      child: Directionality(
-        textDirection: direction,
-        child: Center(child: child),
-      ),
+      child: Directionality(textDirection: direction, child: content),
     ),
   );
 }
