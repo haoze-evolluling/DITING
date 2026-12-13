@@ -7,6 +7,7 @@ class FormRowTextField extends StatelessWidget {
   const FormRowTextField({
     super.key,
     required this.title,
+    this.titleTrailing,
     this.value,
     this.controller,
     this.initialValue,
@@ -25,6 +26,7 @@ class FormRowTextField extends StatelessWidget {
   });
 
   final String title;
+  final Widget? titleTrailing;
   final String? value;
   final TextEditingController? controller;
   final String? initialValue;
@@ -61,6 +63,7 @@ class FormRowTextField extends StatelessWidget {
     );
     return FormRow(
       title: title,
+      titleTrailing: titleTrailing,
       invalid: invalid,
       trailing: action == null
           ? field

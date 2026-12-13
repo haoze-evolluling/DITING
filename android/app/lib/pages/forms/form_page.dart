@@ -77,6 +77,7 @@ class FormRow extends StatelessWidget {
     super.key,
     required this.title,
     this.titleStyle,
+    this.titleTrailing,
     this.leading,
     this.trailing,
     this.invalid = false,
@@ -86,6 +87,7 @@ class FormRow extends StatelessWidget {
 
   final String title;
   final TextStyle? titleStyle;
+  final Widget? titleTrailing;
   final Widget? leading;
   final Widget? trailing;
 
@@ -106,6 +108,17 @@ class FormRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: titleStyle ?? AppTextRole.rowTitle.of(context),
     );
+    final titleTrailing = this.titleTrailing;
+    final titleContent = titleTrailing == null
+        ? titleText
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              Flexible(child: titleText),
+              titleTrailing,
+            ],
+          );
     return DecorationListItem(
       invalid: invalid,
       onPressed: onPressed,
@@ -114,13 +127,13 @@ class FormRow extends StatelessWidget {
       title: LayoutBuilder(
         builder: (context, constraints) {
           final label = description == null
-              ? titleText
+              ? titleContent
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   spacing: 2,
                   children: [
-                    titleText,
+                    titleContent,
                     Text(
                       description,
                       style: AppTextRole.supportingText.of(context),

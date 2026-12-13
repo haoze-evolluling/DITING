@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/native/apps_bridge.dart';
 import 'package:diting_android/data/native/outbound_proxy_bridge.dart';
+import 'package:diting_android/pages/forms/form_page.dart';
 import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';
 import 'package:diting_android/state/outbound_proxy_providers.dart';
@@ -12,6 +13,7 @@ import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/app_list_view.dart';
 import 'package:diting_android/widgets/installed_apps_list.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -174,18 +176,19 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final asyncConfig = ref.watch(outboundProxyConfigProvider);
     final config = asyncConfig.value;
     if (config == null) {
       return CommonScaffold(
-        title: context.l10n.hubOutboundProxy,
+        title: l10n.hubOutboundProxy,
         body: const Center(child: CommonCircleLoading.page()),
       );
     }
     _adopt(config);
     final apps = ref.watch(installedAppsProvider).value;
     final appLabel = _labelOf(
-      context.l10n,
+      l10n,
       config.proxyAppPackage,
       apps?.apps ?? const [],
     );
@@ -195,12 +198,13 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
             installedPackages: _installedPackages(),
           )
         : null;
-    final colorScheme = context.colorScheme;
+    final perApp = config.scope == OutboundProxyScope.apps;
+    final targetCount = config.effectiveTargets.length;
     return CommonScaffold(
-      title: context.l10n.hubOutboundProxy,
+      title: l10n.hubOutboundProxy,
       menuItems: [
         CommonPopupMenuItem(
-          label: context.l10n.outboundResetMenu,
+          label: l10n.outboundResetMenu,
           glyph: TablerIcons.restore,
           danger: true,
           onPressed: _saving ? null : _reset,
@@ -209,13 +213,13 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
       body: PageBody(
         children: [
           generateSection(
-            title: context.l10n.outboundSectionProxy,
+            title: l10n.outboundSectionProxy,
             items: [
               ListItem.toggle(
-                leading: const Icon(TablerIcons.link),
-                title: Text(context.l10n.outboundEnable),
+                leading: const Icon(TablerIcons.route),
+                title: Text(l10n.outboundEnable),
                 subtitle: Text(
-                  _statusLabel(context.l10n, config),
+                  _statusLabel(l10n, config),
                   style: AppTextRole.supportingText
                       .of(context)
                       .copyWith(color: _statusColor(context, config)),
@@ -229,26 +233,46 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
                       ),
               ),
               ListItem(
-                leading: const Icon(TablerIcons.list),
-                title: Text(context.l10n.outboundApp),
+                leading: const Icon(TablerIcons.apps),
+                title: Text(l10n.outboundApp),
                 subtitle: Text(
                   config.proxyAppPackage.isEmpty
-                      ? context.l10n.outboundNoApp
+                      ? l10n.outboundNoApp
                       : appLabel,
                 ),
-                onTap: () => context.push('/hub/outbound-proxy/apps'),
+                onTap: () => context.push(HubPaths.outboundProxyApps),
               ),
+              ListItem<OutboundProxyScope>.options(
+                leading: const Icon(TablerIcons.filter),
+                title: Text(l10n.outboundScopeTitle),
+                value: config.scope,
+                options: OutboundProxyScope.values,
+                textBuilder: (scope) => scope == OutboundProxyScope.apps
+                    ? l10n.outboundScopeApps
+                    : l10n.outboundScopeAll,
+                onChanged: _saving
+                    ? (_) {}
+                    : (value) => _persist(config.copyWith(scope: value)),
+              ),
+              if (perApp)
+                ListItem(
+                  leading: const Icon(TablerIcons.list_details),
+                  title: Text(l10n.outboundTargets),
+                  subtitle: Text(
+                    targetCount == 0
+                        ? l10n.appSelectionNoAppsYet
+                        : l10n.appSelectionCount('$targetCount'),
+                  ),
+                  onTap: () => context.push(HubPaths.outboundProxyTargets),
+                ),
             ],
             footer: _statusNote(context, config),
           ),
-          _scopeSection(context, config),
-          const SizedBox(height: 12),
           generateSection(
-            title: context.l10n.outboundProxyServerSection,
+            title: l10n.outboundProxyServerSection,
             items: [
               ListItem<OutboundProxyProtocol>.options(
-                leading: const Icon(TablerIcons.link),
-                title: Text(context.l10n.obsProtocol),
+                title: Text(l10n.obsProtocol),
                 value: config.protocol,
                 options: OutboundProxyProtocol.values,
                 textBuilder: (protocol) => protocol.label,
@@ -256,66 +280,56 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
                     ? (_) {}
                     : (value) => _persist(config.copyWith(protocol: value)),
               ),
+              FormRowTextField(
+                title: l10n.outboundHostLabel,
+                titleTrailing: _hostHint(context, l10n),
+                controller: _host,
+                hintText: '127.0.0.1',
+                keyboardType: TextInputType.url,
+                textInputAction: TextInputAction.next,
+                machineText: true,
+                onChanged: _handleFieldChanged,
+              ),
+              FormRowTextField(
+                title: l10n.commonPort,
+                controller: _port,
+                hintText: '7890',
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(5),
+                ],
+                machineText: true,
+                onChanged: _handleFieldChanged,
+              ),
+              FormRowTextField(
+                title: l10n.outboundUsernameLabel,
+                controller: _username,
+                textInputAction: TextInputAction.next,
+                machineText: true,
+                onChanged: _handleFieldChanged,
+              ),
+              FormRowSecretTextField(
+                title: l10n.outboundPasswordLabel,
+                controller: _password,
+                textInputAction: TextInputAction.done,
+                onChanged: _handleFieldChanged,
+                onFieldSubmitted: (_) => _save(config),
+              ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: LabeledInputField(
-                    label: context.l10n.outboundHostLabel,
-                    controller: _host,
-                    autocorrect: false,
-                    helperText: context.l10n.outboundHostHelper,
-                  ),
-                ),
-                Expanded(
-                  child: LabeledInputField(
-                    label: context.l10n.commonPort,
-                    controller: _port,
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: LabeledInputField(
-              label: context.l10n.outboundUsernameLabel,
-              controller: _username,
-              autocorrect: false,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: LabeledInputField(
-              label: context.l10n.outboundPasswordLabel,
-              controller: _password,
-              obscureText: true,
-            ),
-          ),
           if (validation != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: CommonCard(
-                padding: const EdgeInsets.all(12),
-                child: Text(
-                  validation,
-                  style: AppTextRole.supportingText
-                      .of(context)
-                      .copyWith(color: colorScheme.error),
-                ),
-              ),
+            SectionNoteCard(
+              text: validation,
+              tone: SectionNoteTone.error,
+              glyph: TablerIcons.alert_circle,
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: TonalButton(
-              label: context.l10n.commonSave,
+              label: l10n.commonSave,
+              size: TonalButtonSize.section,
               onPressed: _saving ? null : () => _save(config),
             ),
           ),
@@ -325,37 +339,19 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
     );
   }
 
-  Widget _scopeSection(BuildContext context, OutboundProxyConfig config) {
-    final l10n = context.l10n;
-    final perApp = config.scope == OutboundProxyScope.apps;
-    final count = config.effectiveTargets.length;
-    return generateSection(
-      title: l10n.outboundScopeTitle,
-      items: [
-        ListItem<OutboundProxyScope>.options(
-          leading: const Icon(TablerIcons.list),
-          title: Text(l10n.outboundScopeTitle),
-          value: config.scope,
-          options: OutboundProxyScope.values,
-          textBuilder: (scope) => scope == OutboundProxyScope.apps
-              ? l10n.outboundScopeApps
-              : l10n.outboundScopeAll,
-          onChanged: _saving
-              ? (_) {}
-              : (value) => _persist(config.copyWith(scope: value)),
+  void _handleFieldChanged(String _) => setState(() {});
+
+  Widget _hostHint(BuildContext context, AppL10n l10n) {
+    return CommonMinIconButtonTheme(
+      child: IconButton(
+        tooltip: l10n.outboundHostHelper,
+        onPressed: () => showAppSnack(context, l10n.outboundHostHelper),
+        icon: Icon(
+          TablerIcons.alert_circle,
+          size: 16,
+          color: context.colorScheme.onSurfaceVariant,
         ),
-        if (perApp)
-          ListItem(
-            leading: const Icon(TablerIcons.list),
-            title: Text(l10n.outboundTargets),
-            subtitle: Text(
-              count == 0
-                  ? l10n.appSelectionNoAppsYet
-                  : l10n.appSelectionCount('$count'),
-            ),
-            onTap: () => context.push(HubPaths.outboundProxyTargets),
-          ),
-      ],
+      ),
     );
   }
 
