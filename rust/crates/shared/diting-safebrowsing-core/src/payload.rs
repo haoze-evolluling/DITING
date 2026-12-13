@@ -16,7 +16,7 @@ pub struct ApplyRequest {
     pub received: Vec<String>,
 }
 
-pub fn encode_plan(plan: &Plan) -> Vec<u8> {
+pub fn encode_plan(plan: &Plan) -> Result<Vec<u8>, String> {
     let mut flags = 0u8;
     if plan.empty {
         flags |= PLAN_EMPTY;
@@ -32,12 +32,14 @@ pub fn encode_plan(plan: &Plan) -> Vec<u8> {
         Vec::with_capacity(3 + plan.need_query.len() * HASH_SIZE + 2 + plan.question.len());
     out.push(LAYOUT_VERSION);
     out.push(flags);
-    out.push(plan.need_query.len() as u8);
+    let count = u8::try_from(plan.need_query.len())
+        .map_err(|_| format!("plan query count {} exceeds u8::MAX", plan.need_query.len()))?;
+    out.push(count);
     for hash in &plan.need_query {
         out.extend_from_slice(hash);
     }
-    push_text(&mut out, &plan.question);
-    out
+    push_text(&mut out, &plan.question)?;
+    Ok(out)
 }
 
 #[cfg(test)]

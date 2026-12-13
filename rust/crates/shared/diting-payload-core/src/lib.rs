@@ -114,9 +114,12 @@ pub fn put_i64(out: &mut Vec<u8>, value: i64) {
     out.extend_from_slice(&value.to_le_bytes());
 }
 
-pub fn put_bytes_u16(out: &mut Vec<u8>, bytes: &[u8]) {
-    put_u16(out, bytes.len() as u16);
+pub fn put_bytes_u16(out: &mut Vec<u8>, bytes: &[u8]) -> Result<(), String> {
+    let length = u16::try_from(bytes.len())
+        .map_err(|_| format!("payload field length {} exceeds u16::MAX", bytes.len()))?;
+    put_u16(out, length);
     out.extend_from_slice(bytes);
+    Ok(())
 }
 
 pub fn put_bytes_u32(out: &mut Vec<u8>, bytes: &[u8]) {
@@ -124,10 +127,13 @@ pub fn put_bytes_u32(out: &mut Vec<u8>, bytes: &[u8]) {
     out.extend_from_slice(bytes);
 }
 
-pub fn put_text_u16(out: &mut Vec<u8>, text: &str) {
-    put_bytes_u16(out, text.as_bytes());
+pub fn put_text_u16(out: &mut Vec<u8>, text: &str) -> Result<(), String> {
+    put_bytes_u16(out, text.as_bytes())
 }
 
 pub fn put_text_u32(out: &mut Vec<u8>, text: &str) {
     put_bytes_u32(out, text.as_bytes());
 }
+
+#[cfg(test)]
+mod tests;

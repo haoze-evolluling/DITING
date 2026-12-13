@@ -50,7 +50,7 @@ async fn negotiate(stream: &mut TcpStream, username: &str, password: &str) -> Re
         return Ok(());
     }
     stream
-        .write_all(&socks5::auth_request(username, password))
+        .write_all(&socks5::auth_request(username, password)?)
         .await
         .map_err(|error| format!("SOCKS5 authentication: {error}"))?;
     stream

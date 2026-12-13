@@ -137,7 +137,11 @@ fn replay_handshake(
         Err(err) => return (written, err),
     };
     if let AuthMethod::UserPass = method {
-        written.extend_from_slice(&auth_request(username, password));
+        let frame = match auth_request(username, password) {
+            Ok(frame) => frame,
+            Err(err) => return (written, err),
+        };
+        written.extend_from_slice(&frame);
         if let Err(err) = auth_reply(&unhex(script[1])) {
             return (written, err);
         }

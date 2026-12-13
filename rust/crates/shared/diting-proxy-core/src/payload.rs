@@ -210,7 +210,7 @@ pub fn handle(request: Request) -> Result<Response, String> {
             socks5::method_reply(&reply).map(|method| Response::Method(method.code()))
         }
         Request::SocksAuth { username, password } => {
-            Ok(Response::Bytes(socks5::auth_request(&username, &password)))
+            socks5::auth_request(&username, &password).map(Response::Bytes)
         }
         Request::SocksAuthReply { reply } => socks5::auth_reply(&reply).map(|()| Response::Unit),
         Request::SocksRequest { command, target } => {

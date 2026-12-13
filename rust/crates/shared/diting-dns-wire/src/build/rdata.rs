@@ -217,17 +217,19 @@ impl SvcParam {
         Self { key, value }
     }
 
-    pub fn alpn(protocols: &[&str]) -> Self {
+    pub fn alpn(protocols: &[&str]) -> Result<Self, String> {
         let mut value = Vec::new();
         for protocol in protocols {
-            debug_assert!(
-                !protocol.is_empty() && protocol.len() <= u8::MAX as usize,
-                "alpn protocol identifiers must be 1..=255 bytes"
-            );
+            if protocol.is_empty() || protocol.len() > u8::MAX as usize {
+                return Err(format!(
+                    "ALPN protocol identifier must be 1..=255 bytes, got {}",
+                    protocol.len()
+                ));
+            }
             value.push(protocol.len() as u8);
             value.extend_from_slice(protocol.as_bytes());
         }
-        Self::new(SVCB_KEY_ALPN, value)
+        Ok(Self::new(SVCB_KEY_ALPN, value))
     }
 
     pub fn no_default_alpn() -> Self {

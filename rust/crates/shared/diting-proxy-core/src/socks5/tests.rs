@@ -43,8 +43,8 @@ fn method_reply_reads_the_selection() {
 
 #[test]
 fn auth_bytes_are_length_prefixed() {
-    assert_eq!(hex(&auth_request("bob", "")), "0103626f6200");
-    assert_eq!(hex(&auth_request("a", "bc")), "010161026263");
+    assert_eq!(hex(&auth_request("bob", "").unwrap()), "0103626f6200");
+    assert_eq!(hex(&auth_request("a", "bc").unwrap()), "010161026263");
     assert!(auth_reply(&[0x01, 0x00]).is_ok());
     assert_eq!(
         auth_reply(&[0x01, 0x01]).unwrap_err(),
@@ -54,6 +54,24 @@ fn auth_bytes_are_length_prefixed() {
     assert_eq!(
         auth_reply(&[0x01]).unwrap_err(),
         "SOCKS5 authentication failed"
+    );
+}
+
+#[test]
+fn credentials_stop_at_the_u8_boundary() {
+    let longest = "u".repeat(255);
+    let frame = auth_request(&longest, &longest).expect("255-byte credentials fit");
+    assert_eq!(frame[1], 0xff);
+    assert_eq!(frame[2 + 255], 0xff);
+    assert_eq!(frame.len(), 1 + 1 + 255 + 1 + 255);
+
+    assert_eq!(
+        auth_request(&"u".repeat(256), "p").unwrap_err(),
+        "SOCKS5 credential length is invalid"
+    );
+    assert_eq!(
+        auth_request("u", &"p".repeat(256)).unwrap_err(),
+        "SOCKS5 credential length is invalid"
     );
 }
 

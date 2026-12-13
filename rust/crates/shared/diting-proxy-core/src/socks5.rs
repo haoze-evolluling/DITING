@@ -55,14 +55,17 @@ pub fn method_reply(reply: &[u8]) -> Result<AuthMethod, String> {
     }
 }
 
-pub fn auth_request(username: &str, password: &str) -> Vec<u8> {
+pub fn auth_request(username: &str, password: &str) -> Result<Vec<u8>, String> {
+    if username.len() > u8::MAX as usize || password.len() > u8::MAX as usize {
+        return Err("SOCKS5 credential length is invalid".to_string());
+    }
     let mut out = Vec::with_capacity(3 + username.len() + password.len());
     out.push(0x01);
     out.push(username.len() as u8);
     out.extend_from_slice(username.as_bytes());
     out.push(password.len() as u8);
     out.extend_from_slice(password.as_bytes());
-    out
+    Ok(out)
 }
 
 pub fn auth_reply(reply: &[u8]) -> Result<(), String> {

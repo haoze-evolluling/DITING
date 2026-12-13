@@ -104,7 +104,7 @@ fn full_message_round_trip() {
             TYPE_HTTPS,
             RData::Https(
                 SvcbRData::new(1, "alt.example.net.")
-                    .push(SvcParam::alpn(&["h2", "h3"]))
+                    .push(SvcParam::alpn(&["h2", "h3"]).expect("alpn"))
                     .push(SvcParam::new(SVCB_KEY_ECH, vec![0xaa, 0xbb])),
             ),
         ))
@@ -182,7 +182,7 @@ fn full_message_round_trip() {
             assert_eq!(data.priority, 1);
             assert_eq!(data.target, "alt.example.net.");
             assert_eq!(data.params.len(), 2);
-            assert_eq!(data.params[0], SvcParam::alpn(&["h2", "h3"]));
+            assert_eq!(data.params[0], SvcParam::alpn(&["h2", "h3"]).expect("alpn"));
             assert_eq!(
                 data.params[1],
                 SvcParam::new(SVCB_KEY_ECH, vec![0xaa, 0xbb])
@@ -546,7 +546,7 @@ fn unknown_rdata_survives_as_raw() {
 #[test]
 fn stripping_ipv6_hints_keeps_other_svcb_params() {
     let svcb = SvcbRData::new(1, ".")
-        .push(SvcParam::alpn(&["h2"]))
+        .push(SvcParam::alpn(&["h2"]).expect("alpn"))
         .push(SvcParam::ipv6hint(&["2001:db8::1".parse().unwrap()]));
     let wire = reply()
         .push_answer(rr("www.example.com.", TYPE_HTTPS, RData::Https(svcb)))

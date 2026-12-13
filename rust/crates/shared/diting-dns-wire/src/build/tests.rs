@@ -229,7 +229,7 @@ fn rdata_encoders_emit_expected_wire_bytes() {
 #[test]
 fn svc_param_helpers_and_svcb_encoding() {
     assert_eq!(
-        SvcParam::alpn(&["h2", "h3"]).value,
+        SvcParam::alpn(&["h2", "h3"]).expect("alpn").value,
         b"\x02h2\x02h3".to_vec()
     );
     assert_eq!(SvcParam::port(443).value, vec![0x01, 0xbb]);
@@ -249,7 +249,7 @@ fn svc_param_helpers_and_svcb_encoding() {
 
     let data = SvcbRData::new(1, "svc.example.")
         .push(SvcParam::port(443))
-        .push(SvcParam::alpn(&["h2"]));
+        .push(SvcParam::alpn(&["h2"]).expect("alpn"));
     let mut expected = vec![0u8, 1];
     expected.extend(name_wire("svc.example."));
     expected.extend_from_slice(b"\x00\x01\x00\x03\x02h2");
@@ -262,6 +262,24 @@ fn svc_param_helpers_and_svcb_encoding() {
         .push(SvcParam::port(2));
     let mut out = Vec::new();
     assert!(!RData::Svcb(duplicate).encode(&mut NameWriter::new(), &mut out));
+}
+
+#[test]
+fn alpn_identifiers_are_validated_at_the_u8_boundary() {
+    let longest = "a".repeat(u8::MAX as usize);
+    let param = SvcParam::alpn(&[longest.as_str()]).expect("255-byte ALPN fits");
+    assert_eq!(param.value[0], 0xff);
+    assert_eq!(param.value.len(), 1 + u8::MAX as usize);
+
+    assert_eq!(
+        SvcParam::alpn(&["a".repeat(u8::MAX as usize + 1).as_str()]).unwrap_err(),
+        "ALPN protocol identifier must be 1..=255 bytes, got 256"
+    );
+    assert_eq!(
+        SvcParam::alpn(&[""]).unwrap_err(),
+        "ALPN protocol identifier must be 1..=255 bytes, got 0"
+    );
+    assert!(SvcParam::alpn(&["h2", "a".repeat(256).as_str()]).is_err());
 }
 
 #[test]
@@ -282,7 +300,9 @@ fn synthesized_response_parses_with_existing_readers() {
         .push_answer(record(
             "edge.example.net.",
             TYPE_HTTPS,
-            RData::Https(SvcbRData::new(1, "alt.example.net.").push(SvcParam::alpn(&["h2"]))),
+            RData::Https(
+                SvcbRData::new(1, "alt.example.net.").push(SvcParam::alpn(&["h2"]).expect("alpn")),
+            ),
         ))
         .finish()
         .expect("wire");

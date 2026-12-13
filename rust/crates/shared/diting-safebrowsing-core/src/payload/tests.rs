@@ -31,7 +31,7 @@ fn sample_plan() -> Plan {
 #[test]
 fn plan_round_trips() {
     let plan = sample_plan();
-    assert_eq!(decode_plan(&encode_plan(&plan)), Ok(plan));
+    assert_eq!(decode_plan(&encode_plan(&plan).expect("plan")), Ok(plan));
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn plan_flags_round_trip() {
             need_query: Vec::new(),
             question: String::new(),
         };
-        let decoded = decode_plan(&encode_plan(&plan)).expect("round trip");
+        let decoded = decode_plan(&encode_plan(&plan).expect("plan")).expect("round trip");
         assert_eq!(
             (decoded.empty, decoded.found, decoded.blocked),
             (empty, found, blocked)
@@ -59,7 +59,7 @@ fn plan_flags_round_trip() {
 
 #[test]
 fn plan_layout_is_prefixed_with_the_version() {
-    let encoded = encode_plan(&sample_plan());
+    let encoded = encode_plan(&sample_plan()).expect("plan");
     assert_eq!(encoded[0], LAYOUT_VERSION);
     assert_eq!(encoded[1] & !0b111, 0, "only three flag bits are used");
     assert_eq!(encoded[2], 2, "two digests");
@@ -77,7 +77,7 @@ fn apply_round_trips() {
 
 #[test]
 fn wrong_layout_is_rejected() {
-    let mut encoded = encode_plan(&sample_plan());
+    let mut encoded = encode_plan(&sample_plan()).expect("plan");
     encoded[0] = LAYOUT_VERSION + 1;
     assert!(decode_plan(&encoded).is_err());
 
@@ -88,7 +88,7 @@ fn wrong_layout_is_rejected() {
 
 #[test]
 fn trailing_bytes_are_rejected() {
-    let mut encoded = encode_plan(&sample_plan());
+    let mut encoded = encode_plan(&sample_plan()).expect("plan");
     encoded.push(0);
     assert!(decode_plan(&encoded).is_err());
 
@@ -99,7 +99,7 @@ fn trailing_bytes_are_rejected() {
 
 #[test]
 fn truncated_payloads_are_rejected() {
-    let encoded = encode_plan(&sample_plan());
+    let encoded = encode_plan(&sample_plan()).expect("plan");
     for length in 0..encoded.len() {
         assert!(
             decode_plan(&encoded[..length]).is_err(),
@@ -114,6 +114,25 @@ fn truncated_payloads_are_rejected() {
             "prefix of {length} bytes should be rejected"
         );
     }
+}
+
+#[test]
+fn question_length_stops_at_the_u16_boundary() {
+    let plan = Plan {
+        need_query: Vec::new(),
+        question: "a".repeat(u16::MAX as usize),
+        ..sample_plan()
+    };
+    let encoded = encode_plan(&plan).expect("65535-byte question fits");
+    assert_eq!(&encoded[3..5], &[0xff, 0xff]);
+    assert_eq!(encoded.len(), 5 + u16::MAX as usize);
+
+    let too_long = Plan {
+        need_query: Vec::new(),
+        question: "a".repeat(u16::MAX as usize + 1),
+        ..sample_plan()
+    };
+    assert!(encode_plan(&too_long).is_err());
 }
 
 #[test]

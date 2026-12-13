@@ -84,7 +84,9 @@ pub unsafe extern "C" fn diting_sb_plan(
         return PLAN_SKIP;
     };
 
-    let payload = encode_plan(&plan);
+    let Ok(payload) = encode_plan(&plan) else {
+        return PLAN_SKIP;
+    };
     let length = payload.len();
     let boxed = payload.into_boxed_slice();
     if !out_ptr.is_null() {

@@ -11,15 +11,13 @@ const QUERY_HEADER: usize = 1 + 1 + 2 + 2;
 const VALIDATION_LEN: usize = 1 + 1 + 2;
 const EXTRACT_HEADER: usize = 1 + 2 + 1;
 
-pub fn encode_query_info(valid: bool, name: &str, qtype: u16) -> Vec<u8> {
-    let text = name.as_bytes();
-    let mut out = Vec::with_capacity(QUERY_HEADER + text.len());
+pub fn encode_query_info(valid: bool, name: &str, qtype: u16) -> Result<Vec<u8>, String> {
+    let mut out = Vec::with_capacity(QUERY_HEADER + name.len());
     out.push(LAYOUT_VERSION);
     out.push(u8::from(valid));
     out.extend_from_slice(&qtype.to_le_bytes());
-    out.extend_from_slice(&(text.len() as u16).to_le_bytes());
-    out.extend_from_slice(text);
-    out
+    push_text(&mut out, name.as_bytes())?;
+    Ok(out)
 }
 
 pub fn decode_query_info(payload: &[u8]) -> Option<(bool, String, u16)> {
@@ -56,7 +54,7 @@ pub fn decode_validation(payload: &[u8]) -> Option<(u8, u16)> {
     Some((payload[1], rcode))
 }
 
-pub fn encode_extracted(extracted: &Extracted) -> Vec<u8> {
+pub fn encode_extracted(extracted: &Extracted) -> Result<Vec<u8>, String> {
     let question = extracted.question_name.as_bytes();
     let mut out = Vec::with_capacity(
         EXTRACT_HEADER
@@ -74,28 +72,32 @@ pub fn encode_extracted(extracted: &Extracted) -> Vec<u8> {
     out.push(LAYOUT_VERSION);
     out.extend_from_slice(&extracted.rcode.to_le_bytes());
     out.push(if extracted.blocked { FLAG_BLOCKED } else { 0 });
-    push_text(&mut out, question);
+    push_text(&mut out, question)?;
 
-    out.extend_from_slice(&(extracted.addresses.len() as u16).to_le_bytes());
+    out.extend_from_slice(&count_u16(extracted.addresses.len())?.to_le_bytes());
     for record in &extracted.addresses {
         out.push(record.rrtype);
         out.extend_from_slice(&record.ttl.to_le_bytes());
-        push_text(&mut out, &record.address);
+        push_text(&mut out, &record.address)?;
     }
 
-    out.extend_from_slice(&(extracted.chain_targets.len() as u16).to_le_bytes());
+    out.extend_from_slice(&count_u16(extracted.chain_targets.len())?.to_le_bytes());
     for target in &extracted.chain_targets {
         out.push(target.kind.code());
-        push_text(&mut out, target.domain.as_bytes());
+        push_text(&mut out, target.domain.as_bytes())?;
     }
 
-    out.extend_from_slice(&(extracted.ips.len() as u16).to_le_bytes());
+    out.extend_from_slice(&count_u16(extracted.ips.len())?.to_le_bytes());
     for ip in &extracted.ips {
-        push_text(&mut out, ip.as_bytes());
+        push_text(&mut out, ip.as_bytes())?;
     }
 
-    push_text(&mut out, extracted.resolved_ips.as_bytes());
-    out
+    push_text(&mut out, extracted.resolved_ips.as_bytes())?;
+    Ok(out)
+}
+
+fn count_u16(count: usize) -> Result<u16, String> {
+    u16::try_from(count).map_err(|_| format!("payload count {count} exceeds u16::MAX"))
 }
 
 pub fn decode_extracted(payload: &[u8]) -> Option<Extracted> {
@@ -151,7 +153,7 @@ pub fn decode_extracted(payload: &[u8]) -> Option<Extracted> {
     })
 }
 
-pub fn encode_reply(plan: &crate::reply::ReplyPlan) -> Vec<u8> {
+pub fn encode_reply(plan: &crate::reply::ReplyPlan) -> Result<Vec<u8>, String> {
     let mut out = Vec::with_capacity(6 + plan.answers.len() * 12);
     out.push(LAYOUT_VERSION);
     out.push(plan.status);
@@ -161,15 +163,15 @@ pub fn encode_reply(plan: &crate::reply::ReplyPlan) -> Vec<u8> {
     } else {
         0
     });
-    out.extend_from_slice(&(plan.answers.len() as u16).to_le_bytes());
+    out.extend_from_slice(&count_u16(plan.answers.len())?.to_le_bytes());
     for answer in &plan.answers {
         out.extend_from_slice(&answer.rrtype.to_le_bytes());
         out.extend_from_slice(&answer.class.to_le_bytes());
         out.extend_from_slice(&answer.ttl.to_le_bytes());
-        push_text(&mut out, answer.name.as_bytes());
-        push_text(&mut out, &answer.rdata);
+        push_text(&mut out, answer.name.as_bytes())?;
+        push_text(&mut out, &answer.rdata)?;
     }
-    out
+    Ok(out)
 }
 
 pub fn decode_reply(payload: &[u8]) -> Option<crate::reply::ReplyPlan> {
@@ -210,14 +212,16 @@ pub fn decode_reply(payload: &[u8]) -> Option<crate::reply::ReplyPlan> {
     })
 }
 
-pub fn encode_lookup(entry: Option<&diting_config_core::rewrite::Entry>) -> Vec<u8> {
+pub fn encode_lookup(
+    entry: Option<&diting_config_core::rewrite::Entry>,
+) -> Result<Vec<u8>, String> {
     let mut out = vec![LAYOUT_VERSION, u8::from(entry.is_some())];
     if let Some(entry) = entry {
-        push_text(&mut out, entry.cname.as_bytes());
-        push_text(&mut out, entry.ip4.as_bytes());
-        push_text(&mut out, entry.ip6.as_bytes());
+        push_text(&mut out, entry.cname.as_bytes())?;
+        push_text(&mut out, entry.ip4.as_bytes())?;
+        push_text(&mut out, entry.ip6.as_bytes())?;
     }
-    out
+    Ok(out)
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -253,17 +257,19 @@ pub fn decode_lookup(payload: &[u8]) -> Option<Option<LookupResult>> {
     }
 }
 
-pub fn encode_rewrite_entries(entries: &[(String, Vec<String>)]) -> Vec<u8> {
+pub fn encode_rewrite_entries(entries: &[(String, Vec<String>)]) -> Result<Vec<u8>, String> {
+    let count = u32::try_from(entries.len())
+        .map_err(|_| format!("payload count {} exceeds u32::MAX", entries.len()))?;
     let mut out = vec![LAYOUT_VERSION];
-    out.extend_from_slice(&(entries.len() as u32).to_le_bytes());
+    out.extend_from_slice(&count.to_le_bytes());
     for (domain, targets) in entries {
-        push_text(&mut out, domain.as_bytes());
-        out.extend_from_slice(&(targets.len() as u16).to_le_bytes());
+        push_text(&mut out, domain.as_bytes())?;
+        out.extend_from_slice(&count_u16(targets.len())?.to_le_bytes());
         for target in targets {
-            push_text(&mut out, target.as_bytes());
+            push_text(&mut out, target.as_bytes())?;
         }
     }
-    out
+    Ok(out)
 }
 
 pub fn decode_rewrite_entries(payload: &[u8]) -> Option<Vec<(String, Vec<String>)>> {

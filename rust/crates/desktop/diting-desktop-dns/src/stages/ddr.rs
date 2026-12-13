@@ -89,7 +89,7 @@ impl Stage for DdrStage {
                     builder = builder.push_answer(svcb_record(
                         &target,
                         vec![
-                            SvcParam::alpn(&["h2"]),
+                            SvcParam::alpn(&["h2"]).expect("static ALPN list"),
                             SvcParam::port(answer.doh_port),
                             SvcParam::dohpath(&doh_path_template(&answer.doh_path)),
                         ],
@@ -98,7 +98,10 @@ impl Stage for DdrStage {
                 if answer.dot_enabled && answer.cert_has_ips {
                     builder = builder.push_answer(svcb_record(
                         &target,
-                        vec![SvcParam::alpn(&["dot"]), SvcParam::port(answer.dot_port)],
+                        vec![
+                            SvcParam::alpn(&["dot"]).expect("static ALPN list"),
+                            SvcParam::port(answer.dot_port),
+                        ],
                     ));
                 }
             }

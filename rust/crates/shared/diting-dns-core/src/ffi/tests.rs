@@ -296,7 +296,7 @@ fn rewrite_table_handle_round_trips() {
             vec!["Target.Example.".to_string()],
         ),
     ];
-    let payload = encode_rewrite_entries(&entries);
+    let payload = encode_rewrite_entries(&entries).expect("rewrite entries");
     let handle = unsafe { diting_dns_rewrite_new(payload.as_ptr(), payload.len()) };
     assert!(!handle.is_null());
 

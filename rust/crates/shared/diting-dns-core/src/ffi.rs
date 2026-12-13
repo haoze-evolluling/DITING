@@ -42,7 +42,9 @@ pub unsafe extern "C" fn diting_dns_query_info(
         slice::from_raw_parts(query, query_len)
     };
     let info = query_info(data);
-    let encoded = encode_query_info(info.valid, &info.name, info.qtype);
+    let Ok(encoded) = encode_query_info(info.valid, &info.name, info.qtype) else {
+        return STATUS_BAD_PAYLOAD;
+    };
     write_payload(encoded, out, out_len);
     STATUS_OK
 }
@@ -100,7 +102,10 @@ pub unsafe extern "C" fn diting_dns_extract(
     let Some(extracted) = extract(data) else {
         return STATUS_BAD_PAYLOAD;
     };
-    write_payload(encode_extracted(&extracted), out, out_len);
+    let Ok(encoded) = encode_extracted(&extracted) else {
+        return STATUS_BAD_PAYLOAD;
+    };
+    write_payload(encoded, out, out_len);
     STATUS_OK
 }
 
@@ -164,7 +169,10 @@ unsafe fn write_plan(
     let Some(plan) = plan else {
         return STATUS_BAD_PAYLOAD;
     };
-    write_payload(encode_reply(&plan), out, out_len);
+    let Ok(encoded) = encode_reply(&plan) else {
+        return STATUS_BAD_PAYLOAD;
+    };
+    write_payload(encoded, out, out_len);
     STATUS_OK
 }
 
@@ -303,7 +311,10 @@ pub unsafe extern "C" fn diting_dns_rewrite_lookup(
     if out.is_null() || out_len.is_null() {
         return STATUS_BAD_ARGUMENT;
     }
-    write_payload(encode_lookup(table.lookup(domain)), out, out_len);
+    let Ok(encoded) = encode_lookup(table.lookup(domain)) else {
+        return STATUS_BAD_PAYLOAD;
+    };
+    write_payload(encoded, out, out_len);
     STATUS_OK
 }
 
