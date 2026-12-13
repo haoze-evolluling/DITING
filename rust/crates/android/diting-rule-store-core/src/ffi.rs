@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use serde_json::{json, Value};
 
 use crate::identity::{identity, parse_flavor, predicate, rewrite_target_type};
@@ -29,6 +27,9 @@ fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
     (pointer, length)
 }
 
+/// # Safety
+///
+/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
 unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return std::ptr::null_mut();
@@ -46,6 +47,10 @@ unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     }
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `text` must point to `len` readable bytes that stay
+/// valid for the lifetime chosen by the caller.
 unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
     if text.is_null() || len == 0 {
         &[]
@@ -60,6 +65,10 @@ fn payload(answer: Value) -> Vec<u8> {
     bytes
 }
 
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero.
 unsafe fn call(
     text: *const u8,
     len: usize,
@@ -85,6 +94,12 @@ pub extern "C" fn diting_rule_store_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Releases a buffer returned by the row or plan entry points.
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `size` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_store_core_free(pointer: *mut u8, size: usize) {
     if pointer.is_null() || size == 0 {
@@ -95,6 +110,14 @@ pub unsafe extern "C" fn diting_rule_store_core_free(pointer: *mut u8, size: usi
     )));
 }
 
+/// Maps rule rows against their subscriptions.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_rule_store_core_free`].
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_store_core_rows(
     text: *const u8,
@@ -104,6 +127,14 @@ pub unsafe extern "C" fn diting_rule_store_core_rows(
     respond(call(text, len, rows), out_len)
 }
 
+/// Plans one rule-store mutation, query, or identity operation.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_rule_store_core_free`].
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_store_core_plan(
     text: *const u8,

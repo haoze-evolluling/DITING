@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use crate::document::parse_document;
 use crate::models::{
     CategorizedRules, ParsedCosmeticRule, ParsedIpRule, ParsedRemoveParamRule, ParsedRewriteRule,
@@ -175,6 +173,17 @@ pub extern "C" fn diting_rule_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Parses a rule document and returns the encoded rules.
+///
+/// Writes the payload length to `out_len`. Returns null when the document is
+/// not valid UTF-8.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_rule_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_core_parse(
     text: *const u8,
@@ -198,6 +207,13 @@ pub unsafe extern "C" fn diting_rule_core_parse(
     pointer
 }
 
+/// Releases a buffer returned by [`diting_rule_core_parse`],
+/// [`diting_rule_core_alloc`], or a rule stream.
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `len` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_core_free(pointer: *mut u8, len: usize) {
     if pointer.is_null() {

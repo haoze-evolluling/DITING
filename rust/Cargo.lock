@@ -1211,6 +1211,7 @@ dependencies = [
 name = "diting-rule-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "diting-policy-core",
  "jni",
  "serde",

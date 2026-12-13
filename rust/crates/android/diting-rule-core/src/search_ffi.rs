@@ -1,8 +1,6 @@
-#![allow(clippy::missing_safety_doc)]
+use std::sync::OnceLock;
 
-use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use diting_ffi_core::HandleRegistry;
 
 use crate::ffi::{into_buffer, write_u32, NONE_LEN};
 use crate::search::RuleSearchIndex;
@@ -14,41 +12,28 @@ const RESULT_MAGIC: u32 = u32::from_le_bytes(*b"DRQ1");
 
 const MIN_ROW_BYTES: usize = 8;
 
-type Index = Arc<RuleSearchIndex>;
+static INDEXES: OnceLock<HandleRegistry<RuleSearchIndex>> = OnceLock::new();
 
-static REGISTRY: OnceLock<Mutex<HashMap<u64, Index>>> = OnceLock::new();
-static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
-
-fn registry() -> &'static Mutex<HashMap<u64, Index>> {
-    REGISTRY.get_or_init(|| Mutex::new(HashMap::new()))
+fn index_registry() -> &'static HandleRegistry<RuleSearchIndex> {
+    INDEXES.get_or_init(HandleRegistry::new)
 }
 
 pub fn register(index: RuleSearchIndex) -> u64 {
-    let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
-    match registry().lock() {
-        Ok(mut indexes) => {
-            indexes.insert(handle, Arc::new(index));
-            handle
-        }
-        Err(_) => 0,
-    }
+    index_registry().insert(index)
 }
 
 fn with_index<R>(handle: u64, body: impl FnOnce(&RuleSearchIndex) -> R) -> Option<R> {
-    let index = registry().lock().ok()?.get(&handle).cloned()?;
+    let index = index_registry().get(handle)?;
     Some(body(&index))
 }
 
 pub fn unregister(handle: u64) -> bool {
-    match registry().lock() {
-        Ok(mut indexes) => indexes.remove(&handle).is_some(),
-        Err(_) => false,
-    }
+    index_registry().remove(handle).is_some()
 }
 
 #[cfg(test)]
 fn live_handles() -> usize {
-    registry().lock().map(|indexes| indexes.len()).unwrap_or(0)
+    index_registry().len()
 }
 
 struct Reader<'a> {
@@ -120,6 +105,10 @@ pub fn encode_hits(hits: &[u32]) -> Vec<u8> {
     buffer
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `pointer` must point to `len` readable bytes that
+/// stay valid for the lifetime chosen by the caller.
 unsafe fn input<'a>(pointer: *const u8, len: usize) -> &'a [u8] {
     if pointer.is_null() || len == 0 {
         &[]
@@ -133,6 +122,14 @@ pub extern "C" fn diting_rule_core_search_abi_version() -> u32 {
     SEARCH_ABI_VERSION
 }
 
+/// Builds a search index and returns its opaque handle.
+///
+/// Returns zero when the payload is malformed.
+///
+/// # Safety
+///
+/// `payload` must point to `len` readable bytes for the duration of the call,
+/// or be null when `len` is zero.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_core_search_build(payload: *const u8, len: usize) -> u64 {
     let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -145,6 +142,17 @@ pub unsafe extern "C" fn diting_rule_core_search_build(payload: *const u8, len: 
     }
 }
 
+/// Queries an index built by [`diting_rule_core_search_build`].
+///
+/// Unknown, forged, or released handles yield a null pointer and a zero
+/// length.
+///
+/// # Safety
+///
+/// `needle` must point to `needle_len` readable bytes for the duration of the
+/// call, or be null when `needle_len` is zero. `out_len` must be a valid,
+/// writable, aligned `*mut usize`. The returned buffer is released with
+/// [`crate::ffi::diting_rule_core_free`].
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_core_search_query(
     handle: u64,
@@ -254,5 +262,22 @@ mod tests {
         assert_eq!(with_index(handle, |index| index.len()), None);
         assert!(!unregister(handle));
         assert_eq!(live_handles(), before);
+
+        for forged in [0, handle, u64::MAX] {
+            assert_eq!(with_index(forged, |index| index.len()), None);
+        }
+    }
+
+    #[test]
+    fn query_with_unknown_handles_fails_safely() {
+        let needle = b"example";
+        for forged in [0, u64::MAX] {
+            let mut out_len = usize::MAX;
+            let pointer = unsafe {
+                diting_rule_core_search_query(forged, needle.as_ptr(), needle.len(), &mut out_len)
+            };
+            assert!(pointer.is_null());
+            assert_eq!(out_len, 0);
+        }
     }
 }

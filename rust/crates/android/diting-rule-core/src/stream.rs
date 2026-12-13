@@ -1,7 +1,8 @@
-#![allow(clippy::missing_safety_doc)]
-
 use std::collections::HashSet;
 use std::ptr;
+use std::sync::{Mutex, OnceLock, PoisonError};
+
+use diting_ffi_core::HandleRegistry;
 
 use crate::document::parse_categorized_line;
 use crate::ffi::{encode, into_buffer};
@@ -245,6 +246,27 @@ fn scan_plain_blocks(text: &str) -> (HashSet<String>, PlainAncestors) {
     (keys, ancestors)
 }
 
+static STREAMS: OnceLock<HandleRegistry<Mutex<StreamParse>>> = OnceLock::new();
+
+fn stream_registry() -> &'static HandleRegistry<Mutex<StreamParse>> {
+    STREAMS.get_or_init(HandleRegistry::new)
+}
+
+fn with_stream<R>(handle: u64, run: impl FnOnce(&mut StreamParse) -> R) -> Option<R> {
+    let stream = stream_registry().get(handle)?;
+    let mut stream = stream.lock().unwrap_or_else(PoisonError::into_inner);
+    Some(run(&mut stream))
+}
+
+/// Starts a chunked parse of the UTF-8 document in `text`.
+///
+/// Returns an opaque handle, or zero when the document is not valid UTF-8.
+/// The handle is released with [`diting_rule_core_stream_free`].
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_core_stream_begin(
     text: *const u8,
@@ -260,35 +282,38 @@ pub unsafe extern "C" fn diting_rule_core_stream_begin(
         return 0;
     };
     let stream = StreamParse::new(text.to_string(), chunk_lines);
-    Box::into_raw(Box::new(stream)) as u64
+    stream_registry().insert(Mutex::new(stream))
 }
 
+/// Produces the next encoded chunk of a stream.
+///
+/// Writes the chunk length to `out_len` and returns a buffer released with
+/// [`crate::ffi::diting_rule_core_free`]. Returns null with a zero length once
+/// the stream is exhausted or the handle is unknown.
+///
+/// # Safety
+///
+/// `out_len` must be a valid, writable, aligned `*mut usize`.
 #[no_mangle]
 pub unsafe extern "C" fn diting_rule_core_stream_next(handle: u64, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return ptr::null_mut();
     }
     *out_len = 0;
-    if handle == 0 {
+    let Some(bytes) = with_stream(handle, StreamParse::next_chunk).flatten() else {
         return ptr::null_mut();
-    }
-    let stream = &mut *(handle as *mut StreamParse);
-    match stream.next_chunk() {
-        Some(bytes) => {
-            let (pointer, length) = into_buffer(bytes);
-            *out_len = length;
-            pointer
-        }
-        None => ptr::null_mut(),
-    }
+    };
+    let (pointer, length) = into_buffer(bytes);
+    *out_len = length;
+    pointer
 }
 
+/// Releases a stream started by [`diting_rule_core_stream_begin`].
+///
+/// Stale, forged, and already released handles are ignored.
 #[no_mangle]
-pub unsafe extern "C" fn diting_rule_core_stream_free(handle: u64) {
-    if handle == 0 {
-        return;
-    }
-    drop(Box::from_raw(handle as *mut StreamParse));
+pub extern "C" fn diting_rule_core_stream_free(handle: u64) {
+    let _ = stream_registry().remove(handle);
 }
 
 #[cfg(test)]
@@ -412,5 +437,35 @@ mod tests {
         let first = stream.next_rules().expect("one empty segment");
         assert_eq!(first.total_lines, 1);
         assert!(stream.next_rules().is_none());
+    }
+
+    #[test]
+    fn ffi_stream_handles_round_trip_and_invalidate() {
+        let document = b"||ads.example.com^\n||safe.example.com^\n";
+        let handle = unsafe { diting_rule_core_stream_begin(document.as_ptr(), document.len(), 1) };
+        assert_ne!(handle, 0);
+
+        let mut out_len = 0usize;
+        let pointer = unsafe { diting_rule_core_stream_next(handle, &mut out_len) };
+        assert!(!pointer.is_null());
+        assert!(out_len > 0);
+        unsafe { crate::ffi::diting_rule_core_free(pointer, out_len) };
+
+        diting_rule_core_stream_free(handle);
+
+        for forged in [0, handle, u64::MAX] {
+            let mut out_len = usize::MAX;
+            let pointer = unsafe { diting_rule_core_stream_next(forged, &mut out_len) };
+            assert!(pointer.is_null());
+            assert_eq!(out_len, 0);
+        }
+        diting_rule_core_stream_free(handle);
+    }
+
+    #[test]
+    fn invalid_utf8_does_not_open_a_stream() {
+        let bytes = [0xFF_u8];
+        let handle = unsafe { diting_rule_core_stream_begin(bytes.as_ptr(), bytes.len(), 1) };
+        assert_eq!(handle, 0);
     }
 }

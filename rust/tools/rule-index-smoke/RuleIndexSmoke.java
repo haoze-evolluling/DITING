@@ -43,12 +43,12 @@ public final class RuleIndexSmoke {
             check(express.string().equals(normalTails.string()), "express tail " + index);
         }
 
-        Reader dnsMode = new Reader(native_.paths(2));
-        check(dnsMode.string().equals("rule-index/dns"), "dns mode root");
-        Reader dnsTails = new Reader(native_.paths(0));
-        dnsTails.string();
+        Reader serverMode = new Reader(native_.paths(2));
+        check(serverMode.string().equals("rule-index/server"), "server mode root");
+        Reader serverTails = new Reader(native_.paths(0));
+        serverTails.string();
         for (int index = 0; index < 6; index++) {
-            check(dnsMode.string().equals(dnsTails.string()), "dns tail " + index);
+            check(serverMode.string().equals(serverTails.string()), "server tail " + index);
         }
         check(native_.paths(9) == null, "unknown dataset is rejected");
     }
