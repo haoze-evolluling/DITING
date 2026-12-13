@@ -69,6 +69,11 @@ public final class RuntimeSmoke {
     LogSmoke.Reader second = new LogSmoke.Reader(native_.captureLine(budget, LogSmoke.pack(out -> LogSmoke.writeString(out, ""))));
     LogSmoke.check(second.i64() == 7, "empty line costs its newline");
     native_.captureSessionFree(budget);
+    LogSmoke.check(
+            native_.captureLine(budget, LogSmoke.pack(out -> LogSmoke.writeString(out, "again")))
+                    == null,
+            "freed capture session answers nothing");
+    native_.captureSessionFree(budget);
     LogSmoke.Reader mirrorLayout = new LogSmoke.Reader(native_.mirrorLayout());
     LogSmoke.check(mirrorLayout.i64() == 200, "mirror row cap");
     LogSmoke.check(mirrorLayout.i64() == 5_000, "mirror initial delay");
@@ -103,6 +108,34 @@ public final class RuntimeSmoke {
     LogSmoke.check(mirrorRow.blob().length == 0, "response bytes stay empty");
     LogSmoke.check(mirrorRow.i32() == 45, "response size");
     LogSmoke.check(!mirrorRows.remaining(), "the answer carried one row");
+
+    long gate = native_.runtimeEventNew(2, 0);
+    LogSmoke.check(gate != 0, "runtime event gate");
+    LogSmoke.Reader admitted = new LogSmoke.Reader(native_.runtimeEventLine(
+            gate,
+            event("2026-01-02 03:04:05.000", 2, "service", "engine.stop", "reason", "user"),
+            now));
+    LogSmoke.check(admitted.u8() == 1, "warn event admitted");
+    LogSmoke.check(
+            admitted.string().equals("2026-01-02 03:04:05.000 WARN service engine.stop reason=user"),
+            "runtime event line");
+    LogSmoke.Reader filtered = new LogSmoke.Reader(native_.runtimeEventLine(
+            gate, event("2026-01-02 03:04:06.000", 1, "service", "engine.tick", "n", "1"), now));
+    LogSmoke.check(filtered.u8() == 0, "info event filtered");
+    LogSmoke.check(filtered.string().isEmpty(), "filtered event carries no line");
+    native_.runtimeEventSetLevel(gate, 0);
+    LogSmoke.Reader debug = new LogSmoke.Reader(native_.runtimeEventLine(
+            gate, event("2026-01-02 03:04:07.000", 0, "service", "engine.tick", "n", "1"), now));
+    LogSmoke.check(debug.u8() == 1, "debug event admitted after the level change");
+    native_.runtimeEventFree(gate);
+    LogSmoke.check(
+            native_.runtimeEventLine(gate, event("t", 2, "m", "c", "k", "v"), now) == null,
+            "freed runtime event handle answers nothing");
+    native_.runtimeEventSetLevel(gate, 1);
+    native_.runtimeEventFree(gate);
+    LogSmoke.check(
+            native_.runtimeEventLine(-1, event("t", 2, "m", "c", "k", "v"), now) == null,
+            "forged runtime event handle answers nothing");
 }
 
     private static void writeStoreFile(
@@ -110,5 +143,18 @@ public final class RuntimeSmoke {
     LogSmoke.writeString(out, name);
     out.writeLong(lastModified);
     out.writeLong(length);
+}
+
+    private static byte[] event(
+            String time, int level, String module, String code, String key, String value) {
+    return LogSmoke.pack(out -> {
+        LogSmoke.writeString(out, time);
+        out.writeByte(level);
+        LogSmoke.writeString(out, module);
+        LogSmoke.writeString(out, code);
+        out.writeInt(1);
+        LogSmoke.writeString(out, key);
+        LogSmoke.writeString(out, value);
+    });
 }
 }

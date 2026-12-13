@@ -1042,6 +1042,7 @@ dependencies = [
 name = "diting-log-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "jni",
 ]
 

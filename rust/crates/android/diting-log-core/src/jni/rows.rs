@@ -2,8 +2,13 @@ use jni::objects::{JByteArray, JObject};
 use jni::sys::{jint, jlong};
 use jni::EnvUnowned;
 
-use super::{answer_bytes, guarded, mode_from_tag, resolve, with_bytes, with_handle};
+use super::{
+    answer_bytes, guarded, mode_from_tag, queue_registry, resolve, stats_registry, with_bytes,
+    with_handle,
+};
 use crate::api;
+use crate::queue::Queue;
+use crate::stats::Stats;
 
 #[no_mangle]
 pub extern "system" fn Java_com_haoze_diting_log_LogNative_dnsBatch<'local>(
@@ -17,8 +22,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_dnsBatch<'local>(
     resolve(&mut env, |env| {
         let answer = guarded(|| {
             let mode = mode_from_tag(mode_tag)?;
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(stats, |stats| api::dns_batch(stats, mode, payload, now_ms))
+            with_bytes(env, &packed, |payload| {
+                with_handle(stats_registry(), stats, |stats| {
+                    api::dns_batch(stats, mode, payload, now_ms)
+                })
             })?
         });
         Ok(answer_bytes(env, answer))
@@ -38,9 +45,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_dnsBatchSubmit<'local
     resolve(&mut env, |env| {
         let answer = guarded(|| {
             let mode = mode_from_tag(mode_tag)?;
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(stats, |stats: &crate::stats::Stats| {
-                    with_handle(queue, |queue: &crate::queue::Queue| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(stats_registry(), stats, |stats: &Stats| {
+                    with_handle(queue_registry(), queue, |queue: &Queue| {
                         api::dns_batch_submit(stats, queue, mode, payload, now_ms)
                     })
                     .flatten()
@@ -64,8 +71,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_httpEvent<'local>(
     resolve(&mut env, |env| {
         let answer = guarded(|| {
             let mode = mode_from_tag(mode_tag)?;
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(stats, |stats| api::http_event(stats, mode, payload, now_ms))
+            with_bytes(env, &packed, |payload| {
+                with_handle(stats_registry(), stats, |stats| {
+                    api::http_event(stats, mode, payload, now_ms)
+                })
             })?
         });
         Ok(answer_bytes(env, answer))
@@ -85,9 +94,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_httpEvents<'local>(
     resolve(&mut env, |env| {
         let answer = guarded(|| {
             let mode = mode_from_tag(mode_tag)?;
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(stats, |stats: &crate::stats::Stats| {
-                    with_handle(queue, |queue: &crate::queue::Queue| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(stats_registry(), stats, |stats: &Stats| {
+                    with_handle(queue_registry(), queue, |queue: &Queue| {
                         api::http_event_batch(stats, queue, mode, payload, now_ms)
                     })
                     .flatten()
@@ -167,8 +176,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_raceRowsSubmit<'local
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(queue, |queue: &crate::queue::Queue| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(queue_registry(), queue, |queue: &Queue| {
                     api::race_batch_submit(queue, payload, now_ms)
                 })
                 .flatten()
@@ -188,8 +197,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_bootstrapRowsSubmit<'
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(queue, |queue: &crate::queue::Queue| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(queue_registry(), queue, |queue: &Queue| {
                     api::bootstrap_batch_submit(queue, payload, now_ms)
                 })
                 .flatten()

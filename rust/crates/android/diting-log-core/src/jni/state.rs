@@ -3,8 +3,8 @@ use jni::sys::{jboolean, jint, jlong};
 use jni::EnvUnowned;
 
 use super::{
-    answer_bytes, free_handle, guarded, guarded_void, new_handle, read_text, resolve, with_bytes,
-    with_handle,
+    answer_bytes, attr_registry, free_handle, guarded, guarded_void, health_registry, new_handle,
+    read_text, resolve, stats_registry, traffic_registry, with_bytes, with_handle,
 };
 use crate::api;
 use crate::attr::Attr;
@@ -17,7 +17,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsNew(
     _env: EnvUnowned<'_>,
     _this: JObject<'_>,
 ) -> jlong {
-    new_handle(Stats::new)
+    new_handle(stats_registry(), Stats::new)
 }
 
 #[no_mangle]
@@ -26,9 +26,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Stats>(handle);
-    }
+    free_handle(stats_registry(), handle);
 }
 
 #[no_mangle]
@@ -37,8 +35,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsRequestReset(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |stats: &Stats| stats.reset_requests());
+    guarded_void(|| {
+        with_handle(stats_registry(), handle, |stats: &Stats| {
+            stats.reset_requests()
+        });
     });
 }
 
@@ -48,8 +48,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsRateReset(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |stats: &Stats| stats.reset_rate());
+    guarded_void(|| {
+        with_handle(stats_registry(), handle, |stats: &Stats| stats.reset_rate());
     });
 }
 
@@ -60,8 +60,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsSnapshot<'local>
     handle: jlong,
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
-        let answer =
-            guarded(|| unsafe { with_handle(handle, |stats: &Stats| api::stats_snapshot(stats)) });
+        let answer = guarded(|| {
+            with_handle(stats_registry(), handle, |stats: &Stats| {
+                api::stats_snapshot(stats)
+            })
+        });
         Ok(answer_bytes(env, answer))
     })
 }
@@ -75,8 +78,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_rateTick(
     rx: jlong,
     now_ms: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |stats: &Stats| stats.tick_rate(tx, rx, now_ms));
+    guarded_void(|| {
+        with_handle(stats_registry(), handle, |stats: &Stats| {
+            stats.tick_rate(tx, rx, now_ms)
+        });
     });
 }
 
@@ -88,8 +93,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_rateSnapshot<'local>(
     now_ms: jlong,
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
-        let answer = guarded(|| unsafe {
-            with_handle(handle, |stats: &Stats| api::rate_snapshot(stats, now_ms))
+        let answer = guarded(|| {
+            with_handle(stats_registry(), handle, |stats: &Stats| {
+                api::rate_snapshot(stats, now_ms)
+            })
         });
         Ok(answer_bytes(env, answer))
     })
@@ -100,7 +107,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficNew(
     _env: EnvUnowned<'_>,
     _this: JObject<'_>,
 ) -> jlong {
-    new_handle(Traffic::new)
+    new_handle(traffic_registry(), Traffic::new)
 }
 
 #[no_mangle]
@@ -109,9 +116,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Traffic>(handle);
-    }
+    free_handle(traffic_registry(), handle);
 }
 
 #[no_mangle]
@@ -123,11 +128,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficOnTick<'local>
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |traffic: &Traffic| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(traffic_registry(), handle, |traffic: &Traffic| {
                     api::traffic_on_tick(traffic, payload)
                 })
-            }?)
+            })?
         });
         Ok(answer_bytes(env, answer))
     })
@@ -140,8 +145,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficTake<'local>(
     handle: jlong,
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
-        let answer = guarded(|| unsafe {
-            with_handle(handle, |traffic: &Traffic| api::traffic_take(traffic))
+        let answer = guarded(|| {
+            with_handle(traffic_registry(), handle, |traffic: &Traffic| {
+                api::traffic_take(traffic)
+            })
         });
         Ok(answer_bytes(env, answer))
     })
@@ -156,8 +163,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficRequeue<'local
 ) -> jboolean {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |traffic: &Traffic| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(traffic_registry(), handle, |traffic: &Traffic| {
                     api::traffic_requeue(traffic, payload)
                 })
             })
@@ -173,8 +180,12 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficBackoff(
     handle: jlong,
     now_ms: jlong,
 ) -> jlong {
-    guarded(|| unsafe { with_handle(handle, |traffic: &Traffic| traffic.backoff(now_ms)) })
-        .unwrap_or(0)
+    guarded(|| {
+        with_handle(traffic_registry(), handle, |traffic: &Traffic| {
+            traffic.backoff(now_ms)
+        })
+    })
+    .unwrap_or(0)
 }
 
 #[no_mangle]
@@ -183,8 +194,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficResetBackoff(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |traffic: &Traffic| traffic.reset_backoff());
+    guarded_void(|| {
+        with_handle(traffic_registry(), handle, |traffic: &Traffic| {
+            traffic.reset_backoff()
+        });
     });
 }
 
@@ -196,7 +209,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficInBackoff(
     now_ms: jlong,
 ) -> jboolean {
     matches!(
-        guarded(|| unsafe { with_handle(handle, |traffic: &Traffic| traffic.in_backoff(now_ms)) }),
+        guarded(|| {
+            with_handle(traffic_registry(), handle, |traffic: &Traffic| {
+                traffic.in_backoff(now_ms)
+            })
+        }),
         Some(true)
     )
 }
@@ -207,8 +224,12 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficClear(
     _this: JObject<'_>,
     handle: jlong,
 ) -> jint {
-    guarded(|| unsafe { with_handle(handle, |traffic: &Traffic| traffic.clear() as jint) })
-        .unwrap_or(0)
+    guarded(|| {
+        with_handle(traffic_registry(), handle, |traffic: &Traffic| {
+            traffic.clear() as jint
+        })
+    })
+    .unwrap_or(0)
 }
 
 #[no_mangle]
@@ -216,7 +237,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_healthNew(
     _env: EnvUnowned<'_>,
     _this: JObject<'_>,
 ) -> jlong {
-    new_handle(Health::new)
+    new_handle(health_registry(), Health::new)
 }
 
 #[no_mangle]
@@ -225,9 +246,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_healthFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Health>(handle);
-    }
+    free_handle(health_registry(), handle);
 }
 
 #[no_mangle]
@@ -242,11 +261,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_healthDropped<'local>
         let answer = guarded(|| {
             with_bytes(env, &packed, |payload| {
                 let (rows, reason, table) = api::health_dropped(payload)?;
-                unsafe {
-                    with_handle(handle, |health: &Health| {
-                        api::warn_answer(health.on_dropped(rows, reason, &table, now_ms))
-                    })
-                }
+                with_handle(health_registry(), handle, |health: &Health| {
+                    api::warn_answer(health.on_dropped(rows, reason, &table, now_ms))
+                })
             })
         });
         Ok(answer_bytes(env, answer))
@@ -268,11 +285,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_healthOpenFailure<'lo
             let cause = read_text(env, &cause)?;
             let cause = (!cause.is_empty()).then_some(cause);
             let message = format!("unable to open {database}");
-            unsafe {
-                with_handle(handle, |health: &Health| {
-                    api::warn_answer(health.on_open_failure(&message, cause.as_deref(), now_ms))
-                })
-            }
+            with_handle(health_registry(), handle, |health: &Health| {
+                api::warn_answer(health.on_open_failure(&message, cause.as_deref(), now_ms))
+            })
         });
         Ok(answer_bytes(env, answer))
     })
@@ -292,11 +307,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_healthWarn<'local>(
             let message = read_text(env, &message)?;
             let cause = read_text(env, &cause)?;
             let cause = (!cause.is_empty()).then_some(cause);
-            unsafe {
-                with_handle(handle, |health: &Health| {
-                    api::warn_answer(health.warn(&message, cause.as_deref(), now_ms))
-                })
-            }
+            with_handle(health_registry(), handle, |health: &Health| {
+                api::warn_answer(health.warn(&message, cause.as_deref(), now_ms))
+            })
         });
         Ok(answer_bytes(env, answer))
     })
@@ -309,8 +322,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_healthSnapshot<'local
     handle: jlong,
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
-        let answer = guarded(|| unsafe {
-            with_handle(handle, |health: &Health| {
+        let answer = guarded(|| {
+            with_handle(health_registry(), handle, |health: &Health| {
                 api::health_snapshot(&health.snapshot())
             })
         });
@@ -323,7 +336,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrNew(
     _env: EnvUnowned<'_>,
     _this: JObject<'_>,
 ) -> jlong {
-    new_handle(Attr::new)
+    new_handle(attr_registry(), Attr::new)
 }
 
 #[no_mangle]
@@ -332,9 +345,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Attr>(handle);
-    }
+    free_handle(attr_registry(), handle);
 }
 
 #[no_mangle]
@@ -347,11 +358,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrUidLookup<'local>
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |attr: &Attr| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(attr_registry(), handle, |attr: &Attr| {
                     api::attr_uid_lookup(attr, payload, now_ms)
                 })
-            }?)
+            })?
         });
         Ok(answer_bytes(env, answer))
     })
@@ -368,8 +379,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrUidStore<'local>(
 ) -> jboolean {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |attr: &Attr| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(attr_registry(), handle, |attr: &Attr| {
                     api::attr_uid_store(attr, payload, uid, now_ms)
                 })
             })
@@ -386,8 +397,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrPackageLookup<'lo
     uid: jint,
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
-        let answer = guarded(|| unsafe {
-            with_handle(handle, |attr: &Attr| api::attr_package_lookup(attr, uid))
+        let answer = guarded(|| {
+            with_handle(attr_registry(), handle, |attr: &Attr| {
+                api::attr_package_lookup(attr, uid)
+            })
         });
         Ok(answer_bytes(env, answer))
     })
@@ -404,7 +417,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrPackageStore<'loc
     resolve(&mut env, |env| {
         let _ = guarded(|| {
             let name = read_text(env, &name)?;
-            unsafe { with_handle(handle, |attr: &Attr| attr.store_package(uid, &name)) }
+            with_handle(attr_registry(), handle, |attr: &Attr| {
+                attr.store_package(uid, &name)
+            })
         });
         Ok(())
     })
@@ -416,7 +431,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrClear(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |attr: &Attr| attr.clear());
+    guarded_void(|| {
+        with_handle(attr_registry(), handle, |attr: &Attr| attr.clear());
     });
 }

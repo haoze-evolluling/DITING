@@ -3,7 +3,8 @@ use jni::sys::{jboolean, jint, jlong};
 use jni::EnvUnowned;
 
 use super::{
-    answer_bytes, free_handle, guarded, guarded_void, new_handle, resolve, with_bytes, with_handle,
+    answer_bytes, free_handle, guarded, guarded_void, new_handle, queue_registry, resolve,
+    with_bytes, with_handle,
 };
 use crate::api;
 use crate::queue::Queue;
@@ -17,7 +18,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueNew(
     let settings = u8::try_from(settings_tag)
         .ok()
         .and_then(api::queue_settings);
-    settings.map_or(0, |settings| new_handle(|| Queue::new(settings)))
+    settings.map_or(0, |settings| {
+        new_handle(queue_registry(), || Queue::new(settings))
+    })
 }
 
 #[no_mangle]
@@ -26,9 +29,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Queue>(handle);
-    }
+    free_handle(queue_registry(), handle);
 }
 
 #[no_mangle]
@@ -41,11 +42,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueSubmit<'local>(
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |queue: &Queue| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(queue_registry(), handle, |queue: &Queue| {
                     api::queue_submit(queue, payload, now_ms)
                 })
-            }?)
+            })?
         });
         Ok(answer_bytes(env, answer))
     })
@@ -61,11 +62,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueSubmitMany<'loca
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |queue: &Queue| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(queue_registry(), handle, |queue: &Queue| {
                     api::queue_submit_many(queue, payload, now_ms)
                 })
-            }?)
+            })?
         });
         Ok(answer_bytes(env, answer))
     })
@@ -78,8 +79,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueTake<'local>(
     handle: jlong,
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
-        let answer =
-            guarded(|| unsafe { with_handle(handle, |queue: &Queue| api::queue_take(queue)) });
+        let answer = guarded(|| {
+            with_handle(queue_registry(), handle, |queue: &Queue| {
+                api::queue_take(queue)
+            })
+        });
         Ok(answer_bytes(env, answer))
     })
 }
@@ -93,9 +97,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueRequeue<'local>(
 ) -> jint {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |queue: &Queue| api::queue_requeue(queue, payload))
-            }?)
+            with_bytes(env, &packed, |payload| {
+                with_handle(queue_registry(), handle, |queue: &Queue| {
+                    api::queue_requeue(queue, payload)
+                })
+            })?
         });
         Ok(answer.map(|overflow| overflow as jint).unwrap_or(-1))
     })
@@ -108,7 +114,12 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueBackoff(
     handle: jlong,
     now_ms: jlong,
 ) -> jlong {
-    guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.backoff(now_ms)) }).unwrap_or(0)
+    guarded(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.backoff(now_ms)
+        })
+    })
+    .unwrap_or(0)
 }
 
 #[no_mangle]
@@ -117,8 +128,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueResetBackoff(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |queue: &Queue| queue.reset_backoff());
+    guarded_void(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.reset_backoff()
+        });
     });
 }
 
@@ -129,8 +142,12 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueRetryWait(
     handle: jlong,
     now_ms: jlong,
 ) -> jlong {
-    guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.retry_wait_ms(now_ms)) })
-        .unwrap_or(0)
+    guarded(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.retry_wait_ms(now_ms)
+        })
+    })
+    .unwrap_or(0)
 }
 
 #[no_mangle]
@@ -141,7 +158,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueInBackoff(
     now_ms: jlong,
 ) -> jboolean {
     matches!(
-        guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.in_backoff(now_ms)) }),
+        guarded(|| {
+            with_handle(queue_registry(), handle, |queue: &Queue| {
+                queue.in_backoff(now_ms)
+            })
+        }),
         Some(true)
     )
 }
@@ -154,7 +175,11 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueMissingLatched(
     now_ms: jlong,
 ) -> jboolean {
     matches!(
-        guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.missing_latched(now_ms)) }),
+        guarded(|| {
+            with_handle(queue_registry(), handle, |queue: &Queue| {
+                queue.missing_latched(now_ms)
+            })
+        }),
         Some(true)
     )
 }
@@ -166,8 +191,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueLatchMissing(
     handle: jlong,
     now_ms: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |queue: &Queue| queue.latch_missing(now_ms));
+    guarded_void(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.latch_missing(now_ms)
+        });
     });
 }
 
@@ -177,8 +204,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueMarkClosed(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    guarded_void(|| unsafe {
-        with_handle(handle, |queue: &Queue| queue.mark_closed());
+    guarded_void(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.mark_closed()
+        });
     });
 }
 
@@ -189,7 +218,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueIsClosed(
     handle: jlong,
 ) -> jboolean {
     matches!(
-        guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.is_closed()) }),
+        guarded(|| with_handle(queue_registry(), handle, |queue: &Queue| queue.is_closed())),
         Some(true)
     )
 }
@@ -200,7 +229,12 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueClose(
     _this: JObject<'_>,
     handle: jlong,
 ) -> jint {
-    guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.close() as jint) }).unwrap_or(0)
+    guarded(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.close() as jint
+        })
+    })
+    .unwrap_or(0)
 }
 
 #[no_mangle]
@@ -209,6 +243,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queuePendingLen(
     _this: JObject<'_>,
     handle: jlong,
 ) -> jint {
-    guarded(|| unsafe { with_handle(handle, |queue: &Queue| queue.pending_len() as jint) })
-        .unwrap_or(0)
+    guarded(|| {
+        with_handle(queue_registry(), handle, |queue: &Queue| {
+            queue.pending_len() as jint
+        })
+    })
+    .unwrap_or(0)
 }

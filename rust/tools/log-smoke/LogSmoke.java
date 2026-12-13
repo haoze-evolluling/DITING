@@ -45,6 +45,14 @@ public final class LogSmoke {
         check(row.u8() == 0, "not cached");
         check(row.optional() == null, "no subscription id");
         check(row.optional().equals("com.app"), "package name");
+        check(row.string().equals("10.0.0.2"), "client ip");
+        check(row.string().isEmpty(), "blank client name");
+        check(row.string().equals("udp"), "protocol");
+        check(row.string().equals("cloudflare"), "upstream provider");
+        check(row.string().equals("NOERROR"), "rcode");
+        check(row.string().isEmpty(), "blank cache hit");
+        check(row.i64() == 5, "duration");
+        check(row.i64() == 300, "ttl");
         check(!rows.remaining(), "the batch carried one row");
 
         Reader snapshot = new Reader(native_.statsSnapshot(handle));
@@ -72,6 +80,9 @@ public final class LogSmoke {
         native_.statsRequestReset(handle);
         check(new Reader(native_.statsSnapshot(handle)).i64() == 0, "request reset");
         native_.statsFree(handle);
+        check(native_.statsSnapshot(handle) == null, "freed stats handle answers nothing");
+        native_.statsFree(handle);
+        check(native_.statsSnapshot(0) == null, "reserved stats handle answers nothing");
     }
 
     private static void rows(LogNative native_, long now) {
@@ -117,6 +128,8 @@ public final class LogSmoke {
         check(batchAnswer.u8() == 0, "http batch below ten");
         check(batchAnswer.i64() == 500, "http batch timer");
         check(native_.queuePendingLen(queue) == 2, "http batch rows queued");
+        native_.queueFree(queue);
+        check(native_.queueTake(queue) == null, "freed queue handle answers nothing");
         native_.queueFree(queue);
 
         byte[] race = pack(out -> {
@@ -327,6 +340,8 @@ public final class LogSmoke {
         native_.trafficResetBackoff(handle);
         check(!native_.trafficInBackoff(handle, now), "backoff reset");
         native_.trafficFree(handle);
+        check(native_.trafficTake(handle) == null, "freed traffic handle answers nothing");
+        native_.trafficFree(handle);
     }
 
     private static void health(LogNative native_, long now) {
@@ -359,6 +374,8 @@ public final class LogSmoke {
         check(snapshot.i64() == 3, "suppressed");
         check(snapshot.string().equals("IOException: gone"), "last cause");
         native_.healthFree(handle);
+        check(native_.healthSnapshot(handle) == null, "freed health handle answers nothing");
+        native_.healthFree(handle);
     }
 
     private static void attr(LogNative native_, long now) {
@@ -388,6 +405,8 @@ public final class LogSmoke {
         native_.attrClear(handle);
         Reader cleared = new Reader(native_.attrPackageLookup(handle, 10_001));
         check(cleared.u8() == 0, "caches cleared");
+        native_.attrFree(handle);
+        check(native_.attrPackageLookup(handle, 10_001) == null, "freed attr handle answers nothing");
         native_.attrFree(handle);
     }
 
@@ -437,6 +456,10 @@ public final class LogSmoke {
         check(rejected.u8() == 0, "closed queue refuses rows");
         check(native_.queueClose(handle) == 200, "closed reports the tail");
         native_.queueFree(handle);
+        check(native_.queueTake(handle) == null, "freed queue handle answers nothing");
+        check(native_.queueBackoff(handle, now) == 0, "freed queue backs off for zero");
+        native_.queueFree(handle);
+        check(native_.queueTake(-1) == null, "forged queue handle answers nothing");
 
         long http = native_.queueNew(1);
         check(http != 0, "http queue");
@@ -515,6 +538,13 @@ public final class LogSmoke {
             writeString(out, app);
             writeString(out, resolved);
             out.writeLong(elapsedMs);
+            out.writeLong(300);
+            writeString(out, "10.0.0.2");
+            writeString(out, "");
+            writeString(out, "udp");
+            writeString(out, "cloudflare");
+            writeString(out, "NOERROR");
+            writeString(out, "");
         });
     }
 

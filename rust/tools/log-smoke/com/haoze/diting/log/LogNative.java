@@ -126,6 +126,14 @@ public final class LogNative {
 
     public native byte[] captureLine(long handle, byte[] packed);
 
+    public native long runtimeEventNew(int minLevelTag, long dedupWindowMs);
+
+    public native void runtimeEventFree(long handle);
+
+    public native void runtimeEventSetLevel(long handle, int minLevelTag);
+
+    public native byte[] runtimeEventLine(long handle, byte[] packed, long nowMs);
+
     public native byte[] mirrorLayout();
 
     public native byte[] mirrorRows(byte[] packed);

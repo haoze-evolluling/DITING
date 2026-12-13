@@ -1,10 +1,12 @@
+use std::sync::Mutex;
+
 use jni::objects::{JByteArray, JObject};
 use jni::sys::{jint, jlong};
 use jni::EnvUnowned;
 
 use super::{
-    answer_bytes, free_handle, guarded, guarded_void, new_handle, resolve, with_bytes, with_handle,
-    with_handle_mut,
+    answer_bytes, free_handle, gate_registry, guarded, guarded_void, new_handle, resolve,
+    session_registry, with_bytes, with_handle, with_locked_handle,
 };
 use crate::api;
 use crate::capture::Session;
@@ -53,7 +55,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_captureSessionNew<'a>
     _env: EnvUnowned<'_>,
     _this: JObject<'a>,
 ) -> jlong {
-    new_handle(Session::new)
+    new_handle(session_registry(), Session::new)
 }
 
 #[no_mangle]
@@ -62,9 +64,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_captureSessionFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Session>(handle);
-    }
+    free_handle(session_registry(), handle);
 }
 
 #[no_mangle]
@@ -76,8 +76,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_captureLine<'local>(
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle(handle, |session: &Session| {
+            with_bytes(env, &packed, |payload| {
+                with_handle(session_registry(), handle, |session: &Session| {
                     api::capture_line(session, payload)
                 })
             })?
@@ -120,7 +120,9 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_runtimeEventNew<'a>(
         .ok()
         .and_then(Level::from_tag)
         .unwrap_or(Level::Info);
-    new_handle(|| Gate::new(level, dedup_window_ms))
+    new_handle(gate_registry(), || {
+        Mutex::new(Gate::new(level, dedup_window_ms))
+    })
 }
 
 #[no_mangle]
@@ -129,9 +131,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_runtimeEventFree(
     _this: JObject<'_>,
     handle: jlong,
 ) {
-    unsafe {
-        free_handle::<Gate>(handle);
-    }
+    free_handle(gate_registry(), handle);
 }
 
 #[no_mangle]
@@ -145,8 +145,10 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_runtimeEventSetLevel(
         .ok()
         .and_then(Level::from_tag)
         .unwrap_or(Level::Info);
-    guarded_void(|| unsafe {
-        with_handle_mut(handle, |gate: &mut Gate| gate.set_min_level(level));
+    guarded_void(|| {
+        with_locked_handle(gate_registry(), handle, |gate: &mut Gate| {
+            gate.set_min_level(level)
+        });
     });
 }
 
@@ -160,8 +162,8 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_runtimeEventLine<'loc
 ) -> JObject<'local> {
     resolve(&mut env, |env| {
         let answer = guarded(|| {
-            with_bytes(env, &packed, |payload| unsafe {
-                with_handle_mut(handle, |gate: &mut Gate| {
+            with_bytes(env, &packed, |payload| {
+                with_locked_handle(gate_registry(), handle, |gate: &mut Gate| {
                     api::runtime_event_line(gate, payload, now_ms)
                 })
             })?
