@@ -2,6 +2,10 @@
 
 use std::slice;
 
+mod registry;
+
+pub use registry::HandleRegistry;
+
 pub const STATUS_OK: u32 = 0;
 pub const STATUS_BAD_ARGUMENT: u32 = 1;
 
