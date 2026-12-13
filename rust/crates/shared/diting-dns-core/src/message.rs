@@ -1,6 +1,6 @@
 use diting_dns_wire::{
-    parse_header, parse_question, read_record_header, skip_name, unpack_name, ChainKind,
-    ChainTarget, MessageHeader, Question, RECORD_HEADER_LEN,
+    parse_header, parse_question, read_record_header, section_capacity, skip_name, unpack_name,
+    ChainKind, ChainTarget, MessageHeader, Question, MIN_QUESTION_WIRE_LEN, RECORD_HEADER_LEN,
 };
 
 use crate::answer::{self, AnswerEntry};
@@ -297,12 +297,16 @@ fn is_go_space(character: char) -> bool {
 
 fn parse_sections(wire: &[u8]) -> Option<Sections> {
     let header = parse_header(wire)?;
+    let mut offset = 12usize;
     let mut sections = Sections {
         header,
-        questions: Vec::with_capacity(header.question_count as usize),
+        questions: Vec::with_capacity(section_capacity(
+            header.question_count,
+            wire.len().saturating_sub(offset),
+            MIN_QUESTION_WIRE_LEN,
+        )),
         rcode: (header.flags & 0xf) as u16,
     };
-    let mut offset = 12usize;
     if offset == wire.len() {
         return Some(sections);
     }

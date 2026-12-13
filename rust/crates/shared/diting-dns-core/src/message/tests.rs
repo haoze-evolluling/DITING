@@ -65,6 +65,24 @@ fn query_info_lowercases_and_drops_the_trailing_dot() {
 }
 
 #[test]
+fn forged_section_counts_are_rejected_without_reserving_room() {
+    let mut wire = header(0x1234, 0x0100, u16::MAX, u16::MAX, u16::MAX, u16::MAX);
+    assert_eq!(query_info(&wire), QueryInfo::invalid());
+    assert_eq!(
+        validate(&wire, &wire).status,
+        status::INVALID_QUERY_FLAGS,
+        "a header-only message has no questions"
+    );
+
+    wire.push(0);
+    assert_eq!(
+        validate(&wire, &wire).status,
+        status::INVALID_QUERY,
+        "forged counts cannot be satisfied by a single root label"
+    );
+}
+
+#[test]
 fn validate_accepts_noerror_and_nxdomain_and_rejects_other_rcodes() {
     let q = query("example.com.", TYPE_A);
     assert_eq!(

@@ -6,7 +6,10 @@ use crate::build::message::{encode_message, MessageSections, ResourceRecord};
 use crate::build::parse_rdata::parse_rdata;
 use crate::build::rdata::RData;
 use crate::build::types::{SVCB_KEY_IPV6HINT, TYPE_OPT};
-use crate::message::{parse_header, parse_question, Question};
+use crate::message::{
+    parse_header, parse_question, section_capacity, Question, MIN_QUESTION_WIRE_LEN,
+    MIN_RECORD_WIRE_LEN,
+};
 use crate::name::unpack_name;
 
 const FLAG_QR: u16 = 0x8000;
@@ -34,7 +37,11 @@ impl ParsedMessage {
         let header = parse_header(wire)?;
 
         let mut offset = 12usize;
-        let mut questions = Vec::with_capacity(usize::from(header.question_count));
+        let mut questions = Vec::with_capacity(section_capacity(
+            header.question_count,
+            wire.len().saturating_sub(offset),
+            MIN_QUESTION_WIRE_LEN,
+        ));
         for _ in 0..header.question_count {
             let (question, next) = parse_question(wire, offset, true)?;
             if next <= offset {
@@ -47,11 +54,13 @@ impl ParsedMessage {
             return None;
         }
 
-        let mut answers = Vec::with_capacity(usize::from(header.answer_count));
-        let mut authorities = Vec::with_capacity(usize::from(header.authority_count));
-        let mut additionals = Vec::with_capacity(usize::from(header.additional_count));
         let mut opt = None;
 
+        let mut answers = Vec::with_capacity(section_capacity(
+            header.answer_count,
+            wire.len().saturating_sub(offset),
+            MIN_RECORD_WIRE_LEN,
+        ));
         offset = parse_section(
             wire,
             offset,
@@ -60,6 +69,12 @@ impl ParsedMessage {
             &mut answers,
             &mut opt,
         )?;
+
+        let mut authorities = Vec::with_capacity(section_capacity(
+            header.authority_count,
+            wire.len().saturating_sub(offset),
+            MIN_RECORD_WIRE_LEN,
+        ));
         offset = parse_section(
             wire,
             offset,
@@ -68,6 +83,12 @@ impl ParsedMessage {
             &mut authorities,
             &mut opt,
         )?;
+
+        let mut additionals = Vec::with_capacity(section_capacity(
+            header.additional_count,
+            wire.len().saturating_sub(offset),
+            MIN_RECORD_WIRE_LEN,
+        ));
         parse_section(
             wire,
             offset,

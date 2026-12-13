@@ -1,5 +1,22 @@
-use crate::bits::read_u16;
+use crate::bits::{read_u16, RECORD_HEADER_LEN};
 use crate::name::unpack_name;
+
+/// Smallest possible wire encoding of a question: root name plus qtype/qclass.
+pub const MIN_QUESTION_WIRE_LEN: usize = 1 + 4;
+/// Smallest possible wire encoding of a resource record: root owner name plus
+/// the fixed record header (empty RDATA is allowed).
+pub const MIN_RECORD_WIRE_LEN: usize = 1 + RECORD_HEADER_LEN;
+
+/// Clamps a section's preallocation to what the remaining wire bytes can hold.
+///
+/// Header counts are attacker-controlled, so reserving `count` elements up
+/// front lets a 12-byte message with forged counts allocate megabytes before
+/// parsing fails. Every element needs at least `min_element_len` wire bytes,
+/// making `remaining / min_element_len` a sound upper bound; for well-formed
+/// messages it equals `count`.
+pub fn section_capacity(count: u16, remaining: usize, min_element_len: usize) -> usize {
+    usize::from(count).min(remaining / min_element_len.max(1))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MessageHeader {

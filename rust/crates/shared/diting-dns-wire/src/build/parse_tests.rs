@@ -1,6 +1,9 @@
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
+use super::message::{encode_message, MessageSections};
 use super::*;
+use crate::message::{section_capacity, MIN_QUESTION_WIRE_LEN, MIN_RECORD_WIRE_LEN};
+use crate::{parse_header, Question};
 
 fn rr(name: &str, rtype: u16, rdata: RData) -> ResourceRecord {
     ResourceRecord::new(name, rtype, CLASS_IN, 60, rdata)
@@ -287,6 +290,88 @@ fn malformed_messages_are_rejected() {
     let mut phantom_answer = query_wire();
     phantom_answer[6..8].copy_from_slice(&1u16.to_be_bytes());
     assert!(ParsedMessage::parse(&phantom_answer).is_none());
+}
+
+#[test]
+fn forged_counts_do_not_inflate_section_capacities() {
+    let mut wire = vec![0u8; 12];
+    for offset in [4, 6, 8, 10] {
+        wire[offset..offset + 2].copy_from_slice(&u16::MAX.to_be_bytes());
+    }
+    let header = parse_header(&wire).expect("header");
+    let remaining = wire.len() - 12;
+
+    assert_eq!(
+        section_capacity(header.question_count, remaining, MIN_QUESTION_WIRE_LEN),
+        0,
+        "no reserved room without bytes to back it"
+    );
+    for count in [
+        header.answer_count,
+        header.authority_count,
+        header.additional_count,
+    ] {
+        assert_eq!(section_capacity(count, remaining, MIN_RECORD_WIRE_LEN), 0);
+    }
+    assert!(ParsedMessage::parse(&wire).is_none());
+}
+
+#[test]
+fn multi_question_and_multi_record_messages_parse() {
+    let questions = vec![
+        Question {
+            name: "first.example.".to_string(),
+            qtype: TYPE_A,
+            qclass: CLASS_IN,
+        },
+        Question {
+            name: "second.example.".to_string(),
+            qtype: TYPE_AAAA,
+            qclass: CLASS_IN,
+        },
+    ];
+    let answers = vec![
+        rr(
+            "first.example.",
+            TYPE_A,
+            RData::A(Ipv4Addr::new(192, 0, 2, 1)),
+        ),
+        rr(
+            "second.example.",
+            TYPE_AAAA,
+            RData::Aaaa(Ipv6Addr::LOCALHOST),
+        ),
+    ];
+    let authorities = vec![rr(
+        "example.",
+        TYPE_NS,
+        RData::Ns("ns1.example.".to_string()),
+    )];
+    let additionals = vec![rr(
+        "ns1.example.",
+        TYPE_A,
+        RData::A(Ipv4Addr::new(192, 0, 2, 53)),
+    )];
+    let wire = encode_message(MessageSections {
+        id: 0x2468,
+        flags: 0x8180,
+        questions: &questions,
+        answers: &answers,
+        authorities: &authorities,
+        additionals: &additionals,
+        opt: None,
+    })
+    .expect("wire");
+
+    let parsed = ParsedMessage::parse(&wire).expect("parse");
+    assert_eq!(parsed.id, 0x2468);
+    assert_eq!(parsed.questions, questions);
+    assert_eq!(parsed.answers, answers);
+    assert_eq!(parsed.authorities, authorities);
+    assert_eq!(parsed.additionals, additionals);
+
+    let reencoded = parsed.to_wire().expect("re-encode");
+    assert_eq!(ParsedMessage::parse(&reencoded).expect("re-parse"), parsed);
 }
 
 #[test]
