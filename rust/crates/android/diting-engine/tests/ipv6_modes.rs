@@ -20,7 +20,7 @@ fn cached_engine() -> Arc<Engine> {
             ..Default::default()
         });
     for (qtype, address) in [(message::TYPE_A, IPV4), (message::TYPE_AAAA, IPV6)] {
-        let query = resolver::build_query(HOST, qtype);
+        let query = resolver::build_query(HOST, qtype).expect("valid name");
         let plan = reply::rewrite_ip(&query, address).unwrap();
         let wire = reply::render(&query, &plan).unwrap();
         assert!(engine.cache().put(&query, &wire));
@@ -46,7 +46,7 @@ fn switching_modes_preserves_cached_ipv4_fallback_and_allowed_aaaa() {
         engine.set_block_ipv6(block);
         engine.set_prefer_ipv6(prefer);
         for qtype in [message::TYPE_A, message::TYPE_AAAA] {
-            let query = resolver::build_query(HOST, qtype);
+            let query = resolver::build_query(HOST, qtype).expect("valid name");
             let wire = engine
                 .runtime()
                 .block_on(dns::serve_for_app(&engine, &query, "test"))
@@ -81,7 +81,7 @@ fn dns_answers_cross_ipv4_and_ipv6_tunnels_in_both_dual_stack_modes() {
         ];
         for (client, server) in peers {
             for qtype in [message::TYPE_A, message::TYPE_AAAA] {
-                let query = resolver::build_query(HOST, qtype);
+                let query = resolver::build_query(HOST, qtype).expect("valid name");
                 link.feed(support::wire::emit_udp(client, server, &query));
                 let answer = support::tunnel::wait_udp(&link, |packet| {
                     packet.src == server && packet.dst == client
@@ -138,7 +138,7 @@ fn uncached_a_does_not_query_or_wait_for_aaaa_in_prefer_mode() {
             ))
             .unwrap();
         engine.set_prefer_ipv6(prefer);
-        let query = resolver::build_query(HOST, message::TYPE_A);
+        let query = resolver::build_query(HOST, message::TYPE_A).expect("valid name");
         let wire = engine.runtime().block_on(async {
             tokio::time::timeout(
                 Duration::from_secs(5),

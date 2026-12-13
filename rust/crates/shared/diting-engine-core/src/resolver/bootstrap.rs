@@ -242,7 +242,7 @@ async fn query_endpoint(
 }
 
 async fn exchange(socket: &UdpSocket, host: &str, qtype: u16) -> Result<Option<String>, String> {
-    let query = crate::resolver::build_query(host, qtype);
+    let query = crate::resolver::build_query(host, qtype)?;
     let mut buffer = vec![0u8; READ_BUFFER];
     let exchange_io = async {
         socket

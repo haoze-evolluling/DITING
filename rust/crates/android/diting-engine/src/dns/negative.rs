@@ -73,7 +73,7 @@ mod tests {
     #[test]
     fn an_error_is_served_until_the_ttl_expires() {
         let cache = NegativeCache::default();
-        let query = build_query("example.com.", 1);
+        let query = build_query("example.com.", 1).expect("valid name");
         assert!(cache.get(&query, 10).is_none());
         cache.put(&query, "timed out", 10);
         assert_eq!(cache.get(&query, 20).as_deref(), Some("timed out"));
@@ -83,7 +83,7 @@ mod tests {
     #[test]
     fn different_query_ids_share_one_entry() {
         let cache = NegativeCache::default();
-        let first = build_query("example.com.", 1);
+        let first = build_query("example.com.", 1).expect("valid name");
         let mut second = first.clone();
         second[0] ^= 0xff;
         second[1] ^= 0xff;

@@ -21,7 +21,7 @@ pub async fn maybe_synthesize(
         return None;
     }
 
-    let a_query = crate::resolver::build_query(domain, TYPE_A);
+    let a_query = crate::resolver::build_query(domain, TYPE_A).ok()?;
     let (a_response, _shared, _provider) =
         crate::dns::flight::resolve(engine, &a_query).await.ok()?;
     let a_extract = extract(&a_response)?;
@@ -85,7 +85,7 @@ mod tests {
     #[test]
     fn synthesized_aaaa_is_rendered_for_the_query() {
         let kernel = kernel();
-        let query = crate::resolver::build_query("v4only.example", TYPE_AAAA);
+        let query = crate::resolver::build_query("v4only.example", TYPE_AAAA).expect("valid name");
         let synthesized = Ipv6Addr::from(kernel.map([192, 0, 2, 33])).to_string();
         let plan = reply::rewrite_ip(&query, &synthesized).expect("plan");
         let wire = reply::render(&query, &plan).expect("wire");

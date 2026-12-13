@@ -158,7 +158,15 @@ async fn standalone_rewrite(
         return None;
     }
 
-    let target_query = crate::resolver::build_query(target, qtype);
+    let target_query = match crate::resolver::build_query(target, qtype) {
+        Ok(query) => query,
+        Err(error) => {
+            engine.log_error(&format!(
+                "Rewrite target {target} is not a valid domain: {error}"
+            ));
+            return None;
+        }
+    };
     let response = match resolver.resolve(&target_query).await.0 {
         Ok(response) => response,
         Err(error) => {
@@ -406,7 +414,7 @@ mod tests {
     fn aaaa_is_nodata_when_ipv6_is_blocked() {
         let engine = Arc::new(Engine::new());
         engine.set_block_ipv6(true);
-        let query = crate::resolver::build_query("example.com", TYPE_AAAA);
+        let query = crate::resolver::build_query("example.com", TYPE_AAAA).expect("valid name");
 
         let response = engine
             .runtime()
@@ -435,7 +443,7 @@ mod tests {
         let engine = Arc::new(Engine::new());
         let payload = r#"{"mode":"single","providers":[{"id":"p1","protocol":"PLAIN","server":"8.8.8.8:53","url":"","weight":1}],"blockResponse":"NXDOMAIN","privacy":{"blockRecordTypes":["HTTPS","SVCB"]}}"#;
         engine.apply_dns_config(payload).expect("config");
-        let query = crate::resolver::build_query("example.com", 65);
+        let query = crate::resolver::build_query("example.com", 65).expect("valid name");
 
         let response = engine
             .runtime()
@@ -458,7 +466,7 @@ mod tests {
             r#"{"filterEnabled":true,"globalBlock":[],"appRules":{"com.example.app":{"block":["blocked.test"]}}}"#,
         );
         assert!(error.is_empty(), "{error}");
-        let query = crate::resolver::build_query("blocked.test", TYPE_A);
+        let query = crate::resolver::build_query("blocked.test", TYPE_A).expect("valid name");
 
         engine
             .runtime()

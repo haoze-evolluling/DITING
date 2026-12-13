@@ -925,6 +925,7 @@ dependencies = [
  "diting-resolver-core",
  "diting-telemetry-core",
  "diting-upstream-core",
+ "getrandom 0.4.3",
  "http",
  "http-body-util",
  "hyper-util",

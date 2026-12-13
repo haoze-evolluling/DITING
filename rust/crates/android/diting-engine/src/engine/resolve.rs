@@ -21,8 +21,8 @@ impl Engine {
 
     pub async fn resolve_domain(&self, domain: &str, ipv4: bool) -> String {
         let domain = diting_config_core::rewrite::normalize_domain(domain);
-        if domain.is_empty() {
-            return resolve_domain_error_json("empty domain");
+        if let Err(error) = crate::resolver::validate_domain(&domain) {
+            return resolve_domain_error_json(&error);
         }
         let qtype = if ipv4 { TYPE_A } else { TYPE_AAAA };
 
@@ -121,5 +121,28 @@ fn rcode_text(rcode: u16) -> String {
         4 => "NOTIMP".to_string(),
         5 => "REFUSED".to_string(),
         _ => "no answer records".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn invalid_domains_return_error_json_before_reaching_a_resolver() {
+        let engine = Engine::new();
+        for domain in ["", ".", "a..b", &"a".repeat(64)] {
+            let document = engine.block_on(engine.resolve_domain(domain, true));
+            let parsed: serde_json::Value = serde_json::from_str(&document).expect("error json");
+            assert!(parsed.get("ips").is_none(), "{domain:?}: {document}");
+            let error = parsed
+                .get("error")
+                .and_then(|value| value.as_str())
+                .unwrap_or_default();
+            assert!(
+                error.starts_with("invalid domain"),
+                "{domain:?}: {document}"
+            );
+        }
     }
 }

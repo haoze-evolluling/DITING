@@ -22,6 +22,7 @@ der = "0.8"
 x509-cert = "0.3"
 sha2 = "0.11"
 socket2 = "0.6"
+getrandom = "0.4"
 
 diting-bootstrap-core = { path = "../diting-bootstrap-core" }
 diting-config-core = { path = "../diting-config-core" }

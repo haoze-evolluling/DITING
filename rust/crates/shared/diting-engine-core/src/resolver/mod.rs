@@ -181,7 +181,7 @@ impl Resolver {
     }
 
     pub async fn resolve_name(&self, domain: &str, qtype: u16) -> Result<Vec<u8>, String> {
-        let query = build_query(domain, qtype);
+        let query = build_query(domain, qtype)?;
         self.resolve(&query).await.0
     }
 
@@ -274,12 +274,15 @@ fn build_provider(provider: &ConfigProvider, stats: &StatsStore) -> Result<Provi
     })
 }
 
-pub fn build_query(domain: &str, qtype: u16) -> Vec<u8> {
-    let mut out = vec![0u8; 12];
-    out[0..2].copy_from_slice(&random_id().to_be_bytes());
-    out[2] = 0x01;
-    out[5] = 1;
+const MAX_LABEL_LEN: usize = 63;
+const MAX_NAME_LEN: usize = 255;
+
+pub fn build_query(domain: &str, qtype: u16) -> Result<Vec<u8>, String> {
+    let name_len = encoded_name_len(domain)?;
     let name = domain.strip_suffix('.').unwrap_or(domain);
+    let mut out: Vec<u8> = Vec::with_capacity(12 + name_len + 4);
+    out.extend_from_slice(&random_id()?.to_be_bytes());
+    out.extend_from_slice(&[0x01, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
     for label in name.split('.') {
         out.push(label.len() as u8);
         out.extend_from_slice(label.as_bytes());
@@ -287,18 +290,44 @@ pub fn build_query(domain: &str, qtype: u16) -> Vec<u8> {
     out.push(0);
     out.extend_from_slice(&qtype.to_be_bytes());
     out.extend_from_slice(&1u16.to_be_bytes());
-    out
+    Ok(out)
 }
 
-fn random_id() -> u16 {
-    use std::sync::atomic::{AtomicU16, Ordering};
-    static COUNTER: AtomicU16 = AtomicU16::new(0);
-    let counter = COUNTER.fetch_add(1, Ordering::Relaxed);
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|elapsed| elapsed.subsec_nanos() as u16)
-        .unwrap_or(0);
-    counter ^ nanos
+/// Checks that a domain can be encoded as a DNS question name.
+pub fn validate_domain(domain: &str) -> Result<(), String> {
+    encoded_name_len(domain).map(|_| ())
+}
+
+fn encoded_name_len(domain: &str) -> Result<usize, String> {
+    let name = domain.strip_suffix('.').unwrap_or(domain);
+    if name.is_empty() {
+        return Err("invalid domain: empty name".to_string());
+    }
+    let mut length = 1;
+    for label in name.split('.') {
+        if label.is_empty() {
+            return Err("invalid domain: empty label".to_string());
+        }
+        if label.len() > MAX_LABEL_LEN {
+            return Err(format!(
+                "invalid domain: label is {} bytes (max {MAX_LABEL_LEN})",
+                label.len()
+            ));
+        }
+        length += 1 + label.len();
+    }
+    if length > MAX_NAME_LEN {
+        return Err(format!(
+            "invalid domain: name is {length} bytes on the wire (max {MAX_NAME_LEN})"
+        ));
+    }
+    Ok(length)
+}
+
+fn random_id() -> Result<u16, String> {
+    let mut bytes = [0u8; 2];
+    getrandom::fill(&mut bytes).map_err(|error| format!("random source unavailable: {error}"))?;
+    Ok(u16::from_be_bytes(bytes))
 }
 
 pub fn now_ns() -> i64 {
@@ -318,3 +347,6 @@ pub fn now_ms() -> i64 {
 pub(crate) fn elapsed_ns(since: Instant) -> i64 {
     since.elapsed().as_nanos() as i64
 }
+
+#[cfg(test)]
+mod tests;

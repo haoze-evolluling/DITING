@@ -686,7 +686,8 @@ mod tests {
         };
         let resolver = DesktopResolver::new();
         resolver.configure(&settings, &[]);
-        let query = diting_engine_core::resolver::build_query("example.org", 1);
+        let query =
+            diting_engine_core::resolver::build_query("example.org", 1).expect("valid name");
         let result = resolver
             .resolve(&query, "")
             .await
