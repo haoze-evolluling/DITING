@@ -126,7 +126,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
     }
 
     @Synchronized
-    private fun startTunnel(args: TunnelStartArgs) {
+    private fun startTunnel(args: TunnelStartArgs, sessionStartedAt: Long = 0L) {
         if (engine != null) {
             Log.i(profile.logTag, "tunnel already running; ignoring duplicate start")
             return
@@ -223,7 +223,8 @@ internal abstract class FullTunnelVpnService : VpnService() {
         }.also { it.start() }
 
         runtime.isRunning = true
-        runtime.startedAt = System.currentTimeMillis()
+        runtime.startedAt = sessionStartedAt.takeIf { it > 0L }
+            ?: System.currentTimeMillis()
         sessionStartedElapsed = SystemClock.elapsedRealtime()
         runtime.setPersistedRunning(this, true)
         speedTicker.start()
@@ -495,9 +496,10 @@ internal abstract class FullTunnelVpnService : VpnService() {
         if (stopping || !runtime.isRunning) return
         val args = startArgs ?: return
         RuntimeEventLog.info(profile.eventDomain, "tunnel.auto_restart")
+        val sessionStartedAt = runtime.startedAt
         teardown(publish = false)
         try {
-            startTunnel(args)
+            startTunnel(args, sessionStartedAt)
         } catch (t: Throwable) {
             Log.e(profile.logTag, "auto restart failed", t)
             fail(++tunnelGeneration, "自动重启失败：${t.message ?: t.javaClass.simpleName}")
