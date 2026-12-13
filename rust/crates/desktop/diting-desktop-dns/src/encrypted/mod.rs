@@ -115,7 +115,10 @@ impl EncryptedListeners {
         let _ = self.shutdown.send(true);
 
         tokio::time::sleep(Duration::from_millis(100)).await;
-        let mut tasks = std::mem::take(&mut *self.tasks.lock().unwrap());
+        let mut tasks = {
+            let mut guard = self.tasks.lock().unwrap_or_else(|error| error.into_inner());
+            std::mem::take(&mut *guard)
+        };
         for task in tasks.drain(..) {
             task.abort();
         }
@@ -169,5 +172,31 @@ mod tests {
         assert_eq!(config.dot_port, 853);
         assert_eq!(config.doh_port, 443);
         assert!(!config.reverse_proxy.enabled);
+    }
+
+    #[tokio::test]
+    async fn shutdown_recovers_from_a_poisoned_task_lock() {
+        let (shutdown, _receiver) = watch::channel(false);
+        let listeners = EncryptedListeners {
+            shutdown,
+            tasks: Mutex::new(Vec::new()),
+            addresses: Vec::new(),
+            dot_address: None,
+            doh_address: None,
+            enabled: AtomicBool::new(true),
+        };
+
+        let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _guard = listeners.tasks.lock().expect("lock the task list");
+            panic!("poison the task list");
+        }));
+        assert!(poisoned.is_err());
+        assert!(listeners.tasks.is_poisoned());
+
+        listeners.shutdown().await;
+        assert!(
+            !listeners.enabled(),
+            "shutdown must survive the poisoned lock"
+        );
     }
 }

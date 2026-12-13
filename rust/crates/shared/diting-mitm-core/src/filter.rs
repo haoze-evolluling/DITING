@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::RwLock;
+use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use diting_go_compat::text::{go_lower, go_trim_space};
 
@@ -12,6 +12,12 @@ use crate::sensitive::{is_ip_address, is_sensitive_host};
 pub const DEFAULT_BLACKLIST_TTL_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 
 pub const FAILURE_WINDOW_MS: i64 = 10 * 60 * 1000;
+
+/// Upper bound on hosts tracked in the failure window; the oldest entry is evicted past it.
+pub const MAX_FAILURE_ENTRIES: usize = 16_384;
+
+/// Upper bound on blacklist entries; the entry closest to expiry is evicted past it.
+pub const MAX_BLACKLIST_ENTRIES: usize = 16_384;
 
 const FAILURE_THRESHOLD: u32 = 3;
 
@@ -78,27 +84,21 @@ impl Filter {
     pub fn set_allowed_uids_csv(&self, csv: &str) -> usize {
         let mut uids = HashSet::new();
         for token in csv.split(',') {
-            let mut uid: i64 = 0;
-            for byte in token.trim().bytes() {
-                if byte.is_ascii_digit() {
-                    uid = uid.wrapping_mul(10).wrapping_add(i64::from(byte - b'0'));
-                }
-            }
-            if uid > 0 {
+            if let Some(uid) = parse_allowed_uid(token) {
                 uids.insert(uid);
             }
         }
         let count = uids.len();
-        self.state.write().unwrap().allowed_uids = uids;
+        self.write().allowed_uids = uids;
         count
     }
 
     pub fn is_uid_allowed(&self, uid: i64) -> bool {
-        self.state.read().unwrap().allowed_uids.contains(&uid)
+        self.read().allowed_uids.contains(&uid)
     }
 
     pub fn has_allowed_uids(&self) -> bool {
-        !self.state.read().unwrap().allowed_uids.is_empty()
+        !self.read().allowed_uids.is_empty()
     }
 
     pub fn set_bypass_rules(&self, content: &str) -> usize {
@@ -111,7 +111,7 @@ impl Filter {
             clean.push(rule.into_owned());
         }
         let count = clean.len();
-        self.state.write().unwrap().bypass = clean;
+        self.write().bypass = clean;
         count
     }
 
@@ -122,7 +122,7 @@ impl Filter {
         }
 
         let expired = {
-            let state = self.state.read().unwrap();
+            let state = self.read();
             match state.blacklist.get(&host) {
                 Some(entry) if now_ms < entry.expires_at_ms => return false,
                 Some(_) => true,
@@ -130,7 +130,7 @@ impl Filter {
             }
         };
         if expired {
-            let mut state = self.state.write().unwrap();
+            let mut state = self.write();
             if state
                 .blacklist
                 .get(&host)
@@ -141,7 +141,7 @@ impl Filter {
         }
 
         let bypassed = {
-            let state = self.state.read().unwrap();
+            let state = self.read();
             state
                 .bypass
                 .iter()
@@ -178,14 +178,15 @@ impl Filter {
         };
 
         let count = {
-            let mut state = self.state.write().unwrap();
+            let mut state = self.write();
             match state.failures.get_mut(&host) {
-                Some(record) if now_ms - record.last_seen_ms <= FAILURE_WINDOW_MS => {
+                Some(record) if now_ms.saturating_sub(record.last_seen_ms) <= FAILURE_WINDOW_MS => {
                     record.count = record.count.saturating_add(1);
                     record.last_seen_ms = now_ms;
                     record.count
                 }
                 _ => {
+                    make_failure_room(&mut state.failures, now_ms);
                     state.failures.insert(
                         host.clone(),
                         Failure {
@@ -220,7 +221,7 @@ impl Filter {
 
     pub fn is_blacklisted(&self, host: &str, now_ms: i64) -> bool {
         let host = normalize(host);
-        let state = self.state.read().unwrap();
+        let state = self.read();
         state
             .blacklist
             .get(&host)
@@ -233,11 +234,14 @@ impl Filter {
             return None;
         }
 
-        let mut state = self.state.write().unwrap();
-        if let Some(entry) = state.blacklist.get(&host) {
-            if now_ms < entry.expires_at_ms {
-                return None;
-            }
+        let mut state = self.write();
+        let replacing = match state.blacklist.get(&host) {
+            Some(entry) if now_ms < entry.expires_at_ms => return None,
+            Some(_) => true,
+            None => false,
+        };
+        if !replacing {
+            make_blacklist_room(&mut state.blacklist, now_ms);
         }
         let expires_at_ms = now_ms.saturating_add(DEFAULT_BLACKLIST_TTL_MS);
         state.blacklist.insert(
@@ -263,7 +267,7 @@ impl Filter {
     }
 
     pub fn clear_blacklist(&self) {
-        let mut state = self.state.write().unwrap();
+        let mut state = self.write();
         state.blacklist.clear();
         state.failures.clear();
         if let Some(path) = state.blacklist_path.clone() {
@@ -273,7 +277,7 @@ impl Filter {
 
     pub fn remove_from_blacklist(&self, host: &str) {
         let host = normalize(host);
-        let mut state = self.state.write().unwrap();
+        let mut state = self.write();
         state.blacklist.remove(&host);
         state.failures.remove(&host);
     }
@@ -282,7 +286,7 @@ impl Filter {
         let mut loaded = 0;
         if let Ok(bytes) = fs::read(path) {
             let text = String::from_utf8_lossy(&bytes);
-            let mut state = self.state.write().unwrap();
+            let mut state = self.write();
             for raw in text.split('\n') {
                 let line = go_lower(go_trim_space(raw));
                 if line.is_empty() || line.starts_with('#') {
@@ -307,6 +311,9 @@ impl Filter {
                 if let Some(raw_reason) = parts.get(2) {
                     reason = go_trim_space(raw_reason).to_string();
                 }
+                if !state.blacklist.contains_key(host) {
+                    make_blacklist_room(&mut state.blacklist, now_ms);
+                }
                 state.blacklist.insert(
                     host.to_string(),
                     Entry {
@@ -318,12 +325,12 @@ impl Filter {
             }
         }
 
-        self.state.write().unwrap().blacklist_path = Some(PathBuf::from(path));
+        self.write().blacklist_path = Some(PathBuf::from(path));
         loaded
     }
 
     pub fn blacklist_count(&self, now_ms: i64) -> usize {
-        let state = self.state.read().unwrap();
+        let state = self.read();
         state
             .blacklist
             .values()
@@ -333,17 +340,74 @@ impl Filter {
 
     pub fn blacklist_reason(&self, host: &str, now_ms: i64) -> Option<String> {
         let host = normalize(host);
-        let state = self.state.read().unwrap();
+        let state = self.read();
         state
             .blacklist
             .get(&host)
             .filter(|entry| now_ms < entry.expires_at_ms)
             .map(|entry| entry.reason.clone())
     }
+
+    fn read(&self) -> RwLockReadGuard<'_, State> {
+        self.state.read().unwrap_or_else(|error| error.into_inner())
+    }
+
+    fn write(&self) -> RwLockWriteGuard<'_, State> {
+        self.state
+            .write()
+            .unwrap_or_else(|error| error.into_inner())
+    }
 }
 
 fn normalize(host: &str) -> String {
     go_lower(go_trim_space(host)).into_owned()
+}
+
+fn parse_allowed_uid(token: &str) -> Option<i64> {
+    let mut value: i64 = 0;
+    let mut saw_digit = false;
+    for byte in token.trim().bytes() {
+        if !byte.is_ascii_digit() {
+            continue;
+        }
+        saw_digit = true;
+        value = value.checked_mul(10)?.checked_add(i64::from(byte - b'0'))?;
+    }
+    (saw_digit && value > 0).then_some(value)
+}
+
+fn make_failure_room(failures: &mut HashMap<String, Failure>, now_ms: i64) {
+    if failures.len() < MAX_FAILURE_ENTRIES {
+        return;
+    }
+    failures.retain(|_, failure| now_ms.saturating_sub(failure.last_seen_ms) <= FAILURE_WINDOW_MS);
+    while failures.len() >= MAX_FAILURE_ENTRIES {
+        let Some(oldest) = failures
+            .iter()
+            .min_by_key(|(_, failure)| failure.last_seen_ms)
+            .map(|(host, _)| host.clone())
+        else {
+            return;
+        };
+        failures.remove(&oldest);
+    }
+}
+
+fn make_blacklist_room(blacklist: &mut HashMap<String, Entry>, now_ms: i64) {
+    if blacklist.len() < MAX_BLACKLIST_ENTRIES {
+        return;
+    }
+    blacklist.retain(|_, entry| now_ms < entry.expires_at_ms);
+    while blacklist.len() >= MAX_BLACKLIST_ENTRIES {
+        let Some(oldest) = blacklist
+            .iter()
+            .min_by_key(|(_, entry)| entry.expires_at_ms)
+            .map(|(host, _)| host.clone())
+        else {
+            return;
+        };
+        blacklist.remove(&oldest);
+    }
 }
 
 fn parse_go_int(text: &str) -> Option<i64> {

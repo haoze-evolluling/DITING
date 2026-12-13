@@ -34,6 +34,21 @@ fn allowed_uids_parse_like_the_go_csv() {
 }
 
 #[test]
+fn overflowing_uids_are_rejected_instead_of_wrapped() {
+    let filter = Filter::new();
+
+    assert_eq!(
+        filter.set_allowed_uids_csv("9223372036854775807,9223372036854775808,18446744073709551617"),
+        1
+    );
+    assert!(filter.is_uid_allowed(i64::MAX));
+    assert!(
+        !filter.is_uid_allowed(1),
+        "2^64 + 1 must not wrap into uid 1"
+    );
+}
+
+#[test]
 fn bypass_rules_drop_comments_and_normalize() {
     let filter = Filter::new();
     let count =
@@ -245,6 +260,126 @@ fn persistent_blacklist_round_trips() {
         fs::read_to_string(&path).expect("read the blacklist file"),
         ""
     );
+    let _ = fs::remove_file(&path);
+}
+
+#[test]
+fn unique_hosts_cannot_grow_the_failure_table_past_its_cap() {
+    let filter = Filter::new();
+    let now = 1_000_000;
+
+    for index in 0..=MAX_FAILURE_ENTRIES {
+        filter.record_failure(
+            &format!("flood-{index}.example"),
+            "boom",
+            now + index as i64,
+        );
+    }
+
+    assert_eq!(filter.read().failures.len(), MAX_FAILURE_ENTRIES);
+
+    let restarted =
+        filter.record_failure("flood-0.example", "boom", now + MAX_FAILURE_ENTRIES as i64);
+    assert_eq!(restarted.count, 1, "the oldest failure entry was evicted");
+}
+
+#[test]
+fn unique_hosts_cannot_grow_the_blacklist_past_its_cap() {
+    let filter = Filter::new();
+    let now = 1_000_000;
+
+    for index in 0..=MAX_BLACKLIST_ENTRIES {
+        let host = format!("flood-{index}.example");
+        assert!(
+            filter
+                .blacklist(&host, "pinning", now + index as i64)
+                .is_some(),
+            "{host} should enter the blacklist"
+        );
+    }
+
+    let last = now + MAX_BLACKLIST_ENTRIES as i64;
+    assert_eq!(filter.blacklist_count(last), MAX_BLACKLIST_ENTRIES);
+    assert_eq!(filter.read().blacklist.len(), MAX_BLACKLIST_ENTRIES);
+    assert!(
+        !filter.is_blacklisted("flood-0.example", last),
+        "the entry closest to expiry was evicted"
+    );
+    assert!(filter.is_blacklisted(&format!("flood-{MAX_BLACKLIST_ENTRIES}.example"), last));
+}
+
+#[test]
+fn expired_entries_are_swept_when_the_tables_are_full() {
+    let now = 1_000_000;
+
+    let filter = Filter::new();
+    for index in 0..MAX_FAILURE_ENTRIES {
+        filter.record_failure(&format!("stale-{index}.example"), "boom", now);
+    }
+    let after_window = now + FAILURE_WINDOW_MS + 1;
+    assert!(
+        filter
+            .record_failure("fresh.example", "boom", after_window)
+            .recorded
+    );
+    assert_eq!(
+        filter.read().failures.len(),
+        1,
+        "the expired failure window is dropped before evicting a live entry"
+    );
+
+    let filter = Filter::new();
+    for index in 0..MAX_BLACKLIST_ENTRIES {
+        assert!(filter
+            .blacklist(&format!("stale-{index}.example"), "pinning", now)
+            .is_some());
+    }
+    let after_ttl = now + DEFAULT_BLACKLIST_TTL_MS + 1;
+    assert!(filter
+        .blacklist("fresh.example", "pinning", after_ttl)
+        .is_some());
+    assert_eq!(
+        filter.read().blacklist.len(),
+        1,
+        "the expired blacklist entries are dropped before evicting a live entry"
+    );
+    assert_eq!(filter.blacklist_count(after_ttl), 1);
+}
+
+#[test]
+fn a_poisoned_lock_does_not_disable_the_filter() {
+    let filter = Filter::new();
+    filter.blacklist("example.com", "pinning", 0);
+
+    let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _guard = filter.state.write().expect("lock the filter state");
+        panic!("poison the filter state");
+    }));
+    assert!(poisoned.is_err());
+    assert!(filter.state.is_poisoned());
+
+    assert_eq!(filter.set_allowed_uids_csv("42"), 1);
+    assert!(filter.is_uid_allowed(42));
+    assert!(filter.has_allowed_uids());
+    assert_eq!(filter.set_bypass_rules("bypass.example"), 1);
+    assert!(!filter.allows_interception("bypass.example", 0));
+    assert!(!filter.allows_interception("example.com", 0));
+    assert!(filter.is_blacklisted("example.com", 0));
+    assert_eq!(filter.blacklist_count(0), 1);
+    assert_eq!(
+        filter.blacklist_reason("example.com", 0).as_deref(),
+        Some("pinning")
+    );
+    assert!(filter.record_failure("other.example", "boom", 0).recorded);
+    assert!(filter.blacklist("new.example", "pinning", 0).is_some());
+
+    filter.remove_from_blacklist("example.com");
+    assert!(!filter.is_blacklisted("example.com", 0));
+
+    let path = temp_path("poison");
+    assert_eq!(filter.load_persistent(as_text(&path), 0), 0);
+    filter.clear_blacklist();
+    assert_eq!(filter.blacklist_count(0), 0);
     let _ = fs::remove_file(&path);
 }
 

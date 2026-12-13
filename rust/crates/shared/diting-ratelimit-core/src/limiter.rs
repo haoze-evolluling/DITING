@@ -1,3 +1,4 @@
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::sync::{RwLock, RwLockReadGuard, RwLockWriteGuard};
 
@@ -199,10 +200,7 @@ impl RateLimiter {
 
         let key = state.bucket_key(address);
         let now_ns = i128::from(now_ns);
-        if let Some(bucket) = state.buckets.get_mut(&key) {
-            return bucket.allow(now_ns);
-        }
-        if state.buckets.len() >= max_buckets as usize {
+        if state.buckets.len() >= max_buckets as usize && !state.buckets.contains_key(&key) {
             state.buckets.retain(|_, bucket| !bucket.is_idle(now_ns));
             if state.buckets.len() >= max_buckets as usize {
                 let oldest = state
@@ -215,14 +213,13 @@ impl RateLimiter {
                 }
             }
         }
-        let bucket = Bucket::new(state.config.rate, state.config.burst as f64, now_ns);
-        state.buckets.insert(key, bucket);
 
-        state
-            .buckets
-            .get_mut(&key)
-            .expect("the bucket was just inserted")
-            .allow(now_ns)
+        let rate = state.config.rate;
+        let burst = state.config.burst as f64;
+        match state.buckets.entry(key) {
+            Entry::Occupied(mut entry) => entry.get_mut().allow(now_ns),
+            Entry::Vacant(entry) => entry.insert(Bucket::new(rate, burst, now_ns)).allow(now_ns),
+        }
     }
 
     pub fn cleanup_idle(&self, now_ns: i64) {
