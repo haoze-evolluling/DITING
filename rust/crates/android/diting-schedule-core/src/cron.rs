@@ -2,6 +2,18 @@ use crate::civil::{self, Civil, MINUTE_MS};
 
 const MAX_SEARCH_MINUTES: i64 = 366 * 24 * 60 * 5;
 
+// Compute minute boundaries in i128 so inputs near the i64 edges cannot
+// overflow; a boundary that does not fit in i64 has no representable answer.
+fn first_minute_after(ms: i64) -> Option<i64> {
+    let floor = (ms as i128).div_euclid(MINUTE_MS as i128) * MINUTE_MS as i128;
+    i64::try_from(floor + MINUTE_MS as i128).ok()
+}
+
+fn minute_at_or_before(ms: i64) -> Option<i64> {
+    let floor = (ms as i128).div_euclid(MINUTE_MS as i128) * MINUTE_MS as i128;
+    i64::try_from(floor).ok()
+}
+
 #[derive(Debug, Clone)]
 pub struct Cron {
     minutes: Vec<bool>,
@@ -46,7 +58,12 @@ fn parse_field(expr: &str, low: i64, high: i64) -> Result<Vec<bool>, &'static st
         let mut value = start;
         while value <= end {
             set[value as usize] = true;
-            value += step;
+            // A step near i64::MAX overflows past every valid bound (end <= 31),
+            // so stop instead of wrapping to a negative index.
+            value = match value.checked_add(step) {
+                Some(next) => next,
+                None => break,
+            };
         }
     }
     Ok(set)
@@ -88,23 +105,23 @@ impl Cron {
     }
 
     pub fn next_after(&self, from_ms: i64) -> Option<i64> {
-        let mut moment = from_ms.div_euclid(MINUTE_MS) * MINUTE_MS + MINUTE_MS;
+        let mut moment = first_minute_after(from_ms)?;
         for _ in 0..MAX_SEARCH_MINUTES {
             if self.matches(&civil::split(moment)) {
                 return Some(moment);
             }
-            moment += MINUTE_MS;
+            moment = moment.checked_add(MINUTE_MS)?;
         }
         None
     }
 
     pub fn latest_at_or_before(&self, now_ms: i64) -> Option<i64> {
-        let mut moment = now_ms.div_euclid(MINUTE_MS) * MINUTE_MS;
+        let mut moment = minute_at_or_before(now_ms)?;
         for _ in 0..MAX_SEARCH_MINUTES {
             if self.matches(&civil::split(moment)) {
                 return Some(moment);
             }
-            moment -= MINUTE_MS;
+            moment = moment.checked_sub(MINUTE_MS)?;
         }
         None
     }
@@ -168,5 +185,39 @@ mod tests {
         );
         let latest = cron.latest_at_or_before(from).expect("latest");
         assert_eq!(civil::split(latest).day, 31);
+    }
+
+    #[test]
+    fn huge_steps_stop_at_the_end_instead_of_overflowing() {
+        let cron = Cron::parse(&format!("1-59/{} * * * *", i64::MAX)).expect("valid");
+        assert!(cron.matches(&civil_at(2024, 1, 1, 0, 1)));
+        assert!(!cron.matches(&civil_at(2024, 1, 1, 0, 2)));
+        assert!(!cron.matches(&civil_at(2024, 1, 1, 0, 59)));
+    }
+
+    #[test]
+    fn extreme_timestamps_stay_on_the_minute_grid() {
+        let every_minute = Cron::parse("* * * * *").expect("valid");
+
+        assert_eq!(every_minute.next_after(i64::MAX), None);
+        assert_eq!(every_minute.latest_at_or_before(i64::MIN), None);
+
+        let last_minute = (i64::MAX / MINUTE_MS) * MINUTE_MS;
+        assert_eq!(
+            every_minute.next_after(last_minute - MINUTE_MS),
+            Some(last_minute)
+        );
+        assert_eq!(
+            every_minute.latest_at_or_before(last_minute),
+            Some(last_minute)
+        );
+
+        let first_minute = i64::MIN + (MINUTE_MS - i64::MIN.rem_euclid(MINUTE_MS));
+        assert_eq!(every_minute.next_after(i64::MIN), Some(first_minute));
+        assert_eq!(
+            every_minute.latest_at_or_before(first_minute),
+            Some(first_minute)
+        );
+        assert_eq!(every_minute.latest_at_or_before(first_minute - 1), None);
     }
 }

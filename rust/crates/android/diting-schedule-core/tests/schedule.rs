@@ -3,6 +3,7 @@ use serde_json::{json, Value};
 
 const HOUR: i64 = 3_600_000;
 const DAY: i64 = 86_400_000;
+const MINUTE: i64 = 60_000;
 
 fn slots(around: i64) -> Value {
     let mut list = Vec::new();
@@ -272,4 +273,88 @@ fn evaluate_rules_aggregates_due_and_earliest_next() {
     assert_eq!(answer["due"], json!(["a"]));
     assert_eq!(answer["nextDueAt"], json!(now));
     assert_eq!(answer["windowActive"], json!(false));
+}
+
+#[test]
+fn cron_with_max_step_stays_bounded() {
+    let now = civil_ms(2024, 1, 1, 12, 0);
+    let base = json!({
+        "schedule": "cron",
+        "cron": format!("1-59/{} * * * *", i64::MAX),
+        "nowMs": now,
+        "records": [],
+    });
+    let answer = evaluate_records(base, &[(1, now)]);
+    assert_eq!(answer["due"], json!([]));
+    assert_eq!(answer["nextDueAt"], json!(civil_ms(2024, 1, 1, 12, 1)));
+}
+
+#[test]
+fn cron_search_handles_extreme_now_ms() {
+    let at_max = json!({
+        "schedule": "cron",
+        "cron": "* * * * *",
+        "nowMs": i64::MAX,
+        "records": [{ "id": 1, "lastAttemptAt": i64::MAX }],
+    });
+    assert!(evaluate(&at_max).is_none());
+
+    let first_minute = i64::MIN + (MINUTE - i64::MIN.rem_euclid(MINUTE));
+    let at_min = json!({
+        "schedule": "cron",
+        "cron": "* * * * *",
+        "nowMs": i64::MIN,
+        "records": [{ "id": 1, "lastAttemptAt": 1 }],
+    });
+    let answer = evaluate(&at_min).expect("evaluated");
+    assert_eq!(answer["due"], json!([]));
+    assert_eq!(answer["nextDueAt"], json!(first_minute));
+}
+
+#[test]
+fn huge_interval_hours_saturate_instead_of_wrapping() {
+    let now = civil_ms(2024, 1, 1, 12, 0);
+    let base = json!({
+        "schedule": "interval",
+        "intervalHours": i64::MAX,
+        "sinceMs": 0,
+        "nowMs": now,
+        "nowDay": now.div_euclid(DAY),
+        "slots": [],
+        "records": [],
+    });
+    let answer = evaluate_records(base, &[(1, now - HOUR)]);
+    assert_eq!(answer["due"], json!([]));
+    assert_eq!(answer["nextDueAt"], json!(i64::MAX));
+}
+
+#[test]
+fn interval_near_max_now_saturates_the_next_time() {
+    let now = i64::MAX - 1_000;
+    let base = json!({
+        "schedule": "interval",
+        "intervalHours": 24,
+        "sinceMs": 0,
+        "nowMs": now,
+        "nowDay": now.div_euclid(DAY),
+        "slots": [],
+        "records": [],
+    });
+    let answer = evaluate_records(base, &[(1, now - HOUR)]);
+    assert_eq!(answer["due"], json!([]));
+    assert_eq!(answer["nextDueAt"], json!(i64::MAX));
+}
+
+#[test]
+fn window_near_max_now_saturates_the_next_open() {
+    let base = json!({
+        "schedule": "window",
+        "windowStartMinutes": 120,
+        "windowEndMinutes": 240,
+        "nowMs": i64::MAX,
+        "records": [],
+    });
+    let answer = evaluate_records(base, &[(1, 0)]);
+    assert_eq!(answer["windowActive"], json!(false));
+    assert_eq!(answer["nextDueAt"], json!(i64::MAX));
 }

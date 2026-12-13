@@ -62,14 +62,14 @@ impl SlotPlan {
     fn is_slot_day(&self, day: i64) -> bool {
         match self.cadence {
             Cadence::Daily => true,
-            Cadence::EveryOtherDay => (day - self.anchor_day).rem_euclid(2) == 0,
+            Cadence::EveryOtherDay => day.saturating_sub(self.anchor_day).rem_euclid(2) == 0,
             _ => false,
         }
     }
 
     fn latest_slot_at(&self, now: i64) -> Option<i64> {
         for offset in 0..3 {
-            let day = self.now_day - offset;
+            let day = self.now_day.saturating_sub(offset);
             if !self.is_slot_day(day) {
                 continue;
             }
@@ -89,7 +89,7 @@ impl SlotPlan {
             self.now_day
         };
         for offset in 0..6 {
-            let day = start + offset;
+            let day = start.saturating_add(offset);
             if !self.is_slot_day(day) {
                 continue;
             }
@@ -106,7 +106,8 @@ impl SlotPlan {
             return true;
         }
         if self.cadence == Cadence::Interval {
-            return self.now_ms - last_attempt_at >= self.interval_hours * HOUR_MS;
+            let interval_ms = self.interval_hours.saturating_mul(HOUR_MS);
+            return self.now_ms.saturating_sub(last_attempt_at) >= interval_ms;
         }
         match self.latest_slot_at(self.now_ms) {
             Some(slot) => slot >= self.since_ms && last_attempt_at < slot,
@@ -132,7 +133,7 @@ fn build_slot_plan(request: &Value, cadence: Cadence) -> Option<SlotPlan> {
     } else if slots.get(&since_day).copied().unwrap_or(i64::MIN) >= since_ms {
         since_day
     } else {
-        since_day + 1
+        since_day.saturating_add(1)
     };
     Some(SlotPlan {
         cadence,
@@ -160,10 +161,10 @@ fn eval_slots(request: &Value, cadence: Cadence, now_ms: i64) -> Option<Value> {
         json!(now_ms)
     } else {
         let next = if cadence == Cadence::Interval {
-            let interval_ms = plan.interval_hours * HOUR_MS;
-            let mut earliest = now_ms + interval_ms;
+            let interval_ms = plan.interval_hours.saturating_mul(HOUR_MS);
+            let mut earliest = now_ms.saturating_add(interval_ms);
             for entry in &entries {
-                let due_at = entry.1 + interval_ms;
+                let due_at = entry.1.saturating_add(interval_ms);
                 if due_at < earliest {
                     earliest = due_at;
                 }
@@ -221,11 +222,11 @@ fn eval_window(request: &Value, now_ms: i64) -> Option<Value> {
     let start_today = civil::epoch_ms(civil_now.days, start);
     let overnight_and_before_end = start > end && civil_now.minute_of_day < end;
     let window_start = if overnight_and_before_end {
-        start_today - DAY_MS
+        start_today.saturating_sub(DAY_MS)
     } else if start <= civil_now.minute_of_day {
         start_today
     } else {
-        start_today - DAY_MS
+        start_today.saturating_sub(DAY_MS)
     };
     let entries = records(request);
     let due: Vec<i64> = entries
@@ -248,7 +249,7 @@ fn eval_window(request: &Value, now_ms: i64) -> Option<Value> {
         let next_open = if start_today > now_ms {
             start_today
         } else {
-            start_today + DAY_MS
+            start_today.saturating_add(DAY_MS)
         };
         json!(next_open)
     };

@@ -53,7 +53,8 @@ pub fn split(ms: i64) -> Civil {
 }
 
 pub fn epoch_ms(days: i64, minute_of_day: i64) -> i64 {
-    days * DAY_MS + minute_of_day * MINUTE_MS
+    days.saturating_mul(DAY_MS)
+        .saturating_add(minute_of_day.saturating_mul(MINUTE_MS))
 }
 
 #[cfg(test)]
