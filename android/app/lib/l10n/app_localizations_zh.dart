@@ -3114,11 +3114,6 @@ class AppL10nZh extends AppL10n {
   }
 
   @override
-  String trafficSelectedDayNote(String date) {
-    return '应用排行只统计 $date；再次点按该柱形可回到整段范围。';
-  }
-
-  @override
   String trafficShareOfRange(String value) {
     return '占当前统计范围总流量的 $value。';
   }
@@ -3211,11 +3206,6 @@ class AppL10nZh extends AppL10n {
   @override
   String trafficWindowLabelRange(String end, String start) {
     return '统计范围 $start 至 $end';
-  }
-
-  @override
-  String trafficShareWindow(String range, String window) {
-    return '占比按$window总字节数（下行 + 上行）计算；$range。点按一行查看该应用的上下行明细。';
   }
 
   @override

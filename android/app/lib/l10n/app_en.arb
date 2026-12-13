@@ -1035,14 +1035,6 @@
       }
     }
   },
-  "trafficSelectedDayNote": "The app ranking covers only {date}; tap the bar again to return to the whole range.",
-  "@trafficSelectedDayNote": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "trafficShareOfRange": "{value} of the current range's total traffic.",
   "@trafficShareOfRange": {
     "placeholders": {
@@ -1086,7 +1078,6 @@
   "trafficLiveRateUnavailable": "The live-rate sort needs per-second rates; the daily table has no rate column",
   "trafficWindowLabelDate": "Statistics for {date}",
   "trafficWindowLabelRange": "Statistics from {start} to {end}",
-  "trafficShareWindow": "Shares use the total bytes (download + upload) for {window}; {range}. Tap a row to see that app's breakdown.",
   "trafficTotalApps": "{count} apps generated traffic · {total} total",
   "trafficSearchEmpty": "No app name or package contains \"{search}\".",
   "trafficHiddenCount": "{count} apps are hidden by \"Hide system apps\"; turn it off to see them.",

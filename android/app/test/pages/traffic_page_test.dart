@@ -6,6 +6,8 @@ import 'package:diting_android/data/db/app_traffic_repository.dart';
 import 'package:diting_android/pages/traffic/traffic_page.dart';
 import 'package:diting_android/state/traffic_providers.dart';
 import 'package:diting_android/state/traffic_view_providers.dart';
+import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/chip_row.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,6 +121,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('示例应用'), findsOneWidget);
     expect(find.text('全部应用'), findsOneWidget);
+    expect(find.textContaining('占比按'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('全部应用页通过右上角菜单隐藏系统应用', (tester) async {
+    final range = today();
+    await pumpPage(
+      tester,
+      data(
+        points: [
+          for (var hour = 0; hour < 24; hour++)
+            TrafficPoint(
+              date: range.startDate,
+              hour: hour,
+              up: hour == 9 ? 10 : 0,
+              down: hour == 9 ? 30 : 0,
+            ),
+        ],
+        rows: [
+          AppTrafficDaily(
+            date: range.startDate,
+            packageName: 'com.example.app',
+            appName: '示例应用',
+            txBytes: 10,
+            rxBytes: 30,
+            updatedAt: 1,
+          ),
+          AppTrafficDaily(
+            date: range.startDate,
+            packageName: 'com.android.systemui',
+            appName: '系统界面',
+            txBytes: 5,
+            rxBytes: 5,
+            updatedAt: 1,
+          ),
+        ],
+      ),
+    );
+    await tester.dragUntilVisible(
+      find.text('全部应用'),
+      find.byType(CustomScrollView),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全部应用'));
+    await tester.pumpAndSettle();
+    final chips = tester.getRect(find.byType(ChipRow));
+    final firstCard = find
+        .ancestor(of: find.text('示例应用'), matching: find.byType(CommonCard))
+        .first;
+    expect(tester.getRect(firstCard).top - chips.bottom, 12);
+    expect(find.text('系统界面'), findsOneWidget);
+    expect(find.text('隐藏系统应用'), findsNothing);
+    await tester.tap(find.byTooltip('更多'));
+    await tester.pumpAndSettle();
+    expect(find.text('隐藏系统应用'), findsOneWidget);
+    await tester.tap(find.text('隐藏系统应用'));
+    await tester.pumpAndSettle();
+    expect(find.text('系统界面'), findsNothing);
+    expect(find.text('示例应用'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

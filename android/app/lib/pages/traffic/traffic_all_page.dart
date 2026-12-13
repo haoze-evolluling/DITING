@@ -44,6 +44,15 @@ class _TrafficAllPageState extends ConsumerState<_TrafficAllPage> {
         onSearch: (query) =>
             ref.read(trafficSearchProvider.notifier).setQuery(query.trim()),
       ),
+      menuItems: [
+        CommonPopupMenuItem(
+          label: l10n.trafficHideSystemApps,
+          checked: hideSystemApps,
+          onPressed: () => ref
+              .read(trafficHideSystemAppsProvider.notifier)
+              .setValue(!hideSystemApps),
+        ),
+      ],
       body: data == null
           ? async.hasError
                 ? ObsFailure(
@@ -61,7 +70,7 @@ class _TrafficAllPageState extends ConsumerState<_TrafficAllPage> {
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                     child: ChipRow(
                       children: [
                         for (final option in _sortOptions(l10n))
@@ -73,22 +82,6 @@ class _TrafficAllPageState extends ConsumerState<_TrafficAllPage> {
                                 .select(option.sort),
                           ),
                       ],
-                    ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                    child: CommonCard(
-                      child: ListItem.toggle(
-                        padding: const EdgeInsets.fromLTRB(28, 4, 20, 4),
-                        leading: const Icon(TablerIcons.list, size: 20),
-                        title: Text(l10n.trafficHideSystemApps),
-                        value: hideSystemApps,
-                        onChanged: (value) => ref
-                            .read(trafficHideSystemAppsProvider.notifier)
-                            .setValue(value),
-                      ),
                     ),
                   ),
                 ),

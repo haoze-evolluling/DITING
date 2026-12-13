@@ -1782,14 +1782,6 @@
       }
     }
   },
-  "trafficSelectedDayNote": "应用排行只统计 {date}；再次点按该柱形可回到整段范围。",
-  "@trafficSelectedDayNote": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "trafficShareOfRange": "占当前统计范围总流量的 {value}。",
   "@trafficShareOfRange": {
     "placeholders": {
@@ -1846,17 +1838,6 @@
         "type": "String"
       },
       "start": {
-        "type": "String"
-      }
-    }
-  },
-  "trafficShareWindow": "占比按{window}总字节数（下行 + 上行）计算；{range}。点按一行查看该应用的上下行明细。",
-  "@trafficShareWindow": {
-    "placeholders": {
-      "range": {
-        "type": "String"
-      },
-      "window": {
         "type": "String"
       }
     }

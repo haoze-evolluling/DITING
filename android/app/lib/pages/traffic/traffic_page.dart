@@ -188,11 +188,6 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
                           _AppTrafficDetailSheet(row: top[index], total: total),
                     ),
                   ),
-            footer: SectionNoteCard(
-              text: _scopeNote(context, data),
-              tone: SectionNoteTone.info,
-              glyph: TablerIcons.info_circle,
-            ),
           ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],

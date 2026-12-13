@@ -3221,11 +3221,6 @@ class AppL10nEn extends AppL10n {
   }
 
   @override
-  String trafficSelectedDayNote(String date) {
-    return 'The app ranking covers only $date; tap the bar again to return to the whole range.';
-  }
-
-  @override
   String trafficShareOfRange(String value) {
     return '$value of the current range\'s total traffic.';
   }
@@ -3321,11 +3316,6 @@ class AppL10nEn extends AppL10n {
   @override
   String trafficWindowLabelRange(String end, String start) {
     return 'Statistics from $start to $end';
-  }
-
-  @override
-  String trafficShareWindow(String range, String window) {
-    return 'Shares use the total bytes (download + upload) for $window; $range. Tap a row to see that app\'s breakdown.';
   }
 
   @override

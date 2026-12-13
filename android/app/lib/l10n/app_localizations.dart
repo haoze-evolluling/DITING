@@ -1956,8 +1956,6 @@ abstract class AppL10n {
 
   String trafficHourRange(int start, int end);
 
-  String trafficSelectedDayNote(String date);
-
   String trafficShareOfRange(String value);
 
   String get trafficNoHourlyData;
@@ -2015,8 +2013,6 @@ abstract class AppL10n {
   String trafficWindowLabelDate(String date);
 
   String trafficWindowLabelRange(String end, String start);
-
-  String trafficShareWindow(String range, String window);
 
   String trafficTotalApps(int count, String total);
 

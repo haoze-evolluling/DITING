@@ -64,19 +64,6 @@ String _axisLabel(BuildContext context, TrafficRange range, int index) {
   };
 }
 
-String _scopeNote(BuildContext context, TrafficViewData data) {
-  final selected = data.selected;
-  if (selected != null && !data.scopeIsDay) {
-    return context.l10n.trafficSelectedDayNote(
-      _dayLabel(context, data.range.dateOfBar(selected)),
-    );
-  }
-  return context.l10n.trafficShareWindow(
-    _rangeTitle(context, data.range),
-    _rangeSubtitle(context, data.range),
-  );
-}
-
 class _SortOption {
   const _SortOption(this.label, this.sort);
 
