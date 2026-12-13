@@ -57,8 +57,6 @@ class AppRulesDraft {
     }
   }
 
-  void clearAll() => _rules.clear();
-
   bool get dirty {
     if (master != _baselineMaster || _rules.length != _baseline.length) {
       return true;

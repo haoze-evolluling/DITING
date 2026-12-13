@@ -134,16 +134,8 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
       sort: sort,
       draft: draft,
     );
-    final hasAllowlist = draft.configuredApps > 0;
     return CommonScaffold(
       title: context.l10n.hubAppRules,
-      iconActions: [
-        IconButtonData(
-          glyph: TablerIcons.brush,
-          tooltip: context.l10n.appRulesClearAllTooltip,
-          onPressed: hasAllowlist ? () => _clearAll(draft) : null,
-        ),
-      ],
       menuItems: [
         CommonPopupMenuItem(
           label: context.l10n.commonFilter,
@@ -302,44 +294,12 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
       ],
       body: SliverPageBody(
         slivers: [
-          SliverToBoxAdapter(
-            child: Column(
-              children: [
-                generateSection(
-                  title: context.l10n.appRulesAppSection,
-                  items: [
-                    ListItem(
-                      leading: const LeadingSlot(
-                        child: Icon(TablerIcons.arrow_left, size: 20),
-                      ),
-                      title: Text(context.l10n.appRulesBackToList),
-                      subtitle: Text(app.packageName),
-                      onTap: () => setState(() => _selected = null),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
           ..._allowDomainSlivers(draft, app, domains),
           ..._scopedRuleSlivers(app),
           SliverToBoxAdapter(child: _detailFooter(app, rules)),
         ],
       ),
     );
-  }
-
-  Future<void> _clearAll(AppRulesDraft draft) async {
-    final confirmed = await showDestructiveConfirm(
-      context,
-      title: context.l10n.appRulesClearAllTitle,
-      message: Text(context.l10n.appRulesClearAllBody),
-      confirmLabel: context.l10n.commonClearAll,
-    );
-    if (!confirmed || !mounted) {
-      return;
-    }
-    setState(draft.clearAll);
   }
 
   void _removeDomain(AppRulesDraft draft, String packageName, String domain) =>

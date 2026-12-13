@@ -1,6 +1,5 @@
 {
   "appRulesSaved": ["已保存，启动 DNS VPN 后生效", "Saved; it takes effect once the DNS VPN starts"],
-  "appRulesClearAllTooltip": ["清空全部放行规则", "Clear every allow rule"],
   "appRulesMasterSection": ["总开关", "Master switch"],
   "appRulesMasterToggle": ["启用单应用域名放行", "Enable per-app domain allow lists"],
   "appRulesNoConfigured": ["暂未配置任何应用独立规则", "No per-app rules configured yet"],
@@ -19,10 +18,6 @@
   "appRulesFooterNoApps": ["未读取到任何已安装应用，无法配置应用独立规则。", "No installed apps could be read, so per-app rules cannot be configured."],
   "appRulesFooterSave": ["保存后写入 app_allowlist_enabled 与 app_allowlist_rules_json，启动 DNS VPN 时下发给引擎。", "Saving writes app_allowlist_enabled and app_allowlist_rules_json, which are pushed to the engine when the DNS VPN starts."],
   "appRulesAddAllowDomain": ["添加放行域名", "Add an allowed domain"],
-  "appRulesAppSection": ["应用", "App"],
-  "appRulesBackToList": ["返回应用列表", "Back to the app list"],
-  "appRulesClearAllTitle": ["清空全部放行规则？", "Clear every allow rule?"],
-  "appRulesClearAllBody": ["将删除所有应用的专属放行域名。保存后生效，黑名单与全阻断设置不受影响。", "Deletes the allowed domains of every app. It takes effect on save; block lists and full-block settings are untouched."],
   "appRulesRuleExists": ["规则已存在或规则库不可用", "The rule already exists or the rule database is unavailable"],
   "appRulesRuleAdded": {
     "zh": "已添加{kind}规则",

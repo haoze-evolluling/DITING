@@ -4317,8 +4317,6 @@ abstract class AppL10n {
 
   String get appRulesSaved;
 
-  String get appRulesClearAllTooltip;
-
   String get appRulesMasterSection;
 
   String get appRulesMasterToggle;
@@ -4332,14 +4330,6 @@ abstract class AppL10n {
   String get appRulesNoConfigurableApps;
 
   String get appRulesAddAllowDomain;
-
-  String get appRulesAppSection;
-
-  String get appRulesBackToList;
-
-  String get appRulesClearAllTitle;
-
-  String get appRulesClearAllBody;
 
   String get appRulesRuleExists;
 

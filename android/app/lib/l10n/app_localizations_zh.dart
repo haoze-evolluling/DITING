@@ -7011,9 +7011,6 @@ class AppL10nZh extends AppL10n {
   String get appRulesSaved => '已保存，启动 DNS VPN 后生效';
 
   @override
-  String get appRulesClearAllTooltip => '清空全部放行规则';
-
-  @override
   String get appRulesMasterSection => '总开关';
 
   @override
@@ -7037,18 +7034,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get appRulesAddAllowDomain => '添加放行域名';
-
-  @override
-  String get appRulesAppSection => '应用';
-
-  @override
-  String get appRulesBackToList => '返回应用列表';
-
-  @override
-  String get appRulesClearAllTitle => '清空全部放行规则？';
-
-  @override
-  String get appRulesClearAllBody => '将删除所有应用的专属放行域名。保存后生效，黑名单与全阻断设置不受影响。';
 
   @override
   String get appRulesRuleExists => '规则已存在或规则库不可用';

@@ -4304,7 +4304,6 @@
   "resolutionMoveDown": "下移",
   "outboundNoApp": "未选择",
   "appRulesSaved": "已保存，启动 DNS VPN 后生效",
-  "appRulesClearAllTooltip": "清空全部放行规则",
   "appRulesMasterSection": "总开关",
   "appRulesMasterToggle": "启用单应用域名放行",
   "appRulesNoConfigured": "暂未配置任何应用独立规则",
@@ -4329,10 +4328,6 @@
   },
   "appRulesNoConfigurableApps": "设备上没有可配置的应用",
   "appRulesAddAllowDomain": "添加放行域名",
-  "appRulesAppSection": "应用",
-  "appRulesBackToList": "返回应用列表",
-  "appRulesClearAllTitle": "清空全部放行规则？",
-  "appRulesClearAllBody": "将删除所有应用的专属放行域名。保存后生效，黑名单与全阻断设置不受影响。",
   "appRulesRuleExists": "规则已存在或规则库不可用",
   "appRulesRuleAdded": "已添加{kind}规则",
   "@appRulesRuleAdded": {

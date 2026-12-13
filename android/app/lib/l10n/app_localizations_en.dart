@@ -7297,9 +7297,6 @@ class AppL10nEn extends AppL10n {
   String get appRulesSaved => 'Saved; it takes effect once the DNS VPN starts';
 
   @override
-  String get appRulesClearAllTooltip => 'Clear every allow rule';
-
-  @override
   String get appRulesMasterSection => 'Master switch';
 
   @override
@@ -7324,19 +7321,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get appRulesAddAllowDomain => 'Add an allowed domain';
-
-  @override
-  String get appRulesAppSection => 'App';
-
-  @override
-  String get appRulesBackToList => 'Back to the app list';
-
-  @override
-  String get appRulesClearAllTitle => 'Clear every allow rule?';
-
-  @override
-  String get appRulesClearAllBody =>
-      'Deletes the allowed domains of every app. It takes effect on save; block lists and full-block settings are untouched.';
 
   @override
   String get appRulesRuleExists =>
