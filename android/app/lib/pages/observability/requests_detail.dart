@@ -221,7 +221,7 @@ class RequestDetailSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SelectableText(
+                    AppSelectableText(
                       message.split(',').map((part) => part.trim()).join('\n'),
                       textAlign: TextAlign.start,
                       style: AppTextRole.code

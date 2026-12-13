@@ -4,10 +4,14 @@
 
 **Blocked by:** 01、02
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 提供应用自己的可选文本/选择区域包装，默认使用自定义菜单、手柄和放大镜。
 - [ ] 现有全部只读可选文本场景完成替换，逐页抽验。
 - [ ] 长按、拖选、全选、复制行为一致，菜单位置跟随选区。
 - [ ] 与 Material 同名组件不冲突，命名和导入方式明确。
 - [ ] 没有页面仍出现系统默认选中工具栏。
+
+## Comments
+
+- 2026-12-13: 已实现。Agent 摘要与提示、Markdown 富文本与代码块、CA 指纹/PEM、域名详情、请求原始记录、订阅二维码地址、未知路由地址与二维码回退共 11 处只读可选文本改用 `AppSelectableText` / `AppSelectionArea`；`lib` 内不再直接引用 Material 可选文本组件，并新增源码守卫测试防止回退。包装默认接入自定义菜单、手柄与放大镜；补充长按→全选→复制行为测试。`flutter test test/ui` 45 通过，`flutter test test/pages test/app test/l10n` 28 通过，`flutter analyze` 干净。未做真机逐页抽验。

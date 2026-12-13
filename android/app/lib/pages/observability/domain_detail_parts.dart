@@ -57,7 +57,7 @@ class DetailHeroCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 4,
                     children: [
-                      SelectableText(
+                      AppSelectableText(
                         title,
                         style: AppTextRole.cardTitle
                             .of(context)

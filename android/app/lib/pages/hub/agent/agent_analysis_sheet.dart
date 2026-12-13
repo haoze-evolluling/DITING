@@ -225,7 +225,7 @@ class _AgentAnalysisSheetState extends ConsumerState<AgentAnalysisSheet> {
                 color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
                 shape: AppShape.standard,
               ),
-              child: SelectableText(
+              child: AppSelectableText(
                 digest,
                 style: AppTextRole.supportingText
                     .of(context)
@@ -409,7 +409,7 @@ class _Notice extends StatelessWidget {
                 ),
               ],
             ),
-            SelectableText(
+            AppSelectableText(
               description,
               style: AppTextRole.supportingText
                   .of(context)

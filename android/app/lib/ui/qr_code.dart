@@ -1,4 +1,5 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
+import 'package:diting_android/ui/selectable_text.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +19,7 @@ class QrCodeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final matrix = QrMatrix.encode(data);
     if (matrix == null) {
-      return SelectableText(data, textAlign: TextAlign.center);
+      return AppSelectableText(data, textAlign: TextAlign.center);
     }
     return Semantics(
       image: true,

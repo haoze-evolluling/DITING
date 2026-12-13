@@ -116,7 +116,7 @@ class _Rich extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SelectableText.rich(
+    return AppSelectableText.rich(
       TextSpan(children: buildMarkdownInlineSpans(text, colors), style: style),
       style: style,
     );
@@ -143,7 +143,7 @@ class _Heading extends StatelessWidget {
       _ => AppTextRole.bodyStrong.of(context),
     }.copyWith(color: level <= 3 ? colors.primary : colors.base);
 
-    final label = SelectableText.rich(
+    final label = AppSelectableText.rich(
       TextSpan(children: buildMarkdownInlineSpans(text, colors), style: style),
       style: style,
     );
@@ -224,7 +224,7 @@ class _CodeBlock extends StatelessWidget {
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.all(12),
-            child: SelectableText(
+            child: AppSelectableText(
               code,
               style: AppTextRole.code
                   .of(context)

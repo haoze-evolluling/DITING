@@ -216,7 +216,10 @@ class CaCertificatePage extends ConsumerWidget {
     required String copiedMessage,
     bool scrollable = false,
   }) {
-    final content = SelectableText(text, style: AppTextRole.code.of(context));
+    final content = AppSelectableText(
+      text,
+      style: AppTextRole.code.of(context),
+    );
     return showFloatingDialog<void>(
       context: context,
       child: CommonDialog(

@@ -269,12 +269,7 @@ void main() {
 
   testWidgets('选择区域全选后重开菜单', (tester) async {
     await tester.pumpWidget(
-      _testApp(
-        SelectionArea(
-          contextMenuBuilder: TextSelectionMenu.selectableRegion,
-          child: const Text('alpha beta'),
-        ),
-      ),
+      _testApp(const AppSelectionArea(child: Text('alpha beta'))),
     );
     await tester.pumpAndSettle();
     await tester.longPress(find.text('alpha beta'));

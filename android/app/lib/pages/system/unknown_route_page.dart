@@ -32,7 +32,7 @@ class UnknownRoutePage extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTextRole.sectionTitle.of(context),
                 ),
-                SelectableText(
+                AppSelectableText(
                   location,
                   textAlign: TextAlign.center,
                   style: AppTextRole.supportingText

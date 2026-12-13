@@ -421,7 +421,7 @@ class _SubscriptionQrSheet extends StatelessWidget {
                   style: AppTextRole.supportingText.of(context),
                 ),
                 const SizedBox(height: 10),
-                SelectableText(
+                AppSelectableText(
                   url,
                   textAlign: TextAlign.center,
                   style: AppTextRole.numeric.of(context),
