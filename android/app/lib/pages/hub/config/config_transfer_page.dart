@@ -22,45 +22,41 @@ class ConfigTransferPage extends ConsumerWidget {
       body: PageBody(
         children: [
           PageIntroText(text: context.l10n.transferEntryIntro),
-          Padding(
+          generateSection(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
-              children: [
-                _TransferEntryCard(
-                  glyph: TablerIcons.file_import,
-                  title: context.l10n.transferIoTitle,
-                  onPressed: () => context.push(HubPaths.configTransferIo),
-                ),
-                _TransferEntryCard(
-                  glyph: TablerIcons.cloud_upload,
-                  title: context.l10n.transferAutoBackupSection,
-                  subtitle: auto.enabled
-                      ? context.l10n.transferAutoBackupIntervalValue(
-                          auto.intervalHours,
-                        )
-                      : context.l10n.transferAutoDisabled,
-                  onPressed: () => context.push(HubPaths.configTransferAuto),
-                ),
-                _TransferEntryCard(
-                  glyph: TablerIcons.history,
-                  title: context.l10n.transferHistoryTitle,
-                  subtitle: latest == null
-                      ? context.l10n.transferHistoryEmpty
-                      : context.l10n.transferEntryHistoryCount(
-                          autoInfo!.count,
-                          _timeText(latest),
-                        ),
-                  onPressed: () => context.push(HubPaths.configTransferHistory),
-                ),
-                _TransferEntryCard(
-                  glyph: TablerIcons.cloud_network,
-                  title: context.l10n.transferWebdav,
-                  onPressed: () => context.push(HubPaths.configTransferWebdav),
-                ),
-              ],
-            ),
+            items: [
+              _TransferEntry(
+                glyph: TablerIcons.file_import,
+                title: context.l10n.transferIoTitle,
+                onPressed: () => context.push(HubPaths.configTransferIo),
+              ),
+              _TransferEntry(
+                glyph: TablerIcons.cloud_upload,
+                title: context.l10n.transferAutoBackupSection,
+                subtitle: auto.enabled
+                    ? context.l10n.transferAutoBackupIntervalValue(
+                        auto.intervalHours,
+                      )
+                    : context.l10n.transferAutoDisabled,
+                onPressed: () => context.push(HubPaths.configTransferAuto),
+              ),
+              _TransferEntry(
+                glyph: TablerIcons.history,
+                title: context.l10n.transferHistoryTitle,
+                subtitle: latest == null
+                    ? context.l10n.transferHistoryEmpty
+                    : context.l10n.transferEntryHistoryCount(
+                        autoInfo!.count,
+                        _timeText(latest),
+                      ),
+                onPressed: () => context.push(HubPaths.configTransferHistory),
+              ),
+              _TransferEntry(
+                glyph: TablerIcons.cloud_network,
+                title: context.l10n.transferWebdav,
+                onPressed: () => context.push(HubPaths.configTransferWebdav),
+              ),
+            ],
           ),
           const SizedBox(height: 24),
         ],
@@ -75,8 +71,8 @@ class ConfigTransferPage extends ConsumerWidget {
   }
 }
 
-class _TransferEntryCard extends StatelessWidget {
-  const _TransferEntryCard({
+class _TransferEntry extends StatelessWidget {
+  const _TransferEntry({
     required this.glyph,
     required this.title,
     this.subtitle,
@@ -91,40 +87,18 @@ class _TransferEntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    return CommonCard(
-      onPressed: onPressed,
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      child: Row(
-        spacing: 12,
-        children: [
-          IconBadge(
-            glyph: glyph,
-            color: colorScheme.primary.withValues(alpha: 0.14),
-            foregroundColor: colorScheme.primary,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 3,
-              children: [
-                Text(title, style: AppTextRole.cardTitle.of(context)),
-                if (subtitle case final subtitle?)
-                  Text(
-                    subtitle,
-                    style: AppTextRole.supportingText
-                        .of(context)
-                        .copyWith(color: colorScheme.onSurfaceVariant),
-                  ),
-              ],
-            ),
-          ),
-          Icon(
-            TablerIcons.chevron_right,
-            size: 20,
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ],
+    return ListItem(
+      leading: IconBadge(
+        glyph: glyph,
+        size: 36,
+        glyphSize: 20,
+        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        foregroundColor: colorScheme.primary,
       ),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      trailing: const Icon(TablerIcons.chevron_right),
+      onTap: onPressed,
     );
   }
 }
