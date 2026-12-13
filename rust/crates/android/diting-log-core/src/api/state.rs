@@ -74,7 +74,7 @@ pub fn traffic_take(traffic: &Traffic) -> Vec<u8> {
     let mut capacity = 4;
     for (date, rows) in &buckets {
         capacity += 4 + date.len() + 4;
-        for (package, _) in rows {
+        for package in rows.keys() {
             capacity += 4 + package.len() + 2 * 8;
         }
     }
