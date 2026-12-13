@@ -8,4 +8,5 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
+diting-ffi-core = { path = "../../shared/diting-ffi-core" }
 base64 = "0.23"

@@ -1,5 +1,7 @@
 use serde_json::{json, Value};
 
+use diting_ffi_core::respond;
+
 use crate::evaluate::{self, Probe};
 
 pub const ABI_VERSION: u32 = 1;
@@ -51,33 +53,6 @@ fn payload(answer: Value) -> Vec<u8> {
     let mut bytes = header();
     bytes.extend_from_slice(answer.to_string().as_bytes());
     bytes
-}
-
-fn into_buffer(mut bytes: Vec<u8>) -> (*mut u8, usize) {
-    let length = bytes.len();
-    let pointer = bytes.as_mut_ptr();
-    std::mem::forget(bytes);
-    (pointer, length)
-}
-
-/// # Safety
-///
-/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
-unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
-    if out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    match bytes {
-        Some(bytes) => {
-            let (pointer, length) = into_buffer(bytes);
-            *out_len = length;
-            pointer
-        }
-        None => {
-            *out_len = 0;
-            std::ptr::null_mut()
-        }
-    }
 }
 
 /// Handles one captive-portal probe.

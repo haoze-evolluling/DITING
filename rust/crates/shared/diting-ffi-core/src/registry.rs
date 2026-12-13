@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 const FIRST_HANDLE: u64 = 1;
@@ -93,14 +94,57 @@ impl<T> Default for HandleRegistry<T> {
     }
 }
 
+/// Resolves `handle` and runs `run` on the registered object.
+///
+/// Handles that do not convert to a `u64` or are not registered resolve to
+/// `None` without dereferencing any pointer.
+#[must_use]
+pub fn with_handle<T, R>(
+    registry: &HandleRegistry<T>,
+    handle: impl TryInto<u64>,
+    run: impl FnOnce(&T) -> R,
+) -> Option<R> {
+    let object = registry.get(handle.try_into().ok()?)?;
+    Some(run(&object))
+}
+
+/// Resolves a handle to a mutex-protected object and runs `run` on the locked
+/// value.
+///
+/// Poisoned locks are recovered, so one panicking caller does not disable the
+/// object for later calls.
+#[must_use]
+pub fn with_locked_handle<T, R>(
+    registry: &HandleRegistry<Mutex<T>>,
+    handle: impl TryInto<u64>,
+    run: impl FnOnce(&mut T) -> R,
+) -> Option<R> {
+    let object = registry.get(handle.try_into().ok()?)?;
+    let mut object = object.lock().unwrap_or_else(PoisonError::into_inner);
+    Some(run(&mut object))
+}
+
+/// Unregisters `handle` and drops its object.
+///
+/// Handles that do not convert to a `u64` or are not registered are ignored.
+/// A panicking destructor is contained so it cannot unwind across an FFI
+/// boundary.
+pub fn free_handle<T>(registry: &HandleRegistry<T>, handle: impl TryInto<u64>) {
+    let Ok(handle) = handle.try_into() else {
+        return;
+    };
+    let _ = catch_unwind(AssertUnwindSafe(|| drop(registry.remove(handle))));
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
+    use std::panic::{catch_unwind, AssertUnwindSafe};
     use std::sync::atomic::{AtomicUsize, Ordering};
-    use std::sync::{Arc, Barrier};
+    use std::sync::{Arc, Barrier, Mutex};
     use std::thread;
 
-    use super::HandleRegistry;
+    use super::{free_handle, with_handle, with_locked_handle, HandleRegistry};
 
     #[test]
     fn insert_get_remove_roundtrip() {
@@ -158,6 +202,43 @@ mod tests {
         assert!(registry.remove(handle).is_some());
         assert!(registry.get(handle).is_none());
         assert!(registry.remove(handle).is_none());
+    }
+
+    #[test]
+    fn helpers_resolve_signed_handles_and_release() {
+        let registry = HandleRegistry::new();
+        let handle = registry.insert(11_u32) as i64;
+
+        assert_eq!(with_handle(&registry, handle, |value| *value), Some(11));
+        assert!(with_handle(&registry, -1, |value| *value).is_none());
+
+        free_handle(&registry, handle);
+        assert!(with_handle(&registry, handle, |value| *value).is_none());
+        assert!(registry.is_empty());
+    }
+
+    #[test]
+    fn locked_helper_locks_and_recovers_poison() {
+        let registry = HandleRegistry::new();
+        let handle = registry.insert(Mutex::new(7_u32));
+
+        let incremented = with_locked_handle(&registry, handle, |value| {
+            *value += 1;
+            *value
+        });
+        assert_eq!(incremented, Some(8));
+
+        let poisoned = registry.get(handle).expect("registered handle resolves");
+        let failed = catch_unwind(AssertUnwindSafe(|| {
+            let _guard = poisoned.lock().expect("fresh lock");
+            panic!("poison the object lock");
+        }));
+        assert!(failed.is_err());
+
+        assert_eq!(
+            with_locked_handle(&registry, handle, |value| *value),
+            Some(8)
+        );
     }
 
     #[test]

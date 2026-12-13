@@ -9,6 +9,7 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
+diting-ffi-core = { path = "../../shared/diting-ffi-core" }
 diting-proxy-core = { path = "../../shared/diting-proxy-core" }
 jni = "0.22"
 serde_json = "1"

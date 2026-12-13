@@ -1,5 +1,7 @@
 use serde_json::{json, Value};
 
+use diting_ffi_core::{input_at, respond};
+
 use crate::parse::{is_newer_version, parse_latest_release};
 use crate::status::status_message;
 
@@ -12,46 +14,6 @@ fn header() -> Vec<u8> {
     bytes.extend_from_slice(&MAGIC.to_le_bytes());
     bytes.extend_from_slice(&ABI_VERSION.to_le_bytes());
     bytes
-}
-
-fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
-    let mut boxed = bytes.into_boxed_slice();
-    let length = boxed.len();
-    let pointer = boxed.as_mut_ptr();
-    std::mem::forget(boxed);
-    (pointer, length)
-}
-
-/// # Safety
-///
-/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
-unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
-    if out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    match bytes {
-        Some(bytes) => {
-            let (pointer, length) = into_buffer(bytes);
-            *out_len = length;
-            pointer
-        }
-        None => {
-            *out_len = 0;
-            std::ptr::null_mut()
-        }
-    }
-}
-
-/// # Safety
-///
-/// When `len` is non-zero, `text` must point to `len` readable bytes that stay
-/// valid for the lifetime chosen by the caller.
-unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
-    if text.is_null() || len == 0 {
-        &[]
-    } else {
-        std::slice::from_raw_parts(text, len)
-    }
 }
 
 fn payload_of(answer: Value) -> Vec<u8> {

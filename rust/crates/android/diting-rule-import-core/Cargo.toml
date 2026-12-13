@@ -8,6 +8,7 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
+diting-ffi-core = { path = "../../shared/diting-ffi-core" }
 diting-rule-core = { path = "../diting-rule-core" }
 diting-rule-store-core = { path = "../diting-rule-store-core" }
 rusqlite = { version = "0.36", features = ["bundled"] }

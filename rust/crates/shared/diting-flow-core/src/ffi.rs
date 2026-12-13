@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use diting_ffi_core::{free_owned, respond};
+use diting_ffi_core::{free_owned, input_at, respond};
 
 use crate::payload;
 use crate::session::FlowTable;
@@ -10,14 +10,6 @@ use crate::session::FlowTable;
 pub const ABI_VERSION: u32 = 1;
 
 const MAGIC: u32 = u32::from_le_bytes(*b"DFL1");
-
-unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
-    if text.is_null() || len == 0 {
-        &[]
-    } else {
-        std::slice::from_raw_parts(text, len)
-    }
-}
 
 #[no_mangle]
 pub extern "C" fn diting_flow_abi_version() -> u32 {

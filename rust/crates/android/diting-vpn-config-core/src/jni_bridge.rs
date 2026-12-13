@@ -108,9 +108,9 @@ mod tests {
 
 mod watchdog_jni {
     use std::panic::{catch_unwind, AssertUnwindSafe};
-    use std::sync::{Mutex, OnceLock, PoisonError};
+    use std::sync::{Mutex, OnceLock};
 
-    use diting_ffi_core::HandleRegistry;
+    use diting_ffi_core::{free_handle, with_locked_handle, HandleRegistry};
     use jni::objects::{JObject, JString};
     use jni::sys::{jboolean, jbyteArray, jint, jlong};
     use jni::EnvUnowned;
@@ -122,19 +122,6 @@ mod watchdog_jni {
 
     fn watchdog_registry() -> &'static HandleRegistry<Mutex<Watchdog>> {
         WATCHDOGS.get_or_init(HandleRegistry::new)
-    }
-
-    fn with_handle<R>(handle: jlong, run: impl FnOnce(&mut Watchdog) -> R) -> Option<R> {
-        let watchdog = watchdog_registry().get(u64::try_from(handle).ok()?)?;
-        let mut watchdog = watchdog.lock().unwrap_or_else(PoisonError::into_inner);
-        Some(run(&mut watchdog))
-    }
-
-    fn free_handle(handle: jlong) {
-        let Some(handle) = u64::try_from(handle).ok() else {
-            return;
-        };
-        drop(watchdog_registry().remove(handle));
     }
 
     #[no_mangle]
@@ -154,7 +141,9 @@ mod watchdog_jni {
         _this: JObject<'local>,
         handle: jlong,
     ) {
-        let _ = catch_unwind(AssertUnwindSafe(|| free_handle(handle)));
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            free_handle(watchdog_registry(), handle);
+        }));
     }
 
     #[no_mangle]
@@ -165,7 +154,10 @@ mod watchdog_jni {
         now_ms: jlong,
     ) -> jlong {
         catch_unwind(AssertUnwindSafe(|| {
-            with_handle(handle, |watchdog| watchdog.start(now_ms)).unwrap_or(-1)
+            with_locked_handle(watchdog_registry(), handle, |watchdog| {
+                watchdog.start(now_ms)
+            })
+            .unwrap_or(-1)
         }))
         .unwrap_or(-1)
     }
@@ -180,7 +172,9 @@ mod watchdog_jni {
     ) -> jbyteArray {
         let mut array = std::ptr::null_mut();
         resolve(&mut env, |env| {
-            let step = with_handle(handle, |watchdog| watchdog.evaluate(now_ms, occupied));
+            let step = with_locked_handle(watchdog_registry(), handle, |watchdog| {
+                watchdog.evaluate(now_ms, occupied)
+            });
             let Some(step) = step else {
                 return Ok(());
             };
@@ -202,7 +196,7 @@ mod watchdog_jni {
         handle: jlong,
     ) {
         let _ = catch_unwind(AssertUnwindSafe(|| {
-            with_handle(handle, |watchdog| watchdog.stop());
+            with_locked_handle(watchdog_registry(), handle, |watchdog| watchdog.stop());
         }));
     }
 
@@ -289,19 +283,28 @@ mod watchdog_jni {
             let handle = watchdog_registry().insert(Mutex::new(Watchdog::new())) as jlong;
             assert_ne!(handle, 0);
             assert_eq!(
-                with_handle(handle, |watchdog| watchdog.start(1_000)),
+                with_locked_handle(watchdog_registry(), handle, |watchdog| watchdog
+                    .start(1_000)),
                 Some(GRACE_MS)
             );
-            free_handle(handle);
-            assert!(with_handle(handle, |watchdog| watchdog.start(1_000)).is_none());
-            free_handle(handle);
+            free_handle(watchdog_registry(), handle);
+            assert!(
+                with_locked_handle(watchdog_registry(), handle, |watchdog| watchdog
+                    .start(1_000))
+                .is_none()
+            );
+            free_handle(watchdog_registry(), handle);
         }
 
         #[test]
         fn forged_and_reserved_handles_do_not_resolve() {
             for forged in [0, -1, i64::MIN, i64::MAX] {
-                assert!(with_handle(forged, |watchdog| watchdog.evaluate(0, false)).is_none());
-                free_handle(forged);
+                assert!(
+                    with_locked_handle(watchdog_registry(), forged, |watchdog| watchdog
+                        .evaluate(0, false))
+                    .is_none()
+                );
+                free_handle(watchdog_registry(), forged);
             }
         }
     }

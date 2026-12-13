@@ -1,3 +1,5 @@
+pub(crate) use diting_ffi_core::into_buffer;
+
 use crate::document::parse_document;
 use crate::models::{
     CategorizedRules, ParsedCosmeticRule, ParsedIpRule, ParsedRemoveParamRule, ParsedRewriteRule,
@@ -23,14 +25,6 @@ pub(crate) fn write_opt_str(buffer: &mut Vec<u8>, value: Option<&str>) {
         Some(text) => write_str(buffer, text),
         None => write_u32(buffer, NONE_LEN),
     }
-}
-
-pub(crate) fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
-    let mut boxed = bytes.into_boxed_slice();
-    let length = boxed.len();
-    let pointer = boxed.as_mut_ptr();
-    std::mem::forget(boxed);
-    (pointer, length)
 }
 
 fn encode_rule(buffer: &mut Vec<u8>, rule: &ParsedRule) {

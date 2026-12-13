@@ -50,10 +50,10 @@ pub unsafe extern "C" fn diting_policy_snapshot_build(
             Ok(request) => request,
             Err(error) => return Err(format!("parse rule snapshot: {error}")),
         };
-        Ok(Box::into_raw(Box::new(Snapshot::build(&request))) as usize)
+        Ok(Box::into_raw(Box::new(Snapshot::build(&request))))
     }));
     match result {
-        Ok(Ok(handle)) => handle as *mut Snapshot,
+        Ok(Ok(handle)) => handle,
         Ok(Err(message)) => {
             write_error(err, err_cap, &message);
             std::ptr::null_mut()

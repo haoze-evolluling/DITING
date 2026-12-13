@@ -1,3 +1,5 @@
+use diting_ffi_core::{input_at, respond};
+
 use crate::api;
 use crate::paste;
 use crate::payload::{read_summary, write_summary};
@@ -13,46 +15,6 @@ const MAGIC: u32 = u32::from_le_bytes(*b"DAG1");
 fn header(writer: &mut Writer) {
     writer.u32(MAGIC);
     writer.u32(ABI_VERSION);
-}
-
-fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
-    let mut boxed = bytes.into_boxed_slice();
-    let length = boxed.len();
-    let pointer = boxed.as_mut_ptr();
-    std::mem::forget(boxed);
-    (pointer, length)
-}
-
-/// # Safety
-///
-/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
-unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
-    if out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    match bytes {
-        Some(bytes) => {
-            let (pointer, length) = into_buffer(bytes);
-            *out_len = length;
-            pointer
-        }
-        None => {
-            *out_len = 0;
-            std::ptr::null_mut()
-        }
-    }
-}
-
-/// # Safety
-///
-/// When `len` is non-zero, `text` must point to `len` readable bytes that stay
-/// valid for the lifetime chosen by the caller.
-unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
-    if text.is_null() || len == 0 {
-        &[]
-    } else {
-        std::slice::from_raw_parts(text, len)
-    }
 }
 
 #[no_mangle]

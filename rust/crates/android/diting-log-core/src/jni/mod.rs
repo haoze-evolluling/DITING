@@ -1,7 +1,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::{Mutex, OnceLock};
 
-use diting_ffi_core::HandleRegistry;
+use diting_ffi_core::{free_handle, with_handle, with_locked_handle, HandleRegistry};
 use jni::errors::{Error, LogErrorAndDefault};
 use jni::objects::{JByteArray, JObject, JString};
 use jni::sys::{jint, jlong};
@@ -59,32 +59,6 @@ pub(super) fn gate_registry() -> &'static HandleRegistry<Mutex<Gate>> {
 
 pub(super) fn new_handle<T>(registry: &HandleRegistry<T>, create: impl FnOnce() -> T) -> jlong {
     guarded(|| Some(registry.insert(create()) as jlong)).unwrap_or(0)
-}
-
-pub(super) fn with_handle<T, R>(
-    registry: &HandleRegistry<T>,
-    handle: jlong,
-    run: impl FnOnce(&T) -> R,
-) -> Option<R> {
-    let object = registry.get(u64::try_from(handle).ok()?)?;
-    Some(run(&object))
-}
-
-pub(super) fn with_locked_handle<T, R>(
-    registry: &HandleRegistry<Mutex<T>>,
-    handle: jlong,
-    run: impl FnOnce(&mut T) -> R,
-) -> Option<R> {
-    let object = registry.get(u64::try_from(handle).ok()?)?;
-    let mut object = object.lock().unwrap_or_else(PoisonError::into_inner);
-    Some(run(&mut object))
-}
-
-pub(super) fn free_handle<T>(registry: &HandleRegistry<T>, handle: jlong) {
-    let Some(handle) = u64::try_from(handle).ok() else {
-        return;
-    };
-    guarded_void(|| drop(registry.remove(handle)));
 }
 
 pub(super) fn resolve<'local, T: Default>(

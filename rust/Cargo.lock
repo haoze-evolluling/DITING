@@ -544,6 +544,7 @@ name = "diting-agent-core"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "diting-ffi-core",
  "regex",
  "serde",
  "serde_json",
@@ -553,6 +554,7 @@ dependencies = [
 name = "diting-app-update-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -560,6 +562,7 @@ dependencies = [
 name = "diting-backup-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -574,6 +577,7 @@ dependencies = [
 name = "diting-captive-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -597,6 +601,7 @@ dependencies = [
 name = "diting-cleanup-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -825,6 +830,7 @@ name = "diting-dns-config-core"
 version = "0.1.0"
 dependencies = [
  "diting-config-core",
+ "diting-ffi-core",
  "serde",
  "serde_json",
 ]
@@ -990,6 +996,7 @@ dependencies = [
 name = "diting-hit-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -997,6 +1004,7 @@ dependencies = [
 name = "diting-ip-quality-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1036,6 +1044,7 @@ dependencies = [
 name = "diting-leak-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1051,6 +1060,7 @@ dependencies = [
 name = "diting-log-query-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1098,6 +1108,7 @@ dependencies = [
 name = "diting-netprofile-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1120,6 +1131,7 @@ dependencies = [
 name = "diting-outbound-proxy-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "diting-proxy-core",
  "jni",
  "serde_json",
@@ -1171,6 +1183,7 @@ dependencies = [
 name = "diting-recognition-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1224,6 +1237,7 @@ dependencies = [
 name = "diting-rule-import-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "diting-rule-core",
  "diting-rule-store-core",
  "jni",
@@ -1235,6 +1249,7 @@ dependencies = [
 name = "diting-rule-store-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1242,6 +1257,7 @@ dependencies = [
 name = "diting-rule-version-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1260,6 +1276,7 @@ dependencies = [
 name = "diting-schedule-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "serde_json",
 ]
 
@@ -1283,12 +1300,14 @@ name = "diting-stamp-core"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "diting-ffi-core",
 ]
 
 [[package]]
 name = "diting-subscription-core"
 version = "0.1.0"
 dependencies = [
+ "diting-ffi-core",
  "diting-schedule-core",
  "serde_json",
 ]

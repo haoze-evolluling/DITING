@@ -1,3 +1,5 @@
+use diting_ffi_core::into_buffer;
+
 use crate::stamp::{self, Stamp};
 
 pub const ABI_VERSION: u32 = 1;
@@ -37,14 +39,6 @@ fn encode_stamp(stamp_record: &Stamp) -> Vec<u8> {
         write_str(&mut buffer, ip);
     }
     buffer
-}
-
-fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
-    let mut boxed = bytes.into_boxed_slice();
-    let length = boxed.len();
-    let pointer = boxed.as_mut_ptr();
-    std::mem::forget(boxed);
-    (pointer, length)
 }
 
 #[no_mangle]

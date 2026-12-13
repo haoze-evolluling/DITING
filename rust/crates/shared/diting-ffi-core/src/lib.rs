@@ -4,10 +4,25 @@ use std::slice;
 
 mod registry;
 
-pub use registry::HandleRegistry;
+pub use registry::{free_handle, with_handle, with_locked_handle, HandleRegistry};
 
 pub const STATUS_OK: u32 = 0;
 pub const STATUS_BAD_ARGUMENT: u32 = 1;
+
+/// Reads an input buffer, treating a null pointer or a zero length as empty.
+///
+/// # Safety
+///
+/// When `text` is non-null and `len` is non-zero, it must point to `len`
+/// readable bytes that stay valid for the lifetime chosen by the caller.
+#[must_use]
+pub unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
+    if text.is_null() || len == 0 {
+        &[]
+    } else {
+        slice::from_raw_parts(text, len)
+    }
+}
 
 pub unsafe fn bytes_argument<'a>(pointer: *const u8, length: usize) -> Option<&'a [u8]> {
     if length == 0 {

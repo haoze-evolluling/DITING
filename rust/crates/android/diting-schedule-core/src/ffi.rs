@@ -1,5 +1,7 @@
 use serde_json::Value;
 
+use diting_ffi_core::respond;
+
 use crate::schedule;
 
 pub const ABI_VERSION: u32 = 1;
@@ -11,13 +13,6 @@ fn header() -> Vec<u8> {
     bytes.extend_from_slice(&MAGIC.to_le_bytes());
     bytes.extend_from_slice(&ABI_VERSION.to_le_bytes());
     bytes
-}
-
-fn into_buffer(mut bytes: Vec<u8>) -> (*mut u8, usize) {
-    let length = bytes.len();
-    let pointer = bytes.as_mut_ptr();
-    std::mem::forget(bytes);
-    (pointer, length)
 }
 
 fn payload(answer: Value) -> Vec<u8> {
@@ -34,26 +29,6 @@ fn handle_operation(request: &Value) -> Option<Value> {
             Some(schedule::evaluate_rules(now_ms, request))
         }
         _ => None,
-    }
-}
-
-/// # Safety
-///
-/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
-unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
-    if out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    match bytes {
-        Some(bytes) => {
-            let (pointer, length) = into_buffer(bytes);
-            *out_len = length;
-            pointer
-        }
-        None => {
-            *out_len = 0;
-            std::ptr::null_mut()
-        }
     }
 }
 

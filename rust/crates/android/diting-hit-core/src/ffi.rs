@@ -2,6 +2,8 @@ use std::sync::OnceLock;
 
 use serde_json::{json, Value};
 
+use diting_ffi_core::respond;
+
 use crate::counters::{HitCounters, HitEntry};
 
 pub const ABI_VERSION: u32 = 1;
@@ -57,29 +59,6 @@ fn handle_operation(request: &Value) -> Option<Value> {
             Some(json!({ "ok": true }))
         }
         _ => None,
-    }
-}
-
-/// # Safety
-///
-/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
-unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
-    if out_len.is_null() {
-        return std::ptr::null_mut();
-    }
-    match bytes {
-        Some(bytes) => {
-            let mut bytes = bytes;
-            let length = bytes.len();
-            let pointer = bytes.as_mut_ptr();
-            std::mem::forget(bytes);
-            *out_len = length;
-            pointer
-        }
-        None => {
-            *out_len = 0;
-            std::ptr::null_mut()
-        }
     }
 }
 
