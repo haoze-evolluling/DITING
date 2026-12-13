@@ -214,6 +214,8 @@ abstract class AppL10n {
 
   String get uiSearch;
 
+  String get uiSelect;
+
   String get uiShowLess;
 
   String get uiShowMore;

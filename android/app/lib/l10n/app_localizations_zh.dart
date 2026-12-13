@@ -285,6 +285,9 @@ class AppL10nZh extends AppL10n {
   String get uiSearch => '搜索';
 
   @override
+  String get uiSelect => '选择';
+
+  @override
   String get uiShowLess => '收起';
 
   @override

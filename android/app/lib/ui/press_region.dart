@@ -7,7 +7,7 @@ class PressRegion extends StatefulWidget {
     super.key,
     this.onTap,
     this.onHover,
-    this.onPressedChanged,
+    this.onPressChange,
     this.onFocusChange,
     this.shape,
     this.fill,
@@ -22,7 +22,7 @@ class PressRegion extends StatefulWidget {
 
   final VoidCallback? onTap;
   final ValueChanged<bool>? onHover;
-  final ValueChanged<bool>? onPressedChanged;
+  final ValueChanged<bool>? onPressChange;
   final ValueChanged<bool>? onFocusChange;
   final ShapeBorder? shape;
   final Color? fill;
@@ -94,15 +94,18 @@ class _PressRegionState extends State<PressRegion> {
 
   void _setState(WidgetState state, bool on) {
     final changed = on ? _states.add(state) : _states.remove(state);
-    if (changed && widget.overlay != null) {
+    if (!changed) {
+      return;
+    }
+    if (state == WidgetState.pressed) {
+      widget.onPressChange?.call(on);
+    }
+    if (widget.overlay != null) {
       setState(() {});
     }
   }
 
-  void _setPressed(bool pressed) {
-    _setState(WidgetState.pressed, pressed);
-    widget.onPressedChanged?.call(pressed);
-  }
+  void _setPressed(bool pressed) => _setState(WidgetState.pressed, pressed);
 
   Color? _overlayColor(BuildContext context) {
     final hoverColor = widget.hoverColor;

@@ -101,6 +101,7 @@ class LiquidGlass extends StatelessWidget {
     super.key,
     required this.style,
     this.clipper,
+    this.borderRadius,
     this.shadows = const [],
     this.pressed = false,
     this.glow,
@@ -110,6 +111,8 @@ class LiquidGlass extends StatelessWidget {
   final LiquidGlassStyle style;
 
   final CustomClipper<Path>? clipper;
+
+  final BorderRadius? borderRadius;
 
   final List<BoxShadow> shadows;
 
@@ -149,6 +152,7 @@ class LiquidGlass extends StatelessWidget {
         group: group,
         style: style,
         clipper: clipper,
+        borderRadius: borderRadius,
         shadows: shadows,
         press: 0,
         fading: false,
@@ -164,6 +168,7 @@ class LiquidGlass extends StatelessWidget {
         group: group,
         style: style,
         clipper: clipper,
+        borderRadius: borderRadius,
         shadows: shadows,
         press: press,
         fading: !pressed,

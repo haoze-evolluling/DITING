@@ -29,6 +29,8 @@ class AppUiLocalizations extends UiLocalizations {
   @override
   String get search => _l10n.uiSearch;
   @override
+  String get select => _l10n.uiSelect;
+  @override
   String get showLess => _l10n.uiShowLess;
   @override
   String get showMore => _l10n.uiShowMore;

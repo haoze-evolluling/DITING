@@ -7,6 +7,7 @@ class _LiquidGlassPane extends SingleChildRenderObjectWidget {
     required this.group,
     required this.style,
     required this.clipper,
+    required this.borderRadius,
     required this.shadows,
     required this.press,
     required this.fading,
@@ -17,6 +18,7 @@ class _LiquidGlassPane extends SingleChildRenderObjectWidget {
   final Object? group;
   final LiquidGlassStyle style;
   final CustomClipper<Path>? clipper;
+  final BorderRadius? borderRadius;
   final List<BoxShadow> shadows;
   final double press;
   final bool fading;
@@ -28,6 +30,7 @@ class _LiquidGlassPane extends SingleChildRenderObjectWidget {
       group: group,
       style: style,
       clipper: clipper,
+      borderRadius: borderRadius,
       shadows: shadows,
       press: press,
       fading: fading,
@@ -44,6 +47,7 @@ class _LiquidGlassPane extends SingleChildRenderObjectWidget {
       ..group = group
       ..style = style
       ..clipper = clipper
+      ..borderRadius = borderRadius
       ..shadows = shadows
       ..press = press
       ..fading = fading
@@ -56,6 +60,7 @@ class _RenderLiquidGlass extends RenderProxyBox {
     required Object? group,
     required LiquidGlassStyle style,
     required CustomClipper<Path>? clipper,
+    required BorderRadius? borderRadius,
     required List<BoxShadow> shadows,
     required double press,
     required bool fading,
@@ -63,6 +68,7 @@ class _RenderLiquidGlass extends RenderProxyBox {
   }) : _group = group,
        _style = style,
        _clipper = clipper,
+       _borderRadius = borderRadius,
        _shadows = shadows,
        _press = press,
        _fading = fading,
@@ -85,6 +91,15 @@ class _RenderLiquidGlass extends RenderProxyBox {
       return;
     }
     _style = value;
+    markNeedsPaint();
+  }
+
+  BorderRadius? _borderRadius;
+  set borderRadius(BorderRadius? value) {
+    if (value == _borderRadius) {
+      return;
+    }
+    _borderRadius = value;
     markNeedsPaint();
   }
 
@@ -206,11 +221,14 @@ class _RenderLiquidGlass extends RenderProxyBox {
     if (size.isEmpty) {
       _pane.clear();
     } else {
-      final outline = _currentOutline;
+      final radius = _borderRadius;
+      final outline = radius == null ? _currentOutline : null;
       _pane.paint(
         context,
         offset & size,
-        shape: outline != null
+        shape: radius != null
+            ? LiquidGlassCorners(radius)
+            : outline != null
             ? LiquidGlassOutline(outline)
             : LiquidGlassCorners(BorderRadius.circular(size.shortestSide / 2)),
         style: _style,

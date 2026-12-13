@@ -5,6 +5,7 @@ import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/icons/icons.dart';
 import 'package:diting_android/ui/l10n.dart';
 import 'package:diting_android/ui/liquid_glass.dart';
+import 'package:diting_android/ui/navigation_dock.dart' show ElasticPress;
 import 'package:diting_android/ui/popup.dart';
 import 'package:diting_android/ui/motion.dart';
 import 'package:diting_android/ui/press_region.dart';
@@ -32,11 +33,25 @@ const _cardInset = 8.0;
 const _cardRowPadding = 12.0;
 const _cardCorner = AppCorner.standard;
 const _cardRowCorner = 16.0;
-const _holdMargin = 4.0;
+const _pressGrowth = 16.0;
+const _pressPull = 1.0;
+const _holdMargin = _pressGrowth + _pressPull;
+const _heldLight = 0.065;
+const _heldLightWash = 0.8;
+const _lightIn = Duration(milliseconds: 120);
+const _lightOut = Duration(milliseconds: 360);
+const _openDuration = Duration(milliseconds: 405);
+const _followDelay = Duration(milliseconds: 250);
 
 final _openCurve = SpringCurve(
   const SpringDescription(mass: 1, stiffness: 522.9, damping: 38.87),
   seconds: 0.405,
+);
+
+final _followCurve = Interval(
+  _followDelay.inMilliseconds / (_followDelay + _openDuration).inMilliseconds,
+  1,
+  curve: _openCurve,
 );
 
 final _unfoldCurve = SpringCurve(
@@ -50,12 +65,15 @@ class EditMenuRoute extends PopupRoute<void> {
     required this.selection,
     required this.barrierLabel,
     this.elevated = false,
+    this.follows = false,
   }) : super(requestFocus: false);
 
   final ValueListenable<List<CommonPopupMenuItem>> items;
   final ValueListenable<Rect> selection;
 
   final bool elevated;
+
+  final bool follows;
 
   @override
   final String? barrierLabel;
@@ -67,7 +85,8 @@ class EditMenuRoute extends PopupRoute<void> {
   bool get barrierDismissible => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 405);
+  Duration get transitionDuration =>
+      follows ? _followDelay + _openDuration : _openDuration;
 
   @override
   Duration get reverseTransitionDuration => const Duration(milliseconds: 150);
@@ -92,19 +111,6 @@ class EditMenuRoute extends PopupRoute<void> {
   }
 }
 
-class _MenuClip extends CustomClipper<Path> {
-  const _MenuClip(this.corner);
-
-  final double corner;
-
-  @override
-  Path getClip(Size size) =>
-      AppShape.all(corner).getOuterPath(Offset.zero & size);
-
-  @override
-  bool shouldReclip(_MenuClip oldClipper) => corner != oldClipper.corner;
-}
-
 class _EditMenu extends StatefulWidget {
   const _EditMenu({required this.route, required this.animation});
 
@@ -124,9 +130,12 @@ class _EditMenuState extends State<_EditMenu>
   late final _unfolded = CurvedAnimation(parent: _unfold, curve: _unfoldCurve);
   late final _opened = CurvedAnimation(
     parent: widget.animation,
-    curve: _openCurve,
+    curve: widget.route.follows ? _followCurve : _openCurve,
     reverseCurve: Curves.easeIn,
   );
+
+  int? _held;
+  var _heldAt = Offset.zero;
 
   late final _menuChanged = Listenable.merge([
     widget.route.selection,
@@ -136,14 +145,29 @@ class _EditMenuState extends State<_EditMenu>
   @override
   void initState() {
     super.initState();
-    widget.route.items.addListener(_foldOnNewItems);
+    widget.route.items.addListener(_resetForNewItems);
   }
 
-  void _foldOnNewItems() => _unfold.value = 0;
+  void _resetForNewItems() {
+    _unfold.value = 0;
+    _held = null;
+  }
+
+  void _setHeld(int index, bool held, Offset at) {
+    if (!mounted || (!held && _held != index)) {
+      return;
+    }
+    setState(() {
+      _held = held ? index : null;
+      if (held) {
+        _heldAt = at;
+      }
+    });
+  }
 
   @override
   void dispose() {
-    widget.route.items.removeListener(_foldOnNewItems);
+    widget.route.items.removeListener(_resetForNewItems);
     _opened.dispose();
     _unfolded.dispose();
     _unfold.dispose();
@@ -192,9 +216,21 @@ class _EditMenuState extends State<_EditMenu>
     TextStyle style,
     List<double> widths,
     int count,
+    double barWidth,
   ) {
     final colorScheme = context.colorScheme;
     final items = widget.route.items.value;
+    Offset centerOf(int i) {
+      final fromStart =
+          widths.take(i).fold(_barInset, (a, b) => a + b) + widths[i] / 2;
+      return Offset(
+        Directionality.of(context) == TextDirection.ltr
+            ? fromStart
+            : barWidth - fromStart,
+        _barHeight / 2,
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: _barInset),
       child: Row(
@@ -209,9 +245,10 @@ class _EditMenuState extends State<_EditMenu>
                     width: 1,
                     height: _separatorHeight,
                     child: ColoredBox(
-                      color:
-                          DividerTheme.of(context).color ??
-                          colorScheme.outlineVariant,
+                      color: _held == i || _held == i - 1
+                          ? const Color(0x00000000)
+                          : DividerTheme.of(context).color ??
+                                colorScheme.outlineVariant,
                     ),
                   ),
                 ),
@@ -231,6 +268,8 @@ class _EditMenuState extends State<_EditMenu>
                       height: _cellPressHeight,
                       child: PressRegion(
                         onTap: () => items[i].onPressed?.call(),
+                        onPressChange: (held) =>
+                            _setHeld(i, held, held ? centerOf(i) : Offset.zero),
                         canRequestFocus: false,
                         shape: AppShape.of(AppRadius.full),
                         overlay: _pressOverlay(context),
@@ -333,16 +372,29 @@ class _EditMenuState extends State<_EditMenu>
   ) {
     final colorScheme = context.colorScheme;
     if (LiquidGlassScope.of(context)) {
-      return LiquidGlass(
-        style: LiquidGlassStyle.editMenu(colorScheme),
-        clipper: _MenuClip(corner),
-        shadows: [
-          BoxShadow(
-            color: colorScheme.shadow.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+      final held = _held != null;
+      return TweenAnimationBuilder<double>(
+        tween: Tween(end: held ? 1 : 0),
+        duration: context.motionDuration(held ? _lightIn : _lightOut),
+        curve: Curves.easeOut,
+        builder: (context, lit, child) => LiquidGlass(
+          style: LiquidGlassStyle.editMenu(colorScheme),
+          borderRadius: AppRadius.all(corner),
+          glow: LiquidGlassGlow(
+            center: _heldAt,
+            reach: _barHeight,
+            strength: _heldLight * lit,
+            wash: _heldLightWash,
           ),
-        ],
+          shadows: [
+            BoxShadow(
+              color: colorScheme.shadow.withValues(alpha: 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+          child: child,
+        ),
         child: child,
       );
     }
@@ -419,7 +471,7 @@ class _EditMenuState extends State<_EditMenu>
       area.right - cardWidth,
     );
     final cardTop = _clampTo(barTop, area.top, area.bottom - cardHeight);
-    final bar = _buildBar(context, style, widths, count);
+    final bar = _buildBar(context, style, widths, count, barWidth);
     final barRect = Rect.fromLTWH(barLeft, barTop, barWidth, _barHeight);
     final sweep =
         (fits
@@ -446,46 +498,57 @@ class _EditMenuState extends State<_EditMenu>
               top: top,
               width: width,
               height: height,
-              child: Transform.scale(
-                scale: scale,
-                alignment: below ? Alignment.topCenter : Alignment.bottomCenter,
-                child: FadeTransition(
-                  opacity: _opened,
-                  child: _buildPane(
-                    context,
-                    _lerp(_barHeight / 2, _cardCorner, unfolded),
-                    Rect.fromPoints(
-                      origin + (sweep.topLeft - origin) / scale,
-                      origin + (sweep.bottomRight - origin) / scale,
-                    ).shift(Offset(-left, -top)),
-                    Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (unfolded < 1)
-                          Opacity(
-                            opacity: (1 - unfolded).clamp(0.0, 1.0),
-                            child: OverflowBox(
-                              alignment: AlignmentDirectional.topStart,
-                              minWidth: barWidth,
-                              maxWidth: barWidth,
-                              minHeight: _barHeight,
-                              maxHeight: _barHeight,
-                              child: bar,
-                            ),
-                          ),
-                        if (unfolded > 0)
-                          Opacity(
-                            opacity: unfolded.clamp(0.0, 1.0),
-                            child: OverflowBox(
-                              alignment: AlignmentDirectional.topStart,
-                              minWidth: cardWidth,
-                              maxWidth: cardWidth,
-                              minHeight: cardHeight,
-                              maxHeight: cardHeight,
-                              child: _buildCard(context),
-                            ),
-                          ),
-                      ],
+              child: IgnorePointer(
+                ignoring: opened == 0,
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: below
+                      ? Alignment.topCenter
+                      : Alignment.bottomCenter,
+                  child: LiquidGlassFade(
+                    opacity: _opened,
+                    child: ElasticPress(
+                      enabled: unfolded == 0,
+                      pullPastEdges: true,
+                      maxGrowth: _pressGrowth,
+                      maxPull: _pressPull,
+                      child: _buildPane(
+                        context,
+                        _lerp(_barHeight / 2, _cardCorner, unfolded),
+                        Rect.fromPoints(
+                          origin + (sweep.topLeft - origin) / scale,
+                          origin + (sweep.bottomRight - origin) / scale,
+                        ).shift(Offset(-left, -top)),
+                        Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (unfolded < 1)
+                              Opacity(
+                                opacity: (1 - unfolded).clamp(0.0, 1.0),
+                                child: OverflowBox(
+                                  alignment: AlignmentDirectional.topStart,
+                                  minWidth: barWidth,
+                                  maxWidth: barWidth,
+                                  minHeight: _barHeight,
+                                  maxHeight: _barHeight,
+                                  child: bar,
+                                ),
+                              ),
+                            if (unfolded > 0)
+                              Opacity(
+                                opacity: unfolded.clamp(0.0, 1.0),
+                                child: OverflowBox(
+                                  alignment: AlignmentDirectional.topStart,
+                                  minWidth: cardWidth,
+                                  maxWidth: cardWidth,
+                                  minHeight: cardHeight,
+                                  maxHeight: cardHeight,
+                                  child: _buildCard(context),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

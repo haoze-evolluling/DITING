@@ -300,6 +300,9 @@ class AppL10nEn extends AppL10n {
   String get uiSearch => 'Search';
 
   @override
+  String get uiSelect => 'Select';
+
+  @override
   String get uiShowLess => 'Show less';
 
   @override

@@ -32,6 +32,8 @@ abstract class UiLocalizations {
 
   String get search;
 
+  String get select;
+
   String get showLess;
 
   String get showMore;
