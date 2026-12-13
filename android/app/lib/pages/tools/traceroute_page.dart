@@ -53,23 +53,34 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
     final flags = ref.watch(networkToolFlagsProvider);
     final result = _result;
     final showEmpty = result == null && !_running && _hostError == null;
+    var responded = 0;
+    double? lastHopMs;
+    if (result != null) {
+      for (final hop in result.hops) {
+        if (hop.responded) {
+          responded++;
+        }
+        if (hop.elapsedMs != null) {
+          lastHopMs = hop.elapsedMs;
+        }
+      }
+    }
     return CommonScaffold(
       title: l10n.toolTraceroute,
       body: PageBody(
         children: [
-          _ToolInputCard(
-            child: _ToolField(
-              controller: _target,
-              hintText: l10n.toolInputHostOrIp,
-              glyph: TablerIcons.target,
-              enabled: !_running,
-              onSubmitted: (_) => _run(),
-            ),
-          ),
-          const SizedBox(height: 12),
           generateSection(
-            title: l10n.toolTraceHops,
+            title: l10n.toolTraceSettings,
             items: [
+              _ToolInputRow(
+                child: _ToolField(
+                  controller: _target,
+                  hintText: l10n.toolInputHostOrIp,
+                  glyph: TablerIcons.target,
+                  enabled: !_running,
+                  onSubmitted: (_) => _run(),
+                ),
+              ),
               ListItem<int>.options(
                 leading: const Icon(TablerIcons.topology_star),
                 title: Text(l10n.toolTraceHops),
@@ -83,11 +94,6 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
                   }
                 },
               ),
-            ],
-          ),
-          generateSection(
-            title: l10n.toolTraceOptions,
-            items: [
               _ViaTunnelRow(
                 storageKey: tracerouteViaTunnelKey,
                 title: l10n.toolViaTunnel,
@@ -104,25 +110,45 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            _ToolNotice(text: error, isError: true, glyph: TablerIcons.alert_circle),
+            SectionNoteCard(
+              text: error,
+              tone: SectionNoteTone.error,
+              glyph: TablerIcons.alert_circle,
+            ),
           if (showEmpty)
-            _ToolEmptyCard(
-              glyph: TablerIcons.arrows_split,
-              title: l10n.toolNotRunTitle,
-              body: l10n.toolTraceEmpty,
+            FormSectionCard(
+              title: l10n.toolTraceResults,
+              children: [
+                _ToolEmptyBody(
+                  glyph: TablerIcons.arrows_split,
+                  title: l10n.toolNotRunTitle,
+                  body: l10n.toolTraceEmpty,
+                ),
+              ],
             ),
           if (result != null) ...[
-            if (!result.success && !result.cancelled)
-              _ToolNotice(
-                text: result.message ?? l10n.toolTraceFailed,
-                isError: true,
-                glyph: TablerIcons.alert_circle,
-              ),
-            if (result.cancelled)
-              _ToolNotice(text: l10n.toolTraceCancelled, glyph: TablerIcons.info_circle),
-            _ToolSection(
+            FormSectionCard(
               title: l10n.toolTraceResults,
-              rows: [
+              children: [
+                StatStrip(
+                  stats: [
+                    StatItem(
+                      label: l10n.toolHopCount,
+                      value: '${result.hops.length} / $_maxHops',
+                    ),
+                    StatItem(
+                      label: l10n.toolResponded,
+                      value: '$responded / ${result.hops.length}',
+                    ),
+                    StatItem(
+                      label: l10n.toolLastHopLatency,
+                      value: lastHopMs == null
+                          ? '—'
+                          : lastHopMs.toStringAsFixed(1),
+                      unit: lastHopMs == null ? null : 'ms',
+                    ),
+                  ],
+                ),
                 KeyValueRow(
                   label: l10n.toolTarget,
                   value: result.target,
@@ -133,16 +159,20 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
                   value: result.resolvedAddress ?? '—',
                   tabular: true,
                 ),
-                KeyValueRow(
-                  label: l10n.toolHopCount,
-                  value: l10n.toolHopCountValue(
-                    '${result.hops.length}',
-                    '$_maxHops',
-                  ),
-                  tabular: true,
-                ),
               ],
             ),
+            if (!result.success && !result.cancelled)
+              SectionNoteCard(
+                text: result.message ?? l10n.toolTraceFailed,
+                tone: SectionNoteTone.error,
+                glyph: TablerIcons.alert_circle,
+              ),
+            if (result.cancelled)
+              SectionNoteCard(
+                text: l10n.toolTraceCancelled,
+                tone: SectionNoteTone.info,
+                glyph: TablerIcons.info_circle,
+              ),
             if (result.hops.isNotEmpty)
               generateSection(
                 title: l10n.toolTraceHops,

@@ -1,0 +1,13 @@
+{
+  "toolPingSettings": ["探测设置", "Probe settings"],
+  "toolPingCount": ["探测次数", "Probe count"],
+  "toolAvgLatency": ["平均时延", "Average latency"],
+  "toolDnsSettings": ["查询设置", "Lookup settings"],
+  "toolSpeedSettings": ["测速设置", "Speed test settings"],
+  "toolSpeedProviderResults": ["服务商耗时", "Provider times"],
+  "toolSpeedAvgElapsed": ["平均耗时", "Average time"],
+  "toolSpeedSucceeded": ["成功服务商", "Providers OK"],
+  "toolTraceSettings": ["追踪设置", "Trace settings"],
+  "toolResponded": ["已响应", "Responded"],
+  "toolLastHopLatency": ["末跳时延", "Last hop"]
+}

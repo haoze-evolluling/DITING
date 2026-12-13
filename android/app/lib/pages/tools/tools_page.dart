@@ -5,7 +5,7 @@ import 'package:diting_android/data/native/dns_latency_bridge.dart';
 import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/state/diagnostics_providers.dart';
 import 'package:diting_android/state/network_tools_providers.dart';
-import 'package:diting_android/widgets/page_intro.dart';
+import 'package:diting_android/widgets/form_section_card.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';

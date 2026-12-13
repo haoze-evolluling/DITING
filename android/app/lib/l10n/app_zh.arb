@@ -2759,7 +2759,6 @@
   "toolInputHostOrIp": "输入 IP 或域名",
   "toolPingCount4": "4 次",
   "toolPingCount10": "10 次",
-  "toolPingOptions": "探测选项",
   "toolViaTunnel": "通过隧道解析",
   "toolStartPing": "开始 Ping",
   "toolPinging": "正在探测…",
@@ -2781,23 +2780,11 @@
     }
   },
   "toolTimeout": "超时",
-  "toolPingSummary": "本次共发送 {sent} 个探测包，失败 {failed} 个。",
-  "@toolPingSummary": {
-    "placeholders": {
-      "failed": {
-        "type": "String"
-      },
-      "sent": {
-        "type": "String"
-      }
-    }
-  },
   "toolDnsSystem": "跟随系统",
   "toolDnsCustom": "自定义",
   "toolCustomDnsError": "请输入自定义 DNS 服务器 IP",
   "toolInputDomain": "输入要解析的域名",
   "toolCustomDnsHint": "自定义 DNS 服务器 IP（如 1.1.1.1）",
-  "toolQueryOptions": "查询选项",
   "toolStartQuery": "开始查询",
   "toolQuerying": "查询中…",
   "toolQueryDomain": "查询域名",
@@ -2810,7 +2797,6 @@
   "toolSpeedChecking": "正在检查测速通道…",
   "toolSpeedUnsupported": "当前设备不支持测速：本机没有提供 DNS 查询耗时测量的原生通道，页面不会显示任何模拟耗时。",
   "toolSpeedDomainHint": "用于测速的域名",
-  "toolSpeedProviders": "测速服务商",
   "toolNoProviders": "暂无 {protocol} DNS 服务商",
   "@toolNoProviders": {
     "placeholders": {
@@ -2852,7 +2838,6 @@
       }
     }
   },
-  "toolTraceOptions": "追踪选项",
   "toolStartTrace": "开始追踪",
   "toolTracing": "追踪中…",
   "toolTraceFailed": "追踪失败：未收到任何回应",
@@ -5612,5 +5597,16 @@
   "autoCleanupCategoryRuntimeLogs": "运行日志",
   "autoCleanupCategoryCrashLogs": "崩溃日志",
   "autoCleanupCategoryDnsCache": "DNS 缓存",
-  "autoCleanupInterval": "清理间隔"
+  "autoCleanupInterval": "清理间隔",
+  "toolPingSettings": "探测设置",
+  "toolPingCount": "探测次数",
+  "toolAvgLatency": "平均时延",
+  "toolDnsSettings": "查询设置",
+  "toolSpeedSettings": "测速设置",
+  "toolSpeedProviderResults": "服务商耗时",
+  "toolSpeedAvgElapsed": "平均耗时",
+  "toolSpeedSucceeded": "成功服务商",
+  "toolTraceSettings": "追踪设置",
+  "toolResponded": "已响应",
+  "toolLastHopLatency": "末跳时延"
 }

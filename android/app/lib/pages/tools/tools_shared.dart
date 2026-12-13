@@ -37,16 +37,21 @@ class _ToolField extends StatelessWidget {
   }
 }
 
-class _ToolInputCard extends StatelessWidget {
-  const _ToolInputCard({required this.child});
+class _ToolInputRow extends StatelessWidget {
+  const _ToolInputRow({required this.child});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: CommonCard(padding: const EdgeInsets.all(12), child: child),
+    return ListItem(
+      padding: EdgeInsets.zero,
+      minTileHeight: 0,
+      minVerticalPadding: 0,
+      title: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        child: child,
+      ),
     );
   }
 }
@@ -77,73 +82,6 @@ class _ViaTunnelRow extends ConsumerWidget {
   }
 }
 
-class _ToolNotice extends StatelessWidget {
-  const _ToolNotice({
-    required this.text,
-    this.isError = false,
-    this.glyph = TablerIcons.info_circle,
-  });
-
-  final String text;
-  final bool isError;
-  final IconData glyph;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final color = isError ? colorScheme.error : colorScheme.warning;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: CommonCard(
-        padding: const EdgeInsets.all(12),
-        isError: isError,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Icon(glyph, size: 18, color: color),
-            Expanded(
-              child: Text(
-                text,
-                style: AppTextRole.supportingText
-                    .of(context)
-                    .copyWith(color: color),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToolSection extends StatelessWidget {
-  const _ToolSection({this.title, required this.rows});
-
-  final String? title;
-  final List<KeyValueRow> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (title case final title?) ListHeader(title: title),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: CommonCard(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: rows,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _RunButton extends StatelessWidget {
   const _RunButton({
     required this.glyph,
@@ -162,7 +100,7 @@ class _RunButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: TonalButton(
         glyph: glyph,
         label: running ? runningLabel : label,
@@ -173,8 +111,8 @@ class _RunButton extends StatelessWidget {
   }
 }
 
-class _ToolEmptyCard extends StatelessWidget {
-  const _ToolEmptyCard({
+class _ToolEmptyBody extends StatelessWidget {
+  const _ToolEmptyBody({
     required this.glyph,
     required this.title,
     required this.body,
@@ -188,28 +126,25 @@ class _ToolEmptyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: CommonCard(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: Column(
-          children: [
-            Icon(glyph, size: 28, color: colorScheme.primary),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextRole.bodyStrong
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurface),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              body,
-              textAlign: TextAlign.center,
-              style: AppTextRole.supportingText.of(context),
-            ),
-          ],
-        ),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: Column(
+        children: [
+          Icon(glyph, size: 28, color: colorScheme.primary),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTextRole.bodyStrong
+                .of(context)
+                .copyWith(color: colorScheme.onSurface),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: AppTextRole.supportingText.of(context),
+          ),
+        ],
       ),
     );
   }

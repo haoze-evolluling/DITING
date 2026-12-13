@@ -21,6 +21,7 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
     final protocols = ref.watch(latencyTestProtocolsProvider);
     final protocol = ref.watch(latencyProtocolProvider);
     final domain = ref.watch(latencyDomainProvider);
@@ -38,34 +39,54 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
     }
     final unavailable = available.value == false || state.unavailable;
     final barMax = latencyBarMax(state.results);
-    final showEmpty = !state.running && state.results.isEmpty && !unavailable;
+    final showEmpty =
+        !state.running &&
+        state.results.isEmpty &&
+        !unavailable &&
+        state.error == null;
+    final successes = state.results.where((sample) => sample.success);
+    final successCount = successes.length;
+    final fastestMs = successCount == 0 ? null : successes.first.elapsedMs;
+    final avgMs = successCount == 0
+        ? null
+        : successes.fold<int>(0, (sum, sample) => sum + sample.elapsedMs) /
+              successCount;
+    final successColor = successCount == 0
+        ? colorScheme.error
+        : successCount == state.results.length
+        ? colorScheme.success
+        : colorScheme.warning;
 
     return CommonScaffold(
       title: l10n.toolSpeedTest,
       body: PageBody(
         children: [
-          if (available.isLoading) _ToolNotice(text: l10n.toolSpeedChecking),
+          if (available.isLoading)
+            SectionNoteCard(
+              text: l10n.toolSpeedChecking,
+              tone: SectionNoteTone.info,
+              glyph: TablerIcons.info_circle,
+            ),
           if (unavailable)
-            _ToolNotice(
+            SectionNoteCard(
               text: l10n.toolSpeedUnsupported,
-              isError: true,
+              tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_triangle,
             ),
-          _ToolInputCard(
-            child: _ToolField(
-              controller: _domain,
-              hintText: l10n.toolSpeedDomainHint,
-              glyph: TablerIcons.language,
-              enabled: !state.running && !unavailable,
-              onChanged: (value) =>
-                  ref.read(latencyDomainProvider.notifier).setDomain(value),
-              onSubmitted: (_) => _run(),
-            ),
-          ),
-          const SizedBox(height: 12),
           generateSection(
-            title: l10n.obsProtocol,
+            title: l10n.toolSpeedSettings,
             items: [
+              _ToolInputRow(
+                child: _ToolField(
+                  controller: _domain,
+                  hintText: l10n.toolSpeedDomainHint,
+                  glyph: TablerIcons.language,
+                  enabled: !state.running && !unavailable,
+                  onChanged: (value) =>
+                      ref.read(latencyDomainProvider.notifier).setDomain(value),
+                  onSubmitted: (_) => _run(),
+                ),
+              ),
               ListItem<DnsLatencyProtocol>.options(
                 leading: const Icon(TablerIcons.gauge),
                 title: Text(l10n.obsProtocol),
@@ -78,11 +99,6 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
                   }
                 },
               ),
-            ],
-          ),
-          generateSection(
-            title: l10n.toolSpeedProviders,
-            items: [
               if (providers.isEmpty)
                 ListItem(
                   leading: const Icon(TablerIcons.info_circle, size: 20),
@@ -104,8 +120,6 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
                   ),
             ],
           ),
-          if (state.error case final error?)
-            _ToolNotice(text: error, isError: true, glyph: TablerIcons.alert_circle),
           _RunButton(
             glyph: TablerIcons.gauge,
             label: l10n.toolTestQueryTime,
@@ -113,15 +127,51 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
             running: state.running,
             onPressed: unavailable || selected.isEmpty ? null : _run,
           ),
+          if (state.error case final error?)
+            SectionNoteCard(
+              text: error,
+              tone: SectionNoteTone.error,
+              glyph: TablerIcons.alert_circle,
+            ),
           if (showEmpty)
-            _ToolEmptyCard(
-              glyph: TablerIcons.gauge,
-              title: l10n.toolSpeedEmptyTitle,
-              body: l10n.toolSpeedEmpty,
+            FormSectionCard(
+              title: l10n.toolSpeedResults,
+              children: [
+                _ToolEmptyBody(
+                  glyph: TablerIcons.gauge,
+                  title: l10n.toolSpeedEmptyTitle,
+                  body: l10n.toolSpeedEmpty,
+                ),
+              ],
             ),
           if (state.results.isNotEmpty) ...[
-            generateSection(
+            FormSectionCard(
               title: l10n.toolSpeedResults,
+              children: [
+                StatStrip(
+                  stats: [
+                    StatItem(
+                      label: l10n.toolFastest,
+                      value: fastestMs == null ? '—' : '$fastestMs',
+                      unit: fastestMs == null ? null : 'ms',
+                      color: fastestMs == null ? null : colorScheme.primary,
+                    ),
+                    StatItem(
+                      label: l10n.toolSpeedAvgElapsed,
+                      value: avgMs == null ? '—' : avgMs.toStringAsFixed(1),
+                      unit: avgMs == null ? null : 'ms',
+                    ),
+                    StatItem(
+                      label: l10n.toolSpeedSucceeded,
+                      value: '$successCount / ${state.results.length}',
+                      color: successColor,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            generateSection(
+              title: l10n.toolSpeedProviderResults,
               items: [
                 for (final (index, sample) in state.results.indexed)
                   _SpeedResultRow(

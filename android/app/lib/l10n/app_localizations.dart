@@ -2873,8 +2873,6 @@ abstract class AppL10n {
 
   String get toolPingCount10;
 
-  String get toolPingOptions;
-
   String get toolViaTunnel;
 
   String get toolStartPing;
@@ -2903,8 +2901,6 @@ abstract class AppL10n {
 
   String get toolTimeout;
 
-  String toolPingSummary(String failed, String sent);
-
   String get toolDnsSystem;
 
   String get toolDnsCustom;
@@ -2914,8 +2910,6 @@ abstract class AppL10n {
   String get toolInputDomain;
 
   String get toolCustomDnsHint;
-
-  String get toolQueryOptions;
 
   String get toolStartQuery;
 
@@ -2941,8 +2935,6 @@ abstract class AppL10n {
 
   String get toolSpeedDomainHint;
 
-  String get toolSpeedProviders;
-
   String toolNoProviders(String protocol);
 
   String get toolNoProvidersBody;
@@ -2962,8 +2954,6 @@ abstract class AppL10n {
   String toolSampleCount(String count, String rate);
 
   String toolAllFailed(String count);
-
-  String get toolTraceOptions;
 
   String get toolStartTrace;
 
@@ -5824,6 +5814,28 @@ abstract class AppL10n {
   String get autoCleanupCategoryDnsCache;
 
   String get autoCleanupInterval;
+
+  String get toolPingSettings;
+
+  String get toolPingCount;
+
+  String get toolAvgLatency;
+
+  String get toolDnsSettings;
+
+  String get toolSpeedSettings;
+
+  String get toolSpeedProviderResults;
+
+  String get toolSpeedAvgElapsed;
+
+  String get toolSpeedSucceeded;
+
+  String get toolTraceSettings;
+
+  String get toolResponded;
+
+  String get toolLastHopLatency;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

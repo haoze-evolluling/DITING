@@ -4625,9 +4625,6 @@ class AppL10nZh extends AppL10n {
   String get toolPingCount10 => '10 次';
 
   @override
-  String get toolPingOptions => '探测选项';
-
-  @override
   String get toolViaTunnel => '通过隧道解析';
 
   @override
@@ -4673,11 +4670,6 @@ class AppL10nZh extends AppL10n {
   String get toolTimeout => '超时';
 
   @override
-  String toolPingSummary(String failed, String sent) {
-    return '本次共发送 $sent 个探测包，失败 $failed 个。';
-  }
-
-  @override
   String get toolDnsSystem => '跟随系统';
 
   @override
@@ -4691,9 +4683,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get toolCustomDnsHint => '自定义 DNS 服务器 IP（如 1.1.1.1）';
-
-  @override
-  String get toolQueryOptions => '查询选项';
 
   @override
   String get toolStartQuery => '开始查询';
@@ -4733,9 +4722,6 @@ class AppL10nZh extends AppL10n {
   String get toolSpeedDomainHint => '用于测速的域名';
 
   @override
-  String get toolSpeedProviders => '测速服务商';
-
-  @override
   String toolNoProviders(String protocol) {
     return '暂无 $protocol DNS 服务商';
   }
@@ -4773,9 +4759,6 @@ class AppL10nZh extends AppL10n {
   String toolAllFailed(String count) {
     return '全部失败（$count 次）';
   }
-
-  @override
-  String get toolTraceOptions => '追踪选项';
 
   @override
   String get toolStartTrace => '开始追踪';
@@ -9432,4 +9415,37 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get autoCleanupInterval => '清理间隔';
+
+  @override
+  String get toolPingSettings => '探测设置';
+
+  @override
+  String get toolPingCount => '探测次数';
+
+  @override
+  String get toolAvgLatency => '平均时延';
+
+  @override
+  String get toolDnsSettings => '查询设置';
+
+  @override
+  String get toolSpeedSettings => '测速设置';
+
+  @override
+  String get toolSpeedProviderResults => '服务商耗时';
+
+  @override
+  String get toolSpeedAvgElapsed => '平均耗时';
+
+  @override
+  String get toolSpeedSucceeded => '成功服务商';
+
+  @override
+  String get toolTraceSettings => '追踪设置';
+
+  @override
+  String get toolResponded => '已响应';
+
+  @override
+  String get toolLastHopLatency => '末跳时延';
 }

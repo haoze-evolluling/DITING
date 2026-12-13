@@ -4796,9 +4796,6 @@ class AppL10nEn extends AppL10n {
   String get toolPingCount10 => '10 pings';
 
   @override
-  String get toolPingOptions => 'Probe options';
-
-  @override
   String get toolViaTunnel => 'Resolve through the tunnel';
 
   @override
@@ -4844,11 +4841,6 @@ class AppL10nEn extends AppL10n {
   String get toolTimeout => 'Timed out';
 
   @override
-  String toolPingSummary(String failed, String sent) {
-    return '$sent probes sent, $failed failed.';
-  }
-
-  @override
   String get toolDnsSystem => 'Follow system';
 
   @override
@@ -4862,9 +4854,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get toolCustomDnsHint => 'Custom DNS server IP (e.g. 1.1.1.1)';
-
-  @override
-  String get toolQueryOptions => 'Query options';
 
   @override
   String get toolStartQuery => 'Start lookup';
@@ -4905,9 +4894,6 @@ class AppL10nEn extends AppL10n {
   String get toolSpeedDomainHint => 'Domain used for the speed test';
 
   @override
-  String get toolSpeedProviders => 'Speed test providers';
-
-  @override
   String toolNoProviders(String protocol) {
     return 'No $protocol DNS providers yet';
   }
@@ -4946,9 +4932,6 @@ class AppL10nEn extends AppL10n {
   String toolAllFailed(String count) {
     return 'All failed ($count attempts)';
   }
-
-  @override
-  String get toolTraceOptions => 'Trace options';
 
   @override
   String get toolStartTrace => 'Start trace';
@@ -9862,4 +9845,37 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get autoCleanupInterval => 'Cleanup interval';
+
+  @override
+  String get toolPingSettings => 'Probe settings';
+
+  @override
+  String get toolPingCount => 'Probe count';
+
+  @override
+  String get toolAvgLatency => 'Average latency';
+
+  @override
+  String get toolDnsSettings => 'Lookup settings';
+
+  @override
+  String get toolSpeedSettings => 'Speed test settings';
+
+  @override
+  String get toolSpeedProviderResults => 'Provider times';
+
+  @override
+  String get toolSpeedAvgElapsed => 'Average time';
+
+  @override
+  String get toolSpeedSucceeded => 'Providers OK';
+
+  @override
+  String get toolTraceSettings => 'Trace settings';
+
+  @override
+  String get toolResponded => 'Responded';
+
+  @override
+  String get toolLastHopLatency => 'Last hop';
 }

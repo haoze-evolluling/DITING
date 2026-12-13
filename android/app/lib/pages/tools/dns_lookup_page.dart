@@ -85,23 +85,24 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
     final result = _result;
     final showServerMode = !flags.dnsLookupViaTunnel;
     final showEmpty = result == null && !_running && _hostError == null;
+    final sourceFailed =
+        result != null && (result.error != null || result.source == 'blocked');
     return CommonScaffold(
       title: l10n.toolDnsLookup,
       body: PageBody(
         children: [
-          _ToolInputCard(
-            child: _ToolField(
-              controller: _domain,
-              hintText: l10n.toolInputDomain,
-              glyph: TablerIcons.language,
-              enabled: !_running,
-              onSubmitted: (_) => _run(),
-            ),
-          ),
-          const SizedBox(height: 12),
           generateSection(
-            title: l10n.toolRecordType,
+            title: l10n.toolDnsSettings,
             items: [
+              _ToolInputRow(
+                child: _ToolField(
+                  controller: _domain,
+                  hintText: l10n.toolInputDomain,
+                  glyph: TablerIcons.language,
+                  enabled: !_running,
+                  onSubmitted: (_) => _run(),
+                ),
+              ),
               ListItem<bool>.options(
                 leading: const Icon(TablerIcons.server_2),
                 title: Text(l10n.toolRecordType),
@@ -114,13 +115,7 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                   }
                 },
               ),
-            ],
-          ),
-          if (showServerMode) ...[
-            const SizedBox(height: 12),
-            generateSection(
-              title: l10n.toolDnsServers,
-              items: [
+              if (showServerMode) ...[
                 ListItem<_DnsServerMode>.options(
                   leading: const Icon(TablerIcons.server_2),
                   title: Text(l10n.toolDnsServers),
@@ -133,22 +128,17 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                     }
                   },
                 ),
+                if (_serverMode == _DnsServerMode.custom)
+                  _ToolInputRow(
+                    child: _ToolField(
+                      controller: _server,
+                      hintText: l10n.toolCustomDnsHint,
+                      glyph: TablerIcons.server_2,
+                      enabled: !_running,
+                      onSubmitted: (_) => _run(),
+                    ),
+                  ),
               ],
-            ),
-            if (_serverMode == _DnsServerMode.custom)
-              _ToolInputCard(
-                child: _ToolField(
-                  controller: _server,
-                  hintText: l10n.toolCustomDnsHint,
-                  glyph: TablerIcons.server_2,
-                  enabled: !_running,
-                  onSubmitted: (_) => _run(),
-                ),
-              ),
-          ],
-          generateSection(
-            title: l10n.toolQueryOptions,
-            items: [
               _ViaTunnelRow(
                 storageKey: dnsLookupViaTunnelKey,
                 title: l10n.toolViaTunnel,
@@ -165,27 +155,44 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            _ToolNotice(
+            SectionNoteCard(
               text: error,
-              isError: true,
+              tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
             ),
           if (showEmpty)
-            _ToolEmptyCard(
-              glyph: TablerIcons.server_2,
-              title: l10n.toolNotRunTitle,
-              body: l10n.toolDnsEmpty,
+            FormSectionCard(
+              title: l10n.toolDnsResults,
+              children: [
+                _ToolEmptyBody(
+                  glyph: TablerIcons.server_2,
+                  title: l10n.toolNotRunTitle,
+                  body: l10n.toolDnsEmpty,
+                ),
+              ],
             ),
           if (result != null) ...[
-            if (result.error case final error?)
-              _ToolNotice(
-                text: error,
-                isError: true,
-                glyph: TablerIcons.alert_circle,
-              ),
-            _ToolSection(
+            FormSectionCard(
               title: l10n.toolDnsResults,
-              rows: [
+              children: [
+                StatStrip(
+                  stats: [
+                    StatItem(
+                      label: l10n.toolElapsed,
+                      value: result.elapsedMs.toStringAsFixed(1),
+                      unit: 'ms',
+                    ),
+                    StatItem(
+                      label: l10n.toolAnswerCount,
+                      value: '${result.answers.length}',
+                    ),
+                    StatItem(
+                      label: l10n.toolAnswerSource,
+                      value: dnsSourceLabel(result.source),
+                      color: sourceFailed ? colorScheme.error : null,
+                    ),
+                  ],
+                ),
                 KeyValueRow(
                   label: l10n.toolQueryDomain,
                   value: result.domain,
@@ -200,22 +207,14 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                   value: _serverLabel(flags.dnsLookupViaTunnel),
                   tabular: true,
                 ),
-                KeyValueRow(
-                  label: l10n.toolAnswerSource,
-                  value: dnsSourceLabel(result.source),
-                ),
-                KeyValueRow(
-                  label: l10n.toolElapsed,
-                  value: _msText(result.elapsedMs),
-                  tabular: true,
-                ),
-                KeyValueRow(
-                  label: l10n.toolAnswerCount,
-                  value: '${result.answers.length}',
-                  tabular: true,
-                ),
               ],
             ),
+            if (result.error case final error?)
+              SectionNoteCard(
+                text: error,
+                tone: SectionNoteTone.error,
+                glyph: TablerIcons.alert_circle,
+              ),
             if (result.answers.isNotEmpty)
               generateSection(
                 title: l10n.toolDnsAnswers,
@@ -239,8 +238,9 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                 ],
               )
             else if (result.error == null)
-              _ToolNotice(
+              SectionNoteCard(
                 text: l10n.toolDnsNoAnswers,
+                tone: SectionNoteTone.warning,
                 glyph: TablerIcons.alert_triangle,
               ),
           ],
