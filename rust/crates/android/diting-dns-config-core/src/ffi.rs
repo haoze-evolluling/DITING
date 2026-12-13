@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use crate::bootstrap::{self, BootstrapRow};
 use crate::document::{self, BootstrapEntry};
 use crate::input;
@@ -37,6 +35,9 @@ fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
     (pointer, length)
 }
 
+/// # Safety
+///
+/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
 unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return std::ptr::null_mut();
@@ -54,6 +55,10 @@ unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     }
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `input` must point to `len` readable bytes that stay
+/// valid for the lifetime chosen by the caller.
 unsafe fn reader_at<'a>(input: *const u8, len: usize) -> Reader<'a> {
     if input.is_null() || len == 0 {
         Reader::new(&[])
@@ -125,6 +130,12 @@ pub extern "C" fn diting_dns_config_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Releases a buffer returned by this crate's document entry points.
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `len` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_dns_config_core_free(pointer: *mut u8, len: usize) {
     if pointer.is_null() {
@@ -133,6 +144,14 @@ pub unsafe extern "C" fn diting_dns_config_core_free(pointer: *mut u8, len: usiz
     drop(Vec::from_raw_parts(pointer, len, len));
 }
 
+/// Builds the tunnel DNS document for the packed settings.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_dns_config_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_dns_config_core_tunnel(
     input: *const u8,
@@ -159,6 +178,14 @@ pub unsafe extern "C" fn diting_dns_config_core_tunnel(
     respond(Some(writer.finish()), out_len)
 }
 
+/// Builds the server DNS document for the packed settings.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_dns_config_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_dns_config_core_server(
     input: *const u8,
@@ -184,6 +211,14 @@ pub unsafe extern "C" fn diting_dns_config_core_server(
     respond(Some(writer.finish()), out_len)
 }
 
+/// Handles one user-provider operation.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_dns_config_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_dns_config_core_providers(
     input: *const u8,
@@ -266,6 +301,14 @@ pub unsafe extern "C" fn diting_dns_config_core_providers(
     respond(Some(writer.finish()), out_len)
 }
 
+/// Handles one custom-upstream operation.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_dns_config_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_dns_config_core_upstreams(
     input: *const u8,

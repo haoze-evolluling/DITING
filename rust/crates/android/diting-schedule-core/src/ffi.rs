@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use serde_json::Value;
 
 use crate::schedule;
@@ -39,6 +37,9 @@ fn handle_operation(request: &Value) -> Option<Value> {
     }
 }
 
+/// # Safety
+///
+/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
 unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return std::ptr::null_mut();
@@ -56,6 +57,14 @@ unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     }
 }
 
+/// Handles one schedule request.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_schedule_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_schedule_core_call(
     text: *const u8,
@@ -88,6 +97,13 @@ pub extern "C" fn diting_schedule_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Releases a buffer returned by [`diting_schedule_core_call`] or
+/// [`diting_schedule_core_alloc`].
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `size` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_schedule_core_free(pointer: *mut u8, size: usize) {
     if pointer.is_null() || size == 0 {

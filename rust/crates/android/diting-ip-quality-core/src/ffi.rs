@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use serde_json::{json, Value};
 
 use crate::probe::parse_probe;
@@ -25,6 +23,9 @@ fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
     (pointer, length)
 }
 
+/// # Safety
+///
+/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
 unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return std::ptr::null_mut();
@@ -42,6 +43,10 @@ unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     }
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `text` must point to `len` readable bytes that stay
+/// valid for the lifetime chosen by the caller.
 unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
     if text.is_null() || len == 0 {
         &[]
@@ -74,6 +79,14 @@ fn handle_operation(request: &Value) -> Option<Value> {
     }
 }
 
+/// Handles one IP-quality request.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_ip_quality_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_ip_quality_core_call(
     text: *const u8,
@@ -101,6 +114,13 @@ pub extern "C" fn diting_ip_quality_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Releases a buffer returned by [`diting_ip_quality_core_call`] or
+/// [`diting_ip_quality_core_alloc`].
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `size` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_ip_quality_core_free(pointer: *mut u8, size: usize) {
     if pointer.is_null() || size == 0 {

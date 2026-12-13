@@ -20,6 +20,11 @@ public final class VpnWatchdogNative {
         check(user.event == 3 && user.delay == 0, "user disconnect");
         native_.stop(handle);
         native_.free(handle);
+        check(native_.start(handle, 1_000) == -1, "freed handle is rejected");
+        check(native_.evaluate(handle, 1_000, false) == null, "freed handle polls nothing");
+        native_.free(handle);
+        check(native_.start(0, 1_000) == -1, "reserved handle is rejected");
+        check(native_.evaluate(-1, 1_000, false) == null, "forged handle polls nothing");
 
         handle = native_.newHandle();
         native_.start(handle, 0);

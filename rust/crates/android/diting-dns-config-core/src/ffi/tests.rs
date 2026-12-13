@@ -1,5 +1,10 @@
 use super::*;
 
+/// # Safety
+///
+/// `entry` must be an entry point of this crate that reads `payload` and
+/// returns a buffer owned by this crate; the returned pointer is read for
+/// `out_len` bytes and released before this function returns.
 unsafe fn call(
     entry: unsafe extern "C" fn(*const u8, usize, *mut usize) -> *mut u8,
     payload: &[u8],

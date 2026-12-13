@@ -108,7 +108,9 @@ mod tests {
 
 mod watchdog_jni {
     use std::panic::{catch_unwind, AssertUnwindSafe};
+    use std::sync::{Mutex, OnceLock, PoisonError};
 
+    use diting_ffi_core::HandleRegistry;
     use jni::objects::{JObject, JString};
     use jni::sys::{jboolean, jbyteArray, jint, jlong};
     use jni::EnvUnowned;
@@ -116,11 +118,23 @@ mod watchdog_jni {
     use super::{read, resolve};
     use crate::watchdog::{reclaim_allowed, reconnect_decision, should_follow, Watchdog};
 
-    unsafe fn with_handle<R>(handle: jlong, run: impl FnOnce(&mut Watchdog) -> R) -> Option<R> {
-        if handle == 0 {
-            return None;
-        }
-        Some(run(&mut *(handle as *mut Watchdog)))
+    static WATCHDOGS: OnceLock<HandleRegistry<Mutex<Watchdog>>> = OnceLock::new();
+
+    fn watchdog_registry() -> &'static HandleRegistry<Mutex<Watchdog>> {
+        WATCHDOGS.get_or_init(HandleRegistry::new)
+    }
+
+    fn with_handle<R>(handle: jlong, run: impl FnOnce(&mut Watchdog) -> R) -> Option<R> {
+        let watchdog = watchdog_registry().get(u64::try_from(handle).ok()?)?;
+        let mut watchdog = watchdog.lock().unwrap_or_else(PoisonError::into_inner);
+        Some(run(&mut watchdog))
+    }
+
+    fn free_handle(handle: jlong) {
+        let Some(handle) = u64::try_from(handle).ok() else {
+            return;
+        };
+        drop(watchdog_registry().remove(handle));
     }
 
     #[no_mangle]
@@ -129,7 +143,7 @@ mod watchdog_jni {
         _this: JObject<'local>,
     ) -> jlong {
         catch_unwind(AssertUnwindSafe(|| {
-            Box::into_raw(Box::new(Watchdog::new())) as jlong
+            watchdog_registry().insert(Mutex::new(Watchdog::new())) as jlong
         }))
         .unwrap_or(0)
     }
@@ -140,12 +154,7 @@ mod watchdog_jni {
         _this: JObject<'local>,
         handle: jlong,
     ) {
-        if handle == 0 {
-            return;
-        }
-        let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
-            drop(Box::from_raw(handle as *mut Watchdog));
-        }));
+        let _ = catch_unwind(AssertUnwindSafe(|| free_handle(handle)));
     }
 
     #[no_mangle]
@@ -156,7 +165,7 @@ mod watchdog_jni {
         now_ms: jlong,
     ) -> jlong {
         catch_unwind(AssertUnwindSafe(|| {
-            unsafe { with_handle(handle, |watchdog| watchdog.start(now_ms)) }.unwrap_or(-1)
+            with_handle(handle, |watchdog| watchdog.start(now_ms)).unwrap_or(-1)
         }))
         .unwrap_or(-1)
     }
@@ -171,8 +180,7 @@ mod watchdog_jni {
     ) -> jbyteArray {
         let mut array = std::ptr::null_mut();
         resolve(&mut env, |env| {
-            let step =
-                unsafe { with_handle(handle, |watchdog| watchdog.evaluate(now_ms, occupied)) };
+            let step = with_handle(handle, |watchdog| watchdog.evaluate(now_ms, occupied));
             let Some(step) = step else {
                 return Ok(());
             };
@@ -193,7 +201,7 @@ mod watchdog_jni {
         _this: JObject<'local>,
         handle: jlong,
     ) {
-        let _ = catch_unwind(AssertUnwindSafe(|| unsafe {
+        let _ = catch_unwind(AssertUnwindSafe(|| {
             with_handle(handle, |watchdog| watchdog.stop());
         }));
     }
@@ -269,5 +277,32 @@ mod watchdog_jni {
             )
             .code())
         })
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use crate::watchdog::GRACE_MS;
+
+        #[test]
+        fn a_registered_watchdog_resolves_until_freed() {
+            let handle = watchdog_registry().insert(Mutex::new(Watchdog::new())) as jlong;
+            assert_ne!(handle, 0);
+            assert_eq!(
+                with_handle(handle, |watchdog| watchdog.start(1_000)),
+                Some(GRACE_MS)
+            );
+            free_handle(handle);
+            assert!(with_handle(handle, |watchdog| watchdog.start(1_000)).is_none());
+            free_handle(handle);
+        }
+
+        #[test]
+        fn forged_and_reserved_handles_do_not_resolve() {
+            for forged in [0, -1, i64::MIN, i64::MAX] {
+                assert!(with_handle(forged, |watchdog| watchdog.evaluate(0, false)).is_none());
+                free_handle(forged);
+            }
+        }
     }
 }

@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use crate::export;
 use crate::import;
 
@@ -22,6 +20,9 @@ fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
     (pointer, length)
 }
 
+/// # Safety
+///
+/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
 unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return std::ptr::null_mut();
@@ -39,6 +40,10 @@ unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     }
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `text` must point to `len` readable bytes that stay
+/// valid for the lifetime chosen by the caller.
 unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
     if text.is_null() || len == 0 {
         &[]
@@ -53,6 +58,10 @@ fn payload(answer: serde_json::Value) -> Vec<u8> {
     bytes
 }
 
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero.
 unsafe fn call(
     text: *const u8,
     len: usize,
@@ -79,6 +88,12 @@ pub extern "C" fn diting_backup_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Releases a buffer returned by the export or import entry points.
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `size` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_backup_core_free(pointer: *mut u8, size: usize) {
     if pointer.is_null() || size == 0 {
@@ -89,6 +104,14 @@ pub unsafe extern "C" fn diting_backup_core_free(pointer: *mut u8, size: usize) 
     )));
 }
 
+/// Exports the selected backup groups.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_backup_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_backup_core_export(
     text: *const u8,
@@ -98,6 +121,14 @@ pub unsafe extern "C" fn diting_backup_core_export(
     respond(call(text, len, export::run), out_len)
 }
 
+/// Imports a backup envelope into the merge plan.
+///
+/// # Safety
+///
+/// `text` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_backup_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_backup_core_import(
     text: *const u8,

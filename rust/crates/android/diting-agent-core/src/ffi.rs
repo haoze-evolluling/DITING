@@ -1,5 +1,3 @@
-#![allow(clippy::missing_safety_doc)]
-
 use crate::api;
 use crate::paste;
 use crate::payload::{read_summary, write_summary};
@@ -25,6 +23,9 @@ fn into_buffer(bytes: Vec<u8>) -> (*mut u8, usize) {
     (pointer, length)
 }
 
+/// # Safety
+///
+/// `out_len` must be null or a valid, writable, aligned `*mut usize`.
 unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     if out_len.is_null() {
         return std::ptr::null_mut();
@@ -42,6 +43,10 @@ unsafe fn respond(bytes: Option<Vec<u8>>, out_len: *mut usize) -> *mut u8 {
     }
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `text` must point to `len` readable bytes that stay
+/// valid for the lifetime chosen by the caller.
 unsafe fn input_at<'a>(text: *const u8, len: usize) -> &'a [u8] {
     if text.is_null() || len == 0 {
         &[]
@@ -66,6 +71,12 @@ pub extern "C" fn diting_agent_core_alloc(size: usize) -> *mut u8 {
     pointer
 }
 
+/// Releases a buffer returned by the agent entry points.
+///
+/// # Safety
+///
+/// `pointer` must be null or a buffer previously returned by this crate with
+/// exactly `len` bytes, and it must not have been released before.
 #[no_mangle]
 pub unsafe extern "C" fn diting_agent_core_free(pointer: *mut u8, len: usize) {
     if pointer.is_null() {
@@ -74,10 +85,22 @@ pub unsafe extern "C" fn diting_agent_core_free(pointer: *mut u8, len: usize) {
     drop(Vec::from_raw_parts(pointer, len, len));
 }
 
+/// # Safety
+///
+/// When `len` is non-zero, `input` must point to `len` readable bytes that stay
+/// valid for the lifetime chosen by the caller.
 unsafe fn utf8_input<'a>(input: *const u8, len: usize) -> Option<&'a str> {
     std::str::from_utf8(input_at(input, len)).ok()
 }
 
+/// Parses pasted assistant settings.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_agent_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_agent_core_paste(
     input: *const u8,
@@ -97,6 +120,14 @@ pub unsafe extern "C" fn diting_agent_core_paste(
     respond(Some(writer.finish()), out_len)
 }
 
+/// Seals or opens a secret string.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_agent_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_agent_core_secret(
     input: *const u8,
@@ -121,6 +152,14 @@ pub unsafe extern "C" fn diting_agent_core_secret(
     respond(Some(writer.finish()), out_len)
 }
 
+/// Builds an assistant prompt request.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_agent_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_agent_core_prompt(
     input: *const u8,
@@ -158,6 +197,14 @@ pub unsafe extern "C" fn diting_agent_core_prompt(
     respond(Some(writer.finish()), out_len)
 }
 
+/// Summarizes or renders the log-table traffic summary.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_agent_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_agent_core_summary(
     input: *const u8,
@@ -225,6 +272,14 @@ fn write_endpoint(writer: &mut Writer, endpoint: Result<String, api::EndpointErr
     }
 }
 
+/// Handles one OpenAI-compatible API request.
+///
+/// # Safety
+///
+/// `input` must point to `len` readable bytes for the duration of the call, or
+/// be null when `len` is zero. `out_len` must be a valid, writable, aligned
+/// `*mut usize`. The returned buffer is released with
+/// [`diting_agent_core_free`] and the length it wrote.
 #[no_mangle]
 pub unsafe extern "C" fn diting_agent_core_api(
     input: *const u8,
@@ -327,6 +382,11 @@ mod tests {
     use crate::api::StatusKind;
     use crate::paste::PasteKind;
 
+    /// # Safety
+    ///
+    /// `entry` must be an entry point of this crate that reads `payload` and
+    /// returns a buffer owned by this crate; the returned pointer is read for
+    /// `out_len` bytes and released before this function returns.
     unsafe fn call(
         entry: unsafe extern "C" fn(*const u8, usize, *mut usize) -> *mut u8,
         payload: &[u8],
