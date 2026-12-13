@@ -314,7 +314,10 @@ fn resolve_domain_reports_the_go_document() {
 
     let empty: serde_json::Value =
         serde_json::from_str(&engine.resolve_domain_blocking("", true)).expect("json");
-    assert_eq!(empty["error"], serde_json::json!("empty domain"));
+    assert_eq!(
+        empty["error"],
+        serde_json::json!("invalid domain: empty name")
+    );
 }
 
 #[test]

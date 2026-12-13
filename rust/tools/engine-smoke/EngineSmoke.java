@@ -131,7 +131,9 @@ public final class EngineSmoke {
         String resolved = engine.resolveDomain("example.test", true);
         check(resolved.contains("\"source\":\"upstream\""), "resolveDomain: " + resolved);
         String empty = engine.resolveDomain("", true);
-        check(empty.contains("\"error\":\"empty domain\""), "resolveDomain error: " + empty);
+        check(
+                empty.contains("\"error\":\"invalid domain: empty name\""),
+                "resolveDomain error: " + empty);
 
         engine.clearDNSCache();
         check(engine.getDNSCacheEntries(10).equals("[]"), "the cache is empty after clear");
