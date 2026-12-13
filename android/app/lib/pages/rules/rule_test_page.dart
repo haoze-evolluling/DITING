@@ -106,6 +106,7 @@ class _RuleTestPageState extends ConsumerState<RuleTestPage> {
                   hintText: context.l10n.ruleTestDomainHint,
                   keyboardType: TextInputType.url,
                   textInputAction: TextInputAction.search,
+                  sensitive: true,
                   autocorrect: false,
                   onSubmitted: (_) => _run(),
                 ),

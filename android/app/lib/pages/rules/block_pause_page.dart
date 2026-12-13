@@ -331,8 +331,9 @@ class _CustomPauseDialogState extends State<_CustomPauseDialog> {
         ),
         TextButton(onPressed: _submit, child: Text(context.l10n.commonSave)),
       ],
-      child: TextField(
+      child: AppTextField(
         controller: _controller,
+        sensitive: true,
         autofocus: true,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.done,

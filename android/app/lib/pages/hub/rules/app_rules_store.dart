@@ -233,9 +233,9 @@ class _AllowDomainDialogState extends State<_AllowDomainDialog> {
         ),
         TextButton(onPressed: _submit, child: Text(context.l10n.appRulesAdd)),
       ],
-      child: TextField(
+      child: AppTextField(
         controller: _controller,
-        autocorrect: false,
+        sensitive: true,
         autofocus: true,
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(
@@ -363,9 +363,9 @@ class _ScopedRuleDialogState extends State<_ScopedRuleDialog> {
             onChanged: (value) => setState(() => _kind = value),
           ),
           const SizedBox(height: 12),
-          TextField(
+          AppTextField(
             controller: _controller,
-            autocorrect: false,
+            sensitive: true,
             autofocus: true,
             onSubmitted: (_) => _submit(),
             decoration: InputDecoration(

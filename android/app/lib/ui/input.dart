@@ -6,6 +6,7 @@ import 'package:diting_android/ui/icons/icons.dart';
 import 'package:diting_android/ui/l10n.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
+import 'package:diting_android/ui/text_field.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,7 +69,8 @@ class _SecretTextFormFieldState extends State<SecretTextFormField> {
   @override
   Widget build(BuildContext context) {
     final localizations = UiLocalizations.of(context);
-    return TextFormField(
+    return AppTextFormField(
+      sensitive: true,
       style: AppTextRole.input.of(context),
       autofocus: widget.autofocus,
       focusNode: widget.focusNode,
@@ -236,7 +238,8 @@ class _InputDialogState extends State<InputDialog> {
                 validator: widget.validator,
               )
             else
-              TextFormField(
+              AppTextFormField(
+                sensitive: true,
                 style: AppTextRole.input.of(context),
                 autofocus: widget.selectAll,
                 inputFormatters: _limited(
@@ -369,6 +372,7 @@ class LabeledInputField extends StatelessWidget {
     this.autofocus = false,
     this.enabled = true,
     this.autocorrect = true,
+    this.sensitive = false,
     this.onSubmitted,
   });
 
@@ -386,6 +390,7 @@ class LabeledInputField extends StatelessWidget {
   final bool autofocus;
   final bool enabled;
   final bool autocorrect;
+  final bool sensitive;
   final ValueChanged<String>? onSubmitted;
 
   @override
@@ -402,7 +407,7 @@ class LabeledInputField extends StatelessWidget {
             horizontal: 14,
             vertical: 12,
           ),
-          child: TextField(
+          child: AppTextField(
             style: AppTextRole.input.of(context),
             controller: controller,
             enabled: enabled,
@@ -414,6 +419,7 @@ class LabeledInputField extends StatelessWidget {
             maxLines: obscureText ? 1 : maxLines,
             autofocus: autofocus,
             autocorrect: autocorrect,
+            sensitive: sensitive,
             onSubmitted: onSubmitted,
             decoration: InputDecoration(
               hintText: hintText,

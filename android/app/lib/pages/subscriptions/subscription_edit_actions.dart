@@ -190,7 +190,7 @@ extension _SubscriptionEditActions on _SubscriptionEditPageState {
     return FilledInputTheme(
       borderRadius: AppRadius.standard,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: TextFormField(
+      child: AppTextFormField(
         controller: _name,
         textInputAction: TextInputAction.done,
         decoration: InputDecoration(hintText: hintText),

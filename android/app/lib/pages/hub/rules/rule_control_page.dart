@@ -301,24 +301,27 @@ class _DynamicParameterDialogState extends State<_DynamicParameterDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
+          AppTextField(
             controller: _threshold,
+            sensitive: true,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: context.l10n.blockResponseThresholdLabel,
               helperText: context.l10n.blockResponseThresholdHelper,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _window,
+            sensitive: true,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: context.l10n.blockResponseWindowLabel,
               helperText: context.l10n.blockResponseWindowHelper,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _duration,
+            sensitive: true,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: context.l10n.blockResponseDurationLabel,

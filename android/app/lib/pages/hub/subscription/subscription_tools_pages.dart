@@ -291,8 +291,9 @@ class _IntervalDialogState extends State<_IntervalDialog> {
     return CommonDialog(
       title: context.l10n.autoUpdateCustomInterval,
       hasFields: true,
-      child: TextField(
+      child: AppTextField(
         controller: _controller,
+        sensitive: true,
         keyboardType: TextInputType.number,
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(

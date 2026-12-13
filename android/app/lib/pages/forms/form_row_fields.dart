@@ -19,6 +19,7 @@ class FormRowTextField extends StatelessWidget {
     this.obscureText = false,
     this.autofocus = false,
     this.machineText = false,
+    this.sensitive = false,
     this.invalid = false,
     this.trailingAction,
     this.onChanged,
@@ -39,6 +40,8 @@ class FormRowTextField extends StatelessWidget {
   final bool autofocus;
 
   final bool machineText;
+
+  final bool sensitive;
 
   final bool invalid;
 
@@ -85,7 +88,7 @@ class FormRowTextField extends StatelessWidget {
               .of(context)
               .copyWith(fontFeatures: appTabularFigures)
         : null;
-    return TextFormField(
+    return AppTextFormField(
       controller: controller,
       initialValue: controller == null ? (initialValue ?? value) : null,
       focusNode: focusNode,
@@ -94,8 +97,7 @@ class FormRowTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       obscureText: obscureText,
       autofocus: autofocus,
-      autocorrect: !machineText,
-      enableSuggestions: !machineText,
+      sensitive: machineText || sensitive,
       onChanged: onChanged,
       onFieldSubmitted: onFieldSubmitted,
       textAlign: TextAlign.end,
@@ -166,6 +168,7 @@ class _FormRowSecretTextFieldState extends State<FormRowSecretTextField> {
       focusNode: widget.focusNode,
       hintText: widget.hintText,
       obscureText: _obscure,
+      sensitive: true,
       textInputAction: widget.textInputAction,
       inputFormatters: widget.inputFormatters,
       invalid: widget.invalid,

@@ -7,6 +7,7 @@ import 'package:diting_android/ui/l10n.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/support/input_limits.dart';
 import 'package:diting_android/ui/surface.dart';
+import 'package:diting_android/ui/text_field.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,7 +81,7 @@ class _SearchFieldState extends State<SearchField> {
       builder: (_, _) {
         final empty = _controller.text.isEmpty;
         final ringed = remote || FocusMovedByKey.instance.value;
-        return TextField(
+        return AppTextField(
           controller: _controller,
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,

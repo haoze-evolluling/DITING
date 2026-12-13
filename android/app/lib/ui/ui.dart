@@ -89,6 +89,7 @@ export 'text_selection_menu.dart';
 export 'switch.dart';
 export 'tab_view.dart';
 export 'text.dart';
+export 'text_field.dart';
 export 'text_loupe.dart';
 export 'theme.dart';
 export 'theme_cross_fade.dart';

@@ -124,9 +124,9 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
             height: 360,
             child: FilledInputTheme(
               borderRadius: AppRadius.standard,
-              child: TextField(
+              child: AppTextField(
                 controller: _controller,
-                contextMenuBuilder: TextSelectionMenu.editableText,
+                sensitive: true,
                 expands: true,
                 maxLines: null,
                 minLines: null,

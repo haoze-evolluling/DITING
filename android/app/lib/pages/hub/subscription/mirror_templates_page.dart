@@ -222,7 +222,7 @@ class _TemplateDialogState extends State<_TemplateDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
+          AppTextField(
             controller: _name,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
@@ -230,9 +230,9 @@ class _TemplateDialogState extends State<_TemplateDialog> {
               hintText: context.l10n.mirrorTplNameHint,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _template,
-            autocorrect: false,
+            sensitive: true,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               labelText: context.l10n.mirrorTplAddressLabel,

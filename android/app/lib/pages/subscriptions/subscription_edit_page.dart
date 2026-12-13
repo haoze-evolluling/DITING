@@ -349,11 +349,10 @@ class _SubscriptionEditPageState extends ConsumerState<SubscriptionEditPage> {
                         horizontal: 14,
                         vertical: 12,
                       ),
-                      child: TextFormField(
+                      child: AppTextFormField(
                         controller: _url,
                         keyboardType: TextInputType.url,
-                        autocorrect: false,
-                        enableSuggestions: false,
+                        sensitive: true,
                         textInputAction: TextInputAction.next,
                         style: AppTextRole.rowTitle
                             .of(context)

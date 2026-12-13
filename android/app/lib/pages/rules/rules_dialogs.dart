@@ -73,8 +73,9 @@ class _RuleDialogState extends State<_RuleDialog> {
         child: Column(
           spacing: 12,
           children: [
-            TextFormField(
+            AppTextFormField(
               controller: _pattern,
+              sensitive: true,
               autofocus: true,
               maxLines: null,
               minLines: 1,
@@ -83,8 +84,9 @@ class _RuleDialogState extends State<_RuleDialog> {
                 hintText: context.l10n.ruleDomainHint,
               ),
             ),
-            TextFormField(
+            AppTextFormField(
               controller: _target,
+              sensitive: true,
               maxLines: null,
               minLines: 1,
               validator: (value) =>
