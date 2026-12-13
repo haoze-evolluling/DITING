@@ -1328,8 +1328,6 @@ abstract class AppL10n {
 
   String get hubAiAnalysis;
 
-  String get hubAiAnalysisDescription;
-
   String get hubCategoryInterface;
 
   String get hubAppearance;
@@ -2824,8 +2822,6 @@ abstract class AppL10n {
   String get toolDnsLookup;
 
   String get toolTraceroute;
-
-  String get toolDiagnostics;
 
   String get toolToolsSection;
 
@@ -5041,10 +5037,6 @@ abstract class AppL10n {
 
   String get automationAdd;
 
-  String get networkDiagnosticsTitle;
-
-  String get networkDiagnosticsIntro;
-
   String get dnsLeakSection;
 
   String get dnsLeakRun;
@@ -5836,6 +5828,14 @@ abstract class AppL10n {
   String get toolResponded;
 
   String get toolLastHopLatency;
+
+  String get toolCheckResults;
+
+  String get dnsLeakEmptyBody;
+
+  String get captiveEmptyBody;
+
+  String get agentApiSettingsEntry;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

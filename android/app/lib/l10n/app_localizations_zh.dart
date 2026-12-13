@@ -2053,7 +2053,7 @@ class AppL10nZh extends AppL10n {
   String get hubExcludedApps => '排除应用';
 
   @override
-  String get hubCategoryAdvanced => '高级与诊断';
+  String get hubCategoryAdvanced => '高级网络';
 
   @override
   String get hubHttpsInspection => 'HTTPS 检查';
@@ -2076,9 +2076,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get hubAiAnalysis => 'AI 分析';
-
-  @override
-  String get hubAiAnalysisDescription => '配置大语言模型接口与密钥，用于日志研判与网络流量分析';
 
   @override
   String get hubCategoryInterface => '界面与数据';
@@ -4549,9 +4546,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get toolTraceroute => '路由追踪';
-
-  @override
-  String get toolDiagnostics => '网络诊断';
 
   @override
   String get toolToolsSection => '诊断工具';
@@ -8188,13 +8182,6 @@ class AppL10nZh extends AppL10n {
   String get automationAdd => '新增规则';
 
   @override
-  String get networkDiagnosticsTitle => '网络诊断';
-
-  @override
-  String get networkDiagnosticsIntro =>
-      '检查 DNS 是否经过配置上游，并识别需要登录的 Captive Portal。';
-
-  @override
   String get dnsLeakSection => 'DNS 泄漏检测';
 
   @override
@@ -9448,4 +9435,16 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get toolLastHopLatency => '末跳时延';
+
+  @override
+  String get toolCheckResults => '检测结果';
+
+  @override
+  String get dnsLeakEmptyBody => '运行检测后可判断 DNS 查询是否经过配置上游。';
+
+  @override
+  String get captiveEmptyBody => '检测当前网络是否需要登录门户。';
+
+  @override
+  String get agentApiSettingsEntry => 'AI 分析设置';
 }

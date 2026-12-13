@@ -38,11 +38,11 @@ void main() {
     );
   });
 
-  test('简洁模式默认隐藏应用与网络、高级与诊断、数据与维护', () {
+  test('简洁模式默认隐藏应用与网络、高级网络、数据与维护', () {
     final hidden = container(mode: AppWorkMode.express)
         .read(hiddenFeatureKeysProvider);
     expect(hidden, _expectedSimpleDefaults());
-    expect(hidden, hasLength(14));
+    expect(hidden, hasLength(12));
     final l10n = lookupAppL10n(const Locale('zh'));
     final visible = visibleFeatureCategories(hiddenKeys: hidden, l10n: l10n);
     expect(visible.map((category) => category.id), [

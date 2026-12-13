@@ -4,7 +4,6 @@ import 'package:diting_android/pages/hub/subscription/subscription_version_page.
 import 'package:diting_android/pages/network/connection_monitor_page.dart';
 import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
 import 'package:diting_android/pages/network/dns64_page.dart';
-import 'package:diting_android/pages/network/network_diagnostics_page.dart';
 import 'package:diting_android/pages/network/privacy_suite_page.dart';
 import 'package:diting_android/pages/network/profiles/net_profile_page.dart';
 import 'package:diting_android/pages/search/global_search_page.dart';
@@ -79,19 +78,6 @@ List<RouteBase> healthRoutes() => [
   ),
 ];
 
-abstract final class NetworkDiagnosticsPaths {
-  static const root = '/network/diagnostics';
-}
-
-List<RouteBase> networkDiagnosticsRoutes() => [
-  GoRoute(
-    path: NetworkDiagnosticsPaths.root,
-    parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const NetworkDiagnosticsPage()),
-  ),
-];
-
 abstract final class NetworkProfilePaths {
   static const root = '/network/profiles';
 }
@@ -162,6 +148,8 @@ abstract final class ToolPaths {
   static const ping = '/tools/ping';
   static const dnsLookup = '/tools/dns-lookup';
   static const traceroute = '/tools/traceroute';
+  static const dnsLeak = '/tools/dns-leak';
+  static const captivePortal = '/tools/captive-portal';
 }
 
 List<RouteBase> toolsRoutes() => [
@@ -188,5 +176,17 @@ List<RouteBase> toolsRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
         androidDefaultPage(state, const TraceroutePage()),
+  ),
+  GoRoute(
+    path: ToolPaths.dnsLeak,
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) =>
+        androidDefaultPage(state, const DnsLeakPage()),
+  ),
+  GoRoute(
+    path: ToolPaths.captivePortal,
+    parentNavigatorKey: rootNavigatorKey,
+    pageBuilder: (context, state) =>
+        androidDefaultPage(state, const CaptivePortalPage()),
   ),
 ];

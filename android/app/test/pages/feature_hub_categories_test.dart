@@ -12,12 +12,12 @@ void main() {
       'DNS 解析',
       '规则与控制',
       '应用与网络',
-      '高级与诊断',
+      '高级网络',
       '数据与维护',
       '界面与数据',
     ]);
     expect(categories.length, 6);
-    const cardCounts = {'DNS 解析': 5, '数据与维护': 6};
+    const cardCounts = {'DNS 解析': 5, '高级网络': 2, '数据与维护': 6};
     for (final category in categories) {
       expect(category.cards, isNotEmpty, reason: '${category.title} 不应为空分类');
       expect(
@@ -30,7 +30,7 @@ void main() {
       0,
       (sum, category) => sum + category.cards.length,
     );
-    expect(total, 27);
+    expect(total, 25);
     final network = categories.firstWhere(
       (category) => category.title == '应用与网络',
     );
@@ -67,12 +67,15 @@ void main() {
       for (final category in normal)
         for (final card in category.cards) ?card.featureKey,
     ];
-    expect(normalKeys, containsAll(<String>[
-      'connection_rate_limit',
-      'traffic_stats',
-      'https_inspection',
-      'outbound_proxy',
-    ]));
+    expect(
+      normalKeys,
+      containsAll(<String>[
+        'connection_rate_limit',
+        'traffic_stats',
+        'https_inspection',
+        'outbound_proxy',
+      ]),
+    );
     expect(normalKeys, isNot(contains('server_settings')));
 
     final server = visibleFeatureCategories(
@@ -85,10 +88,7 @@ void main() {
         for (final card in category.cards) ?card.featureKey,
     ];
     expect(serverKeys, contains('server_settings'));
-    expect(
-      serverKeys.toSet().intersection(tunnelOnlyFeatureKeys),
-      isEmpty,
-    );
+    expect(serverKeys.toSet().intersection(tunnelOnlyFeatureKeys), isEmpty);
 
     final express = visibleFeatureCategories(
       hiddenKeys: const {},

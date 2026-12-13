@@ -152,20 +152,6 @@ List<MockFeatureCategory> mockFeatureCategories(AppL10n l10n) =>
         title: l10n.hubCategoryAdvanced,
         cards: [
           MockFeatureCard(
-            title: l10n.hubDiagnostics,
-            description: l10n.networkDiagnosticsIntro,
-            glyphName: 'target',
-            route: '/network/diagnostics',
-            featureKey: 'network_diagnostics',
-          ),
-          MockFeatureCard(
-            title: l10n.hubAiAnalysis,
-            description: l10n.hubAiAnalysisDescription,
-            glyphName: 'sparkle',
-            route: '/hub/agent',
-            featureKey: 'agent_api',
-          ),
-          MockFeatureCard(
             title: l10n.hubHttpsInspection,
             description: l10n.hubHttpsInspectionDescription,
             glyphName: 'lock',

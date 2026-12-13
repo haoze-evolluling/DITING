@@ -2129,7 +2129,7 @@ class AppL10nEn extends AppL10n {
   String get hubExcludedApps => 'Excluded apps';
 
   @override
-  String get hubCategoryAdvanced => 'Advanced and diagnostics';
+  String get hubCategoryAdvanced => 'Advanced network';
 
   @override
   String get hubHttpsInspection => 'HTTPS inspection';
@@ -2154,10 +2154,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get hubAiAnalysis => 'AI analysis';
-
-  @override
-  String get hubAiAnalysisDescription =>
-      'Configure an LLM endpoint and key for log review and traffic analysis';
 
   @override
   String get hubCategoryInterface => 'Interface and data';
@@ -4716,9 +4712,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get toolTraceroute => 'Traceroute';
-
-  @override
-  String get toolDiagnostics => 'Network diagnostics';
 
   @override
   String get toolToolsSection => 'Diagnostic tools';
@@ -8563,13 +8556,6 @@ class AppL10nEn extends AppL10n {
   String get automationAdd => 'Add rule';
 
   @override
-  String get networkDiagnosticsTitle => 'Network diagnostics';
-
-  @override
-  String get networkDiagnosticsIntro =>
-      'Check whether DNS goes through the configured upstream and detect captive portals that need a login.';
-
-  @override
   String get dnsLeakSection => 'DNS leak check';
 
   @override
@@ -9878,4 +9864,18 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get toolLastHopLatency => 'Last hop';
+
+  @override
+  String get toolCheckResults => 'Check results';
+
+  @override
+  String get dnsLeakEmptyBody =>
+      'Run the check to see whether DNS queries go through the configured upstream.';
+
+  @override
+  String get captiveEmptyBody =>
+      'Check whether the current network requires a portal login.';
+
+  @override
+  String get agentApiSettingsEntry => 'AI analysis settings';
 }

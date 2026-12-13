@@ -150,5 +150,66 @@ class _ToolEmptyBody extends StatelessWidget {
   }
 }
 
+class _CheckVerdict extends StatelessWidget {
+  const _CheckVerdict({
+    required this.icon,
+    required this.error,
+    required this.title,
+    required this.detail,
+  });
+
+  final IconData icon;
+  final bool error;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final color = error ? colorScheme.error : colorScheme.success;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Icon(icon, size: 22, color: color),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(title, style: AppTextRole.rowTitle.of(context)),
+                if (detail.isNotEmpty)
+                  Text(detail, style: AppTextRole.supportingText.of(context)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _leakLabel(BuildContext context, String status) => switch (status) {
+  'pass' => context.l10n.dnsLeakPass,
+  'leak' => context.l10n.dnsLeakLeak,
+  _ => context.l10n.dnsLeakUnknown,
+};
+
+String _leakReason(BuildContext context, String reason) => switch (reason) {
+  'bypass_upstream' => context.l10n.dnsLeakReasonBypass,
+  'proxied_without_identity' => context.l10n.dnsLeakReasonProxied,
+  'exit_mismatch' => context.l10n.dnsLeakReasonMismatch,
+  'plaintext_dns_egress' => context.l10n.dnsLeakReasonPlaintext,
+  _ => context.l10n.dnsLeakReasonInsufficient,
+};
+
+String _captiveLabel(BuildContext context, String state) => switch (state) {
+  'open' => context.l10n.captiveOpen,
+  'portal' => context.l10n.captivePortal,
+  _ => context.l10n.captiveUnknown,
+};
+
 String _msText(double? value) =>
     value == null ? '—' : '${value.toStringAsFixed(1)} ms';

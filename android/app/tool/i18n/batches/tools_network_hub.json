@@ -1,0 +1,6 @@
+{
+  "toolCheckResults": ["检测结果", "Check results"],
+  "dnsLeakEmptyBody": ["运行检测后可判断 DNS 查询是否经过配置上游。", "Run the check to see whether DNS queries go through the configured upstream."],
+  "captiveEmptyBody": ["检测当前网络是否需要登录门户。", "Check whether the current network requires a portal login."],
+  "agentApiSettingsEntry": ["AI 分析设置", "AI analysis settings"]
+}

@@ -161,7 +161,6 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       ...connectionRateLimitRoutes(),
       ...subscriptionFormRoutes(),
       ...subscriptionVersionRoutes(),
-      ...networkDiagnosticsRoutes(),
       ...toolsRoutes(),
       ...automationRoutes(),
       ...networkProfileRoutes(),

@@ -3,7 +3,11 @@ library;
 import 'package:diting_android/data/native/diagnostics_bridge.dart';
 import 'package:diting_android/data/native/dns_latency_bridge.dart';
 import 'package:diting_android/routes/feature_routes.dart';
+import 'package:diting_android/routes/hub_routes.dart';
+import 'package:diting_android/routes/system_routes.dart';
 import 'package:diting_android/state/diagnostics_providers.dart';
+import 'package:diting_android/state/hub_settings_providers.dart';
+import 'package:diting_android/state/network_diagnostics_providers.dart';
 import 'package:diting_android/state/network_tools_providers.dart';
 import 'package:diting_android/widgets/form_section_card.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
@@ -12,12 +16,15 @@ import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 part 'tools_shared.dart';
 part 'speed_test_page.dart';
 part 'ping_test_page.dart';
 part 'dns_lookup_page.dart';
 part 'traceroute_page.dart';
+part 'dns_leak_page.dart';
+part 'captive_portal_page.dart';
 
 enum NetworkTool {
   speedTest(TablerIcons.gauge, ToolPaths.speedTest),
@@ -44,8 +51,11 @@ class ToolsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final agentEnabled = ref.watch(
+      agentApiProvider.select((state) => state.enabled),
+    );
     return CommonScaffold(
-      title: l10n.toolDiagnostics,
+      title: l10n.bottomBarNetworkTools,
       iconActions: [
         IconButtonData(
           glyph: TablerIcons.refresh,
@@ -60,9 +70,48 @@ class ToolsPage extends ConsumerWidget {
           generateSection(
             title: l10n.toolToolsSection,
             items: [
-              for (final tool in NetworkTool.values) _ToolEntry(tool: tool),
+              for (final tool in NetworkTool.values)
+                _ToolEntry(
+                  glyph: tool.glyph,
+                  title: tool.label(l10n),
+                  onTap: () => context.push(tool.path),
+                ),
             ],
           ),
+          generateSection(
+            title: l10n.hubDiagnostics,
+            items: [
+              _ToolEntry(
+                glyph: TablerIcons.shield_lock,
+                title: l10n.dnsLeakSection,
+                onTap: () => context.push(ToolPaths.dnsLeak),
+              ),
+              _ToolEntry(
+                glyph: TablerIcons.wifi,
+                title: l10n.captiveSection,
+                onTap: () => context.push(ToolPaths.captivePortal),
+              ),
+              _ToolEntry(
+                glyph: TablerIcons.target,
+                title: l10n.devIpQuality,
+                onTap: () => context.push(SystemPaths.ipQuality),
+              ),
+            ],
+          ),
+          generateSection(
+            title: l10n.hubAiAnalysis,
+            items: [
+              _ToolEntry(
+                glyph: TablerIcons.sparkles,
+                title: l10n.agentApiSettingsEntry,
+                subtitle: agentEnabled
+                    ? l10n.agentApiEnabled
+                    : l10n.agentApiDisabled,
+                onTap: () => context.push(HubPaths.agentApi),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );
@@ -70,18 +119,27 @@ class ToolsPage extends ConsumerWidget {
 }
 
 class _ToolEntry extends StatelessWidget {
-  const _ToolEntry({required this.tool});
+  const _ToolEntry({
+    required this.glyph,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
 
-  final NetworkTool tool;
+  final IconData glyph;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final subtitle = this.subtitle;
     return ListItem(
-      leading: _ToolBadge(glyph: tool.glyph),
-      title: Text(tool.label(l10n)),
+      leading: _ToolBadge(glyph: glyph),
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
       trailing: const Icon(TablerIcons.chevron_right),
-      onTap: () => context.push(tool.path),
+      onTap: onTap,
     );
   }
 }

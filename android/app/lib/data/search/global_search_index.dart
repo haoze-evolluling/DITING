@@ -59,6 +59,30 @@ List<GlobalSearchEntry> _extraCommands(AppL10n l10n) => [
     subtitle: l10n.blockPauseEntrySubtitle,
     glyphName: 'block',
   ),
+  GlobalSearchEntry(
+    title: l10n.dnsLeakSection,
+    route: '/tools/dns-leak',
+    group: l10n.searchGroupTools,
+    glyphName: 'shield',
+  ),
+  GlobalSearchEntry(
+    title: l10n.captiveSection,
+    route: '/tools/captive-portal',
+    group: l10n.searchGroupTools,
+    glyphName: 'wifi',
+  ),
+  GlobalSearchEntry(
+    title: l10n.devIpQuality,
+    route: '/ip-quality',
+    group: l10n.searchGroupTools,
+    glyphName: 'target',
+  ),
+  GlobalSearchEntry(
+    title: l10n.hubAiAnalysis,
+    route: '/hub/agent',
+    group: l10n.searchGroupTools,
+    glyphName: 'sparkle',
+  ),
 ];
 
 List<GlobalSearchEntry> buildGlobalSearchIndex(
