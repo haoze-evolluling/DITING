@@ -407,18 +407,17 @@ async fn login_and_app_background_images_do_not_overwrite_each_other() {
     let (server, root) = start("bgscope", test_config(Path::new("."))).await;
     let addr = server.addr().await.unwrap();
 
-    let login_body =
-        format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":40,"blur":0}}"#);
+    let login_body = format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":40,"blur":0}}"#);
     let (status, text) = post_json(addr, "/api/v1/auth/background", &login_body).await;
     assert_eq!(status, 200, "{text}");
     assert!(text.contains("\"type\":\"custom\""), "{text}");
 
-    let app_body = r#"{"type":"custom","url":"/api/v1/app/background/image","opacity":50,"blur":0}"#;
+    let app_body =
+        r#"{"type":"custom","url":"/api/v1/app/background/image","opacity":50,"blur":0}"#;
     let (status, text) = post_json(addr, "/api/v1/app/background", app_body).await;
     assert_eq!(status, 400, "{text}");
 
-    let app_upload =
-        format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":50,"blur":0}}"#);
+    let app_upload = format!(r#"{{"type":"custom","url":"{TINY_PNG}","opacity":50,"blur":0}}"#);
     let (status, text) = post_json(addr, "/api/v1/app/background", &app_upload).await;
     assert_eq!(status, 200, "{text}");
     assert!(text.contains("/api/v1/app/background/image"), "{text}");

@@ -4,8 +4,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use super::*;
 use super::dns::{BACKGROUND_PRESET_KIND, BACKGROUND_PRESET_URL};
+use super::*;
 
 fn temp_path(name: &str) -> PathBuf {
     let nanos = SystemTime::now()

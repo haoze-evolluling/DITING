@@ -1,4 +1,3 @@
-
 pub struct Reader<'a> {
     data: &'a [u8],
     position: usize,

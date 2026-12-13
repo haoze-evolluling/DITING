@@ -1,4 +1,3 @@
-
 use std::time::Duration;
 
 use diting_rule_core::models::{ParsedRewriteRule, ParsedUrlRule};

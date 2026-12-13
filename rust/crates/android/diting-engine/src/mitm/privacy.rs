@@ -1,4 +1,3 @@
-
 use http::uri::PathAndQuery;
 use http::Uri;
 use regex::Regex;

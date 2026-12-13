@@ -1,4 +1,3 @@
-
 use jni::errors::{Error, LogErrorAndDefault};
 use jni::objects::{JByteArray, JObject};
 use jni::{Env, EnvUnowned};

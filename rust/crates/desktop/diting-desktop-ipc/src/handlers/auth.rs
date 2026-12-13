@@ -4,9 +4,7 @@ use hyper::header::HeaderValue;
 use hyper::http::{Method, StatusCode};
 use serde_json::json;
 
-use diting_desktop_app::controller::background::{
-    BackgroundScope, SetBackgroundInput,
-};
+use diting_desktop_app::controller::background::{BackgroundScope, SetBackgroundInput};
 
 use crate::handlers::{
     self, bad_request, client_ip, is_loopback, ok, ok_message, unauthorized, verified, Ctx, Resp,
