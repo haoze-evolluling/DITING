@@ -87,6 +87,10 @@ ThemeData buildAppTheme(
       closeButtonIconBuilder: (_) => const Icon(TablerIcons.x),
     ),
     colorScheme: scheme,
+    textSelectionTheme: TextSelectionThemeData(
+      selectionColor: textSelectionColorOf(scheme),
+      cursorColor: scheme.primary,
+    ),
     fontFamily: spec.useSystemFonts ? null : spec.fontFamily,
     fontFamilyFallback: spec.useSystemFonts
         ? null

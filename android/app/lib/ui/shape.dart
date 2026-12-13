@@ -44,6 +44,10 @@ abstract final class AppShape {
 
   static const RoundedSuperellipseBorder none = RoundedSuperellipseBorder();
 
+  static const RoundedSuperellipseBorder full = RoundedSuperellipseBorder(
+    borderRadius: AppRadius.full,
+  );
+
   static const AppInputBorder input = AppInputBorder();
 
   static RoundedSuperellipseBorder all(double corner) =>

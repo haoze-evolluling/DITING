@@ -112,7 +112,7 @@ class _TroubleshootingLogContentPageState
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 8,
                         children: [
-                          SelectableText(
+                          AppSelectableText(
                             text,
                             style: AppTextRole.code
                                 .of(context)
