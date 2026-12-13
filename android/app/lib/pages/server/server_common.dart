@@ -143,7 +143,11 @@ Future<String?> editServerText(
           child: Text(context.l10n.commonSave),
         ),
       ],
-      child: TextField(controller: controller, autofocus: true),
+      child: AppTextField(
+        controller: controller,
+        sensitive: true,
+        autofocus: true,
+      ),
     ),
   );
   controller.dispose();
@@ -202,8 +206,9 @@ class _ServerNumberDialogState extends State<_ServerNumberDialog> {
         ),
         TextButton(onPressed: _submit, child: Text(context.l10n.commonSave)),
       ],
-      child: TextField(
+      child: AppTextField(
         controller: _controller,
+        sensitive: true,
         autofocus: true,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],

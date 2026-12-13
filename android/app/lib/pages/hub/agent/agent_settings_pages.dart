@@ -145,7 +145,7 @@ class _PromptFieldDialogState extends State<_PromptFieldDialog> {
     return CommonDialog(
       title: context.l10n.agentParamsPromptSection,
       hasFields: true,
-      child: TextField(
+      child: AppTextField(
         controller: _controller,
         minLines: 4,
         maxLines: 8,

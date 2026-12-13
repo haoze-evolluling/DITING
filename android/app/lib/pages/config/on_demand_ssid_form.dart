@@ -87,8 +87,9 @@ class _SsidFormSheetState extends ConsumerState<_SsidFormSheet> {
                 ConfigFieldRow(
                   label: 'SSID',
                   hint: context.l10n.ssidHint,
-                  child: TextFormField(
+                  child: AppTextFormField(
                     controller: _ssid,
+                    sensitive: true,
                     autofocus: widget.existing == null,
                     decoration: InputDecoration(
                       hintText: context.l10n.ssidExample,

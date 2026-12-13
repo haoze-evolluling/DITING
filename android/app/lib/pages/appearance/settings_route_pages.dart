@@ -147,10 +147,10 @@ class _CidrDialogState extends State<_CidrDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
+          AppTextField(
             controller: _controller,
             autofocus: true,
-            autocorrect: false,
+            sensitive: true,
             inputFormatters: TextInputLimits.limit(TextInputLimits.cidr),
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);

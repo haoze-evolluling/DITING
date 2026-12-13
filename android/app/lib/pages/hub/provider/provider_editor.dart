@@ -277,14 +277,14 @@ class ProviderEditorState extends ConsumerState<ProviderEditor> {
               _probe = null;
             }),
           ),
-          TextField(
+          AppTextField(
             controller: _name,
             decoration: InputDecoration(labelText: context.l10n.commonName),
           ),
           if (isDoh) ...[
-            TextField(
+            AppTextField(
               controller: _address,
-              autocorrect: false,
+              sensitive: true,
               onChanged: (_) => _clearProbe(),
               decoration: InputDecoration(
                 labelText: context.l10n.providerMgmtDohAddressLabel,
@@ -294,9 +294,9 @@ class ProviderEditorState extends ConsumerState<ProviderEditor> {
             ),
             ?probeLine,
           ] else ...[
-            TextField(
+            AppTextField(
               controller: _host,
-              autocorrect: false,
+              sensitive: true,
               onChanged: (_) => _clearProbe(),
               decoration: InputDecoration(
                 labelText: context.l10n.providerMgmtAddressLabel,
@@ -304,8 +304,9 @@ class ProviderEditorState extends ConsumerState<ProviderEditor> {
                 suffixIcon: _probeButton(),
               ),
             ),
-            TextField(
+            AppTextField(
               controller: _port,
+              sensitive: true,
               keyboardType: TextInputType.number,
               onChanged: (_) => _clearProbe(),
               decoration: InputDecoration(

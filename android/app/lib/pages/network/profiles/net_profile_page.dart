@@ -210,7 +210,7 @@ class _NetProfileDialogState extends State<_NetProfileDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          TextField(
+          AppTextField(
             controller: _name,
             decoration: InputDecoration(labelText: l10n.netProfileName),
           ),
@@ -224,12 +224,14 @@ class _NetProfileDialogState extends State<_NetProfileDialog> {
                 ),
             ],
           ),
-          TextField(
+          AppTextField(
             controller: _upstream,
+            sensitive: true,
             decoration: InputDecoration(labelText: l10n.netProfileUpstreamSet),
           ),
-          TextField(
+          AppTextField(
             controller: _priority,
+            sensitive: true,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: l10n.netProfilePriority),
           ),

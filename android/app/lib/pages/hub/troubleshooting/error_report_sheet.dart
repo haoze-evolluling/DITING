@@ -79,7 +79,7 @@ class _ErrorReportSheetState extends ConsumerState<ErrorReportSheet> {
           ),
           const SizedBox(height: 8),
           FilledInputTheme(
-            child: TextField(
+            child: AppTextField(
               controller: _description,
               minLines: 3,
               maxLines: 5,

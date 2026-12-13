@@ -56,15 +56,15 @@ class _BootstrapEntryEditorState extends State<BootstrapEntryEditor> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
+          AppTextField(
             controller: _name,
             decoration: InputDecoration(
               labelText: context.l10n.bootstrapNameOptional,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _ip,
-            autocorrect: false,
+            sensitive: true,
             decoration: InputDecoration(
               labelText: context.l10n.bootstrapIpAddress,
             ),

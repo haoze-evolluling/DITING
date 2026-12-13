@@ -51,7 +51,7 @@ class LabeledTextField extends StatelessWidget {
             horizontal: 14,
             vertical: 12,
           ),
-          child: TextField(
+          child: AppTextField(
             controller: controller,
             onChanged: onChanged,
             minLines: minLines,

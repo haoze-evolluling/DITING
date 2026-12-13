@@ -200,30 +200,31 @@ class _AgentProviderEditorState extends ConsumerState<AgentProviderEditor> {
               label: Text(context.l10n.agentEditorPaste),
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _name,
             decoration: InputDecoration(
               labelText: context.l10n.agentEditorName,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _baseUrl,
-            autocorrect: false,
+            sensitive: true,
             decoration: InputDecoration(
               labelText: context.l10n.agentEditorBaseUrl,
               hintText: 'https://api.example.com/v1',
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _model,
-            autocorrect: false,
+            sensitive: true,
             decoration: InputDecoration(
               labelText: context.l10n.agentEditorModel,
               hintText: context.l10n.agentEditorModelHint,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _key,
+            sensitive: true,
             obscureText: true,
             decoration: InputDecoration(
               labelText: 'API Key',

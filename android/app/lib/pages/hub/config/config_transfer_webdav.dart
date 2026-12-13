@@ -59,6 +59,7 @@ class _ConfigTransferWebdavPageState
                     value: dav.server,
                     hintText: 'https://dav.example.com',
                     keyboardType: TextInputType.url,
+                    sensitive: true,
                     invalid:
                         dav.status == DavStatus.failed && dav.server.isEmpty,
                     onChanged: (value) => field.update(
@@ -69,6 +70,7 @@ class _ConfigTransferWebdavPageState
                   FormRowTextField(
                     title: context.l10n.webdavUsername,
                     value: dav.username,
+                    sensitive: true,
                     invalid:
                         dav.status == DavStatus.failed && dav.username.isEmpty,
                     onChanged: (value) => field.update(

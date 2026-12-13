@@ -157,34 +157,25 @@ void main() {
     expect(submitted, 'alpha');
   }, variant: const TargetPlatformVariant({TargetPlatform.android}));
 
-  test('规则、表单与订阅页面使用应用输入框', () {
-    const roots = [
-      'lib/pages/rules',
-      'lib/pages/forms',
-      'lib/pages/subscriptions',
-      'lib/pages/hub/rules',
-      'lib/pages/hub/subscription',
-      'lib/ui/input.dart',
-      'lib/ui/search_field.dart',
-    ];
+  test('lib 中不再直接使用 Material 输入框', () {
+    const allowed = {'lib/ui/text_field.dart'};
     final pattern = RegExp(r'\bText(?:Form)?Field\(');
     final offenders = <String>[];
-    for (final root in roots) {
-      final files = FileSystemEntity.isDirectorySync(root)
-          ? Directory(root)
-                .listSync(recursive: true)
-                .whereType<File>()
-                .where((file) => file.path.endsWith('.dart'))
-          : [File(root)];
-      for (final file in files) {
-        for (final line in file.readAsLinesSync()) {
-          if (line.contains('AppTextField(') ||
-              line.contains('AppTextFormField(')) {
-            continue;
-          }
-          if (pattern.hasMatch(line)) {
-            offenders.add('${file.path}: ${line.trim()}');
-          }
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) {
+        continue;
+      }
+      final path = entity.path.replaceAll('\\', '/');
+      if (allowed.contains(path)) {
+        continue;
+      }
+      for (final line in entity.readAsLinesSync()) {
+        if (line.contains('AppTextField(') ||
+            line.contains('AppTextFormField(')) {
+          continue;
+        }
+        if (pattern.hasMatch(line)) {
+          offenders.add('$path: ${line.trim()}');
         }
       }
     }

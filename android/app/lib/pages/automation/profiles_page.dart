@@ -190,7 +190,7 @@ class _ProfileDialogState extends State<_ProfileDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
+          AppTextField(
             controller: _name,
             decoration: InputDecoration(labelText: context.l10n.profilesName),
           ),
@@ -202,8 +202,9 @@ class _ProfileDialogState extends State<_ProfileDialog> {
             textBuilder: (mode) => _modeLabel(context, mode),
             onChanged: (value) => setState(() => _mode = value),
           ),
-          TextField(
+          AppTextField(
             controller: _upstream,
+            sensitive: true,
             decoration: InputDecoration(
               labelText: context.l10n.profilesUpstreamSet,
             ),

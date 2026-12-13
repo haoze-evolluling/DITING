@@ -102,7 +102,7 @@ class _UserAgentDialogState extends State<_UserAgentDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          TextField(
+          AppTextField(
             controller: _name,
             autofocus: widget.initial == null,
             inputFormatters: TextInputLimits.limit(TextInputLimits.name),
@@ -112,9 +112,9 @@ class _UserAgentDialogState extends State<_UserAgentDialog> {
               hintText: context.l10n.uaNameHint,
             ),
           ),
-          TextField(
+          AppTextField(
             controller: _value,
-            autocorrect: false,
+            sensitive: true,
             inputFormatters: TextInputLimits.limit(TextInputLimits.userAgent),
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(

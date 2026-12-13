@@ -41,9 +41,9 @@ class _HttpInspectionBypassDialogState extends State<HttpInspectionBypassDialog>
         ),
         TextButton(onPressed: _submit, child: Text(context.l10n.bypassAdd)),
       ],
-      child: TextField(
+      child: AppTextField(
         controller: _controller,
-        autocorrect: false,
+        sensitive: true,
         autofocus: true,
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(

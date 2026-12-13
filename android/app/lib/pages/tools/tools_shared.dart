@@ -21,10 +21,10 @@ class _ToolField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledInputTheme(
-      child: TextField(
+      child: AppTextField(
         controller: controller,
         enabled: enabled,
-        autocorrect: false,
+        sensitive: true,
         textInputAction: TextInputAction.go,
         onSubmitted: onSubmitted,
         onChanged: onChanged,
