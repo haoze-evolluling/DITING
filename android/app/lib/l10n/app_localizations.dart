@@ -78,8 +78,6 @@ abstract class AppL10n {
 
   String get blockPauseEntrySubtitle;
 
-  String get blockPauseIntro;
-
   String get blockPauseRunningLabel;
 
   String get blockPauseInactive;
@@ -4918,8 +4916,6 @@ abstract class AppL10n {
   String get troubleshootDetailMode;
 
   String get automationTitle;
-
-  String get automationIntro;
 
   String get automationOverviewEmptyTitle;
 

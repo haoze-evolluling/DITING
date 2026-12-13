@@ -77,9 +77,6 @@ class AppL10nZh extends AppL10n {
   String get blockPauseEntrySubtitle => '临时跳过拦截 / 仅白名单';
 
   @override
-  String get blockPauseIntro => '暂停后跳过全部拦截，DNS 仍照常解析，到期自动恢复。仅白名单模式只放行显式允许的域名。';
-
-  @override
   String get blockPauseRunningLabel => '暂停中，剩余';
 
   @override
@@ -7993,9 +7990,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get automationTitle => '场景自动化';
-
-  @override
-  String get automationIntro => '用触发、条件与动作把零散入口组合成场景（到家 / 会议 / 游戏 / 低电）。';
 
   @override
   String get automationOverviewEmptyTitle => '还没有自动化规则';

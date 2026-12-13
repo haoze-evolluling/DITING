@@ -48,7 +48,6 @@ class AutomationPage extends ConsumerWidget {
       ],
       body: PageBody(
         children: [
-          PageIntroText(text: l10n.automationIntro),
           if (list != null)
             _AutomationOverview(
               total: list.length,

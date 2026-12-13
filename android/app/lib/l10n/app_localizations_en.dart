@@ -78,10 +78,6 @@ class AppL10nEn extends AppL10n {
   String get blockPauseEntrySubtitle => 'Skip blocking / allowlist-only';
 
   @override
-  String get blockPauseIntro =>
-      'While paused every policy block is skipped (DNS still resolves) and blocking resumes automatically when the timer ends. Allowlist-only passes only domains that are explicitly allowed.';
-
-  @override
   String get blockPauseRunningLabel => 'Paused, remaining';
 
   @override
@@ -8364,10 +8360,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get automationTitle => 'Scenario automation';
-
-  @override
-  String get automationIntro =>
-      'Combine triggers, conditions and actions into scenes (home / meeting / gaming / low battery).';
 
   @override
   String get automationOverviewEmptyTitle => 'No automation rules yet';

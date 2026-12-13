@@ -285,13 +285,6 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
     final rules = ref.watch(appScopedRulesProvider(app.packageName));
     return CommonScaffold(
       title: app.label,
-      iconActions: [
-        IconButtonData(
-          glyph: TablerIcons.plus,
-          tooltip: context.l10n.appRulesAddAllowDomain,
-          onPressed: () => _addDomain(draft, app.packageName),
-        ),
-      ],
       body: SliverPageBody(
         slivers: [
           ..._allowDomainSlivers(draft, app, domains),
