@@ -117,13 +117,17 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// Creates a runtime using bundled trust roots, without discovering host services.
+    ///
+    /// Install host callbacks and trust before applying configuration or starting
+    /// services. The host must call [Self::stop] before releasing an active engine.
     pub fn new() -> Self {
         let logs = Arc::new(Logs::new());
         let sink: Arc<dyn BootstrapSink> = logs.clone();
         let protector = ProtectorHandle::new();
         let outbound_status = Arc::new(StatusDispatcher::default());
         let bootstrap = Arc::new(Bootstrap::with_protector(sink, protector.clone()));
-        let trust = Arc::new(UpstreamTrust::platform());
+        let trust = Arc::new(UpstreamTrust::bundled());
         let stats = Arc::new(StatsStore::default());
         let system_dns = SystemDns::default();
         let outbound = Arc::new(RwLock::new(Outbound::new(
@@ -253,6 +257,10 @@ impl Engine {
         self.outbound_status.set(sink);
     }
 
+    /// Sets trust for subsequently configured DNS resolvers and MITM sessions.
+    ///
+    /// Call before [Self::apply_dns_config] and starting MITM. Existing resolver
+    /// clients and MITM sessions retain their original trust until recreated.
     pub fn set_upstream_trust(&self, trust: Arc<UpstreamTrust>) {
         *self
             .trust

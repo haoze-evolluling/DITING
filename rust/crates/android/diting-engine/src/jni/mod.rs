@@ -125,6 +125,9 @@ pub extern "system" fn Java_com_haoze_diting_engine_Engine_nativeNew<'local>(
         crate::panic_log::install();
         let result = catch_unwind(AssertUnwindSafe(|| {
             let engine = Arc::new(Engine::new());
+            engine.set_upstream_trust(Arc::new(
+                diting_runtime::resolver::trust::UpstreamTrust::platform(),
+            ));
             let sink = CallbackSink::new(env)
                 .map(Arc::new)
                 .unwrap_or_else(|_| Arc::new(CallbackSink::headless()));

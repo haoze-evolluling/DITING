@@ -35,10 +35,24 @@ pub struct UpstreamTrust {
 }
 
 impl UpstreamTrust {
+    /// Builds a trust store with the certificates bundled with the runtime.
+    pub fn bundled() -> Self {
+        let mut roots = RootCertStore::empty();
+        let report = RootStoreReport {
+            bundled_certs: add_pem_roots(&mut roots, &BUNDLED_ROOTS),
+            ..RootStoreReport::default()
+        };
+        Self::build(roots, report)
+    }
+
     pub fn empty() -> Self {
         Self::build(RootCertStore::empty(), RootStoreReport::default())
     }
 
+    /// Loads Android system certificate directories and the bundled roots.
+    ///
+    /// This compatibility loader does not discover Windows, Linux, or macOS
+    /// system trust. Other hosts can supply a store with [Self::from_roots].
     pub fn platform() -> Self {
         let mut roots = RootCertStore::empty();
         let mut report = RootStoreReport::default();
@@ -204,6 +218,14 @@ mod tests {
         let mut roots = RootCertStore::empty();
         assert_eq!(add_pem_roots(&mut roots, &BUNDLED_ROOTS), 2);
         assert_eq!(roots.len(), 2);
+    }
+
+    #[test]
+    fn bundled_trust_needs_no_platform_filesystem() {
+        let trust = UpstreamTrust::bundled();
+        assert_eq!(trust.report().bundled_certs, 2);
+        assert_eq!(trust.report().system_certs, 0);
+        assert_eq!(trust.roots().len(), 2);
     }
 
     #[test]
