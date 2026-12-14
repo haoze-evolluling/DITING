@@ -9869,4 +9869,12 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get agentApiSettingsEntry => 'AI analysis settings';
+
+  @override
+  String get trafficTotalStatisticsTitle => 'Total traffic';
+
+  @override
+  String trafficAppCountValue(Object count) {
+    return '$count apps';
+  }
 }

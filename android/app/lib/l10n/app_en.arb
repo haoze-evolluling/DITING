@@ -3249,5 +3249,7 @@
   "toolCheckResults": "Check results",
   "dnsLeakEmptyBody": "Run the check to see whether DNS queries go through the configured upstream.",
   "captiveEmptyBody": "Check whether the current network requires a portal login.",
-  "agentApiSettingsEntry": "AI analysis settings"
+  "agentApiSettingsEntry": "AI analysis settings",
+  "trafficTotalStatisticsTitle": "Total traffic",
+  "trafficAppCountValue": "{count} apps"
 }

@@ -35,9 +35,19 @@ void main() {
     );
   }
 
-  Future<void> pumpPage(WidgetTester tester, TrafficViewData view) async {
+  Future<void> pumpPage(
+    WidgetTester tester,
+    TrafficViewData view, {
+    TrafficSnapshot? allHistory,
+  }) async {
     final container = ProviderContainer(
-      overrides: [trafficViewDataProvider.overrideWith((ref) async => view)],
+      overrides: [
+        trafficViewDataProvider.overrideWith((ref) async => view),
+        if (allHistory != null)
+          trafficSnapshotOfProvider(TrafficWindow.all).overrideWith(
+            (ref) async => allHistory,
+          ),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -78,6 +88,10 @@ void main() {
       ),
     );
     expect(find.text('流量统计'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('流量统计')).style?.fontSize,
+      AppTextRole.cardTitle.size,
+    );
     expect(find.text('今天'), findsWidgets);
     expect(find.text('日'), findsOneWidget);
     expect(find.text('暂无流量数据'), findsOneWidget);
@@ -122,6 +136,37 @@ void main() {
     expect(find.text('示例应用'), findsOneWidget);
     expect(find.text('全部应用'), findsOneWidget);
     expect(find.textContaining('占比按'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('点击流量统计标题打开全历史总量页', (tester) async {
+    final range = today();
+    final row = AppTrafficDaily(
+      date: range.startDate,
+      packageName: 'com.example.app',
+      appName: '示例应用',
+      txBytes: 10,
+      rxBytes: 30,
+      updatedAt: 1,
+    );
+    await pumpPage(
+      tester,
+      data(points: []),
+      allHistory: TrafficSnapshot(
+        rows: [row],
+        startDate: range.startDate,
+        endDate: range.startDate,
+      ),
+    );
+
+    await tester.tap(find.text('流量统计'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('总量统计'), findsOneWidget);
+    expect(find.byType(SegmentedControl<TrafficPeriod>), findsNothing);
+    expect(find.text('全部历史'), findsOneWidget);
+    expect(find.text('40 B'), findsNWidgets(2));
+    expect(find.text('示例应用'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 

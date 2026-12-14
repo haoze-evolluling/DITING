@@ -9441,4 +9441,12 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get agentApiSettingsEntry => 'AI 分析设置';
+
+  @override
+  String get trafficTotalStatisticsTitle => '总量统计';
+
+  @override
+  String trafficAppCountValue(Object count) {
+    return '$count 个应用';
+  }
 }

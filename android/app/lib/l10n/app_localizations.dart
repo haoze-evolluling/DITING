@@ -5832,6 +5832,10 @@ abstract class AppL10n {
   String get captiveEmptyBody;
 
   String get agentApiSettingsEntry;
+
+  String get trafficTotalStatisticsTitle;
+
+  String trafficAppCountValue(Object count);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

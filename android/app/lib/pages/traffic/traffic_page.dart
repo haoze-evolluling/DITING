@@ -28,6 +28,7 @@ part 'traffic_bars.dart';
 part 'traffic_filters.dart';
 part 'traffic_rows.dart';
 part 'traffic_summary.dart';
+part 'traffic_total_page.dart';
 
 class TrafficPage extends ConsumerStatefulWidget {
   const TrafficPage({super.key});
@@ -86,7 +87,18 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
     final async = ref.watch(trafficViewDataProvider);
     final data = async.value;
     return CommonScaffold(
-      title: context.l10n.trafficTitle,
+      titleWidget: PressRegion(
+        onTap: () => BaseNavigator.push(context, const _TrafficTotalPage()),
+        shape: AppShape.all(8),
+        overlay: PressRegion.focusOverlay,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            context.l10n.trafficTitle,
+            style: AppTextRole.cardTitle.of(context),
+          ),
+        ),
+      ),
       body: data == null
           ? async.hasError
                 ? ObsFailure(
