@@ -16,6 +16,9 @@ fn capture(
     env: &mut Env<'_>,
     callback: &JObject<'_>,
 ) -> Result<(JavaVM, GlobalObject), jni::errors::Error> {
+    // Global references are created while `env` and the local callback are valid. The
+    // resulting JNI-owned reference keeps the Java object alive across worker-thread
+    // callbacks; each later use attaches that thread to the same VM and gets a fresh Env.
     Ok((env.get_java_vm()?, env.new_global_ref(callback)?))
 }
 

@@ -19,7 +19,17 @@ pub(crate) struct BoundedRing<T> {
     reserved: CachePadded<AtomicUsize>,
 }
 
+// SAFETY: `slots` is owned by the ring and is not moved out while shared. Each slot's
+// sequence number grants exactly one producer exclusive write access or one consumer
+// exclusive read access; publication/reuse is ordered by Release/Acquire operations.
+// Moving the ring therefore only moves `T` values between threads, requiring `T: Send`.
 unsafe impl<T: Send> Send for BoundedRing<T> {}
+
+// SAFETY: Concurrent access is mediated by the per-slot sequence protocol and atomic
+// enqueue/dequeue positions. A producer initializes a slot before publishing it, and a
+// consumer reads it only after observing publication; the slot is not reused until that
+// read completes and the consumer publishes the next free sequence. Thus shared access
+// never aliases a live `&mut T` or reads uninitialized storage; `T: Send` is sufficient.
 unsafe impl<T: Send> Sync for BoundedRing<T> {}
 
 impl<T> BoundedRing<T> {
@@ -87,6 +97,9 @@ impl<T> BoundedRing<T> {
                     Ordering::Relaxed,
                 ) {
                     Ok(_) => {
+                        // SAFETY: Winning the enqueue-position CAS gives this producer the
+                        // unique reservation for `slot`; its sequence matched `pos`, so it
+                        // is free and no consumer can read it until the Release store below.
                         unsafe { (*slot.value.get()).write(value) };
                         slot.sequence.store(pos.wrapping_add(1), Ordering::Release);
                         return Ok(());
@@ -122,6 +135,10 @@ impl<T> BoundedRing<T> {
                     Ordering::Relaxed,
                 ) {
                     Ok(_) => {
+                        // SAFETY: Winning the dequeue-position CAS gives this consumer the
+                        // unique reservation for the initialized slot. Its Acquire sequence
+                        // load observes the producer's publication; the slot is marked free
+                        // only after this read, so no producer can overwrite it concurrently.
                         let value = unsafe { (*slot.value.get()).assume_init_read() };
                         slot.sequence
                             .store(pos.wrapping_add(self.mask + 1), Ordering::Release);

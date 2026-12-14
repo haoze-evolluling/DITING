@@ -65,6 +65,9 @@ mod unix {
                 Ok(false) => return Err(LinkFault::Again),
                 Err(error) => return Err(classify(error.raw_os_error())),
             }
+            // SAFETY: `reader` is a duplicated descriptor owned by `self`; `buffer` is a
+            // valid writable slice for `buffer.len()` bytes and remains borrowed through
+            // the synchronous syscall. The kernel does not retain its pointer.
             let read = unsafe {
                 libc::read(
                     self.reader,
@@ -85,6 +88,9 @@ mod unix {
             if self.is_closed() {
                 return Err(LinkFault::Fatal);
             }
+            // SAFETY: `writer` is a duplicated descriptor owned by `self`; `packet`
+            // points to a readable slice valid for `packet.len()` bytes through this
+            // synchronous syscall, and the kernel does not retain the pointer.
             let written = unsafe {
                 libc::write(
                     self.writer,
@@ -114,16 +120,22 @@ mod unix {
     }
 
     fn duplicate(fd: i32) -> io::Result<RawFd> {
+        // SAFETY: `dup` accepts any integer descriptor; an invalid descriptor is reported
+        // as an error and does not cause memory access through a caller-provided pointer.
         let duplicate = unsafe { libc::dup(fd) };
         if duplicate < 0 {
             return Err(io::Error::last_os_error());
         }
+        // SAFETY: `duplicate` is the valid descriptor returned by `dup` above and
+        // `F_GETFL` takes no variadic argument or pointer; failure is reported by errno.
         let flags = unsafe { libc::fcntl(duplicate, libc::F_GETFL) };
         if flags < 0 {
             let error = io::Error::last_os_error();
             close_fd(duplicate);
             return Err(error);
         }
+        // SAFETY: `duplicate` remains owned here, and `F_SETFL` receives the integer
+        // flags value required by the command; it does not dereference a pointer.
         if unsafe { libc::fcntl(duplicate, libc::F_SETFL, flags | libc::O_NONBLOCK) } < 0 {
             let error = io::Error::last_os_error();
             close_fd(duplicate);
@@ -133,6 +145,9 @@ mod unix {
     }
 
     fn close_fd(fd: RawFd) {
+        // SAFETY: Callers pass only descriptors returned by `dup` and transfer their
+        // ownership here; closing an invalid/already-closed fd is reported by errno and
+        // this syscall does not dereference memory.
         unsafe {
             libc::close(fd);
         }
@@ -144,6 +159,8 @@ mod unix {
             events: libc::POLLIN,
             revents: 0,
         };
+        // SAFETY: `descriptor` is a properly initialized, live `pollfd` for the duration
+        // of the call, and the count of one matches that single-element pointer.
         let ready = unsafe { libc::poll(&mut descriptor, 1, timeout_ms) };
         if ready < 0 {
             return Err(io::Error::last_os_error());

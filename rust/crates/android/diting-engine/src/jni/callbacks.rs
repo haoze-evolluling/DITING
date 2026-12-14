@@ -280,6 +280,9 @@ fn reference(slot: &SlotRef) -> Option<SharedGlobal> {
 }
 
 fn deliver_bytes(vm: &JavaVM, target: &GlobalObject, method: CallbackMethod, payload: &[u8]) {
+    // `payload` is borrowed only while JNI copies it into a Java byte array; no Rust
+    // pointer is retained by the callback. `target` is a global reference, so it remains
+    // valid on this attached worker thread independently of the originating local frame.
     let _ = vm.attach_current_thread(|env| -> Result<(), jni::errors::Error> {
         let rows = env.byte_array_from_slice(payload)?;
         let rows = JObject::from(rows);

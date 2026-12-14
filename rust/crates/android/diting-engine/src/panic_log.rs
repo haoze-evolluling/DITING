@@ -19,6 +19,8 @@ fn log_fatal(message: &str) {
         return;
     };
     let tag = CString::new("diting-engine").expect("static tag has no NUL");
+    // SAFETY: This Android logging function is thread-safe and only reads NUL-terminated
+    // strings. Both `CString`s remain alive and immutably borrowed for the entire call.
     unsafe {
         __android_log_write(6, tag.as_ptr(), text.as_ptr());
     }
