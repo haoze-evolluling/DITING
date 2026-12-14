@@ -5,6 +5,7 @@ mod unix {
     use std::io;
     use std::os::fd::RawFd;
     use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Mutex;
     use std::time::Duration;
 
     use super::{LinkFault, PacketLink};
@@ -15,10 +16,20 @@ mod unix {
         reader: RawFd,
         writer: RawFd,
         closed: AtomicBool,
+        reader_lock: Mutex<()>,
+        writer_lock: Mutex<()>,
         mtu: usize,
     }
 
     impl TunFd {
+        /// Duplicates a TUN descriptor for packet I/O.
+        ///
+        /// The duplicated descriptors share open-file-description status flags with `fd`.
+        /// This method sets `O_NONBLOCK`, which therefore also affects the caller's descriptor.
+        ///
+        /// # Errors
+        ///
+        /// Returns an error if the descriptor cannot be duplicated or configured.
         pub fn open(fd: i32, mtu: usize) -> io::Result<Self> {
             let reader = duplicate(fd)?;
             let writer = match duplicate(fd) {
@@ -32,6 +43,8 @@ mod unix {
                 reader,
                 writer,
                 closed: AtomicBool::new(false),
+                reader_lock: Mutex::new(()),
+                writer_lock: Mutex::new(()),
                 mtu,
             })
         }
@@ -47,6 +60,21 @@ mod unix {
         fn is_closed(&self) -> bool {
             self.closed.load(Ordering::Acquire)
         }
+
+        #[cfg(test)]
+        pub(super) fn lock_reader_for_test(&self) -> std::sync::MutexGuard<'_, ()> {
+            self.reader_lock.lock().expect("TUN reader lock poisoned")
+        }
+
+        #[cfg(test)]
+        pub(super) fn lock_writer_for_test(&self) -> std::sync::MutexGuard<'_, ()> {
+            self.writer_lock.lock().expect("TUN writer lock poisoned")
+        }
+
+        #[cfg(test)]
+        pub(super) fn is_closed_for_test(&self) -> bool {
+            self.is_closed()
+        }
     }
 
     impl Drop for TunFd {
@@ -57,6 +85,7 @@ mod unix {
 
     impl PacketLink for TunFd {
         fn recv(&self, buffer: &mut [u8]) -> Result<usize, LinkFault> {
+            let _reader_guard = self.reader_lock.lock().expect("TUN reader lock poisoned");
             if self.is_closed() {
                 return Err(LinkFault::Fatal);
             }
@@ -85,6 +114,7 @@ mod unix {
         }
 
         fn send(&self, packet: &[u8]) -> Result<(), LinkFault> {
+            let _writer_guard = self.writer_lock.lock().expect("TUN writer lock poisoned");
             if self.is_closed() {
                 return Err(LinkFault::Fatal);
             }
@@ -112,10 +142,15 @@ mod unix {
         }
 
         fn close(&self) {
-            if !self.closed.swap(true, Ordering::AcqRel) {
-                close_fd(self.reader);
-                close_fd(self.writer);
+            if self.closed.swap(true, Ordering::AcqRel) {
+                return;
             }
+            // Publish closure before waiting, so new I/O cannot starve shutdown.
+            // Each guard keeps its descriptor alive through the entire syscall sequence.
+            let _reader_guard = self.reader_lock.lock().expect("TUN reader lock poisoned");
+            let _writer_guard = self.writer_lock.lock().expect("TUN writer lock poisoned");
+            close_fd(self.reader);
+            close_fd(self.writer);
         }
     }
 
@@ -243,7 +278,9 @@ pub use other::TunFd;
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use std::os::fd::{AsRawFd, IntoRawFd};
+    use std::os::fd::AsRawFd;
+    use std::sync::{mpsc, Arc};
+    use std::time::Duration;
 
     fn socket_pair() -> (
         std::os::unix::net::UnixStream,
@@ -255,7 +292,25 @@ mod tests {
     #[test]
     fn both_directions_are_duplicated_and_non_blocking() {
         let (left, right) = socket_pair();
+        // SAFETY: `left` owns a live descriptor, and `F_GETFL` takes no pointer argument.
+        let original_flags = unsafe { libc::fcntl(left.as_raw_fd(), libc::F_GETFL) };
+        assert!(
+            original_flags >= 0,
+            "F_GETFL should succeed for a live socket"
+        );
+        assert_eq!(
+            original_flags & libc::O_NONBLOCK,
+            0,
+            "socket starts blocking"
+        );
         let tun = TunFd::open(left.as_raw_fd(), 1400).expect("dup");
+        // SAFETY: `left` still owns its live descriptor and `F_GETFL` takes no pointer.
+        let caller_flags = unsafe { libc::fcntl(left.as_raw_fd(), libc::F_GETFL) };
+        assert_eq!(
+            caller_flags,
+            original_flags | libc::O_NONBLOCK,
+            "dup shares O_NONBLOCK and preserves other status flags"
+        );
         assert_ne!(tun.reader_fd(), left.as_raw_fd());
         assert_ne!(tun.writer_fd(), left.as_raw_fd());
         assert_ne!(tun.reader_fd(), tun.writer_fd());
@@ -284,6 +339,46 @@ mod tests {
     }
 
     #[test]
+    fn close_waits_until_both_io_guards_release_their_descriptors() {
+        let (left, _right) = socket_pair();
+        let tun = Arc::new(TunFd::open(left.as_raw_fd(), 1400).expect("dup"));
+        let reader_guard = tun.lock_reader_for_test();
+        let writer_guard = tun.lock_writer_for_test();
+        let (started_tx, started_rx) = mpsc::channel();
+        let (closed_tx, closed_rx) = mpsc::channel();
+        let close_tun = Arc::clone(&tun);
+        let closer = std::thread::spawn(move || {
+            started_tx.send(()).expect("signal close attempt");
+            close_tun.close();
+            closed_tx.send(()).expect("signal close completion");
+        });
+
+        started_rx.recv().expect("close attempt started");
+        let deadline = std::time::Instant::now() + Duration::from_secs(1);
+        while !tun.is_closed_for_test() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "close should publish closed state"
+            );
+            std::thread::yield_now();
+        }
+        // SAFETY: Both descriptors remain owned by `tun`; F_GETFD takes no pointer argument.
+        assert!(unsafe { libc::fcntl(tun.reader_fd(), libc::F_GETFD) } >= 0);
+        // SAFETY: Both descriptors remain owned by `tun`; F_GETFD takes no pointer argument.
+        assert!(unsafe { libc::fcntl(tun.writer_fd(), libc::F_GETFD) } >= 0);
+        drop(reader_guard);
+        // SAFETY: The writer guard still prevents close from releasing either descriptor.
+        assert!(unsafe { libc::fcntl(tun.writer_fd(), libc::F_GETFD) } >= 0);
+        drop(writer_guard);
+        closed_rx
+            .recv_timeout(Duration::from_secs(1))
+            .expect("close completes after I/O releases descriptor locks");
+        closer.join().expect("close thread joins");
+        assert_eq!(tun.recv(&mut [0u8; 16]), Err(LinkFault::Fatal));
+        assert_eq!(tun.send(&[1]), Err(LinkFault::Fatal));
+    }
+
+    #[test]
     fn errno_classification_matches_the_documented_policy() {
         assert_eq!(classify_errno(libc::EAGAIN), LinkFault::Again);
         assert_eq!(classify_errno(libc::EWOULDBLOCK), LinkFault::Again);
@@ -301,7 +396,10 @@ mod tests {
 
     #[test]
     fn a_missing_descriptor_is_reported() {
-        let error = TunFd::open(-1, 1400).expect_err("no descriptor");
+        let error = match TunFd::open(-1, 1400) {
+            Ok(_) => panic!("invalid descriptor should fail to open"),
+            Err(error) => error,
+        };
         assert!(error.raw_os_error().is_some());
         assert_eq!(poll_interval(), std::time::Duration::from_millis(250));
     }
@@ -313,7 +411,10 @@ mod tests {
         let tun = TunFd::open(_dup, 1400).expect("dup");
         tun.close();
         assert!(right.as_raw_fd() >= 0);
+        // SAFETY: `left` still owns a live descriptor, and `F_GETFL` takes no pointer argument.
+        let flags = unsafe { libc::fcntl(left.as_raw_fd(), libc::F_GETFL) };
+        assert!(flags >= 0, "original descriptor should remain valid");
         drop(right);
-        drop(left.into_raw_fd());
+        drop(left);
     }
 }
