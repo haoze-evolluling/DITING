@@ -146,7 +146,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_runtimeEventSetLevel(
         .and_then(Level::from_tag)
         .unwrap_or(Level::Info);
     guarded_void(|| {
-        with_locked_handle(gate_registry(), handle, |gate: &mut Gate| {
+        let _ = with_locked_handle(gate_registry(), handle, |gate: &mut Gate| {
             gate.set_min_level(level)
         });
     });

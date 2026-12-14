@@ -196,7 +196,7 @@ mod watchdog_jni {
         handle: jlong,
     ) {
         let _ = catch_unwind(AssertUnwindSafe(|| {
-            with_locked_handle(watchdog_registry(), handle, |watchdog| watchdog.stop());
+            let _ = with_locked_handle(watchdog_registry(), handle, |watchdog| watchdog.stop());
         }));
     }
 

@@ -146,7 +146,7 @@ mod tests {
     #[test]
     fn a_locked_handle_mutates_the_registered_gate() {
         let handle = new_handle(gate_registry(), || Mutex::new(Gate::new(Level::Error, 0)));
-        with_locked_handle(gate_registry(), handle, |gate: &mut Gate| {
+        let _ = with_locked_handle(gate_registry(), handle, |gate: &mut Gate| {
             gate.set_min_level(Level::Debug);
         });
         assert_eq!(

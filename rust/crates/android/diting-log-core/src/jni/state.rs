@@ -36,7 +36,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsRequestReset(
     handle: jlong,
 ) {
     guarded_void(|| {
-        with_handle(stats_registry(), handle, |stats: &Stats| {
+        let _ = with_handle(stats_registry(), handle, |stats: &Stats| {
             stats.reset_requests()
         });
     });
@@ -49,7 +49,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_statsRateReset(
     handle: jlong,
 ) {
     guarded_void(|| {
-        with_handle(stats_registry(), handle, |stats: &Stats| stats.reset_rate());
+        let _ = with_handle(stats_registry(), handle, |stats: &Stats| stats.reset_rate());
     });
 }
 
@@ -79,7 +79,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_rateTick(
     now_ms: jlong,
 ) {
     guarded_void(|| {
-        with_handle(stats_registry(), handle, |stats: &Stats| {
+        let _ = with_handle(stats_registry(), handle, |stats: &Stats| {
             stats.tick_rate(tx, rx, now_ms)
         });
     });
@@ -195,7 +195,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_trafficResetBackoff(
     handle: jlong,
 ) {
     guarded_void(|| {
-        with_handle(traffic_registry(), handle, |traffic: &Traffic| {
+        let _ = with_handle(traffic_registry(), handle, |traffic: &Traffic| {
             traffic.reset_backoff()
         });
     });
@@ -432,6 +432,6 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_attrClear(
     handle: jlong,
 ) {
     guarded_void(|| {
-        with_handle(attr_registry(), handle, |attr: &Attr| attr.clear());
+        let _ = with_handle(attr_registry(), handle, |attr: &Attr| attr.clear());
     });
 }

@@ -129,7 +129,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueResetBackoff(
     handle: jlong,
 ) {
     guarded_void(|| {
-        with_handle(queue_registry(), handle, |queue: &Queue| {
+        let _ = with_handle(queue_registry(), handle, |queue: &Queue| {
             queue.reset_backoff()
         });
     });
@@ -192,7 +192,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueLatchMissing(
     now_ms: jlong,
 ) {
     guarded_void(|| {
-        with_handle(queue_registry(), handle, |queue: &Queue| {
+        let _ = with_handle(queue_registry(), handle, |queue: &Queue| {
             queue.latch_missing(now_ms)
         });
     });
@@ -205,7 +205,7 @@ pub extern "system" fn Java_com_haoze_diting_log_LogNative_queueMarkClosed(
     handle: jlong,
 ) {
     guarded_void(|| {
-        with_handle(queue_registry(), handle, |queue: &Queue| {
+        let _ = with_handle(queue_registry(), handle, |queue: &Queue| {
             queue.mark_closed()
         });
     });
