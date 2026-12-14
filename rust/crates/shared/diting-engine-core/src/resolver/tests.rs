@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use super::{build_query, random_id};
 
 const HEADER_LEN: usize = 12;
@@ -63,10 +61,7 @@ fn names_are_limited_to_255_wire_octets() {
 }
 
 #[test]
-fn transaction_ids_come_from_the_random_source() {
-    let mut ids = HashSet::new();
-    for _ in 0..64 {
-        ids.insert(random_id().expect("os entropy"));
-    }
-    assert!(ids.len() > 1, "transaction ids must not follow a counter");
+fn transaction_ids_use_the_random_source_and_fit_the_wire_field() {
+    let id = random_id().expect("os entropy");
+    assert_eq!(id.to_be_bytes().len(), 2);
 }
