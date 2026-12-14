@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
-use diting_engine::logs::batch_payload;
-use diting_engine::Engine;
+use diting_runtime::logs::batch_payload;
+use diting_runtime::Engine;
 use diting_telemetry_core::LogItem;
 
 fn hex(bytes: &[u8]) -> String {

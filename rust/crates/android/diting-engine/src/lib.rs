@@ -1,24 +1,22 @@
-pub mod attribution;
-pub mod cache;
-pub mod dns;
-pub mod engine;
+//! Android integration crate for the platform-neutral Diting runtime.
+
 pub mod jni;
-pub mod mitm;
-pub mod netstack;
 pub mod panic_log;
-pub mod pause;
-pub mod policy;
-pub mod privacy;
-pub mod standalone;
-pub mod stats;
-pub mod tunnel;
 
-#[cfg(test)]
-#[allow(dead_code)]
-#[path = "../tests/support/wire.rs"]
-mod test_wire;
+/// Android packet descriptor support layered over the portable packet link API.
+pub mod tunnel {
+    pub mod fd;
 
-pub use diting_engine_core::error::EngineError;
+    pub use diting_runtime::tunnel::{
+        dnsflow, gate, link, queue, relay, session, stats, writeback, Inbound, LinkFault,
+        MemoryLink, PacketLink, Session, TunnelCounters,
+    };
+    pub use fd::TunFd;
+}
+
 pub use diting_engine_core::{config, connection_limit, error, logs, outbound, protect, resolver};
-
-pub use engine::Engine;
+pub use diting_runtime::Engine;
+pub use diting_runtime::{
+    attribution, cache, dns, engine, mitm, netstack, pause, policy, privacy, standalone, stats,
+    EngineError,
+};

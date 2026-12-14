@@ -3,9 +3,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::error::EngineError;
-use crate::tunnel::{PacketLink, Session, TunFd};
+use crate::tunnel::{PacketLink, Session};
 
-use super::{Engine, TrafficSink, DEFAULT_TUN_MTU};
+use super::{Engine, TrafficSink};
 
 impl Engine {
     pub fn traffic(&self) -> &Arc<diting_telemetry_core::TrafficTracker> {
@@ -32,13 +32,6 @@ impl Engine {
             .read()
             .unwrap_or_else(|error| error.into_inner())
             .clone()
-    }
-
-    pub fn start_full(self: &Arc<Self>, fd: i32) -> crate::error::EngineResult<()> {
-        let link = TunFd::open(fd, DEFAULT_TUN_MTU).map_err(|error| {
-            EngineError::state(format!("StartFull: dup TUN fd {fd} failed: {error}"))
-        })?;
-        self.start_full_with_link(Arc::new(link))
     }
 
     pub fn start_full_with_link(
@@ -69,13 +62,6 @@ impl Engine {
         }
         self.start_traffic_ticker();
         Ok(())
-    }
-
-    pub fn restart_full(self: &Arc<Self>, fd: i32) -> crate::error::EngineResult<()> {
-        let link = TunFd::open(fd, DEFAULT_TUN_MTU).map_err(|error| {
-            EngineError::state(format!("RestartFull: dup TUN fd {fd} failed: {error}"))
-        })?;
-        self.restart_full_with_link(Arc::new(link))
     }
 
     pub fn restart_full_with_link(

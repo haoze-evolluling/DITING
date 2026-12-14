@@ -368,7 +368,13 @@ pub extern "system" fn Java_com_haoze_diting_engine_Engine_nativeStartFull<'loca
     resolve(&mut env, |env| {
         let error = with_engine(env, handle, Some("engine released".to_string()), |engine| {
             let fd = i32::try_from(fd).unwrap_or(-1);
-            engine.start_full(fd).err().map(|error| error.to_string())
+            crate::tunnel::TunFd::open(fd, crate::engine::DEFAULT_TUN_MTU)
+                .map_err(|error| {
+                    crate::EngineError::state(format!("StartFull: dup TUN fd {fd} failed: {error}"))
+                })
+                .and_then(|link| engine.start_full_with_link(Arc::new(link)))
+                .err()
+                .map(|error| error.to_string())
         });
         Ok(answer(env, error))
     })
@@ -384,7 +390,15 @@ pub extern "system" fn Java_com_haoze_diting_engine_Engine_nativeRestartFull<'lo
     resolve(&mut env, |env| {
         let error = with_engine(env, handle, Some("engine released".to_string()), |engine| {
             let fd = i32::try_from(fd).unwrap_or(-1);
-            engine.restart_full(fd).err().map(|error| error.to_string())
+            crate::tunnel::TunFd::open(fd, crate::engine::DEFAULT_TUN_MTU)
+                .map_err(|error| {
+                    crate::EngineError::state(format!(
+                        "RestartFull: dup TUN fd {fd} failed: {error}"
+                    ))
+                })
+                .and_then(|link| engine.restart_full_with_link(Arc::new(link)))
+                .err()
+                .map(|error| error.to_string())
         });
         Ok(answer(env, error))
     })

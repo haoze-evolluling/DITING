@@ -2,80 +2,35 @@
 name = "diting-engine"
 version = "0.1.0"
 edition = "2021"
-description = "The Rust Android tunnel engine: lifecycle, DNS pipeline and the standalone DNS server that replace the Go engine and its AAR"
+description = "Android JNI and TUN adapter for the platform-neutral Diting runtime"
 publish = false
 
 [lib]
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
+diting-runtime = { path = "../../shared/diting-runtime" }
 diting-engine-core = { path = "../../shared/diting-engine-core" }
-jni = "0.22"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "io-util", "macros"] }
-
-bytes = "1"
-http = "1"
-http-body-util = "0.1"
-hyper = { version = "1", features = ["client", "server", "http1", "http2"] }
-hyper-util = { version = "0.1", features = [
-    "client-legacy",
-    "http1",
-    "http2",
-    "server-auto",
-    "tokio",
-] }
-tower-service = "0.3"
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
-rustls-pemfile = "2"
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
-futures-util = "0.3"
-tokio-util = { version = "0.7", features = ["io"] }
-async-compression = { version = "0.4", features = ["tokio", "gzip", "deflate", "zlib"] }
-const-oid = { version = "0.10", features = ["db"] }
-der = "0.8"
-x509-cert = "0.3"
-sha2 = "0.11"
-socket2 = "0.6"
-
-regex = "1"
-
-smoltcp = { version = "0.14", default-features = false, features = [
-    "std",
-    "medium-ip",
-    "proto-ipv4",
-    "proto-ipv6",
-    "socket-tcp",
-    "socket-udp",
-] }
-
-diting-config-core = { path = "../../shared/diting-config-core" }
-diting-dns-cache-core = { path = "../../shared/diting-dns-cache-core" }
 diting-dns-core = { path = "../../shared/diting-dns-core" }
-diting-dns-wire = { path = "../../shared/diting-dns-wire" }
-diting-go-compat = { path = "../../shared/diting-go-compat" }
 diting-policy-core = { path = "../../shared/diting-policy-core" }
-diting-resolver-core = { path = "../../shared/diting-resolver-core" }
-diting-telemetry-core = { path = "../../shared/diting-telemetry-core" }
-diting-upstream-core = { path = "../../shared/diting-upstream-core" }
-diting-bootstrap-core = { path = "../../shared/diting-bootstrap-core" }
-diting-gate-core = { path = "../../shared/diting-gate-core" }
-diting-connlog-core = { path = "../../shared/diting-connlog-core" }
-diting-flow-core = { path = "../../shared/diting-flow-core" }
-diting-proxy-core = { path = "../../shared/diting-proxy-core" }
-diting-cert-core = { path = "../../shared/diting-cert-core" }
-diting-mitm-core = { path = "../../shared/diting-mitm-core" }
-diting-cosmetic-core = { path = "../../shared/diting-cosmetic-core" }
-diting-sniffer-core = { path = "../../shared/diting-sniffer-core" }
-diting-request-core = { path = "../../shared/diting-request-core" }
-
-diting-dns64-core = { path = "../../shared/diting-dns64-core" }
-diting-ratelimit-core = { path = "../../shared/diting-ratelimit-core" }
-diting-response-core = { path = "../../shared/diting-response-core" }
+jni = "0.22"
+serde_json = "1"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [dev-dependencies]
+diting-ratelimit-core = { path = "../../shared/diting-ratelimit-core" }
+diting-cert-core = { path = "../../shared/diting-cert-core" }
+diting-dns-cache-core = { path = "../../shared/diting-dns-cache-core" }
+bytes = "1"
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "http2", "server-auto", "tokio"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+smoltcp = { version = "0.14", default-features = false, features = ["std", "medium-ip", "proto-ipv4", "proto-ipv6", "socket-tcp", "socket-udp"] }
+der = "0.8"
+x509-cert = "0.3"
 tokio = { version = "1", features = ["full"] }

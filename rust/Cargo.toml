@@ -20,6 +20,7 @@ members = [
     "crates/shared/diting-proxy-core",
     "crates/shared/diting-ratelimit-core",
     "crates/shared/diting-request-core",
+    "crates/shared/diting-runtime",
     "crates/shared/diting-resolver-core",
     "crates/shared/diting-response-core",
     "crates/shared/diting-safebrowsing-core",
