@@ -42,7 +42,9 @@ impl AutoStartManager for WindowsAutoStart {
             let exe = std::env::current_exe()
                 .map_err(|error| PlatformError::message(format!("获取执行路径失败: {error}")))?;
             let value = format!("\"{}\" -run", exe.display());
+            // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
             let status = unsafe { write_string(key, RUN_VALUE_NAME, &value) };
+            // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
             unsafe { RegCloseKey(key) };
             if status != ERROR_SUCCESS {
                 return Err(PlatformError::message(format!(
@@ -56,6 +58,7 @@ impl AutoStartManager for WindowsAutoStart {
             });
         }
 
+        // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
         unsafe {
             delete_value(key, RUN_VALUE_NAME);
             RegCloseKey(key);
@@ -93,6 +96,7 @@ fn run_value_present(root: HKEY, subkeys: &[&str]) -> bool {
     let Some(key) = open_key(root, &path) else {
         return false;
     };
+    // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
     let value = unsafe {
         let value = read_string(key, RUN_VALUE_NAME);
         RegCloseKey(key);
@@ -111,6 +115,7 @@ fn loaded_user_sids() -> Vec<String> {
     loop {
         let mut name = [0u16; 256];
         let mut length = name.len() as u32;
+        // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
         let status = unsafe {
             RegEnumKeyExW(
                 users,
@@ -133,6 +138,7 @@ fn loaded_user_sids() -> Vec<String> {
         index += 1;
     }
 
+    // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
     unsafe { RegCloseKey(users) };
     sids
 }
@@ -140,6 +146,7 @@ fn loaded_user_sids() -> Vec<String> {
 fn open_key(root: HKEY, path: &str) -> Option<HKEY> {
     let path = wide(path);
     let mut key: HKEY = ptr::null_mut();
+    // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
     let status = unsafe { RegOpenKeyExW(root, path.as_ptr(), 0, KEY_QUERY_VALUE, &mut key) };
     if status == ERROR_SUCCESS {
         Some(key)
@@ -151,6 +158,7 @@ fn open_key(root: HKEY, path: &str) -> Option<HKEY> {
 fn open_enum_key() -> Option<HKEY> {
     let empty = wide("");
     let mut key: HKEY = ptr::null_mut();
+    // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
     let status = unsafe {
         RegOpenKeyExW(
             HKEY_USERS,
@@ -171,6 +179,7 @@ fn create_run_key() -> PlatformResult<HKEY> {
     let path = wide(RUN_KEY);
     let mut key: HKEY = ptr::null_mut();
     let mut disposition = 0u32;
+    // SAFETY: registry handles are successful API results; UTF-16 input/output buffers remain live for each call, and each opened handle is closed on all normal exits.
     let status = unsafe {
         RegCreateKeyExW(
             HKEY_CURRENT_USER,
@@ -193,6 +202,8 @@ fn create_run_key() -> PlatformResult<HKEY> {
     }
 }
 
+/// # Safety
+/// `key` must be a valid open registry key handle for the duration of this call.
 unsafe fn read_string(key: HKEY, name: &str) -> Option<String> {
     let name = wide(name);
     let mut kind = 0u32;
@@ -235,6 +246,8 @@ unsafe fn read_string(key: HKEY, name: &str) -> Option<String> {
     Some(String::from_utf16_lossy(&units))
 }
 
+/// # Safety
+/// `key` must be a valid open registry key handle for the duration of this call.
 unsafe fn write_string(key: HKEY, name: &str, value: &str) -> u32 {
     let name = wide(name);
     let data: Vec<u16> = value.encode_utf16().chain(std::iter::once(0)).collect();
@@ -248,6 +261,8 @@ unsafe fn write_string(key: HKEY, name: &str, value: &str) -> u32 {
     )
 }
 
+/// # Safety
+/// `key` must be a valid open registry key handle for the duration of this call.
 unsafe fn delete_value(key: HKEY, name: &str) {
     let name = wide(name);
     RegDeleteValueW(key, name.as_ptr());

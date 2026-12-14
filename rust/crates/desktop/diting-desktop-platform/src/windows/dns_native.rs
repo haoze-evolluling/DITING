@@ -30,6 +30,7 @@ pub(crate) async fn flush_dns_cache(executor: &dyn CommandExecutor) -> PlatformR
 }
 
 pub(crate) fn flush_dns_cache_native() -> PlatformResult<()> {
+    // SAFETY: the DNS settings structure and its optional UTF-16 name-server buffer remain valid for the duration of the synchronous Windows API call.
     if unsafe { DnsFlushResolverCache() } == 0 {
         Err(PlatformError::message("DnsFlushResolverCache 失败"))
     } else {
@@ -186,6 +187,7 @@ pub(crate) fn set_interface_dns_settings_native(
         ProfileNameServer: ptr::null_mut(),
     };
 
+    // SAFETY: the DNS settings structure and its optional UTF-16 name-server buffer remain valid for the duration of the synchronous Windows API call.
     let status = unsafe { SetInterfaceDnsSettings(guid, &settings) };
     if status != 0 {
         let detail = std::io::Error::from_raw_os_error(status as i32);

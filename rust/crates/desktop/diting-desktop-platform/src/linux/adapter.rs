@@ -37,6 +37,7 @@ impl NetInterface {
 }
 
 pub(crate) fn list_managed_interfaces() -> PlatformResult<Vec<NetInterface>> {
+    // SAFETY: getifaddrs supplies the linked list and address storage; traversal stays within that list, and freeifaddrs releases it after use.
     unsafe {
         let mut head: *mut libc::ifaddrs = std::ptr::null_mut();
         if libc::getifaddrs(&mut head) != 0 {
@@ -77,11 +78,15 @@ pub(crate) fn list_managed_interfaces() -> PlatformResult<Vec<NetInterface>> {
 
 fn interface_index(name: &str) -> i32 {
     match std::ffi::CString::new(name) {
+        // SAFETY: `value` owns a NUL-terminated interface name that remains live for this call.
         Ok(value) => unsafe { libc::if_nametoindex(value.as_ptr()) as i32 },
         Err(_) => 0,
     }
 }
 
+/// # Safety
+/// `address` must be null or point to a readable socket-address structure whose
+/// allocation is large enough for the family indicated by `sa_family`.
 unsafe fn sockaddr_to_ip(address: *const libc::sockaddr) -> Option<IpAddr> {
     if address.is_null() {
         return None;

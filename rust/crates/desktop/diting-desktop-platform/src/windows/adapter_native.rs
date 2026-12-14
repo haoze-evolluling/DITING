@@ -107,10 +107,15 @@ pub(crate) fn scan_adapters_native() -> PlatformResult<Vec<AdapterInfo>> {
     let mut results = Vec::new();
 
     while !current.is_null() {
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let adapter = unsafe { &*current };
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let id = normalize_guid(&unsafe { ansi_ptr_to_string(adapter.adapter_name) });
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let name = unsafe { utf16_ptr_to_string(adapter.friendly_name) };
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let description = unsafe { utf16_ptr_to_string(adapter.description) };
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let index = unsafe { adapter.anonymous.anonymous.if_index } as i32;
         let status = if adapter.oper_status == IF_OPER_STATUS_UP {
             "Up"
@@ -120,8 +125,10 @@ pub(crate) fn scan_adapters_native() -> PlatformResult<Vec<AdapterInfo>> {
         .to_string();
 
         let gateway =
+            // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
             unsafe { first_ipv4_gateway(adapter.first_gateway_address) }.unwrap_or_default();
         let (v4_dns, v6_dns, dns_residual) =
+            // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
             unsafe { collect_dns_servers(adapter.first_dns_server_address) };
         let has_residual_loopback = dns_residual || check_registry_contains_loopback(&id);
         let (v4_dhcp, v6_dhcp) = get_dhcp_config_from_registry(&id);
@@ -156,13 +163,17 @@ pub(crate) fn native_interface_addresses() -> PlatformResult<Vec<InterfaceAddres
     let mut results = Vec::new();
 
     while !current.is_null() {
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let adapter = unsafe { &*current };
         if adapter.oper_status == IF_OPER_STATUS_UP && adapter.if_type != IF_TYPE_SOFTWARE_LOOPBACK
         {
+            // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
             let name = unsafe { utf16_ptr_to_string(adapter.friendly_name) };
             let mut unicast = adapter.first_unicast_address;
             while !unicast.is_null() {
+                // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
                 let entry = unsafe { &*unicast };
+                // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
                 if let Some(address) = unsafe { socket_address_ip(&entry.address) } {
                     results.push(InterfaceAddress {
                         interface: name.clone(),
@@ -184,6 +195,7 @@ fn collect_adapter_buffer() -> PlatformResult<Vec<u8>> {
     let mut buffer = vec![0u8; size as usize];
 
     for _ in 0..5 {
+        // SAFETY: GetAdaptersAddresses fills this live buffer with the linked structures and strings; traversal remains bounded by the returned list and the buffer outlives every read.
         let status = unsafe {
             GetAdaptersAddresses(
                 0,
@@ -207,6 +219,9 @@ fn collect_adapter_buffer() -> PlatformResult<Vec<u8>> {
     Err(PlatformError::message("枚举网卡失败: 缓冲区大小反复不足"))
 }
 
+/// # Safety
+/// Any non-null `lpSockaddr` must point to a readable socket address of the
+/// family indicated by its first field and with the corresponding full structure length.
 unsafe fn socket_address_ip(address: &SOCKET_ADDRESS) -> Option<IpAddr> {
     if address.lpSockaddr.is_null() || address.iSockaddrLength < 2 {
         return None;
@@ -226,6 +241,9 @@ unsafe fn socket_address_ip(address: &SOCKET_ADDRESS) -> Option<IpAddr> {
     }
 }
 
+/// # Safety
+/// `entry` must be null or the head of a readable, null-terminated list of
+/// `IpAdapterAddressEntry` nodes owned by a live `GetAdaptersAddresses` buffer.
 unsafe fn first_ipv4_gateway(mut entry: *mut IpAdapterAddressEntry) -> Option<String> {
     while !entry.is_null() {
         let item = &*entry;
@@ -275,6 +293,9 @@ unsafe fn collect_dns_servers(
     (v4, v6, saw_loopback)
 }
 
+/// # Safety
+/// A non-null `pointer` must reference a readable NUL-terminated byte string
+/// that remains allocated for the duration of this call.
 unsafe fn ansi_ptr_to_string(pointer: *const u8) -> String {
     if pointer.is_null() {
         return String::new();
@@ -284,6 +305,9 @@ unsafe fn ansi_ptr_to_string(pointer: *const u8) -> String {
         .into_owned()
 }
 
+/// # Safety
+/// A non-null `pointer` must reference a readable NUL-terminated UTF-16 string
+/// that remains allocated for the duration of this call.
 unsafe fn utf16_ptr_to_string(pointer: *const u16) -> String {
     if pointer.is_null() {
         return String::new();

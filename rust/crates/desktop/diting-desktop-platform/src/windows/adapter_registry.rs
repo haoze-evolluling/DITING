@@ -36,6 +36,7 @@ pub(crate) fn get_dhcp_config_from_registry(guid: &str) -> (bool, bool) {
 
     let v4_path = format!(r"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{guid}");
     if let Some(key) = open_key(HKEY_LOCAL_MACHINE, &v4_path) {
+        // SAFETY: the registry handle was successfully opened, UTF-16 names and output buffers remain live for each API call, and the handle is closed after querying.
         unsafe {
             let enable_dhcp = read_dword(key, "EnableDHCP");
             let name_server = read_string(key, "NameServer");
@@ -53,6 +54,7 @@ pub(crate) fn get_dhcp_config_from_registry(guid: &str) -> (bool, bool) {
 
     let v6_path = format!(r"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters\Interfaces\{guid}");
     if let Some(key) = open_key(HKEY_LOCAL_MACHINE, &v6_path) {
+        // SAFETY: the registry handle was successfully opened, UTF-16 names and output buffers remain live for each API call, and the handle is closed after querying.
         unsafe {
             let name_server = read_string(key, "NameServer");
             RegCloseKey(key);
@@ -86,6 +88,7 @@ pub(crate) fn check_registry_contains_loopback(guid: &str) -> bool {
         let Some(key) = open_key(HKEY_LOCAL_MACHINE, &path) else {
             continue;
         };
+        // SAFETY: the registry handle was successfully opened, UTF-16 names and output buffers remain live for each API call, and the handle is closed after querying.
         let value = unsafe {
             let value = read_string(key, "NameServer");
             RegCloseKey(key);
@@ -105,6 +108,7 @@ pub(crate) fn check_registry_contains_loopback(guid: &str) -> bool {
 
 pub(crate) fn read_machine_string(path: &str, value_name: &str) -> Option<String> {
     let key = open_key(HKEY_LOCAL_MACHINE, path)?;
+    // SAFETY: the registry handle was successfully opened, UTF-16 names and output buffers remain live for each API call, and the handle is closed after querying.
     unsafe {
         let value = read_string(key, value_name);
         RegCloseKey(key);
@@ -115,6 +119,7 @@ pub(crate) fn read_machine_string(path: &str, value_name: &str) -> Option<String
 fn open_key(root: HKEY, path: &str) -> Option<HKEY> {
     let path = wide(path);
     let mut key: HKEY = ptr::null_mut();
+    // SAFETY: the registry handle was successfully opened, UTF-16 names and output buffers remain live for each API call, and the handle is closed after querying.
     let status = unsafe { RegOpenKeyExW(root, path.as_ptr(), 0, KEY_QUERY_VALUE, &mut key) };
     if status == ERROR_SUCCESS {
         Some(key)
@@ -123,6 +128,8 @@ fn open_key(root: HKEY, path: &str) -> Option<HKEY> {
     }
 }
 
+/// # Safety
+/// `key` must be a valid open registry key handle for the duration of this call.
 unsafe fn read_dword(key: HKEY, name: &str) -> Option<u32> {
     let name = wide(name);
     let mut kind = 0u32;
@@ -143,6 +150,8 @@ unsafe fn read_dword(key: HKEY, name: &str) -> Option<u32> {
     }
 }
 
+/// # Safety
+/// `key` must be a valid open registry key handle for the duration of this call.
 unsafe fn read_string(key: HKEY, name: &str) -> Option<String> {
     let name = wide(name);
     let mut kind = 0u32;

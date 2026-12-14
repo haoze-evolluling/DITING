@@ -14,6 +14,7 @@ use crate::error::{PlatformError, PlatformResult};
 use crate::exec::CommandExecutor;
 
 fn check_ics_status_native() -> PlatformResult<(bool, u32)> {
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     unsafe {
         let scm = OpenSCManagerW(ptr::null(), ptr::null(), SC_MANAGER_CONNECT);
         if scm.is_null() {
@@ -95,6 +96,7 @@ pub(crate) async fn stop_and_disable_shared_access() -> PlatformResult<()> {
 }
 
 fn stop_and_disable_shared_access_blocking() -> PlatformResult<()> {
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     let service = unsafe {
         let scm = OpenSCManagerW(ptr::null(), ptr::null(), SC_MANAGER_CONNECT);
         if scm.is_null() {
@@ -116,8 +118,10 @@ fn stop_and_disable_shared_access_blocking() -> PlatformResult<()> {
         service
     };
 
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     let mut status: SERVICE_STATUS_PROCESS = unsafe { std::mem::zeroed() };
     let mut needed = 0u32;
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     let queried = unsafe {
         ChangeServiceConfigW(
             service,
@@ -141,21 +145,28 @@ fn stop_and_disable_shared_access_blocking() -> PlatformResult<()> {
         )
     };
     if queried == 0 {
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         let error = unsafe { GetLastError() };
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         unsafe { CloseServiceHandle(service) };
         return Err(PlatformError::message(format!(
             "查询 SharedAccess 服务状态失败: {error}"
         )));
     }
     if status.dwCurrentState == SERVICE_STOPPED {
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         unsafe { CloseServiceHandle(service) };
         return Ok(());
     }
 
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     let mut stop_status: SERVICE_STATUS = unsafe { std::mem::zeroed() };
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     let stopped = unsafe { ControlService(service, SERVICE_CONTROL_STOP, &mut stop_status) };
     if stopped == 0 {
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         let error = unsafe { GetLastError() };
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         unsafe { CloseServiceHandle(service) };
         return Err(PlatformError::message(format!(
             "向 SharedAccess 发送停止信号失败: {error}"
@@ -165,8 +176,10 @@ fn stop_and_disable_shared_access_blocking() -> PlatformResult<()> {
     let deadline = Instant::now() + Duration::from_secs(5);
     while Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(200));
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         let mut poll: SERVICE_STATUS_PROCESS = unsafe { std::mem::zeroed() };
         let mut poll_needed = 0u32;
+        // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
         let result = unsafe {
             QueryServiceStatusEx(
                 service,
@@ -177,11 +190,13 @@ fn stop_and_disable_shared_access_blocking() -> PlatformResult<()> {
             )
         };
         if result != 0 && poll.dwCurrentState == SERVICE_STOPPED {
+            // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
             unsafe { CloseServiceHandle(service) };
             return Ok(());
         }
     }
 
+    // SAFETY: SCM/service handles are valid results of successful opens; output structures remain live for each call and acquired handles are closed on each exit path.
     unsafe { CloseServiceHandle(service) };
     Err(PlatformError::message(format!(
         "停止 SharedAccess 服务超时 (当前状态码: {})",

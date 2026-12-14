@@ -7,6 +7,7 @@ pub fn is_elevated() -> bool {
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
     let mut token = std::ptr::null_mut();
+    // SAFETY: Windows APIs receive live output storage and a valid process token; the acquired token handle is closed before returning.
     unsafe {
         if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 {
             return false;
@@ -27,6 +28,7 @@ pub fn is_elevated() -> bool {
 
 #[cfg(unix)]
 pub fn is_elevated() -> bool {
+    // SAFETY: `geteuid` takes no pointers or handles and is safe to call for the current process.
     unsafe { libc::geteuid() == 0 }
 }
 

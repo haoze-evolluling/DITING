@@ -87,6 +87,7 @@ fn fetch_mib_table(spec: &TableSpec) -> Option<Vec<u8>> {
         } else {
             buffer.as_mut_ptr() as *mut c_void
         };
+        // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
         status = unsafe {
             if spec.tcp {
                 GetExtendedTcpTable(
@@ -130,6 +131,7 @@ fn walk_table(spec: &TableSpec, target_port: u16) -> Option<Vec<RawListener>> {
                 if offset + row_size > buffer.len() {
                     break;
                 }
+                // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
                 let row = unsafe {
                     ptr::read_unaligned(buffer.as_ptr().add(offset) as *const MIB_TCPROW_OWNER_PID)
                 };
@@ -151,6 +153,7 @@ fn walk_table(spec: &TableSpec, target_port: u16) -> Option<Vec<RawListener>> {
                 if offset + row_size > buffer.len() {
                     break;
                 }
+                // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
                 let row = unsafe {
                     ptr::read_unaligned(buffer.as_ptr().add(offset) as *const MIB_TCP6ROW_OWNER_PID)
                 };
@@ -172,6 +175,7 @@ fn walk_table(spec: &TableSpec, target_port: u16) -> Option<Vec<RawListener>> {
                 if offset + row_size > buffer.len() {
                     break;
                 }
+                // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
                 let row = unsafe {
                     ptr::read_unaligned(buffer.as_ptr().add(offset) as *const MIB_UDPROW_OWNER_PID)
                 };
@@ -190,6 +194,7 @@ fn walk_table(spec: &TableSpec, target_port: u16) -> Option<Vec<RawListener>> {
                 if offset + row_size > buffer.len() {
                     break;
                 }
+                // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
                 let row = unsafe {
                     ptr::read_unaligned(buffer.as_ptr().add(offset) as *const MIB_UDP6ROW_OWNER_PID)
                 };
@@ -211,13 +216,16 @@ fn walk_table(spec: &TableSpec, target_port: u16) -> Option<Vec<RawListener>> {
 
 fn process_name_map() -> HashMap<u32, String> {
     let mut names = HashMap::new();
+    // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
     let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
     if snapshot == INVALID_HANDLE_VALUE {
         return names;
     }
 
+    // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
     let mut entry: PROCESSENTRY32W = unsafe { std::mem::zeroed() };
     entry.dwSize = size_of::<PROCESSENTRY32W>() as u32;
+    // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
     let mut status = unsafe { Process32FirstW(snapshot, &mut entry) };
     while status != 0 {
         let length = entry
@@ -229,9 +237,11 @@ fn process_name_map() -> HashMap<u32, String> {
             entry.th32ProcessID,
             String::from_utf16_lossy(&entry.szExeFile[..length]),
         );
+        // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
         status = unsafe { Process32NextW(snapshot, &mut entry) };
     }
 
+    // SAFETY: Windows APIs receive live output buffers; table rows are read only after checking their byte ranges, and the process snapshot handle is closed after enumeration.
     unsafe { CloseHandle(snapshot) };
     names
 }

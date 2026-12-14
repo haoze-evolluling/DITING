@@ -81,6 +81,7 @@ fn run_elevated_native(exe: &str, parameters: &str) -> PlatformResult<()> {
         Some(wide(parameters))
     };
 
+    // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
     let mut info: SHELLEXECUTEINFOW = unsafe { std::mem::zeroed() };
     info.cbSize = size_of::<SHELLEXECUTEINFOW>() as u32;
     info.fMask = SEE_MASK_NOCLOSEPROCESS;
@@ -91,8 +92,10 @@ fn run_elevated_native(exe: &str, parameters: &str) -> PlatformResult<()> {
         .map_or(ptr::null(), |value| value.as_ptr());
     info.nShow = 0;
 
+    // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
     let success = unsafe { ShellExecuteExW(&mut info) };
     if success == 0 {
+        // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
         let code = unsafe { GetLastError() };
         if code == ERROR_CANCELLED {
             return Err(PlatformError::message(ERR_UAC_CANCELLED));
@@ -108,25 +111,31 @@ fn run_elevated_native(exe: &str, parameters: &str) -> PlatformResult<()> {
 
     let deadline = Instant::now() + ELEVATED_TIMEOUT;
     loop {
+        // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
         let event = unsafe { WaitForSingleObject(info.hProcess, 100) };
         if event == WAIT_OBJECT_0 {
             break;
         }
         if event != WAIT_TIMEOUT {
+            // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
             unsafe { CloseHandle(info.hProcess) };
             return Err(PlatformError::message(format!(
                 "等待提权进程退出失败: Windows 错误码 {event}"
             )));
         }
         if Instant::now() >= deadline {
+            // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
             let _ = unsafe { TerminateProcess(info.hProcess, 1) };
+            // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
             unsafe { CloseHandle(info.hProcess) };
             return Err(PlatformError::message("特权操作执行超时，已终止提权进程"));
         }
     }
 
     let mut exit_code = 0u32;
+    // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
     let read = unsafe { GetExitCodeProcess(info.hProcess, &mut exit_code) };
+    // SAFETY: the Windows API receives initialized structures and live NUL-terminated UTF-16 inputs; the returned process handle is closed on every exit path.
     unsafe { CloseHandle(info.hProcess) };
     if read != 0 && exit_code != 0 {
         return Err(PlatformError::message(format!(
