@@ -691,6 +691,7 @@ dependencies = [
  "diting-resolver-core",
  "diting-response-core",
  "diting-rewrite-core",
+ "diting-runtime",
  "diting-safebrowsing-core",
  "diting-services-core",
  "dns-lookup",

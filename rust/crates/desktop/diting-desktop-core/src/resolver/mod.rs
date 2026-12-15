@@ -14,6 +14,7 @@ use diting_engine_core::config::{
 use diting_engine_core::logs::{BootstrapEvent, BootstrapSink};
 use diting_engine_core::protect::ProtectorHandle;
 use diting_engine_core::resolver::{Bootstrap, Resolver, ResolverDeps, StatsStore, UpstreamTrust};
+use diting_runtime::Engine as RuntimeEngine;
 
 pub use settings::{
     BootstrapServerSettings, BootstrapSettings, ProviderSettings, ResolverSettings,
@@ -42,6 +43,7 @@ pub struct ResolverSet {
     fallback_timeout: Option<Duration>,
     fallback_rcodes: Vec<i32>,
     fallback_on_error: bool,
+    primary_managed_by_runtime: bool,
     skipped: Vec<String>,
     provider_count: usize,
 }
@@ -148,7 +150,9 @@ impl ResolverSet {
     }
 
     pub fn shutdown(&self) {
-        self.primary.shutdown();
+        if !self.primary_managed_by_runtime {
+            self.primary.shutdown();
+        }
         if let Some(fallback) = &self.fallback {
             fallback.shutdown();
         }
@@ -166,6 +170,7 @@ impl ResolverSet {
 
 pub struct DesktopResolver {
     current: RwLock<Arc<ResolverSet>>,
+    runtime: RuntimeEngine,
     trust: OnceLock<Arc<UpstreamTrust>>,
     empty_trust: Arc<UpstreamTrust>,
     stats: Arc<StatsStore>,
@@ -198,9 +203,11 @@ impl DesktopResolver {
                 fallback_timeout: None,
                 fallback_rcodes: DEFAULT_FALLBACK_RCODES.to_vec(),
                 fallback_on_error: true,
+                primary_managed_by_runtime: false,
                 skipped: Vec::new(),
                 provider_count: 0,
             })),
+            runtime: RuntimeEngine::new(),
             trust: OnceLock::new(),
             empty_trust,
             stats: Arc::new(StatsStore::default()),
@@ -254,7 +261,13 @@ impl DesktopResolver {
         };
 
         let primary_config = dns_config(settings, &settings.providers);
-        let primary = Resolver::configured(&primary_config, self.deps(&trust));
+        self.runtime.set_upstream_trust(Arc::clone(&trust));
+        let runtime_config = runtime_config_json(&primary_config);
+        let mut skipped = primary_config.skipped.clone();
+        if let Err(error) = self.runtime.apply_dns_config(&runtime_config) {
+            skipped.push(format!("runtime DNS config: {error}"));
+        }
+        let primary = self.runtime.resolver().as_ref().clone();
         let fallback = (!settings.fallback_providers.is_empty()).then(|| {
             let config = dns_config(settings, &settings.fallback_providers);
             Resolver::configured(&config, self.deps(&trust))
@@ -305,8 +318,12 @@ impl DesktopResolver {
             .collect();
 
         let set = Arc::new(ResolverSet {
-            skipped: primary.skipped().to_vec(),
+            skipped: skipped
+                .into_iter()
+                .chain(primary.skipped().iter().cloned())
+                .collect(),
             provider_count: primary.provider_count(),
+            primary_managed_by_runtime: true,
             fallback_timeout: settings.effective_timeout(),
             fallback_rcodes: settings.effective_rcodes(),
             fallback_on_error: settings.fallback_on_error(),
@@ -357,6 +374,31 @@ impl DesktopResolver {
             system_dns: Default::default(),
         }
     }
+}
+
+fn runtime_config_json(config: &DnsConfig) -> String {
+    serde_json::json!({
+        "mode": config.mode,
+        "providers": config.providers.iter().map(|provider| serde_json::json!({
+            "id": provider.id,
+            "protocol": provider.protocol.name(),
+            "server": provider.server,
+            "url": provider.url,
+            "weight": provider.weight,
+            "pin": provider.pin,
+        })).collect::<Vec<_>>(),
+        "bootstrap": {
+            "enabled": config.bootstrap.enabled,
+            "ips": config.bootstrap.ips.iter().map(|server| serde_json::json!({
+                "id": server.id,
+                "name": server.name,
+                "ip": server.ip,
+                "weight": server.weight,
+            })).collect::<Vec<_>>(),
+        },
+        "raceMaxParallel": config.race_max_parallel,
+    })
+    .to_string()
 }
 
 impl Default for DesktopResolver {
@@ -648,6 +690,30 @@ mod tests {
         );
         assert!(bootstrap_plain_providers(&bootstrap(true, &[])).is_empty());
         assert!(bootstrap_plain_providers(&bootstrap(true, &[("blank", "  ")])).is_empty());
+    }
+
+    #[test]
+    fn the_runtime_primary_receives_desktop_system_trust_and_provider_config() {
+        let resolver = DesktopResolver::new();
+        let settings = ResolverSettings {
+            providers: vec![ProviderSettings {
+                id: "desktop-dot".to_string(),
+                protocol: "DOT".to_string(),
+                server: "dns.example:853".to_string(),
+                ..ProviderSettings::default()
+            }],
+            ..ResolverSettings::default()
+        };
+        let desktop_trust = resolver.platform_trust();
+
+        let current = resolver.configure(&settings, &[]);
+
+        assert!(current.primary_managed_by_runtime);
+        assert_eq!(current.provider_count(), 1);
+        assert!(Arc::ptr_eq(
+            &desktop_trust,
+            &resolver.runtime.upstream_trust()
+        ));
     }
 
     #[tokio::test]
