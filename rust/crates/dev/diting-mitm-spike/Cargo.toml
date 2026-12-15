@@ -37,5 +37,5 @@ const-oid = { version = "0.10", features = ["db"] }
 der = "0.8"
 x509-cert = "0.3"
 
-diting-cert-core = { path = "../../shared/diting-cert-core" }
-diting-cosmetic-core = { path = "../../shared/diting-cosmetic-core" }
+diting-cert-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-cosmetic-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }

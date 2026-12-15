@@ -7,20 +7,20 @@ publish = false
 
 [dependencies]
 diting-desktop-api = { path = "../diting-desktop-api" }
-diting-engine-core = { path = "../../shared/diting-engine-core" }
-diting-runtime = { path = "../../shared/diting-runtime" }
-diting-resolver-core = { path = "../../shared/diting-resolver-core" }
-diting-dns-cache-core = { path = "../../shared/diting-dns-cache-core" }
-diting-dns-core = { path = "../../shared/diting-dns-core" }
-diting-dns-wire = { path = "../../shared/diting-dns-wire" }
+diting-engine-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-runtime = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-resolver-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
 diting-filter-core = { path = "../diting-filter-core" }
 diting-rewrite-core = { path = "../diting-rewrite-core" }
-diting-response-core = { path = "../../shared/diting-response-core" }
-diting-services-core = { path = "../../shared/diting-services-core" }
-diting-go-compat = { path = "../../shared/diting-go-compat" }
-diting-config-core = { path = "../../shared/diting-config-core" }
-diting-ratelimit-core = { path = "../../shared/diting-ratelimit-core" }
-diting-safebrowsing-core = { path = "../../shared/diting-safebrowsing-core" }
+diting-response-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-services-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-go-compat = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-config-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-ratelimit-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-safebrowsing-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

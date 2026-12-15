@@ -9,5 +9,5 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-diting-ffi-core = { path = "../../shared/diting-ffi-core" }
+diting-ffi-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
 serde_json = "1"

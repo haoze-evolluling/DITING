@@ -11,8 +11,8 @@ diting-desktop-app = { path = "../diting-desktop-app" }
 diting-desktop-core = { path = "../diting-desktop-core" }
 diting-desktop-dns = { path = "../diting-desktop-dns" }
 diting-desktop-platform = { path = "../diting-desktop-platform" }
-diting-dns-wire = { path = "../../shared/diting-dns-wire" }
-diting-services-core = { path = "../../shared/diting-services-core" }
+diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-services-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
 diting-stamp-core = { path = "../diting-stamp-core" }
 
 serde = { version = "1", features = ["derive"] }

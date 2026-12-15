@@ -9,10 +9,10 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-diting-runtime = { path = "../../shared/diting-runtime" }
-diting-engine-core = { path = "../../shared/diting-engine-core" }
-diting-dns-core = { path = "../../shared/diting-dns-core" }
-diting-policy-core = { path = "../../shared/diting-policy-core" }
+diting-runtime = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-engine-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-policy-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
 jni = "0.22"
 serde_json = "1"
 
@@ -20,9 +20,9 @@ serde_json = "1"
 libc = "0.2"
 
 [dev-dependencies]
-diting-ratelimit-core = { path = "../../shared/diting-ratelimit-core" }
-diting-cert-core = { path = "../../shared/diting-cert-core" }
-diting-dns-cache-core = { path = "../../shared/diting-dns-cache-core" }
+diting-ratelimit-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-cert-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
 bytes = "1"
 http = "1"
 http-body-util = "0.1"
