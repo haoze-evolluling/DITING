@@ -2,7 +2,7 @@
 """Verify the Rust cores end to end.
 
 Default: formatting, clippy (warnings are errors) and the Rust test suite of every
-workspace crate plus the locked diting-core checkout, including the DTRI fixtures that are
+workspace crate plus the locked DITING-Engine checkout, including the DTRI fixtures that are
 byte-compared with the Kotlin/JVM reference writer.
 
     python rust/verify.py
@@ -59,7 +59,7 @@ def diting_core_root() -> Path | None:
     )
     if result.returncode != 0:
         print(
-            f"[verify] core: 无法解析 diting-core 检出: {result.stderr.strip()}",
+            f"[verify] core: 无法解析 DITING-Engine 检出: {result.stderr.strip()}",
             file=sys.stderr,
             flush=True,
         )
@@ -68,7 +68,7 @@ def diting_core_root() -> Path | None:
     for package in metadata.get("packages", []):
         source = str(package.get("source") or "")
         if package.get("name") == "diting-runtime" and source.startswith(
-            "git+https://github.com/haoze-evolluling/diting-core"
+            "git+https://github.com/haoze-evolluling/DITING-Engine"
         ):
             return Path(package["manifest_path"]).parent.parent
     return None
@@ -172,7 +172,7 @@ def main() -> int:
     ]
     core_root = diting_core_root()
     if core_root is None:
-        print("[verify] core: 找不到 diting-core 的 Cargo 检出", file=sys.stderr)
+        print("[verify] core: 找不到 DITING-Engine 的 Cargo 检出", file=sys.stderr)
         return 1
     steps.extend(
         [

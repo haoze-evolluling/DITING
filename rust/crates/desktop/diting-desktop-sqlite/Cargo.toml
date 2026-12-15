@@ -11,11 +11,11 @@ diting-desktop-app = { path = "../diting-desktop-app" }
 diting-desktop-core = { path = "../diting-desktop-core" }
 diting-desktop-ipc = { path = "../diting-desktop-ipc" }
 diting-desktop-platform = { path = "../diting-desktop-platform" }
-diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
 
 rusqlite = { version = "0.36", features = ["bundled"] }
 serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 
 [dev-dependencies]
-diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns-wire = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }

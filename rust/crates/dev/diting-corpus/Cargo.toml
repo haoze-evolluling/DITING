@@ -15,12 +15,12 @@ path = "src/bin/gen_corpus.rs"
 [dependencies]
 serde_json = "1"
 
-diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
-diting-dns-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
-diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
-diting-runtime = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
-diting-telemetry-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
-diting-cosmetic-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns-wire = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-runtime = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-telemetry-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-cosmetic-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
 diting-mitm-spike = { path = "../diting-mitm-spike" }
 diting-netstack-spike = { path = "../diting-netstack-spike" }
 smoltcp = { version = "0.14", default-features = false, features = [
