@@ -278,7 +278,7 @@ python rust/verify.py --all
 桌面管理端执行 `cd desktop/ui && npm run build` 进行类型检查与生产构建。前端开发说明见
 `docs/development/desktop-ui.md`。
 
-`verify.py` 默认运行格式检查、Clippy（警告视为错误）与所有 crate 的测试；可追加 `--android`、`--desktop`、`--engine`、`--smoke`、`--dart`、`--bench`。`--all` 依次运行 `--engine`、`--android`、`--desktop`、`--dart` 与 `--bench`，`--smoke` 需要单独指定。
+`verify.py` 默认运行主工作区与已锁定提交的 diting-core 共享内核的格式检查、Clippy（警告视为错误）与测试；可追加 `--android`、`--desktop`、`--engine`、`--smoke`、`--dart`、`--bench`。`--all` 依次运行 `--engine`、`--android`、`--desktop`、`--dart` 与 `--bench`，`--smoke` 需要单独指定。
 
 ### Flutter 测试
 

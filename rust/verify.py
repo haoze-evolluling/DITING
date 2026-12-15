@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Verify the Rust cores end to end.
 
-Default: formatting, clippy (warnings are errors) and the Rust test suite of every crate,
-including the DTRI fixtures that are byte-compared with the Kotlin/JVM reference writer.
+Default: formatting, clippy (warnings are errors) and the Rust test suite of every
+workspace crate plus the locked diting-core checkout, including the DTRI fixtures that are
+byte-compared with the Kotlin/JVM reference writer.
 
     python rust/verify.py
     python rust/verify.py --android   # also cross-compile the merged native library and server launcher for arm64-v8a
@@ -28,6 +29,7 @@ fixed expectations on the native output.
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
@@ -45,6 +47,31 @@ def run(label: str, command: list[str], cwd: Path) -> bool:
         print(f"[verify] {label}: 失败 (exit {result.returncode})", file=sys.stderr, flush=True)
         return False
     return True
+
+
+def diting_core_root() -> Path | None:
+    result = subprocess.run(
+        ["cargo", "metadata", "--format-version", "1", "--locked"],
+        cwd=RUST_DIR,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    if result.returncode != 0:
+        print(
+            f"[verify] core: 无法解析 diting-core 检出: {result.stderr.strip()}",
+            file=sys.stderr,
+            flush=True,
+        )
+        return None
+    metadata = json.loads(result.stdout)
+    for package in metadata.get("packages", []):
+        source = str(package.get("source") or "")
+        if package.get("name") == "diting-runtime" and source.startswith(
+            "git+https://github.com/haoze-evolluling/diting-core"
+        ):
+            return Path(package["manifest_path"]).parent.parent
+    return None
 
 
 def smoke_case(name: str, crate: str, library: str, mains: list[str]) -> bool:
@@ -143,6 +170,17 @@ def main() -> int:
         ("clippy", ["cargo", "clippy", "--all-targets", "--", "-D", "warnings"], RUST_DIR),
         ("test", ["cargo", "test"], RUST_DIR),
     ]
+    core_root = diting_core_root()
+    if core_root is None:
+        print("[verify] core: 找不到 diting-core 的 Cargo 检出", file=sys.stderr)
+        return 1
+    steps.extend(
+        [
+            ("core-fmt", ["cargo", "fmt", "--all", "--check"], core_root),
+            ("core-clippy", ["cargo", "clippy", "--all-targets", "--", "-D", "warnings"], core_root),
+            ("core-test", ["cargo", "test", "--workspace"], core_root),
+        ]
+    )
     if args.engine:
         steps.append(
             ("engine", ["cargo", "test", "-p", "diting-engine", "--all-targets"], RUST_DIR)
@@ -223,25 +261,6 @@ def main() -> int:
         )
         steps.append(
             ("search-bench", ["cargo", "run", "--release", "--example", "search_bench"], RUST_DIR)
-        )
-        steps.append(
-            (
-                "policy-bench",
-                [
-                    "cargo",
-                    "run",
-                    "--release",
-                    "-p",
-                    "diting-policy-core",
-                    "--example",
-                    "policy_bench",
-                    "--",
-                    "--synthetic",
-                    "50000",
-                    "20000",
-                ],
-                RUST_DIR,
-            )
         )
 
     failed = [label for label, command, cwd in steps if not run(label, command, cwd)]

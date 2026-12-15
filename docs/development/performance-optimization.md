@@ -28,7 +28,7 @@ cargo test --manifest-path rust/Cargo.toml --config 'profile.test.debug=2' --con
 cargo build --manifest-path rust/Cargo.toml --config 'profile.dev.debug=2' --config 'profile.dev.package."*".debug=2'
 ```
 
-实测（Windows GNU，Rust 1.100.1，相同源码和独立空目录，`cargo build -p diting-dns-cache-core`）：
+实测（迁移前测量；Windows GNU，Rust 1.100.1，相同源码和独立空目录，在独立 diting-core 仓库构建 `diting-dns-cache-core`）：
 
 | 构建设置 | 整个 debug 目录 | 缓存 DLL |
 | --- | ---: | ---: |

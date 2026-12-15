@@ -8,11 +8,11 @@ publish = false
 [dependencies]
 diting-desktop-api = { path = "../diting-desktop-api" }
 diting-desktop-core = { path = "../diting-desktop-core" }
-diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
-diting-dns-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
-diting-dns64-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-dns64-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
 diting-rewrite-core = { path = "../diting-rewrite-core" }
-diting-safebrowsing-core = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-safebrowsing-core = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

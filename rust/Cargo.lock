@@ -569,7 +569,7 @@ dependencies = [
 [[package]]
 name = "diting-bootstrap-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
 ]
@@ -585,7 +585,7 @@ dependencies = [
 [[package]]
 name = "diting-cert-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "base64",
  "const-oid",
@@ -610,7 +610,7 @@ dependencies = [
 [[package]]
 name = "diting-config-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -620,7 +620,7 @@ dependencies = [
 [[package]]
 name = "diting-connlog-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-payload-core",
 ]
@@ -646,7 +646,7 @@ dependencies = [
 [[package]]
 name = "diting-cosmetic-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -825,7 +825,7 @@ dependencies = [
 [[package]]
 name = "diting-dns-cache-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-dns-wire",
  "diting-ffi-core",
@@ -845,7 +845,7 @@ dependencies = [
 [[package]]
 name = "diting-dns-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-config-core",
  "diting-dns-wire",
@@ -857,12 +857,12 @@ dependencies = [
 [[package]]
 name = "diting-dns-wire"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 
 [[package]]
 name = "diting-dns64-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -899,7 +899,7 @@ dependencies = [
 [[package]]
 name = "diting-engine-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "bytes",
  "der",
@@ -942,7 +942,7 @@ dependencies = [
 [[package]]
 name = "diting-ffi-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 
 [[package]]
 name = "diting-filter-core"
@@ -957,7 +957,7 @@ dependencies = [
 [[package]]
 name = "diting-flow-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "serde_json",
@@ -966,7 +966,7 @@ dependencies = [
 [[package]]
 name = "diting-gate-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -975,7 +975,7 @@ dependencies = [
 [[package]]
 name = "diting-go-compat"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "regex",
 ]
@@ -1055,7 +1055,7 @@ dependencies = [
 [[package]]
 name = "diting-mitm-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -1129,12 +1129,12 @@ dependencies = [
 [[package]]
 name = "diting-payload-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 
 [[package]]
 name = "diting-policy-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-go-compat",
  "memmap2",
@@ -1155,7 +1155,7 @@ dependencies = [
 [[package]]
 name = "diting-proxy-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "base64",
  "diting-ffi-core",
@@ -1166,7 +1166,7 @@ dependencies = [
 [[package]]
 name = "diting-ratelimit-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-payload-core",
@@ -1183,7 +1183,7 @@ dependencies = [
 [[package]]
 name = "diting-request-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -1193,7 +1193,7 @@ dependencies = [
 [[package]]
 name = "diting-resolver-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-payload-core",
@@ -1202,7 +1202,7 @@ dependencies = [
 [[package]]
 name = "diting-response-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "serde_json",
@@ -1260,7 +1260,7 @@ dependencies = [
 [[package]]
 name = "diting-runtime"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "async-compression",
  "bytes",
@@ -1312,7 +1312,7 @@ dependencies = [
 [[package]]
 name = "diting-safebrowsing-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
@@ -1332,7 +1332,7 @@ dependencies = [
 [[package]]
 name = "diting-services-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "serde_json",
@@ -1341,7 +1341,7 @@ dependencies = [
 [[package]]
 name = "diting-sniffer-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
 ]
@@ -1366,7 +1366,7 @@ dependencies = [
 [[package]]
 name = "diting-telemetry-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-payload-core",
@@ -1385,7 +1385,7 @@ dependencies = [
 [[package]]
 name = "diting-upstream-core"
 version = "0.1.0"
-source = "git+https://github.com/haoze-evolluling/diting-core?branch=main#72b764b471463e3b810c97c6e0f80e54bf3ffd09"
+source = "git+https://github.com/haoze-evolluling/diting-core?rev=c222508aaf85df31de64ea55b6fbdbdfc56738f7#c222508aaf85df31de64ea55b6fbdbdfc56738f7"
 dependencies = [
  "diting-ffi-core",
  "diting-go-compat",

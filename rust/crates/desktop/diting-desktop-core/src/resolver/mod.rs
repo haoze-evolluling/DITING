@@ -11,9 +11,9 @@ use diting_dns_core::block::BlockConfig;
 use diting_engine_core::config::{
     BootstrapIpJson, BootstrapJson, DnsConfig, PrivacyPolicy, Provider as EngineProvider,
 };
-use diting_engine_core::logs::{BootstrapEvent, BootstrapSink};
 use diting_engine_core::protect::ProtectorHandle;
 use diting_engine_core::resolver::{Bootstrap, Resolver, ResolverDeps, StatsStore, UpstreamTrust};
+use diting_go_compat::netaddr::{join_host_port_text, split_host_port};
 use diting_runtime::Engine as RuntimeEngine;
 
 pub use settings::{
@@ -24,12 +24,6 @@ pub use trust::os_trust;
 
 pub fn validate_pin(text: &str) -> Result<(), String> {
     diting_engine_core::resolver::pin::parse_pin(text).map(|_| ())
-}
-
-struct SilentBootstrap;
-
-impl BootstrapSink for SilentBootstrap {
-    fn bootstrap(&self, _event: &BootstrapEvent) {}
 }
 
 const BOOTSTRAP_FALLBACK_TIMEOUT: Duration = Duration::from_secs(2);
@@ -43,7 +37,6 @@ pub struct ResolverSet {
     fallback_timeout: Option<Duration>,
     fallback_rcodes: Vec<i32>,
     fallback_on_error: bool,
-    primary_managed_by_runtime: bool,
     skipped: Vec<String>,
     provider_count: usize,
 }
@@ -150,9 +143,7 @@ impl ResolverSet {
     }
 
     pub fn shutdown(&self) {
-        if !self.primary_managed_by_runtime {
-            self.primary.shutdown();
-        }
+        self.primary.shutdown();
         if let Some(fallback) = &self.fallback {
             fallback.shutdown();
         }
@@ -180,18 +171,17 @@ pub struct DesktopResolver {
 
 impl DesktopResolver {
     pub fn new() -> Self {
-        let protector = ProtectorHandle::new();
-        let bootstrap = Arc::new(Bootstrap::with_protector(
-            Arc::new(SilentBootstrap),
-            protector.clone(),
-        ));
+        let runtime = RuntimeEngine::new();
+        let protector = runtime.protector();
+        let bootstrap = runtime.bootstrap();
+        let stats = runtime.stats();
         let empty_trust = Arc::new(UpstreamTrust::empty());
         Self {
             current: RwLock::new(Arc::new(ResolverSet {
                 primary: Resolver::empty(ResolverDeps {
                     trust: Arc::clone(&empty_trust),
                     bootstrap: Arc::clone(&bootstrap),
-                    stats: Arc::new(StatsStore::default()),
+                    stats: Arc::clone(&stats),
                     protector: protector.clone(),
                     outbound: None,
                     system_dns: Default::default(),
@@ -203,14 +193,13 @@ impl DesktopResolver {
                 fallback_timeout: None,
                 fallback_rcodes: DEFAULT_FALLBACK_RCODES.to_vec(),
                 fallback_on_error: true,
-                primary_managed_by_runtime: false,
                 skipped: Vec::new(),
                 provider_count: 0,
             })),
-            runtime: RuntimeEngine::new(),
+            runtime,
             trust: OnceLock::new(),
             empty_trust,
-            stats: Arc::new(StatsStore::default()),
+            stats,
             bootstrap,
             protector,
         }
@@ -262,12 +251,29 @@ impl DesktopResolver {
 
         let primary_config = dns_config(settings, &settings.providers);
         self.runtime.set_upstream_trust(Arc::clone(&trust));
-        let runtime_config = runtime_config_json(&primary_config);
         let mut skipped = primary_config.skipped.clone();
-        if let Err(error) = self.runtime.apply_dns_config(&runtime_config) {
-            skipped.push(format!("runtime DNS config: {error}"));
-        }
-        let primary = self.runtime.resolver().as_ref().clone();
+        let use_direct_resolver = primary_config.providers.is_empty()
+            || (primary_config.mode == "single" && primary_config.providers.len() > 1);
+        let primary = if use_direct_resolver {
+            let primary = Resolver::configured(&primary_config, self.deps(&trust));
+            extend_unique_skipped(&mut skipped, primary.skipped());
+            primary
+        } else {
+            let runtime_config = runtime_config_json(&primary_config);
+            match self.runtime.apply_dns_config(&runtime_config) {
+                Ok(()) => {
+                    let primary = self.runtime.resolver().as_ref().clone();
+                    extend_unique_skipped(&mut skipped, primary.skipped());
+                    primary
+                }
+                Err(error) => {
+                    skipped.push(format!("runtime DNS config: {error}"));
+                    let primary = Resolver::configured(&primary_config, self.deps(&trust));
+                    extend_unique_skipped(&mut skipped, primary.skipped());
+                    primary
+                }
+            }
+        };
         let fallback = (!settings.fallback_providers.is_empty()).then(|| {
             let config = dns_config(settings, &settings.fallback_providers);
             Resolver::configured(&config, self.deps(&trust))
@@ -318,12 +324,8 @@ impl DesktopResolver {
             .collect();
 
         let set = Arc::new(ResolverSet {
-            skipped: skipped
-                .into_iter()
-                .chain(primary.skipped().iter().cloned())
-                .collect(),
+            skipped,
             provider_count: primary.provider_count(),
-            primary_managed_by_runtime: true,
             fallback_timeout: settings.effective_timeout(),
             fallback_rcodes: settings.effective_rcodes(),
             fallback_on_error: settings.fallback_on_error(),
@@ -376,14 +378,43 @@ impl DesktopResolver {
     }
 }
 
+fn extend_unique_skipped(skipped: &mut Vec<String>, more: &[String]) {
+    for reason in more {
+        if !skipped.contains(reason) {
+            skipped.push(reason.clone());
+        }
+    }
+}
+
+fn runtime_server(provider: &EngineProvider) -> String {
+    let default_port = match provider.protocol {
+        Protocol::Plain => "53",
+        Protocol::Dot => "853",
+        Protocol::Doh => return provider.server.clone(),
+    };
+    match split_host_port(&provider.server) {
+        Ok((host, port)) => join_host_port_text(host, port),
+        Err(_) => join_host_port_text(&provider.server, default_port),
+    }
+}
+
+fn runtime_url(provider: &EngineProvider) -> String {
+    if provider.protocol == Protocol::Doh {
+        if let Some(rest) = provider.url.strip_prefix("http://") {
+            return format!("https://{rest}");
+        }
+    }
+    provider.url.clone()
+}
+
 fn runtime_config_json(config: &DnsConfig) -> String {
     serde_json::json!({
         "mode": config.mode,
         "providers": config.providers.iter().map(|provider| serde_json::json!({
             "id": provider.id,
             "protocol": provider.protocol.name(),
-            "server": provider.server,
-            "url": provider.url,
+            "server": runtime_server(provider),
+            "url": runtime_url(provider),
             "weight": provider.weight,
             "pin": provider.pin,
         })).collect::<Vec<_>>(),
@@ -708,12 +739,93 @@ mod tests {
 
         let current = resolver.configure(&settings, &[]);
 
-        assert!(current.primary_managed_by_runtime);
         assert_eq!(current.provider_count(), 1);
         assert!(Arc::ptr_eq(
             &desktop_trust,
             &resolver.runtime.upstream_trust()
         ));
+        assert!(Arc::ptr_eq(&resolver.stats, &resolver.runtime.stats()));
+        assert!(Arc::ptr_eq(
+            &resolver.bootstrap,
+            &resolver.runtime.bootstrap()
+        ));
+    }
+
+    #[test]
+    fn runtime_config_normalizes_portless_and_http_doh_providers() {
+        let resolver = DesktopResolver::new();
+        let settings = ResolverSettings {
+            providers: vec![
+                ProviderSettings::plain("223.5.5.5"),
+                ProviderSettings {
+                    id: "dot".to_string(),
+                    protocol: "DOT".to_string(),
+                    server: "dns.example".to_string(),
+                    ..ProviderSettings::default()
+                },
+                ProviderSettings {
+                    id: "doh".to_string(),
+                    protocol: "DOH".to_string(),
+                    url: "http://dns.example/dns-query".to_string(),
+                    ..ProviderSettings::default()
+                },
+            ],
+            ..ResolverSettings::default()
+        };
+
+        let current = resolver.configure(&settings, &[]);
+
+        assert_eq!(current.provider_count(), 3);
+        assert!(current.skipped().is_empty());
+    }
+
+    #[test]
+    fn single_mode_with_multiple_providers_keeps_them_usable() {
+        let resolver = DesktopResolver::new();
+        let settings = ResolverSettings {
+            mode: "single".to_string(),
+            providers: vec![
+                ProviderSettings::plain("1.1.1.1"),
+                ProviderSettings::plain("8.8.8.8"),
+            ],
+            ..ResolverSettings::default()
+        };
+
+        let current = resolver.configure(&settings, &[]);
+
+        assert_eq!(current.provider_count(), 2);
+        assert!(current.skipped().is_empty());
+    }
+
+    #[test]
+    fn failed_runtime_config_replaces_stale_resolver() {
+        let resolver = DesktopResolver::new();
+        let first = ResolverSettings {
+            mode: "single".to_string(),
+            providers: vec![ProviderSettings {
+                id: "first".to_string(),
+                ..ProviderSettings::plain("1.1.1.1:53")
+            }],
+            ..ResolverSettings::default()
+        };
+        resolver.configure(&first, &[]);
+
+        let second = ResolverSettings {
+            mode: "single".to_string(),
+            providers: vec![ProviderSettings {
+                id: "second".to_string(),
+                ..ProviderSettings::plain(":::")
+            }],
+            ..ResolverSettings::default()
+        };
+        let current = resolver.configure(&second, &[]);
+
+        assert_eq!(current.provider_count(), 1);
+        assert_eq!(current.provider_stats()[0].0, "second");
+        assert!(current
+            .skipped()
+            .iter()
+            .any(|reason| reason.contains("runtime DNS config")));
     }
 
     #[tokio::test]

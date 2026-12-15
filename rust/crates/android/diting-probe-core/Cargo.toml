@@ -8,6 +8,6 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", branch = "main" }
+diting-dns-wire = { git = "https://github.com/haoze-evolluling/diting-core", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
 jni = "0.22"
 regex = "1"
