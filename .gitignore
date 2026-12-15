@@ -26,13 +26,6 @@ coverage/
 app.*.symbols
 app.*.map.json
 
-desktop/service/build/bin/
-node_modules/
-
-desktop/.tools/
-
-desktop/ui/dist/
-
 android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 
 local.properties
@@ -40,7 +33,6 @@ local.properties
 *.keystore
 *.jks
 *.p12
-!rust/crates/desktop/diting-desktop-core/tests/data/dns-lan.p12
 keystore/
 DITING-keystore/
 secrets/

@@ -28,18 +28,6 @@ members = [
     "crates/android/diting-subscription-core",
     "crates/android/diting-vpn-config-core",
 
-    "crates/desktop/diting-desktop-api",
-    "crates/desktop/diting-desktop-app",
-    "crates/desktop/diting-desktop-core",
-    "crates/desktop/diting-desktop-dns",
-    "crates/desktop/diting-desktop-ipc",
-    "crates/desktop/diting-desktop-platform",
-    "crates/desktop/diting-desktop-service",
-    "crates/desktop/diting-desktop-sqlite",
-    "crates/desktop/diting-filter-core",
-    "crates/desktop/diting-rewrite-core",
-    "crates/desktop/diting-stamp-core",
-
     "crates/dev/diting-corpus",
     "crates/dev/diting-mitm-spike",
     "crates/dev/diting-netstack-spike",

@@ -7,7 +7,6 @@ byte-compared with the Kotlin/JVM reference writer.
 
     python rust/verify.py
     python rust/verify.py --android   # also cross-compile the merged native library and server launcher for arm64-v8a
-    python rust/verify.py --desktop   # also run the desktop service suite (pure Rust, API through service)
     python rust/verify.py --engine    # also run the tunnel engine's own suite (DNS pipeline, transports, JNI contract)
     python rust/verify.py --smoke     # also load the log, rule-index, outbound-proxy, VPN-plan, VPN-watchdog, engine and notification kernels in a JVM
     python rust/verify.py --dart      # also run the Dart side of the native fast paths
@@ -16,10 +15,7 @@ byte-compared with the Kotlin/JVM reference writer.
 
 The Android runtime is `libditing_native.so`: it links the engine, the UI-side kernels and the
 server runtime into one library, so there is no Go side left to compare against and no `--go` step.
-`--desktop` exercises the pure-Rust
-desktop backend end to end: config/DTOs, the engine facades, the DNS data plane (including the real
-DoT loopback round trip), the management HTTP/WebSocket API and the service binary. `--dart` runs
-the Dart side against the same libraries: the importer, the rules page, the AI
+`--dart` runs the Dart side against the same libraries: the importer, the rules page, the AI
 analysis assistant, the two DNS configuration documents, the backup plan, the subscription
 URL/fetch/schedule rules and the IP quality sources, the outbound-proxy app configuration, the VPN
 route/start plans and the revoke watchdog have no second implementation left, so those tests are
@@ -155,15 +151,14 @@ def smoke() -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Rust 内核验证")
     parser.add_argument("--android", action="store_true", help="交叉编译 arm64-v8a 并拷入 jniLibs（合并原生库 + 服务器启动器）")
-    parser.add_argument("--desktop", action="store_true", help="跑桌面服务（Go）对七个 Rust 内核的用例")
     parser.add_argument("--engine", action="store_true", help="跑隧道引擎的全部用例（DNS 管道、四种上游传输、JNI 契约）")
     parser.add_argument("--smoke", action="store_true", help="在 JVM 里加载日志、规则索引、出站代理、VPN 路由/看门狗、引擎与通知内核并走一遍 JNI 入口")
     parser.add_argument("--dart", action="store_true", help="跑 Dart 侧规则解析、入库、AI 助手、DNS 配置、备份、订阅、IP 质量与出站代理配置用例")
     parser.add_argument("--bench", action="store_true", help="跑 DTRI 编译与规则检索基准")
-    parser.add_argument("--all", action="store_true", help="等于 --engine --android --desktop --dart --bench")
+    parser.add_argument("--all", action="store_true", help="等于 --engine --android --dart --bench")
     args = parser.parse_args()
     if args.all:
-        args.engine = args.android = args.desktop = args.dart = args.bench = True
+        args.engine = args.android = args.dart = args.bench = True
 
     steps: list[tuple[str, list[str], Path]] = [
         ("fmt", ["cargo", "fmt", "--all", "--check"], RUST_DIR),
@@ -184,34 +179,6 @@ def main() -> int:
     if args.engine:
         steps.append(
             ("engine", ["cargo", "test", "-p", "diting-engine", "--all-targets"], RUST_DIR)
-        )
-    if args.desktop:
-        steps.append(
-            (
-                "desktop",
-                [
-                    "cargo",
-                    "test",
-                    "--all-targets",
-                    "-p",
-                    "diting-desktop-api",
-                    "-p",
-                    "diting-desktop-core",
-                    "-p",
-                    "diting-desktop-dns",
-                    "-p",
-                    "diting-desktop-platform",
-                    "-p",
-                    "diting-desktop-app",
-                    "-p",
-                    "diting-desktop-ipc",
-                    "-p",
-                    "diting-desktop-sqlite",
-                    "-p",
-                    "diting-desktop-service",
-                ],
-                RUST_DIR,
-            )
         )
     if args.dart:
         flutter = shutil.which("flutter")

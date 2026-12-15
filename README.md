@@ -1,11 +1,8 @@
-# 谛听 DITING
+# 谛听 DITING（Android 客户端）
 
 谛听（DITING）是一个以本地 DNS 为核心的网络过滤与隐私工具。域名解析、规则匹配、缓存与日志都在设备本机完成，不依赖云端服务。
 
-项目包含 Android 客户端与桌面端服务：
-
-- Android 客户端：Flutter 界面、Kotlin 系统集成与 Rust 数据面，提供普通、简洁、服务器三种工作模式。
-- 桌面端：Rust 特权服务负责系统 DNS 接管、局域网 DNS 服务与管理 API；管理界面由服务内嵌并托管的 React Web 管理页提供，支持 Windows 与 Linux（Debian）。
+本仓库包含 Android 客户端：Flutter 界面、Kotlin 系统集成、Rust 数据面与 Android 开发者工具箱，提供普通、简洁、服务器三种工作模式。桌面端已拆分至独立仓库 [`haoze-evolluling/DITING-Desktop`](https://github.com/haoze-evolluling/DITING-Desktop)，两端共用的内核位于 [`haoze-evolluling/DITING-Engine`](https://github.com/haoze-evolluling/DITING-Engine)。
 
 Android 应用 ID 为 `com.haoze.diting`，最低支持 Android 9（API 28）。
 
@@ -19,7 +16,7 @@ Android 应用 ID 为 `com.haoze.diting`，最低支持 Android 9（API 28）。
 - 解析缓存：开关、容量、TTL 上下限、排除规则与落盘持久化（64 分片 LRU）。
 - 域名覆写：把域名指向指定 IPv4、IPv6、CNAME 或 TXT。
 - DNS64：在 IPv6-only 网络中用 `64:ff9b::/96` 前缀从 A 记录合成 AAAA。
-- DNS 隐私：阻断 HTTPS/SVCB 记录与 DNS 重绑定保护（Android）；协议加固与 ECS 子网隐私（桌面端）。
+- DNS 隐私：阻断 HTTPS/SVCB 记录与 DNS 重绑定保护。
 - 网络诊断：DNS 查询、Ping、Traceroute、测速、DNS 延迟与 DNS 泄漏检测。
 - Captive Portal 检测：判断网络是否需要登录门户。
 
@@ -32,7 +29,7 @@ Android 应用 ID 为 `com.haoze.diting`，最低支持 Android 9（API 28）。
 - 订阅版本历史：记录规则快照，支持差异对比与一键回滚。
 - 规则解析、索引、快照与命中统计由 Rust 内核完成。
 
-### 应用与网络（Android）
+### 应用与网络
 
 - 普通模式全隧道接管，支持按应用规则、禁止联网应用与绕过直连应用；简洁模式只接管 DNS，其余流量直连。
 - 实时连接监控、应用洞察、连接地图与按应用上下行流量统计。
@@ -43,13 +40,18 @@ Android 应用 ID 为 `com.haoze.diting`，最低支持 Android 9（API 28）。
 - HTTPS 检查：对指定应用解密 HTTP(S) 流量，支持域名与 URL 过滤，需要安装并信任本地 CA 证书。
 - 无 VPN 本机过滤（服务器模式）：Root 设备可把本机 53 重定向到内置内核，不占用 VPN 通道；可选拒绝 DoT(853) 并临时关闭 Private DNS。
 
-### 自动化与集成（Android）
+### 自动化与集成
 
 - 场景自动化：定时、网络、状态与手动触发，支持条件组合和优先级。
 - 自动化动作：暂停拦截、屏蔽服务、切换档案等。
 - 时间表与档案管理。
 - 外部控制：广播 `START` / `STOP` / `TOGGLE`、`diting://` 订阅深链、快捷设置磁贴、主屏小组件。
 - 悬浮日志窗与前台服务常驻通知，可自定义通知详情与文案。
+
+### 移动端工具箱
+
+- 应用内「网络工具箱」提供测速、Ping、DNS 查询、Traceroute、DNS 泄漏检测、Captive Portal 检测、IP 质量检查与 AI 分析入口。
+- `android/toolbox/` 提供 Android 专属开发脚本：版本号维护（`pubspec.yaml` 构建号同步）与启动器/AdGuard 备用图标、Android 12+ 启动图标的矢量与位图导出。
 
 ### 日志、数据与维护
 
@@ -59,20 +61,7 @@ Android 应用 ID 为 `com.haoze.diting`，最低支持 Android 9（API 28）。
 - 配置导入导出、备份与 WebDAV 传输。
 - 故障排查：崩溃日志与运行日志的抓取、导出。
 - 数据库健康检查与数据清理。
-- 应用内检查更新并调起系统安装器（Android）。
-
-### 桌面端
-
-- 系统 DNS 接管：Windows 逐网卡接管，Linux 支持 systemd-resolved 等后端；提供紧急恢复与端口诊断。
-- 局域网 DNS 服务：对外监听 53 端口，供路由器和终端共享解析与拦截。
-- 客户端访问控制：限定可解析的局域网客户端，并按客户端限速。
-- 加密 DNS 服务：以 DoT、DoH 向局域网提供加密解析，支持自签证书与 PEM/PKCS#12 导入。
-- 上游解析、缓存、自定义重写、规则订阅、自定义规则、时间计划与应用拦截。
-- 安全隐私：协议加固、ECS 隐私、DNS 重绑定与 hosts 防御。
-- 查询日志与 CSV/JSON 导出、客户端分组流量统计与规则检测。
-- 桌面管理端：React Web 管理页（由服务托管，浏览器访问），提供运行概览、DNS 启停、系统 DNS 接管、网络诊断、查询日志与 24 小时统计，并支持缓存策略与落盘、上游与 Bootstrap、域名条件分流与回退上游、规则订阅与服务拦截、时间计划、安全搜索与威胁情报、隐私加固与 Hosts/ECS/DNS64、域名重写与区文件、局域网访问控制与客户端分组、加密 DNS 与证书管理、登录页背景自定义、配置备份与恢复、Web 远程管理与管理员改密。
-- 管理 API：HTTP/WebSocket，带认证与 CORS。
-- 服务托管：Windows 通过 SCM 注册系统服务，Linux 提供 deb 安装包与服务注册命令。
+- 应用内检查更新并调起系统安装器。
 
 ## 工作模式
 
@@ -92,7 +81,7 @@ Rust 引擎接管全部流量，支持应用分流、按应用拦截、HTTPS 检
 
 只做 DNS 过滤：VPN 数据面仅为虚拟 DNS 地址建立一条路由，应用的 DNS 查询进入 TUN 交给 Rust 引擎处理，其余流量继续走物理网络直连，不经过隧道。应用内置的 DoH/DoT 客户端或硬编码的 DNS 服务器不会被接管。因此流量统计、连接监控、HTTPS 检查、出站代理、分应用拦截与分应用路由等依赖全隧道的能力不会在简洁模式启用：相关入口从功能中心移除，默认还会把「应用与网络」「高级与诊断」「数据与维护」三类卡片收进「隐藏功能」。规则库、日志库与偏好容器仍与普通模式各自独立。
 
-### 服务器模式（Android）
+### 服务器模式
 
 服务器模式与普通/简洁模式共用同一个 Rust 内核：DNS 解析、缓存、阻断与查询日志都由应用进程内的 `Engine` 完成，对局域网提供 DNS 由内核的 standalone 监听承担。它使用自己的偏好容器、规则库与日志库（与普通/简洁模式同一套表结构），界面完全并入普通 Shell，仅首页与功能中心里的「服务器设置」模块保留服务器专属内容，配置中心、日志、规则与设置等页面直接复用普通模式实现。Root 设备通过极小的 `su` + `iptables` 重定向监听 53 端口并保留客户端真实 IP，非 Root 设备监听 1053 端口；Root 不可用时自动回退。Root 设备还可开启「接管本机 DNS」：不建立 VPN，由 `iptables` 把本机 53 重定向到同一内核，可选拒绝 DoT(853)，并临时关闭系统 Private DNS，停止时恢复，因此可与其它 VPN 同时使用；运行时会按 UID 放行当前 VPN 应用，避免它的上游 DNS 与内核互相重定向成环。
 
@@ -103,11 +92,9 @@ Rust 引擎接管全部流量，支持应用分流、按应用拦截、HTTPS 检
 | 目录 | 内容 |
 | --- | --- |
 | `android/app/` | `diting_android`：Android Flutter 工程（设计系统、主题、双语本地化、路由与页面）、Kotlin 系统集成、Gradle 工程与 APK 构建脚本 |
-| `desktop/service/` | 桌面服务构建与打包资产、版本真源 `VERSION` 与 Linux 打包脚本 |
-| `desktop/ui/` | React Web 管理端；Vite 构建产物由服务嵌入并托管为 Web 管理页 |
-| `desktop/toolbox/` | Python 开发者工具箱（DNS 调试、代码扫描、Logo 工坊、Android 版本维护）与安装包构建引擎 |
-| `rust/` | Rust 工作区：Android 隧道引擎、桌面服务与开发验证 crate，位于 `rust/crates/{android,desktop,dev}/`；平台共用内核通过 Git 依赖引用独立仓库 `DITING-Engine` |
-| `docs/development/` | 构建环境、Android 错误码与多进程架构、桌面端与服务器模式说明 |
+| `android/toolbox/` | Android 移动端开发者工具箱：版本号维护、启动器与 AdGuard 备用图标导出（Python + Pillow） |
+| `rust/` | Rust 工作区：Android 隧道引擎与开发验证 crate，位于 `rust/crates/{android,dev}/`；平台共用内核通过 Git 依赖引用独立仓库 `DITING-Engine` |
+| `docs/development/` | 构建环境、Android 错误码与多进程架构、服务器模式与性能优化记录 |
 | `docs/recognition-members.md` | 云控赞助者名单与头像的维护说明 |
 | `avatars/`、`recognition_members.json` | 云控赞助者名单与头像 |
 | `LearningObjects/` | 第三方项目的本地参考副本，不参与本项目的构建 |
@@ -123,42 +110,17 @@ Rust 引擎接管全部流量，支持应用分流、按应用拦截、HTTPS 检
 
 Rust 内核包括 DNS 线格式、解析器调度、上游传输、缓存、策略与规则匹配、Bootstrap、HTTPS 检查（证书与 MITM）、出站代理、TUN 网络栈、嗅探、日志与流量统计、自动化、订阅、备份、诊断探测、IP 质量与更新检查等模块。
 
-### 桌面端运行时
-
-`diting-service` 是纯 Rust 特权服务，负责：
-
-- 启动与管理 DNS 监听（UDP、TCP，以及 DoT、DoH 加密服务）。
-- 接管系统 DNS、配置防火墙、诊断端口占用，并在退出或异常时恢复原配置。
-- 提供 HTTP/WebSocket 管理 API，默认监听 `127.0.0.1:15353`，包含认证与 CORS。
-
-服务同时托管内嵌的 Web 管理页：`rust/crates/desktop/diting-desktop-ipc/build.rs` 在编译期读取
-`desktop/ui/dist`，未构建前端时返回占位页。管理页通过回环地址访问同一套管理 API，
-安装包会在公共桌面创建“谛听 DNS 管理页”快捷方式。
-
-桌面端数据目录：
-
-- Windows：`%ProgramData%\DITING`
-- Linux root：`/etc/diting` 与 `/var/lib/diting`
-- Linux 非 root：`~/.diting`
-- 可用环境变量 `DITING_DATA_DIR` 覆盖
-
-配置、规则正文、DNS 缓存、查询日志、接管状态与管理端会话统一保存在数据目录下的
-`diting.db`（SQLite，WAL 模式）。证书 PEM/私钥、登录背景图与 `service.log` 仍保留为文件。
-首次启动会把旧的 `config.json`、`filters/`、`querylog/`、`cache.json`、`dns_state.json`
-导入数据库，成功后删除旧文件；导入失败时保留旧文件并在本次运行回退文件后端。
-
 ### Rust 工作区
 
-Rust 工作区包含 Android、桌面与开发验证三组 crate，目录位于 `rust/crates/<分组>/`；平台共用内核已拆分为独立仓库 [`haoze-evolluling/DITING-Engine`](https://github.com/haoze-evolluling/DITING-Engine)，各 crate 通过 Cargo Git 依赖引用：
+Rust 工作区包含 Android 与开发验证两组 crate，目录位于 `rust/crates/<分组>/`；平台共用内核已拆分为独立仓库 [`haoze-evolluling/DITING-Engine`](https://github.com/haoze-evolluling/DITING-Engine)，各 crate 通过 Cargo Git 依赖引用：
 
 | 分组 | 目录 | 主要 crate | 职责 |
 | --- | --- | --- | --- |
 | 平台共用 | `haoze-evolluling/DITING-Engine` | `diting-engine-core`、`diting-dns-wire`、`diting-dns-core`、`diting-dns-cache-core`、`diting-resolver-core`、`diting-upstream-core`、`diting-policy-core`、`diting-mitm-core`、`diting-cert-core`、`diting-config-core`、`diting-bootstrap-core`、`diting-proxy-core`、`diting-safebrowsing-core`、`diting-services-core`、`diting-telemetry-core`、`diting-go-compat` 等 | 解析、缓存、上游传输、策略与 HTTPS 检查、配置文档、出站拨号、日志与统计 |
 | Android 专用 | `rust/crates/android/` | `diting-engine`、`diting-kernels`、`diting-native`、`diting-rule-core`、`diting-log-core`、`diting-probe-core`、`diting-rule-import-core`、`diting-vpn-config-core`、`diting-notification-core` 等 | 隧道引擎与 JNI 门面、UI 侧内核、规则与日志内核、合并原生库 |
-| 桌面专用 | `rust/crates/desktop/` | `diting-desktop-api`、`diting-desktop-core`、`diting-desktop-dns`、`diting-desktop-platform`、`diting-desktop-app`、`diting-desktop-ipc`、`diting-desktop-sqlite`、`diting-desktop-service`、`diting-filter-core`、`diting-rewrite-core`、`diting-stamp-core` | 配置模型、桌面 DNS 数据面、平台能力、运行时、SQLite 存储、管理 API 与服务二进制 |
 | 测试与验证 | `rust/crates/dev/` | `diting-corpus`、`diting-mitm-spike`、`diting-netstack-spike`、`diting-tun-spike` | 基线语料与迁移阶段验证 |
 
-`diting-engine-core` 是两端共用的解析、配置、日志与出站内核：Android 隧道引擎与桌面服务都依赖它，因此桌面构建不再链接 JNI 与 TUN 代码。
+桌面端（特权服务、Web 管理页与桌面 Rust crate）位于 [`haoze-evolluling/DITING-Desktop`](https://github.com/haoze-evolluling/DITING-Desktop)，与 Android 端一样通过 Git 依赖引用 `diting-engine-core` 等共享内核，不依赖本仓库代码。
 
 ## 环境要求
 
@@ -166,11 +128,8 @@ Rust 工作区包含 Android、桌面与开发验证三组 crate，目录位于 
 | --- | --- |
 | Flutter / Dart | Flutter 3.50.1（stable 频道）与 Dart 3.14；依赖统一在 `android/app/pubspec.yaml` 解析 |
 | Rust | 稳定版工具链与 Cargo，edition 2021 |
-| Node.js | 20 或更高，用于桌面管理端 Web 界面构建 |
-| Python | 3.10 或更高，用于构建与验证脚本 |
+| Python | 3.10 或更高，用于构建、验证与 `android/toolbox/` 脚本；图标导出需要 Pillow（见 `android/toolbox/requirements.txt`） |
 | Android | JDK 17+、Android SDK、NDK；应用 `minSdk` 为 28，交叉编译使用 API 28 工具链 |
-| Windows 打包 | Visual Studio 的“使用 C++ 的桌面开发”工作负载（提供 Rust MSVC 链接器）；生成 EXE 安装包使用 Inno Setup 7（缺失时构建脚本自动下载到 `desktop/.tools`） |
-| Linux 打包 | Cargo；在 Windows 上生成 deb 需要 WSL |
 
 Android 的 Gradle、AGP、Kotlin 版本与镜像配置见 `docs/development/android-build-environment.md`。
 
@@ -210,53 +169,17 @@ flutter build apk --release
 
 NDK 从 `ANDROID_NDK_HOME`、`ANDROID_NDK_ROOT` 或 `android/local.properties` 的 `sdk.dir` 下自动定位。
 
-### 桌面端
+### Android 工具箱
 
-#### 桌面服务
-
-启动 Rust 服务：
+`android/toolbox/` 仅保留移动端专属能力，命令在 `android/` 目录下执行：
 
 ```bash
-cd rust
-cargo run -p diting-desktop-service -- -run
+cd android
+python -m toolbox.core.version_manager --show      # 查看当前 pubspec 版本与构建号
+python -m toolbox.core.version_manager 2.9.3       # 同步 Android 版本号并递增构建号
+python -m toolbox.core.logo_generator              # 导出图标与启动卡资源
+python -m toolbox.core.adguard_launcher_export     # 导出 AdGuard 备用启动图标
 ```
-
-服务默认在 `127.0.0.1:15353` 提供管理 API 与 Web 管理页。系统 DNS 接管等特权操作需要管理员
-或 root 权限。
-
-生成安装包：
-
-```bat
-desktop\build_exe.bat
-desktop\build_deb.bat
-```
-
-第一条命令生成 Windows EXE 安装包，第二条生成 Linux deb（经 WSL）。完整流水线为：`desktop/ui` 前端构建 → `diting-service` 编译（嵌入 Web 管理页）→ Inno Setup / deb 安装包；版本号取自 `desktop/service/VERSION`，产物位于 `desktop\service\build\bin`。构建前端需要 Node.js 与 npm，可用 `--skip-ui` 跳过并生成不带 Web 管理页的服务安装包。Windows 安装完成后会在公共桌面创建“谛听 DNS 管理页”快捷方式，用默认浏览器打开 Web 管理页。
-
-Linux 单独构建：
-
-```bash
-cd desktop/service
-./build_linux.sh --package
-```
-
-`diting-service` 还提供 `-check-ports`、`-restore`、`-reset-password`、`-service install|uninstall`、`-config`、`-port`、`-ipc-addr` 与 `-token` 等参数。
-
-#### 桌面管理端
-
-管理端位于 `desktop/ui/`，使用 Vite + React 19 + TypeScript，构建产物由服务嵌入为 Web
-管理页，通过浏览器访问 `http://127.0.0.1:15353/`。
-
-```bash
-cd desktop/ui
-npm install
-npm run dev            # 浏览器开发模式，/api 代理到 127.0.0.1:15353
-npm run build          # 类型检查并构建前端到 desktop/ui/dist
-```
-
-需要连接其他端口的探测服务时，可设置 `DITING_DEV_API`，例如
-`DITING_DEV_API=http://127.0.0.1:15355 npm run dev`。前端的 `npm run build` 必须在
-`cargo build -p diting-desktop-service` 之前执行，服务才会嵌入最新的 Web 管理页。
 
 ### Rust 验证
 
@@ -275,10 +198,7 @@ python rust/verify.py
 python rust/verify.py --all
 ```
 
-桌面管理端执行 `cd desktop/ui && npm run build` 进行类型检查与生产构建。前端开发说明见
-`docs/development/desktop-ui.md`。
-
-`verify.py` 默认运行主工作区与已锁定提交的 DITING-Engine 共享内核的格式检查、Clippy（警告视为错误）与测试；可追加 `--android`、`--desktop`、`--engine`、`--smoke`、`--dart`、`--bench`。`--all` 依次运行 `--engine`、`--android`、`--desktop`、`--dart` 与 `--bench`，`--smoke` 需要单独指定。
+`verify.py` 默认运行主工作区与已锁定提交的 DITING-Engine 共享内核的格式检查、Clippy（警告视为错误）与测试；可追加 `--android`、`--engine`、`--smoke`、`--dart`、`--bench`。`--all` 依次运行 `--engine`、`--android`、`--dart` 与 `--bench`，`--smoke` 需要单独指定。
 
 ### Flutter 测试
 
@@ -299,8 +219,7 @@ flutter config --enable-native-assets
 - 解析、规则匹配、缓存与查询日志默认全部在本机完成，不要求登录账号或上传数据。
 - AI 分析功能需要用户自行配置兼容 OpenAI 接口的服务地址与密钥；只有在用户主动发起分析时才访问该服务。
 - 赞助者名单与头像从项目 GitHub 仓库的 `recognition_members.json` 与 `avatars/` 拉取，并缓存到本地；网络异常时使用上一次成功的缓存。
-- 应用更新检查访问 GitHub Releases；Android 下载更新包后交给系统安装器处理。
-- 桌面端的配置、规则、缓存、查询日志与会话保存在数据目录的 `diting.db` 中，证书与登录背景图保留为文件；可通过 `DITING_DATA_DIR` 迁移整个数据目录。
+- 应用更新检查访问 GitHub Releases；下载更新包后交给系统安装器处理。
 
 ## 参与与反馈
 
