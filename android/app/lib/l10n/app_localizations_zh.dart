@@ -5907,19 +5907,7 @@ class AppL10nZh extends AppL10n {
   String get httpInspCaReady => '证书已安装且指纹匹配，可查看或重置';
 
   @override
-  String get httpInspContentSection => '解密内容过滤';
-
-  @override
-  String get httpInspUrlRules => '启用 URL 规则与重定向';
-
-  @override
   String get httpInspNeedEnable => '需先启用 HTTPS 检查';
-
-  @override
-  String get httpInspUrlPaused => '已暂停 · 解密请求直接放行，不应用 URL 规则及 CNAME 重定向';
-
-  @override
-  String get httpInspUrlOn => '开启解密流量下的 URL 屏蔽、放行及 CNAME 重定向';
 
   @override
   String get httpInspProtocolSection => '协议与兼容性';
@@ -5935,9 +5923,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get httpInspBlockDotSubtitle => '阻断 TCP 853 端口，防止绕过域名规则';
-
-  @override
-  String get httpInspRequestLogs => '请求日志';
 
   @override
   String httpInspBypassTitle(int count) {
@@ -9521,9 +9506,6 @@ class AppL10nZh extends AppL10n {
   String httpInspRuleCount(int count) {
     return '$count 条规则';
   }
-
-  @override
-  String get httpInspViewRequestLogs => '查看请求日志';
 
   @override
   String get httpInspAdvancedUrlShort => 'URL 规则';

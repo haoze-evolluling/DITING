@@ -3657,15 +3657,7 @@ abstract class AppL10n {
 
   String get httpInspCaReady;
 
-  String get httpInspContentSection;
-
-  String get httpInspUrlRules;
-
   String get httpInspNeedEnable;
-
-  String get httpInspUrlPaused;
-
-  String get httpInspUrlOn;
 
   String get httpInspProtocolSection;
 
@@ -3676,8 +3668,6 @@ abstract class AppL10n {
   String get httpInspBlockDot;
 
   String get httpInspBlockDotSubtitle;
-
-  String get httpInspRequestLogs;
 
   String httpInspBypassTitle(int count);
 
@@ -5876,8 +5866,6 @@ abstract class AppL10n {
   String get httpInspHostScopePageTitle;
 
   String httpInspRuleCount(int count);
-
-  String get httpInspViewRequestLogs;
 
   String get httpInspAdvancedUrlShort;
 

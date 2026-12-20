@@ -476,9 +476,9 @@ void _advanced() {
     );
 
     final switches = tester.widgetList<CommonSwitch>(find.byType(CommonSwitch));
-    expect(switches, hasLength(3));
+    expect(switches, hasLength(2));
     expect(switches.every((item) => item.onChanged == null), isTrue);
-    expect(find.text(_needEnable), findsNWidgets(3));
+    expect(find.text(_needEnable), findsNWidgets(2));
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -489,7 +489,7 @@ void _advanced() {
       prefs: {
         'http_inspection_enabled': true,
         'http_inspection_app_packages': ['com.example.app'],
-        'address_rules_enabled': false,
+        'http3_inspection_enabled': false,
       },
       caInstalled: true,
       page: const HttpInspectionAdvancedPage(),
@@ -499,10 +499,10 @@ void _advanced() {
       tester.widget<CommonSwitch>(find.byType(CommonSwitch).first).value,
       isFalse,
     );
-    await tester.tap(find.text('启用 URL 规则与重定向'));
+    await tester.tap(find.text('拦截 HTTP/3 (QUIC)'));
     await tester.pumpAndSettle();
 
-    expect(harness.settings.addressRulesEnabled, isTrue);
+    expect(harness.settings.http3InspectionEnabled, isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());
   });

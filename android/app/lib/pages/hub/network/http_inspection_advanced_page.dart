@@ -1,8 +1,6 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/native/ca_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/routes/branches.dart';
-import 'package:diting_android/routes/standalone_routes.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
@@ -25,33 +23,12 @@ class HttpInspectionAdvancedPage extends ConsumerWidget {
     final blockedHint = !caReady
         ? _caHint(context, ca)
         : l10n.httpInspNeedEnable;
-    final urlRules = enabled && settings.addressRulesEnabled;
     final http3 = enabled && settings.http3InspectionEnabled;
     final encryptedDns = enabled && settings.encryptedDnsBlockingEnabled;
     return CommonScaffold(
       title: l10n.httpInspAdvancedTitle,
       body: PageBody(
         children: [
-          generateSection(
-            title: l10n.httpInspContentSection,
-            items: [
-              ListItem.toggle(
-                leading: const Icon(TablerIcons.target),
-                title: Text(l10n.httpInspUrlRules),
-                subtitle: Text(
-                  !enabled
-                      ? blockedHint
-                      : urlRules
-                      ? l10n.httpInspUrlOn
-                      : l10n.httpInspUrlPaused,
-                ),
-                value: urlRules,
-                onChanged: enabled
-                    ? (value) => _setToggles(ref, settings, addressRules: value)
-                    : null,
-              ),
-            ],
-          ),
           generateSection(
             title: l10n.httpInspProtocolSection,
             items: [
@@ -76,21 +53,6 @@ class HttpInspectionAdvancedPage extends ConsumerWidget {
                 onChanged: enabled
                     ? (value) => _setToggles(ref, settings, encryptedDns: value)
                     : null,
-              ),
-            ],
-          ),
-          const ListSectionGap(),
-          generateSection(
-            items: [
-              ListItem(
-                leading: const Icon(TablerIcons.logs),
-                title: Text(l10n.httpInspRequestLogs),
-                subtitle: Text(l10n.httpInspViewRequestLogs),
-                onTap: () {
-                  if (!pushStandalone(context, '/logs')) {
-                    openLocation(context, '/logs');
-                  }
-                },
               ),
             ],
           ),
@@ -120,12 +82,11 @@ class HttpInspectionAdvancedPage extends ConsumerWidget {
     LegacySettings settings, {
     bool? http3,
     bool? encryptedDns,
-    bool? addressRules,
   }) {
     settings.setHttpInspectionToggles(
       http3: http3 ?? settings.http3InspectionEnabled,
       encryptedDns: encryptedDns ?? settings.encryptedDnsBlockingEnabled,
-      addressRules: addressRules ?? settings.addressRulesEnabled,
+      addressRules: settings.addressRulesEnabled,
     );
     ref.read(legacySettingsRevisionProvider.notifier).bump();
   }

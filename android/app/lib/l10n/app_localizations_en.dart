@@ -6135,21 +6135,7 @@ class AppL10nEn extends AppL10n {
       'The certificate is installed and the fingerprint matches; view or reset it';
 
   @override
-  String get httpInspContentSection => 'Decrypted content filtering';
-
-  @override
-  String get httpInspUrlRules => 'Enable URL rules and redirects';
-
-  @override
   String get httpInspNeedEnable => 'Enable HTTPS inspection first';
-
-  @override
-  String get httpInspUrlPaused =>
-      'Paused · decrypted requests pass through without URL rules or CNAME redirects';
-
-  @override
-  String get httpInspUrlOn =>
-      'Applies URL blocking, allow rules and CNAME redirects to decrypted traffic';
 
   @override
   String get httpInspProtocolSection => 'Protocol and compatibility';
@@ -6167,9 +6153,6 @@ class AppL10nEn extends AppL10n {
   @override
   String get httpInspBlockDotSubtitle =>
       'Blocks TCP port 853 so domain rules cannot be bypassed';
-
-  @override
-  String get httpInspRequestLogs => 'Request logs';
 
   @override
   String httpInspBypassTitle(int count) {
@@ -9953,9 +9936,6 @@ class AppL10nEn extends AppL10n {
   String httpInspRuleCount(int count) {
     return '$count rules';
   }
-
-  @override
-  String get httpInspViewRequestLogs => 'View request logs';
 
   @override
   String get httpInspAdvancedUrlShort => 'URL rules';
