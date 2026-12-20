@@ -337,5 +337,35 @@ void _nativeBridge() {
         'com.a.app',
       ]);
     });
+
+    test('已选应用置顶，组内仍按所选排序', () {
+      final apps = [system, userA, userB];
+      final visible = visibleInstalledApps(
+        apps: apps,
+        query: '',
+        filter: AppListFilter.all,
+        sort: AppListSort.labelAsc,
+        selected: {'com.b.app', 'com.android.systemui'},
+      );
+      expect(visible.map((app) => app.packageName), [
+        'com.b.app',
+        'com.android.systemui',
+        'com.a.app',
+      ]);
+    });
+
+    test('搜索只命中已选应用时仍保持置顶', () {
+      final visible = visibleInstalledApps(
+        apps: [system, userA, userB],
+        query: 'com.',
+        filter: AppListFilter.user,
+        sort: AppListSort.labelDesc,
+        selected: {'com.a.app'},
+      );
+      expect(visible.map((app) => app.packageName), [
+        'com.a.app',
+        'com.b.app',
+      ]);
+    });
   });
 }

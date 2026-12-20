@@ -254,8 +254,17 @@ List<InstalledApp> visibleInstalledApps({
   required Set<String> selected,
 }) {
   final needle = query.trim().toLowerCase();
-  return [
+  final visible = [
     for (final app in apps)
       if (filter.accept(app, selected) && app.matches(needle)) app,
-  ]..sort(sort.compare);
+  ];
+  visible.sort((a, b) {
+    final aSelected = selected.contains(a.packageName);
+    final bSelected = selected.contains(b.packageName);
+    if (aSelected != bSelected) {
+      return aSelected ? -1 : 1;
+    }
+    return sort.compare(a, b);
+  });
+  return visible;
 }
