@@ -87,6 +87,12 @@ extension LegacyDatasetDns on DatasetSettings {
   void setLatencyTestProviderIds(List<String> ids) =>
       _store.putString(container, 'latency_test_provider_ids', jsonEncode(ids));
 
+  String get latencyTestProtocolRaw =>
+      _string(container, 'latency_test_protocol') ?? '';
+
+  void setLatencyTestProtocolRaw(String value) =>
+      _store.putString(container, 'latency_test_protocol', value);
+
   String get presetDnsServiceRaw =>
       _string(container, 'preset_dns_service') ?? 'DNS';
 

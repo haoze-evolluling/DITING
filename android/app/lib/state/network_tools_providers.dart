@@ -12,6 +12,8 @@ const latencyTestProviderIdsKey = 'latency_test_provider_ids';
 
 const raceTestDomainKey = 'race_test_domain';
 
+const latencyTestProtocolKey = 'latency_test_protocol';
+
 const defaultRaceTestDomain = 'mihoyo.com';
 
 const latencyTestAttempts = 3;
@@ -138,14 +140,29 @@ final latencySelectionProvider =
 class LatencyProtocolNotifier extends Notifier<DnsLatencyProtocol> {
   @override
   DnsLatencyProtocol build() {
-    final available = ref.watch(latencyTestProtocolsProvider);
-    return available.first;
+    // 勾选服务商等操作会刷新 legacySettingsProvider 的 revision，本 Notifier
+    // 若依赖它就会被重建并回到第一个协议（DNS）。这里只读取一次，选定后
+    // 通过本地状态兜底，避免用户切到 DoH/DoT 后被弹回 DNS。
+    final available = [...ref.read(latencyTestProtocolsProvider)];
+    final saved = DnsLatencyProtocol.fromWire(
+      ref.read(legacySettingsProvider).dataset.latencyTestProtocolRaw,
+    );
+    if (saved != null && available.contains(saved)) return saved;
+    return available.isEmpty ? DnsLatencyProtocol.dns : available.first;
   }
 
   void select(DnsLatencyProtocol protocol) {
     if (state == protocol) return;
     if (!ref.read(latencyTestProtocolsProvider).contains(protocol)) return;
     state = protocol;
+    final settings = ref.read(legacySettingsProvider);
+    ref
+        .read(legacyPrefsStoreProvider)
+        .putString(
+          settings.dnsContainer,
+          latencyTestProtocolKey,
+          protocol.wireValue,
+        );
   }
 }
 
