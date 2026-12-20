@@ -134,7 +134,7 @@ class _TrafficTotalPage extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    footer: SectionNoteCard(
+                    footer: SectionNote(
                       text: l10n.trafficTotalApps(
                         rows.length,
                         obsFormatBytes(total),

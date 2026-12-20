@@ -55,7 +55,7 @@ class CaptivePortalPage extends ConsumerWidget {
               ),
             ),
           if (state.error != null)
-            SectionNoteCard(
+            SectionNote(
               text: l10n.networkDiagnosticsFailed,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,

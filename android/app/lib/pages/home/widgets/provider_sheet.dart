@@ -85,7 +85,7 @@ class _ProviderSheetState extends ConsumerState<ProviderSheet> {
             ),
           ),
           if (visible.isEmpty)
-            SectionNoteCard(
+            SectionNote(
               text: _query.trim().isEmpty
                   ? context.l10n.resolutionNoProviders
                   : UiLocalizations.of(context).noSearchResults,

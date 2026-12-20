@@ -1,0 +1,11 @@
+{
+  "httpInspGroupStatus": ["检查状态", "Status"],
+  "httpInspGroupSettings": ["检查设置", "Inspection settings"],
+  "httpInspAdvancedTitle": ["高级设置", "Advanced settings"],
+  "httpInspAdvancedNone": ["仅解密，不应用附加规则", "Decrypts traffic without extra rules"],
+  "httpInspAdvancedSummary": ["已启用 {items}", "On: {items}", {"items": {"type": "String"}}],
+  "httpInspBypassPageTitle": ["绕过规则", "Bypass rules"],
+  "httpInspHostScopePageTitle": ["域名范围", "Host scope"],
+  "httpInspRuleCount": ["{count} 条规则", "{count} rules", {"count": {"type": "int"}}],
+  "httpInspViewRequestLogs": ["查看请求日志", "View request logs"]
+}

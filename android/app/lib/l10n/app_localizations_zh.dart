@@ -4195,9 +4195,6 @@ class AppL10nZh extends AppL10n {
   String get sponsorFreeShare => '分享给更多人';
 
   @override
-  String get sponsorFooter => '感谢每一位支持项目的朋友！';
-
-  @override
   String get sponsorBuyDrink => '请作者喝杯蜜雪 🧋';
 
   @override
@@ -4360,10 +4357,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get modeContinue => '继续';
-
-  @override
-  String get modeSharedNote =>
-      '普通模式全隧道接管全部流量，简洁模式只过滤 DNS、其余流量直连。两者的数据互不相通：规则、缓存与日志独立保存；简洁模式的功能中心默认少显示几个分类，随时可以在「隐藏功能」里恢复。';
 
   @override
   String get modeNormalFeature1 => '全隧道接管';
@@ -6604,9 +6597,6 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get agentApiResetItem => '恢复出厂默认配置';
-
-  @override
-  String get agentApiFooter => 'AI 分析用于辅助研判，不会自动修改规则；所有请求由你配置的厂商处理，密钥只存在本机。';
 
   @override
   String get agentApiResetTitle => '恢复默认配置？';
@@ -9449,4 +9439,104 @@ class AppL10nZh extends AppL10n {
   String trafficAppCountValue(Object count) {
     return '$count 个应用';
   }
+
+  @override
+  String httpInspHostScopeTitle(int count) {
+    return '检查域名范围（$count）';
+  }
+
+  @override
+  String get httpInspHostScopeEmpty => '未配置域名范围';
+
+  @override
+  String get httpInspHostScopeEmptySubtitle => '沿用默认：检查白名单应用访问的公共 80/443 主机';
+
+  @override
+  String get httpInspHostScopeRowSubtitle => '命中此条目的主机才会被解密';
+
+  @override
+  String get httpInspHostScopeExcludeRowSubtitle => '排除项 · 命中后不再解密，直接透传';
+
+  @override
+  String get httpInspHostScopeAddTitle => '添加域名范围规则';
+
+  @override
+  String get httpInspHostScopeAdd => '添加';
+
+  @override
+  String get httpInspHostScopeField => '域名或匹配语法';
+
+  @override
+  String get httpInspHostScopeHelper =>
+      '支持 example.com、*.example.com、host:port 与 <ip-address>；前缀 !、- 或 @@ 表示排除';
+
+  @override
+  String get httpInspHostScopeOrderHint => '规则按列表顺序求值，排除项需要写在更宽的包含项之前';
+
+  @override
+  String httpInspHostScopeAccepted(int count) {
+    return '引擎已接受 $count 条规则';
+  }
+
+  @override
+  String httpInspHostScopeRejected(int count, String detail) {
+    return '$count 条规则无法解析：$detail';
+  }
+
+  @override
+  String get httpInspHostScopeSavedOnly => '隧道未运行，规则已保存，将在下次启动时下发';
+
+  @override
+  String httpInspHostScopeApplyFailed(String reason) {
+    return '主机范围未能下发：$reason';
+  }
+
+  @override
+  String get httpInspHostScopeDuplicate => '该规则已存在';
+
+  @override
+  String get httpInspGroupStatus => '检查状态';
+
+  @override
+  String get httpInspGroupSettings => '检查设置';
+
+  @override
+  String get httpInspAdvancedTitle => '高级设置';
+
+  @override
+  String get httpInspAdvancedNone => '仅解密，不应用附加规则';
+
+  @override
+  String httpInspAdvancedSummary(String items) {
+    return '已启用 $items';
+  }
+
+  @override
+  String get httpInspBypassPageTitle => '绕过规则';
+
+  @override
+  String get httpInspHostScopePageTitle => '域名范围';
+
+  @override
+  String httpInspRuleCount(int count) {
+    return '$count 条规则';
+  }
+
+  @override
+  String get httpInspViewRequestLogs => '查看请求日志';
+
+  @override
+  String get httpInspAdvancedUrlShort => 'URL 规则';
+
+  @override
+  String get httpInspAdvancedHttp3Short => 'HTTP/3 (QUIC)';
+
+  @override
+  String get httpInspAdvancedDotShort => '加密 DNS (DoT)';
+
+  @override
+  String get commonGotIt => '知道了';
+
+  @override
+  String get commonSuccess => '成功';
 }

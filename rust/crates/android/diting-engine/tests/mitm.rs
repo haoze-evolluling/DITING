@@ -2,6 +2,7 @@ mod support;
 
 use std::sync::{Arc, Mutex};
 
+use diting_engine::mitm::limits::{MemoryPressure, MitmLimits};
 use diting_engine::mitm::{HttpLogSink, MitmSettings};
 use diting_engine::resolver::trust::{add_pem_roots, UpstreamTrust};
 use diting_engine::tunnel::stats::TunnelCounters;
@@ -9,7 +10,7 @@ use diting_engine::Engine;
 use rustls::RootCertStore;
 
 use support::mitm::{
-    spawn_flow, spawn_mtls_origin, spawn_origin, spawn_plain_origin, Client, HOST, PAGE,
+    spawn_flow, spawn_mtls_origin, spawn_origin, spawn_plain_origin, Client, H2Client, HOST, PAGE,
 };
 
 const APP: &str = "com.test.app";
@@ -325,19 +326,32 @@ async fn a_blocked_host_is_dropped_before_the_handshake() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn an_mtls_upstream_is_blacklisted_and_never_relayed() {
+async fn an_mtls_upstream_is_blacklisted_and_relayed_transparently() {
     let origin = spawn_mtls_origin().await;
     let (engine, ca_pem, dir) = engine_with_mitm("mtls", Some(&origin.ca_pem));
+    settings(&engine).set_cosmetic_rules(COSMETIC_RULES);
     let log = HttpLog::install(&engine);
+    let session = engine.mitm_state().session().expect("the session is live");
     let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
 
-    let mut client = Client::connect_tls(bridge, HOST, &ca_pem)
+    // Upstream-first TLS sees the client-certificate request before the client
+    // handshake, so the engine falls back to a transparent relay.
+    let mut client = Client::connect_tls(bridge, HOST, &origin.ca_pem)
         .await
-        .expect("the client handshake still happens first");
-    assert!(
-        client.try_request(HOST, "/", &[]).await.is_err(),
-        "a refused upstream sends no page"
+        .expect("the transparent relay keeps the origin handshake alive");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        body,
+        PAGE.as_bytes(),
+        "the page is relayed without injection"
     );
+    assert_ne!(
+        client.peer_certificates[1].as_ref(),
+        session.certs().authority().ca_der(),
+        "the client saw the origin's chain, not ours"
+    );
+    let _ = ca_pem;
 
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while std::time::Instant::now() < deadline && log.outcomes().is_empty() {
@@ -345,7 +359,6 @@ async fn an_mtls_upstream_is_blacklisted_and_never_relayed() {
     }
     assert_eq!(log.outcomes(), vec!["handshake_failed".to_string()]);
     assert_eq!(log.rows()[0].rule, "client-certificate (mTLS) request");
-    let session = engine.mitm_state().session().expect("the session is live");
     assert_eq!(
         session
             .filter()
@@ -354,6 +367,273 @@ async fn an_mtls_upstream_is_blacklisted_and_never_relayed() {
     );
     let file = std::fs::read_to_string(session.blacklist_path()).expect("the blacklist file");
     assert!(file.contains(HOST), "{file}");
+    let diagnostics = engine
+        .mitm_state()
+        .diagnostics()
+        .expect("the session is live");
+    assert_eq!(
+        diagnostics
+            .failure_reasons
+            .get("client-certificate (mtls) request"),
+        Some(&1)
+    );
+    assert_eq!(
+        diagnostics
+            .blacklist_reasons
+            .get("client-certificate (mtls) request"),
+        Some(&1)
+    );
+    assert!(diagnostics
+        .outcomes
+        .keys()
+        .any(|key| key.starts_with("handshake_failed:")));
+
+    // A second connection is relayed straight from the persistent blacklist.
+    let before = session.filter().stats().blacklist_hits;
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &origin.ca_pem)
+        .await
+        .expect("a blacklisted host is relayed directly");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(body, PAGE.as_bytes());
+    assert!(session.filter().stats().blacklist_hits > before);
+    assert_eq!(origin.request_count(), 2);
+
+    engine.mitm_state().stop();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_host_scope_narrows_interception_and_clears_to_the_default() {
+    let origin = spawn_origin().await;
+    let (engine, ca_pem, dir) = engine_with_mitm("scope", Some(&origin.ca_pem));
+    settings(&engine).set_cosmetic_rules(COSMETIC_RULES);
+    let session = engine.mitm_state().session().expect("the session is live");
+
+    let update = engine
+        .mitm_state()
+        .set_host_list_detailed("good.test\nbad host.test\n<all>")
+        .expect("the session is live");
+    assert_eq!(update.accepted, 1);
+    assert_eq!(update.errors.len(), 2);
+
+    let update = engine
+        .mitm_state()
+        .set_host_list_detailed("other.test")
+        .expect("the session is live");
+    assert_eq!(update.accepted, 1);
+    assert!(update.errors.is_empty());
+    assert!(session.filter().host_list_configured());
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &origin.ca_pem)
+        .await
+        .expect("an out-of-scope host stays transparent");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(body, PAGE.as_bytes(), "out of scope is not injected");
+    assert_eq!(session.filter().stats().intercepted, 0);
+
+    let update = engine
+        .mitm_state()
+        .set_host_list_detailed(HOST)
+        .expect("the session is live");
+    assert_eq!(update.accepted, 1);
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &ca_pem)
+        .await
+        .expect("an in-scope host is decrypted");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8(body).expect("utf-8"),
+        page_with_link(HOST)
+    );
+    assert_eq!(session.filter().stats().intercepted, 1);
+
+    let update = engine
+        .mitm_state()
+        .set_host_list_detailed(&format!("-{HOST}\n*.test"))
+        .expect("the session is live");
+    assert_eq!(update.accepted, 2);
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &origin.ca_pem)
+        .await
+        .expect("an earlier exclusion wins over a wider include");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(body, PAGE.as_bytes());
+    assert_eq!(session.filter().stats().intercepted, 1);
+
+    let update = engine
+        .mitm_state()
+        .set_host_list_detailed("")
+        .expect("the session is live");
+    assert_eq!(update.accepted, 0);
+    assert!(!session.filter().host_list_configured());
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &ca_pem)
+        .await
+        .expect("an empty scope restores the default interception");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8(body).expect("utf-8"),
+        page_with_link(HOST)
+    );
+    assert_eq!(session.filter().stats().intercepted, 2);
+
+    engine.mitm_state().stop();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn mitm_limits_and_memory_pressure_apply_to_live_flows() {
+    let origin = spawn_origin().await;
+    let (engine, ca_pem, dir) = engine_with_mitm("limits", Some(&origin.ca_pem));
+    settings(&engine).set_cosmetic_rules(COSMETIC_RULES);
+
+    assert!(engine.mitm_state().set_limits_json("not json").is_err());
+    assert!(engine
+        .mitm_state()
+        .set_limits_json(r#"{"maxSessions":0}"#)
+        .is_err());
+    assert_eq!(settings(&engine).limits(), MitmLimits::default());
+
+    engine
+        .mitm_state()
+        .set_limits_json(r#"{"maxSessions":64,"maxResponseBodyBytes":1048576,"pressure":"high"}"#)
+        .expect("valid limits");
+    let limits = settings(&engine).limits();
+    assert_eq!(limits.max_sessions, 64);
+    assert_eq!(limits.max_response_body_bytes, 1_048_576);
+    assert_eq!(limits.pressure, MemoryPressure::High);
+
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &ca_pem)
+        .await
+        .expect("handshake");
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        body,
+        PAGE.as_bytes(),
+        "high pressure skips injection but keeps forwarding"
+    );
+
+    engine
+        .mitm_state()
+        .set_memory_pressure(MemoryPressure::Normal);
+    assert_eq!(settings(&engine).memory_pressure(), MemoryPressure::Normal);
+    let (status, _, body) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8(body).expect("utf-8"),
+        page_with_link(HOST),
+        "injection resumes at normal pressure"
+    );
+
+    engine.mitm_state().stop();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn diagnostics_report_interception_outcomes_and_failures() {
+    let origin = spawn_origin().await;
+    let (engine, ca_pem, dir) = engine_with_mitm("diagnostics", Some(&origin.ca_pem));
+    settings(&engine).set_cosmetic_rules(COSMETIC_RULES);
+    let log = HttpLog::install(&engine);
+
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &ca_pem)
+        .await
+        .expect("handshake");
+    let (status, _, _) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while std::time::Instant::now() < deadline && log.outcomes().is_empty() {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+
+    let diagnostics = engine
+        .mitm_state()
+        .diagnostics()
+        .expect("the session is live");
+    assert_eq!(diagnostics.stats.interception_checks, 1);
+    assert_eq!(diagnostics.stats.intercepted, 1);
+    assert_eq!(diagnostics.stats.bypassed, 0);
+    assert_eq!(diagnostics.stats.blacklist_hits, 0);
+    assert_eq!(diagnostics.stats.failures, 0);
+    assert_eq!(diagnostics.outcomes.get("allowed"), Some(&1));
+    assert!(diagnostics.failure_reasons.is_empty());
+    assert!(diagnostics.blacklist_reasons.is_empty());
+    assert_eq!(
+        engine
+            .mitm_state()
+            .filter_stats()
+            .expect("the session is live"),
+        diagnostics.stats
+    );
+
+    let session = engine.mitm_state().session().expect("the session is live");
+    assert_eq!(session.filter().set_bypass_rules(HOST), 1);
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+    let mut client = Client::connect_tls(bridge, HOST, &origin.ca_pem)
+        .await
+        .expect("bypassed host relays");
+    let (status, _, _) = client.request(HOST, "/", &[]).await;
+    assert_eq!(status, 200);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while std::time::Instant::now() < deadline && log.outcomes().len() < 2 {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+
+    let diagnostics = engine
+        .mitm_state()
+        .diagnostics()
+        .expect("the session is live");
+    assert_eq!(diagnostics.stats.interception_checks, 2);
+    assert_eq!(diagnostics.stats.intercepted, 1);
+    assert_eq!(diagnostics.stats.bypassed, 1);
+    assert_eq!(
+        diagnostics.outcomes.get("passthrough:passthrough"),
+        Some(&1)
+    );
+
+    engine.mitm_state().stop();
+    assert!(engine.mitm_state().diagnostics().is_none());
+    assert!(engine.mitm_state().filter_stats().is_none());
+    assert!(engine.mitm_state().set_host_list_detailed(HOST).is_err());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_default_alpn_offers_http2_to_the_client() {
+    let origin = spawn_origin().await;
+    let (engine, ca_pem, dir) = engine_with_mitm("h2", Some(&origin.ca_pem));
+    settings(&engine).set_cosmetic_rules(COSMETIC_RULES);
+    assert_eq!(
+        settings(&engine).alpn_protocols(),
+        vec![b"h2".to_vec(), b"http/1.1".to_vec()],
+        "the default ALPN keeps HTTP/2 first"
+    );
+    let bridge = spawn_flow(Arc::clone(&engine), counters(), origin.address, UID, APP).await;
+
+    let mut client = H2Client::connect_tls(bridge, HOST, &ca_pem)
+        .await
+        .expect("the h2 client handshake");
+    assert_eq!(client.alpn.as_deref(), Some(b"h2".as_slice()));
+    assert_eq!(client.peer_certificates.len(), 2, "leaf then root");
+    let (status, _, body) = client
+        .request(HOST, "/", &[("accept", "text/html,*/*")])
+        .await;
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8(body).expect("utf-8"),
+        page_with_link(HOST),
+        "an h2 client gets the injected page"
+    );
+    assert_eq!(origin.request_count(), 1);
 
     engine.mitm_state().stop();
     let _ = std::fs::remove_dir_all(dir);

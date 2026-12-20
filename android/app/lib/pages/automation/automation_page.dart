@@ -5,6 +5,7 @@ import 'package:diting_android/routes/automation_routes.dart';
 import 'package:diting_android/routes/feature_routes.dart';
 import 'package:diting_android/state/automation_providers.dart';
 import 'package:diting_android/state/config_providers_resources.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
@@ -54,7 +55,7 @@ class AutomationPage extends ConsumerWidget {
               onCreate: () => context.push(AutomationPaths.edit('new')),
             )
           else if (rules.hasError)
-            SectionNoteCard(
+            SectionNote(
               text: presentAppError(
                 rules.error!,
                 domain: 'DB',
@@ -128,7 +129,7 @@ class AutomationPage extends ConsumerWidget {
               ],
             ),
             loading: () => const SizedBox.shrink(),
-            error: (error, _) => SectionNoteCard(
+            error: (error, _) => SectionNote(
               text: presentAppError(error, domain: 'DB', source: 'automation'),
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
@@ -141,11 +142,9 @@ class AutomationPage extends ConsumerWidget {
 
   Future<void> _runNow(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final count = await ref.read(automationControllerProvider).runNow();
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.automationRunResult(count))),
-    );
+    if (!context.mounted) return;
+    showAppSnack(context, l10n.automationRunResult(count));
   }
 }
 

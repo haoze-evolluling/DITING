@@ -320,7 +320,7 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
             ],
           ),
           if (validation != null)
-            SectionNoteCard(
+            SectionNote(
               text: validation,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
@@ -383,7 +383,7 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
     };
   }
 
-  static SectionNoteCard? _statusNote(
+  static SectionNote? _statusNote(
     BuildContext context,
     OutboundProxyConfig config,
   ) {
@@ -392,17 +392,17 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
     }
     final l10n = context.l10n;
     return switch (config.status) {
-      'error' => SectionNoteCard(
+      'error' => SectionNote(
         text: l10n.outboundFooterError,
         tone: SectionNoteTone.error,
         glyph: TablerIcons.alert_circle,
       ),
-      'ready' => SectionNoteCard(
+      'ready' => SectionNote(
         text: l10n.outboundFooterReady,
         tone: SectionNoteTone.success,
         glyph: TablerIcons.circle_check,
       ),
-      'connecting' => SectionNoteCard(
+      'connecting' => SectionNote(
         text: l10n.outboundFooterConnecting,
         tone: SectionNoteTone.info,
         glyph: TablerIcons.clock,

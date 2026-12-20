@@ -100,7 +100,7 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            SectionNoteCard(
+            SectionNote(
               text: error,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
@@ -173,13 +173,13 @@ class _PingTestPageState extends ConsumerState<PingTestPage> {
               ],
             ),
             if (!result.success)
-              SectionNoteCard(
+              SectionNote(
                 text: result.message ?? l10n.toolPingFailed,
                 tone: SectionNoteTone.error,
                 glyph: TablerIcons.alert_circle,
               ),
             if (result.measuredWithFallback)
-              SectionNoteCard(
+              SectionNote(
                 text: l10n.toolTcpFallback,
                 tone: SectionNoteTone.warning,
                 glyph: TablerIcons.alert_triangle,

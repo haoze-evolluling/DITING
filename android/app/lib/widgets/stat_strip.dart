@@ -166,7 +166,7 @@ class SectionBlock extends StatelessWidget {
 
   final String? title;
   final Widget child;
-  final SectionNoteCard? footer;
+  final SectionNote? footer;
   final EdgeInsets padding;
 
   @override

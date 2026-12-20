@@ -110,7 +110,7 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            SectionNoteCard(
+            SectionNote(
               text: error,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
@@ -162,13 +162,13 @@ class _TraceroutePageState extends ConsumerState<TraceroutePage> {
               ],
             ),
             if (!result.success && !result.cancelled)
-              SectionNoteCard(
+              SectionNote(
                 text: result.message ?? l10n.toolTraceFailed,
                 tone: SectionNoteTone.error,
                 glyph: TablerIcons.alert_circle,
               ),
             if (result.cancelled)
-              SectionNoteCard(
+              SectionNote(
                 text: l10n.toolTraceCancelled,
                 tone: SectionNoteTone.info,
                 glyph: TablerIcons.info_circle,

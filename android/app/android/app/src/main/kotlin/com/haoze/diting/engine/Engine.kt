@@ -206,6 +206,18 @@ class Engine : TunnelEngine, AutoCloseable {
     fun setExtraPassthroughSuffixes(content: String) =
         nativeSetExtraPassthroughSuffixes(handle, content)
 
+    fun setMitmHostList(content: String): String =
+        nativeSetMitmHostList(handle, content) ?: ""
+
+    fun setMitmLimits(json: String): String = nativeSetMitmLimits(handle, json) ?: ""
+
+    fun setMitmMemoryPressure(level: String) = nativeSetMitmMemoryPressure(handle, level)
+
+    fun getMitmDiagnostics(): String =
+        nativeGetMitmDiagnostics(handle) ?: "{\"active\":false}"
+
+    fun clearMitmBlacklist() = nativeClearMitmBlacklist(handle)
+
     fun getMitmBlacklistCount(): Long = nativeMitmBlacklistCount(handle)
 
     fun setHttpLogCallback(callback: HttpLogCallback?) = nativeSetHttpLogCallback(handle, callback)
@@ -317,6 +329,14 @@ class Engine : TunnelEngine, AutoCloseable {
     private external fun nativeSetExtraPassthroughSuffixes(handle: Long, content: String)
 
     private external fun nativeClearMitmBlacklist(handle: Long)
+
+    private external fun nativeSetMitmHostList(handle: Long, content: String): String?
+
+    private external fun nativeSetMitmLimits(handle: Long, json: String): String?
+
+    private external fun nativeSetMitmMemoryPressure(handle: Long, pressure: String)
+
+    private external fun nativeGetMitmDiagnostics(handle: Long): String?
 
     private external fun nativeMitmBlacklistCount(handle: Long): Long
 

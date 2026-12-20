@@ -2563,7 +2563,6 @@
   "sponsorFreeIssue": "提交 Issue",
   "sponsorFreePr": "提交 PR",
   "sponsorFreeShare": "分享给更多人",
-  "sponsorFooter": "感谢每一位支持项目的朋友！",
   "sponsorBuyDrink": "请作者喝杯蜜雪 🧋",
   "sponsorSupportKicker": "// 支持项目",
   "sponsorNote": "如果这个项目帮助到了你，欢迎请作者喝杯蜜雪。付款时请备注昵称，以便同步加入赞助者名单。",
@@ -2637,7 +2636,6 @@
   "ipStatusMismatch": "IP 不一致",
   "modeSelectTitle": "选择工作模式",
   "modeContinue": "继续",
-  "modeSharedNote": "普通模式全隧道接管全部流量，简洁模式只过滤 DNS、其余流量直连。两者的数据互不相通：规则、缓存与日志独立保存；简洁模式的功能中心默认少显示几个分类，随时可以在「隐藏功能」里恢复。",
   "modeNormalFeature1": "全隧道接管",
   "modeNormalFeature1Body": "Rust 引擎接管全部流量，可按应用分流",
   "modeNormalFeature2": "全功能规则",
@@ -4084,7 +4082,6 @@
   "agentApiDashboard": "日志仪表盘",
   "agentApiSectionReset": "重置设置",
   "agentApiResetItem": "恢复出厂默认配置",
-  "agentApiFooter": "AI 分析用于辅助研判，不会自动修改规则；所有请求由你配置的厂商处理，密钥只存在本机。",
   "agentApiResetTitle": "恢复默认配置？",
   "agentApiResetBody": "此操作将把所有 AI 分析参数、API Key 与系统提示词恢复为默认设置。",
   "agentApiResetConfirm": "确认恢复",
@@ -5608,5 +5605,79 @@
   "captiveEmptyBody": "检测当前网络是否需要登录门户。",
   "agentApiSettingsEntry": "AI 分析设置",
   "trafficTotalStatisticsTitle": "总量统计",
-  "trafficAppCountValue": "{count} 个应用"
+  "trafficAppCountValue": "{count} 个应用",
+  "httpInspHostScopeTitle": "检查域名范围（{count}）",
+  "@httpInspHostScopeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspHostScopeEmpty": "未配置域名范围",
+  "httpInspHostScopeEmptySubtitle": "沿用默认：检查白名单应用访问的公共 80/443 主机",
+  "httpInspHostScopeRowSubtitle": "命中此条目的主机才会被解密",
+  "httpInspHostScopeExcludeRowSubtitle": "排除项 · 命中后不再解密，直接透传",
+  "httpInspHostScopeAddTitle": "添加域名范围规则",
+  "httpInspHostScopeAdd": "添加",
+  "httpInspHostScopeField": "域名或匹配语法",
+  "httpInspHostScopeHelper": "支持 example.com、*.example.com、host:port 与 <ip-address>；前缀 !、- 或 @@ 表示排除",
+  "httpInspHostScopeOrderHint": "规则按列表顺序求值，排除项需要写在更宽的包含项之前",
+  "httpInspHostScopeAccepted": "引擎已接受 {count} 条规则",
+  "@httpInspHostScopeAccepted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspHostScopeRejected": "{count} 条规则无法解析：{detail}",
+  "@httpInspHostScopeRejected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "httpInspHostScopeSavedOnly": "隧道未运行，规则已保存，将在下次启动时下发",
+  "httpInspHostScopeApplyFailed": "主机范围未能下发：{reason}",
+  "@httpInspHostScopeApplyFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "httpInspHostScopeDuplicate": "该规则已存在",
+  "httpInspGroupStatus": "检查状态",
+  "httpInspGroupSettings": "检查设置",
+  "httpInspAdvancedTitle": "高级设置",
+  "httpInspAdvancedNone": "仅解密，不应用附加规则",
+  "httpInspAdvancedSummary": "已启用 {items}",
+  "@httpInspAdvancedSummary": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "httpInspBypassPageTitle": "绕过规则",
+  "httpInspHostScopePageTitle": "域名范围",
+  "httpInspRuleCount": "{count} 条规则",
+  "@httpInspRuleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspViewRequestLogs": "查看请求日志",
+  "httpInspAdvancedUrlShort": "URL 规则",
+  "httpInspAdvancedHttp3Short": "HTTP/3 (QUIC)",
+  "httpInspAdvancedDotShort": "加密 DNS (DoT)",
+  "commonGotIt": "知道了",
+  "commonSuccess": "成功"
 }

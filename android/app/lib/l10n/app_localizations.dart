@@ -2599,8 +2599,6 @@ abstract class AppL10n {
 
   String get sponsorFreeShare;
 
-  String get sponsorFooter;
-
   String get sponsorBuyDrink;
 
   String get sponsorSupportKicker;
@@ -2704,8 +2702,6 @@ abstract class AppL10n {
   String get modeSelectTitle;
 
   String get modeContinue;
-
-  String get modeSharedNote;
 
   String get modeNormalFeature1;
 
@@ -4062,8 +4058,6 @@ abstract class AppL10n {
   String get agentApiSectionReset;
 
   String get agentApiResetItem;
-
-  String get agentApiFooter;
 
   String get agentApiResetTitle;
 
@@ -5836,6 +5830,64 @@ abstract class AppL10n {
   String get trafficTotalStatisticsTitle;
 
   String trafficAppCountValue(Object count);
+
+  String httpInspHostScopeTitle(int count);
+
+  String get httpInspHostScopeEmpty;
+
+  String get httpInspHostScopeEmptySubtitle;
+
+  String get httpInspHostScopeRowSubtitle;
+
+  String get httpInspHostScopeExcludeRowSubtitle;
+
+  String get httpInspHostScopeAddTitle;
+
+  String get httpInspHostScopeAdd;
+
+  String get httpInspHostScopeField;
+
+  String get httpInspHostScopeHelper;
+
+  String get httpInspHostScopeOrderHint;
+
+  String httpInspHostScopeAccepted(int count);
+
+  String httpInspHostScopeRejected(int count, String detail);
+
+  String get httpInspHostScopeSavedOnly;
+
+  String httpInspHostScopeApplyFailed(String reason);
+
+  String get httpInspHostScopeDuplicate;
+
+  String get httpInspGroupStatus;
+
+  String get httpInspGroupSettings;
+
+  String get httpInspAdvancedTitle;
+
+  String get httpInspAdvancedNone;
+
+  String httpInspAdvancedSummary(String items);
+
+  String get httpInspBypassPageTitle;
+
+  String get httpInspHostScopePageTitle;
+
+  String httpInspRuleCount(int count);
+
+  String get httpInspViewRequestLogs;
+
+  String get httpInspAdvancedUrlShort;
+
+  String get httpInspAdvancedHttp3Short;
+
+  String get httpInspAdvancedDotShort;
+
+  String get commonGotIt;
+
+  String get commonSuccess;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -220,7 +220,7 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
                             : null,
                       ),
                   ],
-                  footer: SectionNoteCard(
+                  footer: SectionNote(
                     text: context.l10n.devFooterWarning(_stressRowCount),
                     tone: SectionNoteTone.warning,
                     glyph: TablerIcons.alert_triangle,

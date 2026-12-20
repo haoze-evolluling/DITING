@@ -2,15 +2,13 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/native/apps_bridge.dart';
 import 'package:diting_android/data/native/ca_bridge.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/pages/hub/network/http_inspection_bypass_dialog.dart';
-import 'package:diting_android/router.dart';
-import 'package:diting_android/routes/standalone_routes.dart';
+import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_list_view.dart';
 import 'package:diting_android/widgets/installed_apps_list.dart';
-import 'package:diting_android/widgets/section_slivers.dart';
+import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,179 +20,106 @@ class HttpInspectionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final settings = ref.watch(legacySettingsProvider);
-    final caAsync = ref.watch(caCertificateStateProvider);
-    final ca = caAsync.value;
+    final ca = ref.watch(caCertificateStateProvider).value;
     final caReady = ca?.ready ?? false;
     final apps = settings.httpInspectionPackages;
     final enabled = caReady && settings.httpInspectionEnabled;
-    final urlRules = enabled && settings.addressRulesEnabled;
-    final http3 = enabled && settings.http3InspectionEnabled;
-    final encryptedDns = enabled && settings.encryptedDnsBlockingEnabled;
-    final bypass = settings.httpsBypassRules;
     final caHint = _caHint(context, ca, caReady, apps.length);
+    final bypassCount = settings.httpsBypassRules.length;
+    final hostScopeCount = settings.httpsHostScopeRules.length;
+    final advanced = _advancedSummary(context, settings, enabled);
     return CommonScaffold(
-      title: context.l10n.hubHttpsInspection,
-      body: SliverPageBody(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Column(
-              children: [
-                generateSection(
-                  title: context.l10n.httpInspScopeSection,
-                  items: [
-                    ListItem.toggle(
-                      leading: const Icon(TablerIcons.lock),
-                      title: Text(context.l10n.httpInspEnable),
-                      subtitle: Text(caHint),
-                      value: enabled,
-                      onChanged: caReady
-                          ? (value) =>
-                                _setEnabled(context, ref, settings, value)
-                          : (_) => _explainCaMissing(context, ca),
-                    ),
-                    ListItem(
-                      leading: const Icon(TablerIcons.list),
-                      title: Text(context.l10n.httpInspTargetApps),
-                      subtitle: Text(
-                        _appsHint(context, caReady, caHint, apps.length),
-                      ),
-                      onTap: caReady
-                          ? () => context.push('/hub/https-inspection/apps')
-                          : () => _explainCaMissing(context, ca),
-                    ),
-                    ListItem(
-                      leading: const Icon(TablerIcons.rosette_discount_check),
-                      title: Text(context.l10n.httpInspCaCert),
-                      subtitle: Text(_caCertHint(context, ca, caReady)),
-                      onTap: () => context.push('/hub/https-inspection/ca'),
-                    ),
-                  ],
-                ),
-                generateSection(
-                  title: context.l10n.httpInspContentSection,
-                  items: [
-                    ListItem.toggle(
-                      leading: const Icon(TablerIcons.target),
-                      title: Text(context.l10n.httpInspUrlRules),
-                      subtitle: Text(
-                        _urlRulesHint(
-                          context,
-                          caReady: caReady,
-                          caHint: caHint,
-                          enabled: enabled,
-                          urlRules: urlRules,
-                        ),
-                      ),
-                      value: urlRules,
-                      onChanged: enabled
-                          ? (value) =>
-                                _setToggles(ref, settings, addressRules: value)
-                          : null,
-                    ),
-                  ],
-                ),
-                generateSection(
-                  title: context.l10n.httpInspProtocolSection,
-                  items: [
-                    ListItem.toggle(
-                      leading: const Icon(TablerIcons.ban),
-                      title: Text(context.l10n.httpInspBlockHttp3),
-                      subtitle: Text(
-                        !enabled
-                            ? context.l10n.httpInspNeedEnable
-                            : context.l10n.httpInspBlockHttp3Subtitle,
-                      ),
-                      value: http3,
-                      onChanged: enabled
-                          ? (value) => _setToggles(ref, settings, http3: value)
-                          : null,
-                    ),
-                    ListItem.toggle(
-                      leading: const Icon(TablerIcons.lock),
-                      title: Text(context.l10n.httpInspBlockDot),
-                      subtitle: Text(
-                        !enabled
-                            ? context.l10n.httpInspNeedEnable
-                            : context.l10n.httpInspBlockDotSubtitle,
-                      ),
-                      value: encryptedDns,
-                      onChanged: enabled
-                          ? (value) =>
-                                _setToggles(ref, settings, encryptedDns: value)
-                          : null,
-                    ),
-                    ListItem(
-                      leading: const Icon(TablerIcons.logs),
-                      title: Text(context.l10n.httpInspRequestLogs),
-                      onTap: () {
-                        if (!pushStandalone(context, '/logs')) {
-                          openLocation(context, '/logs');
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      title: l10n.hubHttpsInspection,
+      body: PageBody(
+        children: [
+          generateSection(
+            title: l10n.httpInspGroupStatus,
+            items: [
+              ListItem.toggle(
+                leading: const Icon(TablerIcons.lock),
+                title: Text(l10n.httpInspEnable),
+                subtitle: Text(caHint),
+                value: enabled,
+                onChanged: caReady
+                    ? (value) => _setEnabled(context, ref, settings, value)
+                    : (_) => _explainCaMissing(context, ca),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.rosette_discount_check),
+                title: Text(l10n.httpInspCaCert),
+                subtitle: Text(_caStatus(context, ca)),
+                onTap: () => context.push(HubPaths.caCertificate),
+              ),
+            ],
           ),
-          ..._bypassSlivers(context, ref, settings, bypass),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          generateSection(
+            title: l10n.httpInspGroupSettings,
+            items: [
+              ListItem(
+                leading: const Icon(TablerIcons.list),
+                title: Text(l10n.httpInspTargetApps),
+                subtitle: Text(
+                  _appsHint(context, caReady, caHint, apps.length),
+                ),
+                onTap: caReady
+                    ? () => context.push(HubPaths.httpInspectionApps)
+                    : () => _explainCaMissing(context, ca),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.route),
+                title: Text(l10n.httpInspHostScopePageTitle),
+                subtitle: Text(
+                  hostScopeCount == 0
+                      ? l10n.httpInspHostScopeEmptySubtitle
+                      : l10n.httpInspRuleCount(hostScopeCount),
+                ),
+                onTap: () => context.push(HubPaths.httpInspectionHostScope),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.arrows_split),
+                title: Text(l10n.httpInspBypassPageTitle),
+                subtitle: Text(
+                  bypassCount == 0
+                      ? l10n.httpInspBypassEmpty
+                      : l10n.httpInspRuleCount(bypassCount),
+                ),
+                onTap: () => context.push(HubPaths.httpInspectionBypass),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.adjustments),
+                title: Text(l10n.httpInspAdvancedTitle),
+                subtitle: Text(advanced),
+                onTap: () => context.push(HubPaths.httpInspectionAdvanced),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  List<Widget> _bypassSlivers(
+  /// The advanced page turns several switches; the row summarises which ones
+  /// are on so the user does not have to open it to know that a rule applies.
+  static String _advancedSummary(
     BuildContext context,
-    WidgetRef ref,
     LegacySettings settings,
-    Set<String> bypass,
+    bool enabled,
   ) {
-    final actions = [
-      IconButtonData(
-        glyph: TablerIcons.plus,
-        tooltip: context.l10n.bypassAddTitle,
-        onPressed: () => _addBypass(context, ref, settings, bypass),
-      ),
-    ];
-    if (bypass.isEmpty) {
-      return [
-        SliverToBoxAdapter(
-          child: generateSection(
-            title: context.l10n.httpInspBypassTitle(0),
-            actions: actions,
-            items: [
-              ListItem(
-                leading: Icon(TablerIcons.info_circle),
-                title: Text(context.l10n.httpInspBypassEmpty),
-              ),
-            ],
-          ),
-        ),
-      ];
+    final l10n = context.l10n;
+    if (!enabled) {
+      return l10n.httpInspNeedEnable;
     }
-    final sorted = bypass.toList()..sort();
-    return lazySectionSlivers(
-      title: context.l10n.httpInspBypassTitle(sorted.length),
-      actions: actions,
-      itemCount: sorted.length,
-      itemBuilder: (context, index) {
-        final rule = sorted[index];
-        return ListItem(
-          leading: const Icon(TablerIcons.arrows_split, size: 20),
-          title: Text(rule, maxLines: 1, overflow: TextOverflow.ellipsis),
-          trailing: IconButton(
-            tooltip: context.l10n.commonDelete,
-            onPressed: () {
-              settings.setHttpsBypassRules({...bypass}..remove(rule));
-              _bump(ref);
-            },
-            icon: const Icon(TablerIcons.trash, size: 20),
-          ),
-        );
-      },
-    );
+    final items = [
+      if (settings.addressRulesEnabled) l10n.httpInspAdvancedUrlShort,
+      if (settings.http3InspectionEnabled) l10n.httpInspAdvancedHttp3Short,
+      if (settings.encryptedDnsBlockingEnabled) l10n.httpInspAdvancedDotShort,
+    ];
+    return items.isEmpty
+        ? l10n.httpInspAdvancedNone
+        : l10n.httpInspAdvancedSummary(items.join(' · '));
   }
 
   static Future<void> _explainCaMissing(
@@ -226,7 +151,7 @@ class HttpInspectionPage extends ConsumerWidget {
       ),
     );
     if (opened == true && context.mounted) {
-      context.push('/hub/https-inspection/ca');
+      context.push(HubPaths.caCertificate);
     }
   }
 
@@ -260,36 +185,17 @@ class HttpInspectionPage extends ConsumerWidget {
         : context.l10n.httpInspSelectedApps(appCount);
   }
 
-  static String _caCertHint(
-    BuildContext context,
-    CaCertificateState? ca,
-    bool caReady,
-  ) {
+  /// The CA row states the certificate itself, while the master switch states
+  /// what inspection would cover, so the two rows never repeat one sentence.
+  static String _caStatus(BuildContext context, CaCertificateState? ca) {
     if (ca == null) {
       return context.l10n.httpInspCheckingCa;
     }
-    if (caReady) {
-      return context.l10n.httpInspCaReady;
-    }
-    return _caProblem(context.l10n, ca.available, ca.installed);
-  }
-
-  static String _urlRulesHint(
-    BuildContext context, {
-    required bool caReady,
-    required String caHint,
-    required bool enabled,
-    required bool urlRules,
-  }) {
-    if (!caReady) {
-      return caHint;
-    }
-    if (!enabled) {
-      return context.l10n.httpInspNeedEnable;
-    }
-    return urlRules
-        ? context.l10n.httpInspUrlOn
-        : context.l10n.httpInspUrlPaused;
+    return switch ((ca.available, ca.installed)) {
+      (false, _) => context.l10n.caCertStatusMissing,
+      (true, false) => context.l10n.caCertStatusUntrusted,
+      (true, true) => context.l10n.caCertStatusTrusted,
+    };
   }
 
   static String _caProblem(AppL10n l10n, bool available, bool installed) {
@@ -304,21 +210,6 @@ class HttpInspectionPage extends ConsumerWidget {
 
   static void _bump(WidgetRef ref) =>
       ref.read(legacySettingsRevisionProvider.notifier).bump();
-
-  static void _setToggles(
-    WidgetRef ref,
-    LegacySettings settings, {
-    bool? http3,
-    bool? encryptedDns,
-    bool? addressRules,
-  }) {
-    settings.setHttpInspectionToggles(
-      http3: http3 ?? settings.http3InspectionEnabled,
-      encryptedDns: encryptedDns ?? settings.encryptedDnsBlockingEnabled,
-      addressRules: addressRules ?? settings.addressRulesEnabled,
-    );
-    _bump(ref);
-  }
 
   Future<void> _setEnabled(
     BuildContext context,
@@ -361,23 +252,6 @@ class HttpInspectionPage extends ConsumerWidget {
       packages: settings.httpInspectionPackages,
       enabled: true,
     );
-    _bump(ref);
-  }
-
-  Future<void> _addBypass(
-    BuildContext context,
-    WidgetRef ref,
-    LegacySettings settings,
-    Set<String> current,
-  ) async {
-    final value = await showFloatingDialog<String>(
-      context: context,
-      child: const HttpInspectionBypassDialog(),
-    );
-    if (value == null) {
-      return;
-    }
-    settings.setHttpsBypassRules({...current, value});
     _bump(ref);
   }
 }

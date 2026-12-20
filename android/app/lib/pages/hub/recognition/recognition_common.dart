@@ -285,7 +285,7 @@ class _StatusFooter extends StatelessWidget {
       parts.add(context.l10n.recognitionCloudNote);
     }
     final hasError = state.error != null;
-    return SectionNoteCard(
+    return SectionNote(
       text: parts.join(' · '),
       tone: hasError ? SectionNoteTone.error : SectionNoteTone.info,
       glyph: hasError ? TablerIcons.alert_circle : TablerIcons.info_circle,

@@ -62,13 +62,13 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
       body: PageBody(
         children: [
           if (available.isLoading)
-            SectionNoteCard(
+            SectionNote(
               text: l10n.toolSpeedChecking,
               tone: SectionNoteTone.info,
               glyph: TablerIcons.info_circle,
             ),
           if (unavailable)
-            SectionNoteCard(
+            SectionNote(
               text: l10n.toolSpeedUnsupported,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_triangle,
@@ -128,7 +128,7 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
             onPressed: unavailable || selected.isEmpty ? null : _run,
           ),
           if (state.error case final error?)
-            SectionNoteCard(
+            SectionNote(
               text: error,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
@@ -197,8 +197,7 @@ class _SpeedTestPageState extends ConsumerState<SpeedTestPage> {
     }
     final error = ref.read(latencyTestProvider).error;
     if (error != null) {
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(SnackBar(content: Text(error)));
+      showAppSnack(context, error, level: BannerLevel.error);
     }
   }
 }

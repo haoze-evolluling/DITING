@@ -199,6 +199,13 @@ public final class EngineSmoke {
         check(proxyEvents.get() == 0, "no status before a tunnel starts");
 
 
+        String inactiveHost = engine.setMitmHostList("example.test");
+        check(inactiveHost.contains("\"accepted\":0")
+                        && !inactiveHost.contains("\"error\":null"),
+                "host list before start reports inactive: " + inactiveHost);
+        check(engine.getMitmDiagnostics().equals("{\"active\":false}"),
+                "diagnostics before start are inactive: " + engine.getMitmDiagnostics());
+
         String certDir = Files.createTempDirectory("diting-mitm").toString();
         String caPem = engine.startStackMitm(certDir);
         check(caPem.contains("BEGIN CERTIFICATE"), "startStackMitm hands back the root CA");
@@ -207,15 +214,55 @@ public final class EngineSmoke {
         engine.setMitmAllowedUIDs("10123, 20234");
         engine.setHttpsBypassRules("bank.test");
         engine.setExtraPassthroughSuffixes("bank.test");
+        String hostScope = engine.setMitmHostList("good.test\nbad host.test\n<all>");
+        check(hostScope.contains("\"accepted\":1")
+                        && hostScope.contains("\"errors\":[\"")
+                        && hostScope.contains("\"error\":null"),
+                "host scope reports accepted and rejected entries: " + hostScope);
+        String cleanHostScope = engine.setMitmHostList("good.test");
+        check(cleanHostScope.contains("\"accepted\":1")
+                        && cleanHostScope.contains("\"errors\":[]"),
+                "host scope accepts a valid rule: " + cleanHostScope);
+        check(engine.setMitmHostList("").contains("\"accepted\":0"),
+                "an empty host scope resets the default");
+        String badLimits = engine.setMitmLimits("not json");
+        check(!badLimits.isEmpty(), "invalid limits are rejected: " + badLimits);
+        check(!engine.setMitmLimits("{\"maxSessions\":0}").isEmpty(),
+                "out-of-range limits are rejected");
+        String goodLimits = engine.setMitmLimits(
+                "{\"maxSessions\":64,\"maxResponseBodyBytes\":1048576,\"pressure\":\"high\"}");
+        check(goodLimits.isEmpty(), "valid limits are accepted: " + goodLimits);
+        engine.setMitmMemoryPressure("normal");
+        engine.setMitmMemoryPressure("elevated");
+        engine.setMitmMemoryPressure("high");
+        engine.setMitmMemoryPressure("normal");
+        engine.setMitmMemoryPressure("bogus");
+        String diagnostics = engine.getMitmDiagnostics();
+        check(diagnostics.contains("\"active\":true"), "diagnostics are active: " + diagnostics);
+        check(diagnostics.contains("\"stats\":{"), "diagnostics carry stats: " + diagnostics);
+        check(diagnostics.contains("\"interceptionChecks\":"),
+                "diagnostics carry interception checks: " + diagnostics);
+        check(diagnostics.contains("\"failureReasons\":{"), "diagnostics carry failures: " + diagnostics);
+        check(diagnostics.contains("\"blacklistReasons\":{"), "diagnostics carry blacklist reasons: " + diagnostics);
+        check(diagnostics.contains("\"outcomes\":{"), "diagnostics carry outcomes: " + diagnostics);
+        check(diagnostics.contains("\"activeSessions\":0"),
+                "diagnostics carry active sessions: " + diagnostics);
+        check(diagnostics.contains("\"blacklistCount\":0"),
+                "diagnostics carry the blacklist count: " + diagnostics);
         engine.setCosmeticRules("{\"globalHide\":[\"#ad\"],\"globalException\":[],\"domains\":{}}");
         engine.setRequestRules("[{\"pattern\":\"https://ads.test/p\",\"kind\":\"block\"}]");
         AtomicInteger httpEvents = new AtomicInteger();
         engine.setHttpLogCallback(rows -> httpEvents.incrementAndGet());
         check(engine.getMitmBlacklistCount() == 0, "a fresh session has no blacklist entries");
         engine.clearMitmBlacklist();
+        String cleared = engine.getMitmDiagnostics();
+        check(cleared.contains("\"blacklistCount\":0"),
+                "clearing the blacklist keeps the count at zero: " + cleared);
         engine.setHttpLogCallback(null);
         engine.stopStackMitm();
         check(!engine.isMitmActive(), "MITM stopped");
+        check(engine.getMitmDiagnostics().equals("{\"active\":false}"),
+                "diagnostics are inactive after stop: " + engine.getMitmDiagnostics());
         check(engine.getMitmCACert(certDir).contains("BEGIN CERTIFICATE"),
                 "the root survives stopStackMitm");
         check(httpEvents.get() == 0, "no HTTP events without a relayed flow");

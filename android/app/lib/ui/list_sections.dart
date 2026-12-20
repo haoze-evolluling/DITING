@@ -29,7 +29,7 @@ Widget generateSection({
   String? title,
   required Iterable<Widget> items,
   List<IconButtonData> actions = const [],
-  SectionNoteCard? footer,
+  SectionNote? footer,
   EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 16),
 }) {
   return Column(

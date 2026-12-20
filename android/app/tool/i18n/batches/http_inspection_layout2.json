@@ -1,0 +1,5 @@
+{
+  "httpInspAdvancedUrlShort": ["URL 规则", "URL rules"],
+  "httpInspAdvancedHttp3Short": ["HTTP/3 (QUIC)", "HTTP/3 (QUIC)"],
+  "httpInspAdvancedDotShort": ["加密 DNS (DoT)", "Encrypted DNS (DoT)"]
+}

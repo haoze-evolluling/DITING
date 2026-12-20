@@ -9,6 +9,7 @@ import 'package:diting_android/state/agent_providers.dart';
 import 'package:diting_android/state/hub_settings_providers.dart';
 import 'package:diting_android/state/rules_providers.dart';
 import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
 import 'package:diting_android/widgets/notice.dart';
 import 'package:flutter/services.dart';
@@ -80,8 +81,7 @@ class _AgentAnalysisSheetState extends ConsumerState<AgentAnalysisSheet> {
   Future<void> _copyResult(String content) async {
     await Clipboard.setData(ClipboardData(text: content));
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(context.l10n.agentSheetCopied)));
+    showAppSnack(context, context.l10n.agentSheetCopied);
   }
 
   Future<void> _addRule(RuleKind kind) async {

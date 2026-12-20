@@ -2,6 +2,7 @@ library;
 
 import 'package:diting_android/data/db/automation_models.dart';
 import 'package:diting_android/state/automation_providers.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/widgets/notice.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
@@ -132,9 +133,7 @@ class ProfilesPage extends ConsumerWidget {
           ),
         );
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.profilesApplied(profile.name))),
-      );
+      showAppSnack(context, context.l10n.profilesApplied(profile.name));
     }
   }
 }

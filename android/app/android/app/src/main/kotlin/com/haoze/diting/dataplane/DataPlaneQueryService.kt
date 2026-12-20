@@ -10,6 +10,7 @@ import android.os.Message
 import android.os.Messenger
 import android.util.Log
 import com.haoze.diting.control.BlockPauseLink
+import com.haoze.diting.engine.Engine
 import com.haoze.diting.net.EngineAccess
 import com.haoze.diting.platform.mainThreadHandler
 import com.haoze.diting.platform.singleThreadExecutor
@@ -59,6 +60,7 @@ class DataPlaneQueryService : Service() {
             OP_APPLY_PAUSE -> applyPause(mode, args)
             OP_REFRESH_NOTIFICATION -> refreshNotification(mode)
             OP_CLEAR_CACHE -> clearCache(mode)
+            OP_SET_MITM_HOST_SCOPE -> setMitmHostScope(args)
             else -> throw IllegalArgumentException("unknown op: $op")
         }
     }
@@ -133,6 +135,16 @@ class DataPlaneQueryService : Service() {
         else -> "缓存未清空"
     }
 
+    // The HTTPS inspection engine only exists in this process, so this op is
+    // the only way the app process can reach it. A missing engine is the
+    // stopped-tunnel answer, which the page reports as "saved only".
+    private fun setMitmHostScope(args: JSONObject): String {
+        val engine = mitmEngine() ?: return INACTIVE_HOST_LIST
+        return engine.setMitmHostList(args.optString("content"))
+    }
+
+    private fun mitmEngine(): Engine? = EngineAccess.current(applicationContext) as? Engine
+
     private fun send(reply: Messenger?, ok: Boolean, result: String?, error: String?) {
         val payload = Bundle().apply {
             putBoolean(KEY_OK, ok)
@@ -162,8 +174,12 @@ class DataPlaneQueryService : Service() {
         const val OP_APPLY_PAUSE = "applyPause"
         const val OP_REFRESH_NOTIFICATION = "refreshNotification"
         const val OP_CLEAR_CACHE = "clearCache"
+        const val OP_SET_MITM_HOST_SCOPE = "setMitmHostScope"
 
         private const val EMPTY_FLOWS =
             "{\"baseSeq\":0,\"nextSeq\":0,\"total\":0,\"truncated\":false,\"sessions\":[]}"
+
+        const val INACTIVE_HOST_LIST =
+            "{\"accepted\":0,\"errors\":[],\"error\":\"隧道未运行\"}"
     }
 }

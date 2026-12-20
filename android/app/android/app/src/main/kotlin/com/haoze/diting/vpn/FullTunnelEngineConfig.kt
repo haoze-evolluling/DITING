@@ -10,12 +10,17 @@ import com.haoze.diting.log.EngineDataPlane
 import com.haoze.diting.log.EngineLogCallbacks
 import com.haoze.diting.log.PackageUids
 import com.haoze.diting.log.RequestStats
+import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.proxy.OutboundProxyBridge
 import com.haoze.diting.proxy.OutboundProxyScope
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 
 internal object FullTunnelEngineConfig {
     private const val MITM_DIR = "go-mitm"
+
+    const val KEY_HTTPS_HOST_SCOPE = "https_host_scope"
 
     fun configure(
         context: Context,
@@ -103,10 +108,47 @@ internal object FullTunnelEngineConfig {
                 if (httpsBypassRules.isNotEmpty()) {
                     engine.setHttpsBypassRules(httpsBypassRules.joinToString("\n"))
                 }
+                applyHostScope(context, engine, logTag)
+                engine.setMitmMemoryPressure(MitmMemoryPressure.NORMAL)
                 engine.setFilterHttp3(true)
             }
         } else {
             engine.setMitmAllowedUIDs("")
         }
+    }
+
+    private fun applyHostScope(context: Context, engine: Engine, logTag: String) {
+        val scope = context.getSharedPreferences(VpnRuntime.NORMAL_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_HTTPS_HOST_SCOPE, null)
+            .orEmpty()
+        if (scope.isBlank()) return
+        val outcome = runCatching { engine.setMitmHostList(scope) }
+            .getOrElse { error ->
+                reportHostScope("host scope rejected: ${error.message}", logTag)
+                return
+            }
+        val document = runCatching { JSONObject(outcome) }.getOrNull()
+            ?: return reportHostScope("host scope rejected by engine: $outcome", logTag)
+        document.optString("error").takeIf { it.isNotBlank() }?.let { error ->
+            return reportHostScope("host scope rejected: $error", logTag)
+        }
+        val errors = document.optJSONArray("errors").orEmptyEntries()
+        if (errors.isNotEmpty()) {
+            reportHostScope(
+                "host scope accepted ${document.optInt("accepted", 0)} rules, " +
+                    "rejected ${errors.size}: ${errors.joinToString("; ")}",
+                logTag,
+            )
+        }
+    }
+
+    private fun JSONArray?.orEmptyEntries(): List<String> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optString(it).takeIf(String::isNotBlank) }
+    }
+
+    private fun reportHostScope(message: String, logTag: String) {
+        Log.w(logTag, message)
+        RuntimeEventLog.warn("vpn", "mitm.host_scope", "detail" to message)
     }
 }

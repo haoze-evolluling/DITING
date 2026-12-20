@@ -122,7 +122,7 @@ class _TroubleshootingLogsViewState
         generateSection(
           title: l10n.troubleshootLogsAll,
           items: [for (final entry in entries) _row(entry)],
-          footer: SectionNoteCard(
+          footer: SectionNote(
             text: l10n.troubleshootLogsCount(entries.length),
             compact: true,
           ),

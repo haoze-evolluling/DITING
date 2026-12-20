@@ -5,6 +5,7 @@ import 'package:diting_android/data/agent/markdown/markdown_block.dart';
 import 'package:diting_android/data/agent/markdown/markdown_inline.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:flutter/services.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AgentMarkdownView extends StatelessWidget {
@@ -211,9 +212,7 @@ class _CodeBlock extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: code));
-                    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                      SnackBar(content: Text(context.l10n.markdownCodeCopied)),
-                    );
+                    showAppSnack(context, context.l10n.markdownCodeCopied);
                   },
                   icon: const Icon(TablerIcons.copy, size: 16),
                 ),

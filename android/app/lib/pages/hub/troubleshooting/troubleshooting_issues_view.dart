@@ -177,7 +177,7 @@ class TroubleshootingIssuesView extends ConsumerWidget {
               itemCount: filtered.length,
               itemBuilder: (context, index) =>
                   _EventRow(event: filtered[filtered.length - 1 - index]),
-              footer: SectionNoteCard(
+              footer: SectionNote(
                 text: l10n.troubleshootEventsCount(filtered.length),
                 compact: true,
               ),
@@ -189,7 +189,7 @@ class TroubleshootingIssuesView extends ConsumerWidget {
           itemBuilder: (context, _) => const DbHealthStatusCard(),
         ),
         SliverToBoxAdapter(
-          child: SectionNoteCard(
+          child: SectionNote(
             text: l10n.troubleshootCaptureWarning,
             tone: SectionNoteTone.warning,
             glyph: TablerIcons.alert_triangle,

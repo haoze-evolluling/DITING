@@ -239,6 +239,29 @@ public final class Engine {
         nativeClearMitmBlacklist(handle);
     }
 
+    public String setMitmHostList(String content) {
+        requireHandle();
+        String result = nativeSetMitmHostList(handle, content);
+        return result == null ? "" : result;
+    }
+
+    public String setMitmLimits(String json) {
+        requireHandle();
+        String error = nativeSetMitmLimits(handle, json);
+        return error == null ? "" : error;
+    }
+
+    public void setMitmMemoryPressure(String level) {
+        requireHandle();
+        nativeSetMitmMemoryPressure(handle, level);
+    }
+
+    public String getMitmDiagnostics() {
+        requireHandle();
+        String result = nativeGetMitmDiagnostics(handle);
+        return result == null ? "{\"active\":false}" : result;
+    }
+
     public long getMitmBlacklistCount() {
         requireHandle();
         return nativeMitmBlacklistCount(handle);
@@ -396,6 +419,14 @@ public final class Engine {
     private native void nativeSetExtraPassthroughSuffixes(long handle, String content);
 
     private native void nativeClearMitmBlacklist(long handle);
+
+    private native String nativeSetMitmHostList(long handle, String content);
+
+    private native String nativeSetMitmLimits(long handle, String json);
+
+    private native void nativeSetMitmMemoryPressure(long handle, String pressure);
+
+    private native String nativeGetMitmDiagnostics(long handle);
 
     private native long nativeMitmBlacklistCount(long handle);
 

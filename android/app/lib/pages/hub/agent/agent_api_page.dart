@@ -128,7 +128,7 @@ class AgentApiPage extends ConsumerWidget {
                     openAgentAnalysis(context, const AgentTrafficTarget()),
               ),
             ],
-            footer: SectionNoteCard(
+            footer: SectionNote(
               text: ready
                   ? context.l10n.agentApiTestFooterReady
                   : context.l10n.agentApiTestFooterNotReady,
@@ -171,11 +171,6 @@ class AgentApiPage extends ConsumerWidget {
                 onTap: () => _reset(context, notifier),
               ),
             ],
-          ),
-          SectionNoteCard(
-            text: context.l10n.agentApiFooter,
-            tone: SectionNoteTone.info,
-            glyph: TablerIcons.info_circle,
           ),
           const SizedBox(height: 24),
         ],

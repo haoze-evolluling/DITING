@@ -290,12 +290,13 @@ impl Client {
         if add_pem_roots(&mut roots, &[ca_pem]) == 0 {
             return Err("the CA does not parse".to_string());
         }
-        let config =
+        let mut config =
             ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
                 .with_safe_default_protocol_versions()
                 .map_err(|error| error.to_string())?
                 .with_root_certificates(roots)
                 .with_no_client_auth();
+        config.alpn_protocols = Vec::new();
         let tcp = TcpStream::connect(address)
             .await
             .map_err(|error| error.to_string())?;
@@ -394,6 +395,92 @@ impl Client {
         use der::Decode;
         let (_, names) = diting_cert_core::ca::subject(&certificate);
         names.first().cloned().unwrap_or_default()
+    }
+}
+
+pub struct H2Client {
+    sender: hyper::client::conn::http2::SendRequest<Empty<Bytes>>,
+    pub peer_certificates: Vec<CertificateDer<'static>>,
+    pub alpn: Option<Vec<u8>>,
+}
+
+impl H2Client {
+    pub async fn connect_tls(
+        address: SocketAddr,
+        host: &str,
+        ca_pem: &str,
+    ) -> Result<H2Client, String> {
+        let mut roots = RootCertStore::empty();
+        if add_pem_roots(&mut roots, &[ca_pem]) == 0 {
+            return Err("the CA does not parse".to_string());
+        }
+        let mut config =
+            ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+                .with_safe_default_protocol_versions()
+                .map_err(|error| error.to_string())?
+                .with_root_certificates(roots)
+                .with_no_client_auth();
+        config.alpn_protocols = vec![b"h2".to_vec()];
+        let tcp = TcpStream::connect(address)
+            .await
+            .map_err(|error| error.to_string())?;
+        let stream = TlsConnector::from(Arc::new(config))
+            .connect(ServerName::try_from(host.to_string()).expect("host"), tcp)
+            .await
+            .map_err(|error| error.to_string())?;
+        let (_, session) = stream.get_ref();
+        let peer_certificates = session
+            .peer_certificates()
+            .map(|certs| certs.to_vec())
+            .unwrap_or_default();
+        let alpn = session.alpn_protocol().map(|value| value.to_vec());
+        let (sender, connection) = hyper::client::conn::http2::handshake(
+            hyper_util::rt::TokioExecutor::new(),
+            TokioIo::new(stream),
+        )
+        .await
+        .map_err(|error| error.to_string())?;
+        tokio::spawn(async move {
+            let _ = connection.await;
+        });
+        Ok(H2Client {
+            sender,
+            peer_certificates,
+            alpn,
+        })
+    }
+
+    pub async fn request(
+        &mut self,
+        host: &str,
+        path: &str,
+        headers: &[(&str, &str)],
+    ) -> (StatusCode, HeaderMap, Vec<u8>) {
+        let mut builder = Request::builder()
+            .method("GET")
+            .uri(format!("https://{host}{path}"))
+            .header(http::header::HOST, host);
+        for (name, value) in headers {
+            builder = builder.header(*name, *value);
+        }
+        let request = builder
+            .body(Empty::<Bytes>::new())
+            .expect("the request is well formed");
+        let response = self
+            .sender
+            .send_request(request)
+            .await
+            .expect("the h2 relay answers");
+        let status = response.status();
+        let headers = response.headers().clone();
+        let body = response
+            .into_body()
+            .collect()
+            .await
+            .expect("the h2 body")
+            .to_bytes()
+            .to_vec();
+        (status, headers, body)
     }
 }
 

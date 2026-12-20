@@ -2,6 +2,7 @@ library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:material_ui/material_ui.dart';
 
 String obsFormatBytes(int bytes) {
@@ -20,8 +21,7 @@ String obsFormatLatency(int milliseconds, AppL10n l10n) =>
     milliseconds == 0 ? l10n.obsCacheHit : '$milliseconds ms';
 
 void showObsTip(BuildContext context, String message) {
-  ScaffoldMessenger.maybeOf(context)
-      ?.showSnackBar(SnackBar(content: Text(message)));
+  showAppSnack(context, message);
 }
 
 class ObsFailure extends StatelessWidget {

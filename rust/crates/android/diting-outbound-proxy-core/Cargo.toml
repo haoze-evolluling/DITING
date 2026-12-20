@@ -9,7 +9,7 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-diting-ffi-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
-diting-proxy-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-ffi-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
+diting-proxy-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
 jni = "0.22"
 serde_json = "1"

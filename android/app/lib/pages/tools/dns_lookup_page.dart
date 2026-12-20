@@ -155,7 +155,7 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
             onPressed: _run,
           ),
           if (_hostError case final error?)
-            SectionNoteCard(
+            SectionNote(
               text: error,
               tone: SectionNoteTone.error,
               glyph: TablerIcons.alert_circle,
@@ -210,7 +210,7 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
               ],
             ),
             if (result.error case final error?)
-              SectionNoteCard(
+              SectionNote(
                 text: error,
                 tone: SectionNoteTone.error,
                 glyph: TablerIcons.alert_circle,
@@ -238,7 +238,7 @@ class _DnsLookupPageState extends ConsumerState<DnsLookupPage> {
                 ],
               )
             else if (result.error == null)
-              SectionNoteCard(
+              SectionNote(
                 text: l10n.toolDnsNoAnswers,
                 tone: SectionNoteTone.warning,
                 glyph: TablerIcons.alert_triangle,

@@ -80,14 +80,14 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     VoidCallback? onTap,
   }) {
     final context = rootNavigatorKey.currentContext;
-    if (context != null &&
-        showAppBanner(
-          context,
-          text,
-          level: level,
-          duration: duration,
-          onTap: onTap,
-        )) {
+    if (context != null) {
+      showAppSnack(
+        context,
+        text,
+        level: level,
+        onTap: onTap,
+        duration: duration ?? const Duration(seconds: 4),
+      );
       return;
     }
     _messengerKey.currentState?.showSnackBar(

@@ -123,7 +123,7 @@ class _RequestLogExportAppPickerState
                   ),
               ],
               footer: visible.isEmpty
-                  ? SectionNoteCard(
+                  ? SectionNote(
                       text: l10n.obsAppsEmpty,
                       tone: SectionNoteTone.info,
                       glyph: TablerIcons.info_circle,

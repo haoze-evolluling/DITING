@@ -6,6 +6,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.haoze.diting.dataplane.DataPlaneClient
+import com.haoze.diting.dataplane.DataPlaneQueryService
 import com.haoze.diting.engine.Engine
 import com.haoze.diting.platform.ChannelResults
 import com.haoze.diting.platform.singleThreadExecutor
@@ -17,6 +19,7 @@ import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import org.json.JSONObject
 
 class CaInspectionBridge(private val context: Context) :
     MethodChannel.MethodCallHandler {
@@ -49,6 +52,10 @@ class CaInspectionBridge(private val context: Context) :
                 runAsync(result, "ca_export_failed") { export(Uri.parse(uri)) }
             }
             "saveCa" -> runAsync(result, "ca_save_failed") { saveToDownloads() }
+            "setMitmHostScope" -> {
+                val content = call.argument<String>("content").orEmpty()
+                runAsync(result, "mitm_host_scope_failed") { setHostScope(content) }
+            }
             else -> result.notImplemented()
         }
     }
@@ -59,6 +66,25 @@ class CaInspectionBridge(private val context: Context) :
         block: () -> Any?,
     ) {
         worker.execute { ChannelResults.ship(result, runCatching(block), errorCode) }
+    }
+
+    private fun setHostScope(content: String): String = mitmAnswer(
+        DataPlaneQueryService.OP_SET_MITM_HOST_SCOPE,
+        DataPlaneQueryService.INACTIVE_HOST_LIST,
+        JSONObject().put("content", content),
+    )
+
+    /**
+     * The MITM engine lives in the data-plane process, so the answer comes back
+     * over the query Binder. A stopped data plane is the ordinary "tunnel not
+     * running" answer; only a genuine transport failure throws, which
+     * [runAsync] reports to the caller as a channel error.
+     */
+    private fun mitmAnswer(op: String, inactive: String, args: JSONObject = JSONObject()): String {
+        val outcome = DataPlaneClient.call(context, DataPlaneClient.activeMode(context), op, args)
+        outcome.textOrNull()?.let { return it }
+        if (outcome.inactive) return inactive
+        throw IllegalStateException(outcome.errorOrNull())
     }
 
     private fun inspect(regenerate: Boolean): Map<String, Any?> {

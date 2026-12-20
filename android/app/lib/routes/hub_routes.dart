@@ -18,6 +18,9 @@ import 'package:diting_android/pages/hub/storage/data_cleanup_category_page.dart
 import 'package:diting_android/pages/hub/storage/data_cleanup_page.dart';
 import 'package:diting_android/pages/hub/troubleshooting/error_code_detail_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
+import 'package:diting_android/pages/hub/network/http_inspection_advanced_page.dart';
+import 'package:diting_android/pages/hub/network/http_inspection_bypass_page.dart';
+import 'package:diting_android/pages/hub/network/http_inspection_host_scope_page.dart';
 import 'package:diting_android/pages/hub/network/http_inspection_page.dart';
 import 'package:diting_android/pages/hub/storage/log_retention_page.dart';
 import 'package:diting_android/pages/hub/network/outbound_proxy_pages.dart';
@@ -53,6 +56,9 @@ abstract final class HubPaths {
   static const excludedApps = '/hub/excluded-apps';
   static const httpInspection = '/hub/https-inspection';
   static const httpInspectionApps = '/hub/https-inspection/apps';
+  static const httpInspectionAdvanced = '/hub/https-inspection/advanced';
+  static const httpInspectionHostScope = '/hub/https-inspection/host-scope';
+  static const httpInspectionBypass = '/hub/https-inspection/bypass';
   static const caCertificate = '/hub/https-inspection/ca';
   static const caGuide = '/hub/https-inspection/ca/guide';
   static const outboundProxy = '/hub/outbound-proxy';
@@ -131,6 +137,9 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.excludedApps, const ExcludedAppsPage()),
   _route(HubPaths.httpInspection, const HttpInspectionPage()),
   _route(HubPaths.httpInspectionApps, const HttpInspectionAppsPage()),
+  _route(HubPaths.httpInspectionAdvanced, const HttpInspectionAdvancedPage()),
+  _route(HubPaths.httpInspectionHostScope, const HttpInspectionHostScopePage()),
+  _route(HubPaths.httpInspectionBypass, const HttpInspectionBypassPage()),
   _route(HubPaths.caCertificate, const CaCertificatePage()),
   _route(HubPaths.caGuide, const CaCertificateGuidePage()),
   _route(HubPaths.outboundProxy, const OutboundProxyPage()),

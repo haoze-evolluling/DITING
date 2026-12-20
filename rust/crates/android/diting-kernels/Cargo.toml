@@ -31,8 +31,8 @@ diting-rule-store-core = { path = "../diting-rule-store-core" }
 diting-subscription-core = { path = "../diting-subscription-core" }
 diting-vpn-config-core = { path = "../diting-vpn-config-core" }
 diting-netprofile-core = { path = "../diting-netprofile-core" }
-diting-services-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-services-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
 diting-leak-core = { path = "../diting-leak-core" }
 diting-captive-core = { path = "../diting-captive-core" }
 diting-rule-version-core = { path = "../diting-rule-version-core" }
-diting-response-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "c222508aaf85df31de64ea55b6fbdbdfc56738f7" }
+diting-response-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }

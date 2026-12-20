@@ -4332,9 +4332,6 @@ class AppL10nEn extends AppL10n {
   String get sponsorFreeShare => 'Share it with others';
 
   @override
-  String get sponsorFooter => 'Thanks to everyone who supports the project!';
-
-  @override
   String get sponsorBuyDrink => 'Buy the author a drink 🧋';
 
   @override
@@ -4503,10 +4500,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get modeContinue => 'Continue';
-
-  @override
-  String get modeSharedNote =>
-      'Normal mode takes over all traffic in a full tunnel; simple mode filters DNS only and lets other traffic go direct. Their data is separate — each keeps its own rules, cache and logs. Simple mode\'s feature hub shows fewer categories by default — restore them any time under Hidden features.';
 
   @override
   String get modeNormalFeature1 => 'Full tunnel';
@@ -6864,10 +6857,6 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get agentApiResetItem => 'Restore factory defaults';
-
-  @override
-  String get agentApiFooter =>
-      'AI analysis only helps you judge; it never changes rules by itself. Requests are handled by the provider you configured and the key stays on this device.';
 
   @override
   String get agentApiResetTitle => 'Restore the default settings?';
@@ -9877,4 +9866,109 @@ class AppL10nEn extends AppL10n {
   String trafficAppCountValue(Object count) {
     return '$count apps';
   }
+
+  @override
+  String httpInspHostScopeTitle(int count) {
+    return 'Inspected hosts ($count)';
+  }
+
+  @override
+  String get httpInspHostScopeEmpty => 'No host scope configured';
+
+  @override
+  String get httpInspHostScopeEmptySubtitle =>
+      'Default applies: public 80/443 hosts of allowlisted apps are inspected';
+
+  @override
+  String get httpInspHostScopeRowSubtitle =>
+      'Only hosts matching this entry are decrypted';
+
+  @override
+  String get httpInspHostScopeExcludeRowSubtitle =>
+      'Exclusion · matching hosts pass through without decryption';
+
+  @override
+  String get httpInspHostScopeAddTitle => 'Add a host scope rule';
+
+  @override
+  String get httpInspHostScopeAdd => 'Add';
+
+  @override
+  String get httpInspHostScopeField => 'Host or matching pattern';
+
+  @override
+  String get httpInspHostScopeHelper =>
+      'Accepts example.com, *.example.com, host:port and <ip-address>; a leading !, - or @@ excludes';
+
+  @override
+  String get httpInspHostScopeOrderHint =>
+      'Rules are evaluated in list order, so put exclusions before wider inclusions';
+
+  @override
+  String httpInspHostScopeAccepted(int count) {
+    return 'The engine accepted $count rules';
+  }
+
+  @override
+  String httpInspHostScopeRejected(int count, String detail) {
+    return '$count rules could not be parsed: $detail';
+  }
+
+  @override
+  String get httpInspHostScopeSavedOnly =>
+      'The tunnel is not running; rules are saved and will be applied on the next start';
+
+  @override
+  String httpInspHostScopeApplyFailed(String reason) {
+    return 'The host scope could not be applied: $reason';
+  }
+
+  @override
+  String get httpInspHostScopeDuplicate => 'That rule already exists';
+
+  @override
+  String get httpInspGroupStatus => 'Status';
+
+  @override
+  String get httpInspGroupSettings => 'Inspection settings';
+
+  @override
+  String get httpInspAdvancedTitle => 'Advanced settings';
+
+  @override
+  String get httpInspAdvancedNone => 'Decrypts traffic without extra rules';
+
+  @override
+  String httpInspAdvancedSummary(String items) {
+    return 'On: $items';
+  }
+
+  @override
+  String get httpInspBypassPageTitle => 'Bypass rules';
+
+  @override
+  String get httpInspHostScopePageTitle => 'Host scope';
+
+  @override
+  String httpInspRuleCount(int count) {
+    return '$count rules';
+  }
+
+  @override
+  String get httpInspViewRequestLogs => 'View request logs';
+
+  @override
+  String get httpInspAdvancedUrlShort => 'URL rules';
+
+  @override
+  String get httpInspAdvancedHttp3Short => 'HTTP/3 (QUIC)';
+
+  @override
+  String get httpInspAdvancedDotShort => 'Encrypted DNS (DoT)';
+
+  @override
+  String get commonGotIt => 'Got it';
+
+  @override
+  String get commonSuccess => 'Success';
 }

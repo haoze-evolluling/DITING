@@ -21,7 +21,17 @@ object DataPlaneClient {
         nullBinding = "数据面查询服务不可用",
     )
 
-    data class Outcome(val ok: Boolean, val text: String?, val error: String?) {
+    /**
+     * [inactive] marks the ordinary "nothing is running" answer, so a caller
+     * can stay quiet for a stopped data plane and still surface a genuine
+     * transport failure (timeout, process death, broken binding) as an error.
+     */
+    data class Outcome(
+        val ok: Boolean,
+        val text: String?,
+        val error: String?,
+        val inactive: Boolean = false,
+    ) {
         fun textOrNull(): String? = if (ok) text else null
         fun errorOrNull(): String? = if (ok) null else (error ?: "数据面不可用")
     }
@@ -45,7 +55,7 @@ object DataPlaneClient {
             return Outcome(false, null, "数据面查询不能阻塞主线程")
         }
         if (!DataPlaneState.isRunning(app, mode)) {
-            return Outcome(false, null, "数据面未运行")
+            return Outcome(false, null, "数据面未运行", inactive = true)
         }
         val payload = Bundle().apply {
             putString(DataPlaneQueryService.KEY_OP, op)
@@ -63,7 +73,7 @@ object DataPlaneClient {
                 onError = ::errorBundle,
             )
         ) {
-            ServiceReply.NotBound -> Outcome(false, null, "无法连接数据面进程")
+            ServiceReply.NotBound -> Outcome(false, null, "无法连接数据面进程", inactive = true)
             ServiceReply.Timeout -> Outcome(false, null, "数据面响应超时")
             is ServiceReply.Data -> {
                 val data = reply.bundle

@@ -50,6 +50,9 @@ internal abstract class FullTunnelVpnService : VpnService() {
     private var tunnelGeneration = 0
 
     @Volatile
+    private var mitmPressureReset: Runnable? = null
+
+    @Volatile
     private var sessionStartedElapsed = 0L
 
     private val speedTicker by lazy {
@@ -520,9 +523,37 @@ internal abstract class FullTunnelVpnService : VpnService() {
         super.onRevoke()
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        val pressure = MitmMemoryPressure.fromTrimLevel(level) ?: return
+        val current = engine ?: return
+        runCatching { current.setMitmMemoryPressure(pressure) }
+            .onFailure { Log.w(profile.logTag, "setMitmMemoryPressure failed", it) }
+        scheduleMitmPressureReset()
+    }
+
+    private fun scheduleMitmPressureReset() {
+        mitmPressureReset?.let { mainHandler.removeCallbacks(it) }
+        val reset = Runnable {
+            mitmPressureReset = null
+            val current = engine ?: return@Runnable
+            runCatching { current.setMitmMemoryPressure(MitmMemoryPressure.NORMAL) }
+                .onFailure { Log.w(profile.logTag, "resetMitmMemoryPressure failed", it) }
+        }
+        mitmPressureReset = reset
+        mainHandler.postDelayed(reset, MITM_PRESSURE_RESET_DELAY_MS)
+    }
+
+    private fun cancelMitmPressureReset() {
+        val pending = mitmPressureReset ?: return
+        mitmPressureReset = null
+        mainHandler.removeCallbacks(pending)
+    }
+
     override fun onDestroy() {
         RuntimeEventLog.info(profile.eventDomain, "service.destroy")
         reclaimer.cancel()
+        cancelMitmPressureReset()
         if (engine != null || runtime.isRunning || dataPlane != null) {
             teardown()
             runtime.setPersistedRunning(this, false)
@@ -551,5 +582,11 @@ internal abstract class FullTunnelVpnService : VpnService() {
         const val KEY_HTTPS_BYPASS_RULES = "https_bypass_rules"
 
         const val AUTO_RESTART_INTERVAL_MS = 3L * 60L * 60L * 1000L
+
+        // Android never sends a Service a "memory is fine again" callback, so a trim
+        // latch would disable MITM injection for the rest of the session. Instead the
+        // applied level self-clears back to normal after this delay; a repeated trim
+        // cancels the pending reset and re-arms it rather than stacking callbacks.
+        const val MITM_PRESSURE_RESET_DELAY_MS = 30L * 1000L
     }
 }

@@ -8,6 +8,7 @@ import 'package:diting_android/data/rules/rule_importer.dart';
 import 'package:diting_android/data/rules/rule_parser.dart';
 import 'package:diting_android/data/rules/rust_rule_version_core.dart';
 import 'package:diting_android/state/subscription_providers.dart';
+import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/widgets/notice.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -241,8 +242,7 @@ class _SubscriptionVersionPageState
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    showAppSnack(context, message);
   }
 }
 

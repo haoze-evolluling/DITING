@@ -175,7 +175,7 @@ class _LogsCachePageState extends ConsumerState<LogsCachePage>
               ),
             );
           },
-          footer: SectionNoteCard(
+          footer: SectionNote(
             text: context.l10n.logsCacheFooterCount(entries.length),
             tone: SectionNoteTone.info,
             glyph: TablerIcons.info_circle,

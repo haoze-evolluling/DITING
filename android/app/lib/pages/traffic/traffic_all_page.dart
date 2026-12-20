@@ -118,7 +118,7 @@ class _TrafficAllPageState extends ConsumerState<_TrafficAllPage> {
                         ),
                       ),
                     ),
-                    footer: SectionNoteCard(
+                    footer: SectionNote(
                       text: l10n.trafficTotalApps(
                         rows.length,
                         obsFormatBytes(total),

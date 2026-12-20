@@ -1,20 +1,20 @@
-import 'package:diting_android/ui/card.dart';
 import 'package:diting_android/ui/color.dart';
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/metrics.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tones for a card-hosted note. The tone colours the leading glyph only;
-/// the text stays in the regular supporting-text colour for readability.
+/// Tones for a section note. The tone colours the leading glyph only; the text
+/// stays in the regular supporting-text colour for readability.
 enum SectionNoteTone { neutral, info, success, warning, error }
 
-/// A non-interactive card that hosts supporting text inside the card surface.
+/// A one-line supporting note rendered below a section, outside any card.
 ///
-/// Use [compact] for one-line metadata such as counts; regular notes keep the
-/// standard card tap target so they match the surrounding grouped cards.
-class SectionNoteCard extends StatelessWidget {
-  const SectionNoteCard({
+/// Notes carry status and error feedback only; pure explanatory copy belongs
+/// in the section itself. [compact] tightens the padding for counter lines such
+/// as "3 items".
+class SectionNote extends StatelessWidget {
+  const SectionNote({
     super.key,
     required this.text,
     this.tone = SectionNoteTone.neutral,
@@ -44,29 +44,21 @@ class SectionNoteCard extends StatelessWidget {
     final glyph = this.glyph;
     return Padding(
       padding: margin * 1.mAp(context),
-      child: CommonCard(
-        inert: true,
-        minimum: compact ? const BoxConstraints(minHeight: 0) : null,
-        tapTarget: compact ? Size.zero : null,
-        padding:
-            EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 8 : 12) *
-            1.mAp(context),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: glyph == null ? 0 : (compact ? 8 : 10) * 1.mAp(context),
-          children: [
-            if (glyph != null)
-              Padding(
-                padding: EdgeInsets.only(top: compact ? 1 : 2) * 1.mAp(context),
-                child: Icon(
-                  glyph,
-                  size: (compact ? 16 : 18) * 1.mAp(context),
-                  color: accent ?? context.colorScheme.onSurfaceVariant,
-                ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: glyph == null ? 0 : (compact ? 8 : 10) * 1.mAp(context),
+        children: [
+          if (glyph != null)
+            Padding(
+              padding: EdgeInsets.only(top: compact ? 1 : 2) * 1.mAp(context),
+              child: Icon(
+                glyph,
+                size: (compact ? 16 : 18) * 1.mAp(context),
+                color: accent ?? context.colorScheme.onSurfaceVariant,
               ),
-            Expanded(child: content),
-          ],
-        ),
+            ),
+          Expanded(child: content),
+        ],
       ),
     );
   }

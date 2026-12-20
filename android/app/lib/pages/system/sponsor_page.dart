@@ -55,11 +55,6 @@ class SponsorPage extends StatelessWidget {
               _BulletRow(text: context.l10n.sponsorFreeShare),
             ],
           ),
-          SectionNoteCard(
-            text: context.l10n.sponsorFooter,
-            tone: SectionNoteTone.info,
-            glyph: TablerIcons.heart,
-          ),
           const SizedBox(height: 24),
         ],
       ),

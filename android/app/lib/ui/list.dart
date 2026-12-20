@@ -30,7 +30,7 @@ import 'page_background.dart';
 import 'paged_sheet.dart';
 import 'popup.dart';
 import 'scaffold.dart';
-import 'section_note_card.dart';
+import 'section_note.dart';
 import 'sortable.dart';
 import 'surface.dart';
 import 'switch.dart';

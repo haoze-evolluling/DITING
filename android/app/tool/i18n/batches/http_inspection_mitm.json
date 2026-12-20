@@ -1,0 +1,209 @@
+{
+  "httpInspHostScopeTitle": {
+    "zh": "检查域名范围（{count}）",
+    "en": "Inspected hosts ({count})",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspHostScopeEmpty": [
+    "未配置域名范围",
+    "No host scope configured"
+  ],
+  "httpInspHostScopeEmptySubtitle": [
+    "沿用默认：检查白名单应用访问的公共 80/443 主机",
+    "Default applies: public 80/443 hosts of allowlisted apps are inspected"
+  ],
+  "httpInspHostScopeRowSubtitle": [
+    "命中此条目的主机才会被解密",
+    "Only hosts matching this entry are decrypted"
+  ],
+  "httpInspHostScopeExcludeRowSubtitle": [
+    "排除项 · 命中后不再解密，直接透传",
+    "Exclusion · matching hosts pass through without decryption"
+  ],
+  "httpInspHostScopeAddTitle": [
+    "添加域名范围规则",
+    "Add a host scope rule"
+  ],
+  "httpInspHostScopeAdd": [
+    "添加",
+    "Add"
+  ],
+  "httpInspHostScopeField": [
+    "域名或匹配语法",
+    "Host or matching pattern"
+  ],
+  "httpInspHostScopeHelper": [
+    "支持 example.com、*.example.com、host:port 与 <ip-address>；前缀 !、- 或 @@ 表示排除",
+    "Accepts example.com, *.example.com, host:port and <ip-address>; a leading !, - or @@ excludes"
+  ],
+  "httpInspHostScopeOrderHint": [
+    "规则按列表顺序求值，排除项需要写在更宽的包含项之前",
+    "Rules are evaluated in list order, so put exclusions before wider inclusions"
+  ],
+  "httpInspHostScopeFooter": [
+    "范围只决定哪些主机参与解密；HTTPS 绕过规则与内置放行清单始终优先，空范围沿用旧默认行为。",
+    "The scope only decides which hosts are decrypted; bypass rules and the built-in pass list still win, and an empty scope keeps the old default."
+  ],
+  "httpInspHostScopeAccepted": {
+    "zh": "引擎已接受 {count} 条规则",
+    "en": "The engine accepted {count} rules",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspHostScopeRejected": {
+    "zh": "{count} 条规则无法解析：{detail}",
+    "en": "{count} rules could not be parsed: {detail}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "httpInspHostScopeSavedOnly": [
+    "隧道未运行，规则已保存，将在下次启动时下发",
+    "The tunnel is not running; rules are saved and will be applied on the next start"
+  ],
+  "httpInspHostScopeApplyFailed": {
+    "zh": "主机范围未能下发：{reason}",
+    "en": "The host scope could not be applied: {reason}",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "httpInspHostScopeDuplicate": [
+    "该规则已存在",
+    "That rule already exists"
+  ],
+  "httpInspDiagSection": [
+    "拦截诊断",
+    "Interception diagnostics"
+  ],
+  "httpInspDiagSubtitle": [
+    "引擎本次会话的解密、旁路与失败统计",
+    "Decryption, bypass and failure counts of the current engine session"
+  ],
+  "httpInspDiagInactive": [
+    "隧道未运行",
+    "The tunnel is not running"
+  ],
+  "httpInspDiagInactiveBody": [
+    "启动隧道后可在此查看解密与旁路统计。",
+    "Start the tunnel to see decryption and bypass counts here."
+  ],
+  "httpInspDiagLoading": [
+    "正在读取诊断…",
+    "Loading diagnostics…"
+  ],
+  "httpInspDiagRefresh": [
+    "刷新诊断",
+    "Refresh diagnostics"
+  ],
+  "httpInspDiagError": {
+    "zh": "诊断读取失败：{reason}",
+    "en": "Could not read diagnostics: {reason}",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "httpInspDiagSessions": {
+    "zh": "活动会话 {count}",
+    "en": "{count} active sessions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspDiagBlacklist": {
+    "zh": "自动黑名单 {count}",
+    "en": "{count} auto-blacklisted",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "httpInspDiagStatsSection": [
+    "会话统计",
+    "Session counters"
+  ],
+  "httpInspDiagChecks": [
+    "解密检查次数",
+    "Interception checks"
+  ],
+  "httpInspDiagIntercepted": [
+    "已解密",
+    "Intercepted"
+  ],
+  "httpInspDiagBypassed": [
+    "直接放行",
+    "Bypassed"
+  ],
+  "httpInspDiagBlacklistHits": [
+    "黑名单命中",
+    "Blacklist hits"
+  ],
+  "httpInspDiagFailures": [
+    "握手失败",
+    "Handshake failures"
+  ],
+  "httpInspDiagReasonsSection": [
+    "原因分布",
+    "Cause breakdown"
+  ],
+  "httpInspDiagFailureReasons": [
+    "失败原因",
+    "Failure causes"
+  ],
+  "httpInspDiagBlacklistReasons": [
+    "黑名单原因",
+    "Blacklist causes"
+  ],
+  "httpInspDiagOutcomes": [
+    "处理结果",
+    "Outcomes"
+  ],
+  "httpInspDiagReasonsEmpty": [
+    "暂无记录",
+    "Nothing recorded yet"
+  ],
+  "httpInspDiagClearBlacklist": [
+    "清除自动黑名单",
+    "Clear auto-blacklist"
+  ],
+  "httpInspDiagClearTitle": [
+    "清除自动黑名单？",
+    "Clear the auto-blacklist?"
+  ],
+  "httpInspDiagClearBody": [
+    "引擎会自动把证书被拒、mTLS 与 EV 等无法解密的主机加入黑名单。清除后这些主机将重新尝试解密。",
+    "The engine blacklists hosts that cannot be decrypted, such as rejected certificates, mTLS and EV. Clearing the list makes those hosts retry decryption."
+  ],
+  "httpInspDiagCleared": [
+    "已清除自动黑名单",
+    "The auto-blacklist is cleared"
+  ],
+  "httpInspDiagClearFailed": {
+    "zh": "清除自动黑名单失败：{reason}",
+    "en": "Could not clear the auto-blacklist: {reason}",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
+}

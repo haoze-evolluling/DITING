@@ -52,11 +52,6 @@ class _ModeSelectPageState extends ConsumerState<ModeSelectPage> {
       title: context.l10n.modeSelectTitle,
       body: PageBody(
         children: [
-          SectionNoteCard(
-            text: context.l10n.modeSharedNote,
-            tone: SectionNoteTone.info,
-            glyph: TablerIcons.info_circle,
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Column(

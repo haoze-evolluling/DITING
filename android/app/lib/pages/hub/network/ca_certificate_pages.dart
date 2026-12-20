@@ -1,9 +1,11 @@
 // ignore_for_file: sort_child_properties_last
 import 'package:diting_android/app/l10n/l10n.dart';
+import 'package:diting_android/routes/hub_routes.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/app_snack.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:diting_android/widgets/status_pill.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,16 +44,18 @@ class CaCertificatePage extends ConsumerWidget {
                       ? TablerIcons.rosette_discount_check
                       : TablerIcons.alert_triangle,
                   size: 20,
+                  color: state.ready ? null : context.colorScheme.warning,
                 ),
                 title: Text(context.l10n.caCertRootStatus),
                 subtitle: Text(statusTitle),
-                trailing: Text(
-                  state.ready
+                trailing: StatusPill(
+                  label: state.ready
                       ? context.l10n.caCertVerified
                       : context.l10n.caCertUnverified,
-                  style: AppTextRole.supportingText
-                      .of(context)
-                      .copyWith(color: context.colorScheme.onSurfaceVariant),
+                  color: state.ready
+                      ? context.colorScheme.success
+                      : context.colorScheme.warning,
+                  alpha: 0.14,
                 ),
               ),
               if (state.error case final error?)
@@ -64,29 +68,6 @@ class CaCertificatePage extends ConsumerWidget {
                   title: Text(context.l10n.caCertReadFailed),
                   subtitle: Text(error),
                 ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.caCertSectionActions,
-            items: [
-              ListItem(
-                leading: const Icon(TablerIcons.info_circle),
-                title: Text(context.l10n.caCertGuide),
-                onTap: () => context.push('/hub/https-inspection/ca/guide'),
-              ),
-              ListItem(
-                leading: const Icon(TablerIcons.download),
-                title: Text(context.l10n.caCertDownload),
-                trailing: Text(
-                  state.installed
-                      ? context.l10n.caCertInstalled
-                      : context.l10n.caCertNotInstalled,
-                  style: AppTextRole.supportingText
-                      .of(context)
-                      .copyWith(color: context.colorScheme.onSurfaceVariant),
-                ),
-                onTap: () => _download(context, ref),
-              ),
               ListItem(
                 leading: const Icon(TablerIcons.key),
                 title: Text(context.l10n.caCertFingerprint),
@@ -107,8 +88,26 @@ class CaCertificatePage extends ConsumerWidget {
             ],
           ),
           generateSection(
-            title: context.l10n.caCertSectionManage,
+            title: context.l10n.caCertSectionActions,
             items: [
+              ListItem(
+                leading: const Icon(TablerIcons.info_circle),
+                title: Text(context.l10n.caCertGuide),
+                onTap: () => context.push(HubPaths.caGuide),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.download),
+                title: Text(context.l10n.caCertDownload),
+                trailing: Text(
+                  state.installed
+                      ? context.l10n.caCertInstalled
+                      : context.l10n.caCertNotInstalled,
+                  style: AppTextRole.supportingText
+                      .of(context)
+                      .copyWith(color: context.colorScheme.onSurfaceVariant),
+                ),
+                onTap: () => _download(context, ref),
+              ),
               ListItem(
                 leading: Icon(
                   TablerIcons.refresh,

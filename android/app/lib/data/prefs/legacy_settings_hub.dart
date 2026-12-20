@@ -97,6 +97,31 @@ extension LegacyHubSettings on LegacySettings {
           if (rule.trim().isNotEmpty) rule.trim(),
       });
 
+  // Ordered newline list: the engine evaluates entries in file order, so an
+  // exclusion must be able to precede the wider entry it carves out. An empty
+  // value keeps the engine default.
+  String get httpsHostScopeRaw =>
+      _string(LegacySettings.uiContainer, 'https_host_scope') ?? '';
+
+  List<String> get httpsHostScopeRules => [
+    for (final line in httpsHostScopeRaw.split('\n'))
+      if (line.trim().isNotEmpty) line.trim(),
+  ];
+
+  void setHttpsHostScopeRules(Iterable<String> rules) {
+    final kept = <String>[];
+    for (final rule in rules) {
+      final value = rule.trim();
+      if (value.isEmpty || kept.contains(value)) continue;
+      kept.add(value);
+    }
+    _store.putString(
+      LegacySettings.uiContainer,
+      'https_host_scope',
+      kept.join('\n'),
+    );
+  }
+
   bool get externalAutomationEnabled =>
       _bool(LegacySettings.uiContainer, 'external_automation_enabled', false);
 
