@@ -1,6 +1,7 @@
 package com.haoze.diting.outboundproxy
 
 import androidx.compose.ui.graphics.Color
+import com.haoze.diting.composeshared.AppListLabels
 import com.haoze.diting.composeshared.ComposeColors
 import com.haoze.diting.composeshared.ComposeTokens
 
@@ -91,7 +92,24 @@ internal data class OutboundProxyUiState(
         val noticeWarning: String = "警告",
         val noticeError: String = "错误",
         val gotIt: String = "知道了",
-    )
+    ) {
+        val appListLabels: AppListLabels
+            get() = AppListLabels(
+                filter = filter,
+                sort = sort,
+                filterAll = filterAll,
+                filterSystem = filterSystem,
+                filterUser = filterUser,
+                filterSelected = filterSelected,
+                sortLabelAsc = sortLabelAsc,
+                sortLabelDesc = sortLabelDesc,
+                sortPackageAsc = sortPackageAsc,
+                sortPackageDesc = sortPackageDesc,
+                selectAll = selectAll,
+                clear = clear,
+                invert = invert,
+            )
+    }
 
     fun validationMessage(code: String?): String? = when (code) {
         "host" -> strings.errorHost

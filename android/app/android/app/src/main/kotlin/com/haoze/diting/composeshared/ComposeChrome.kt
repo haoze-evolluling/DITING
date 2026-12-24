@@ -231,6 +231,7 @@ internal fun TonalIconButton(
     tooltip: String?,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    buttonSize: Float = ComposeTokens.TONAL_BUTTON_BAR,
 ) {
     val containerColor = colors.card
     val tint = colors.onSurface
@@ -248,7 +249,7 @@ internal fun TonalIconButton(
     Box {
         Box(
             Modifier
-                .size(ComposeTokens.TONAL_BUTTON_BAR.dp)
+                .size(buttonSize.dp)
                 .elasticPress(elastic)
                 .graphicsLayer {
                     // ElasticPress：弹簧膨胀 + 拖拽跟随与拉伸（按面板尺寸换算）。
@@ -266,6 +267,151 @@ internal fun TonalIconButton(
                 }
                 .clip(CircleShape)
                 .background(containerColor)
+                .combinedClickable(
+                    interactionSource = interaction,
+                    indication = ripple(color = tint, bounded = true),
+                    enabled = enabled,
+                    onClick = onClick,
+                    onLongClick = if (tooltip == null) {
+                        null
+                    } else {
+                        { tooltipVisible = true }
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            TablerIcon(
+                glyph = glyph,
+                size = iconSize,
+                color = if (enabled) tint else tint.copy(alpha = 0.38f),
+                styles = styles,
+                baselineShift = -0.5f / iconSize,
+            )
+        }
+        if (tooltip != null && tooltipVisible) {
+            TooltipPopup(
+                text = tooltip,
+                colors = colors,
+                textScale = textScale,
+                styles = styles,
+            )
+        }
+    }
+}
+
+internal data class ComposeBarIconAction(
+    val glyph: Int,
+    val tooltip: String? = null,
+    val enabled: Boolean = true,
+    val onClick: () -> Unit,
+)
+
+/** 顶栏并排图标按钮组（`TonalButtonGroup`）：同卡片色胶囊，整体弹性按压。 */
+@Composable
+internal fun ComposeGroupedIconButtons(
+    actions: List<ComposeBarIconAction>,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    modifier: Modifier = Modifier,
+) {
+    if (actions.size < 2) {
+        val action = actions.firstOrNull() ?: return
+        Box(modifier) {
+            TonalIconButton(
+                glyph = action.glyph,
+                iconSize = ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                colors = colors,
+                textScale = textScale,
+                styles = styles,
+                tooltip = action.tooltip,
+                onClick = action.onClick,
+                enabled = action.enabled,
+            )
+        }
+        return
+    }
+    val density = LocalDensity.current.density
+    val shape = remember(density) {
+        val radius = ComposeTokens.CORNER_STANDARD * density
+        RoundedSuperellipseShape(radius, radius, radius, radius)
+    }
+    val elastic = rememberElasticPressState()
+    Box(
+        modifier
+            .elasticPress(elastic)
+            .graphicsLayer {
+                val transform = pressTransform(
+                    lift = elastic.liftValue,
+                    pull = elastic.pull,
+                    panel = elastic.panelSize,
+                    maxGrowth = ComposeTokens.MAX_PRESS_GROWTH * density,
+                )
+                scaleX = transform.scaleX
+                scaleY = transform.scaleY
+                translationX = transform.translationX
+                translationY = transform.translationY
+            }
+            .clip(shape)
+            .background(colors.card),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            for (action in actions.take(2)) {
+                Box(
+                    Modifier
+                        .size(ComposeTokens.TONAL_BUTTON_BAR.dp)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            enabled = action.enabled,
+                            onClick = action.onClick,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TablerIcon(
+                        glyph = action.glyph,
+                        size = ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                        color = if (action.enabled) {
+                            colors.onSurface
+                        } else {
+                            colors.onSurface.copy(alpha = 0.38f)
+                        },
+                        styles = styles,
+                        baselineShift = -0.5f / ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** 列表尾部的透明图标按钮（`IconButton`，48dp 点击区域 + 20dp 图标）。 */
+@Composable
+internal fun ComposePlainIconButton(
+    glyph: Int,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    tooltip: String?,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    iconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    var tooltipVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(tooltipVisible) {
+        if (tooltipVisible) {
+            delay(TOOLTIP_SHOW_MILLIS)
+            tooltipVisible = false
+        }
+    }
+    val tint = colors.onSurfaceVariant
+    Box(modifier) {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(CircleShape)
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = ripple(color = tint, bounded = true),
@@ -364,6 +510,7 @@ internal fun ComposeSectionHeader(
     textScale: Float,
     styles: ComposeTextStyles,
     modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
 ) {
     val pad = ComposeTokens.headerPadding(textScale)
     val labelH = ComposeTokens.headerLabelPaddingH(textScale)
@@ -388,19 +535,33 @@ internal fun ComposeSectionHeader(
             .heightIn(min = ComposeTokens.HEADER_ROW_MIN_HEIGHT.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(
-            Modifier
-                .background(colors.inset, pillShape)
-                .height(pillHeight.dp)
-                .padding(horizontal = labelH.dp)
-                .wrapContentSize(Alignment.CenterStart),
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ComposeText(
-                text = title,
-                style = styles.sectionLabel(textScale, colors.onSurfaceVariant),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                Box(
+                    Modifier
+                        .background(colors.inset, pillShape)
+                        .height(pillHeight.dp)
+                        .padding(horizontal = labelH.dp)
+                        .wrapContentSize(Alignment.CenterStart),
+                ) {
+                    ComposeText(
+                        text = title,
+                        style = styles.sectionLabel(textScale, colors.onSurfaceVariant),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ComposeTokens.APP_BAR_ACTION_SPACE.dp),
+            ) {
+                actions()
+            }
         }
     }
 }

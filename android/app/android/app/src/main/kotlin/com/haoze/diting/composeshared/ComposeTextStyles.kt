@@ -113,6 +113,30 @@ internal class ComposeTextStyles(
         color = color,
     )
 
+    fun bodyReading(textScale: Float, color: Color): TextStyle = style(
+        size = 17f,
+        leading = 26f,
+        weight = 400,
+        scale = textScale,
+        color = color,
+    )
+
+    fun legalText(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.SUPPORTING_SIZE,
+        leading = 22f,
+        weight = 400,
+        scale = textScale,
+        color = color,
+    )
+
+    fun code(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.SUPPORTING_SIZE,
+        leading = 20f,
+        weight = 400,
+        scale = textScale,
+        color = color,
+    ).copy(fontFeatureSettings = "tnum")
+
     fun button(textScale: Float, color: Color): TextStyle = style(
         size = ComposeTokens.BUTTON_SIZE,
         leading = ComposeTokens.BUTTON_LEADING,

@@ -9,15 +9,18 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -173,21 +180,34 @@ internal fun ComposeBanner(
     }
 }
 
-/** 通用提示对话框（`CommonDialog`）。 */
+internal enum class ComposeDialogActionKind { NEUTRAL, DEFAULT, DESTRUCTIVE }
+
+internal data class ComposeDialogAction(
+    val label: String,
+    val kind: ComposeDialogActionKind = ComposeDialogActionKind.NEUTRAL,
+    val onClick: () -> Unit,
+)
+
+/**
+ * `CommonDialog` 外框：超椭圆浮动卡片、可滚动内容、与 Flutter 自绘 `_AlertActions`
+ * 一致的操作按钮布局（两个按钮能并排时各占一半，否则纵向堆叠，最后一个按钮在上）。
+ */
 @Composable
-internal fun ComposeAlertDialog(
-    dialog: ComposeNoticeDialog,
+internal fun ComposeDialogShell(
+    title: String,
+    hasFields: Boolean,
     colors: ComposeColors,
     textScale: Float,
     styles: ComposeTextStyles,
-    onDismiss: () -> Unit,
+    onDismiss: (() -> Unit)?,
+    actions: List<ComposeDialogAction> = emptyList(),
+    content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
     val shape = remember(density) {
         val radius = ComposeTokens.CORNER_STANDARD * density.density
         RoundedSuperellipseShape(radius, radius, radius, radius)
     }
-    val buttonShape = shape
     val scrim = colors.scrim.copy(alpha = if (colors.brightnessDark) 0.48f else 0.2f)
     Box(
         Modifier
@@ -196,11 +216,9 @@ internal fun ComposeAlertDialog(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = {
-                    dialog.onDismiss?.invoke()
-                    onDismiss()
-                },
-            ),
+                onClick = { onDismiss?.invoke() },
+            )
+            .windowInsetsPadding(WindowInsets.systemBars),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -216,7 +234,7 @@ internal fun ComposeAlertDialog(
                 ),
         ) {
             ComposeText(
-                text = dialog.title,
+                text = title,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
@@ -224,76 +242,39 @@ internal fun ComposeAlertDialog(
                         top = ComposeTokens.DIALOG_TITLE_PADDING_TOP.dp,
                         end = ComposeTokens.DIALOG_TEXT_INSET.dp,
                     ),
-                style = styles.cardTitle(textScale, colors.onSurface),
+                style = if (hasFields) {
+                    styles.body(textScale, colors.onSurface).copy(textAlign = TextAlign.Center)
+                } else {
+                    styles.cardTitle(textScale, colors.onSurface)
+                },
                 maxLines = 2,
+                softWrap = true,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
-            ComposeText(
-                text = dialog.body,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = ComposeTokens.DIALOG_TEXT_INSET.dp,
-                        top = 6.dp,
-                        end = ComposeTokens.DIALOG_TEXT_INSET.dp,
-                        bottom = ComposeTokens.DIALOG_CONTENT_PADDING_BOTTOM.dp,
-                    ),
-                style = styles.body(
-                    textScale,
-                    colors.onSurfaceVariant.copy(
-                        alpha = if (colors.brightnessDark) 1f else 0.85f,
-                    ),
-                ),
-            )
-            Row(
+            val contentInset = if (hasFields) {
+                ComposeTokens.DIALOG_ACTION_INSET
+            } else {
+                ComposeTokens.DIALOG_TEXT_INSET
+            }
+            Box(
                 Modifier
                     .fillMaxWidth()
                     .padding(
-                        start = ComposeTokens.DIALOG_ACTION_INSET.dp,
-                        end = ComposeTokens.DIALOG_ACTION_INSET.dp,
-                        bottom = ComposeTokens.DIALOG_ACTION_INSET.dp,
+                        start = contentInset.dp,
+                        top = if (hasFields) 16.dp else 6.dp,
+                        end = contentInset.dp,
+                        bottom = ComposeTokens.DIALOG_CONTENT_PADDING_BOTTOM.dp,
                     ),
-                horizontalArrangement = Arrangement.spacedBy(
-                    ComposeTokens.DIALOG_ACTION_GAP.dp,
-                    Alignment.End,
-                ),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (dialog.cancelLabel != null) {
-                    ComposeDialogButton(
-                        label = dialog.cancelLabel,
-                        colors = colors,
-                        textScale = textScale,
-                        styles = styles,
-                        shape = buttonShape,
-                        background = if (colors.brightnessDark) colors.inset else colors.block,
-                        foreground = colors.onSurface,
-                        strong = false,
-                        onClick = {
-                            dialog.onDismiss?.invoke()
-                            onDismiss()
-                        },
-                    )
-                }
-                ComposeDialogButton(
-                    label = dialog.confirmLabel,
+                content()
+            }
+            if (actions.isNotEmpty()) {
+                ComposeDialogActions(
+                    actions = actions,
                     colors = colors,
                     textScale = textScale,
                     styles = styles,
-                    shape = buttonShape,
-                    background = if (dialog.destructive) {
-                        if (colors.brightnessDark) colors.inset else colors.block
-                    } else {
-                        colors.primary
-                    },
-                    foreground = when {
-                        dialog.destructive -> colors.destructive
-                        else -> colors.onPrimary
-                    },
-                    strong = !dialog.destructive,
-                    onClick = {
-                        dialog.onConfirm?.invoke()
-                        onDismiss()
-                    },
+                    shape = shape,
                 )
             }
         }
@@ -301,36 +282,173 @@ internal fun ComposeAlertDialog(
 }
 
 @Composable
-private fun ComposeDialogButton(
-    label: String,
+private fun ComposeDialogActions(
+    actions: List<ComposeDialogAction>,
     colors: ComposeColors,
     textScale: Float,
     styles: ComposeTextStyles,
     shape: RoundedSuperellipseShape,
-    background: Color,
-    foreground: Color,
-    strong: Boolean,
-    onClick: () -> Unit,
 ) {
-    Box(
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val bodyStyle = styles.body(textScale, colors.onSurface)
+    val strongStyle = styles.body(textScale, colors.onSurface, strong = true)
+    val actionGap = ComposeTokens.DIALOG_ACTION_GAP.dp
+    BoxWithConstraints(
         Modifier
+            .fillMaxWidth()
+            .padding(
+                start = ComposeTokens.DIALOG_ACTION_INSET.dp,
+                end = ComposeTokens.DIALOG_ACTION_INSET.dp,
+                bottom = ComposeTokens.DIALOG_ACTION_INSET.dp,
+            ),
+    ) {
+        val sideBySide = actions.size == 2 && actions.all { action ->
+            val style = if (action.kind == ComposeDialogActionKind.DEFAULT) strongStyle else bodyStyle
+            val textWidth = measurer.measure(
+                text = AnnotatedString(action.label),
+                style = style,
+                maxLines = 1,
+            ).size.width.toFloat()
+            val intrinsic = textWidth + with(density) { 32.dp.toPx() }
+            val half = (constraints.maxWidth - with(density) { actionGap.toPx() }) / 2f
+            intrinsic <= half
+        }
+        if (sideBySide) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(actionGap),
+            ) {
+                for (action in actions) {
+                    ComposeDialogButton(
+                        action = action,
+                        colors = colors,
+                        textScale = textScale,
+                        styles = styles,
+                        shape = shape,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(actionGap),
+            ) {
+                // Flutter `_RenderAlertActions` 从最后一个按钮开始向下摆放。
+                for (action in actions.asReversed()) {
+                    ComposeDialogButton(
+                        action = action,
+                        colors = colors,
+                        textScale = textScale,
+                        styles = styles,
+                        shape = shape,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComposeDialogButton(
+    action: ComposeDialogAction,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    shape: RoundedSuperellipseShape,
+    modifier: Modifier = Modifier,
+) {
+    val neutralFill = if (colors.brightnessDark) colors.inset else colors.block
+    val background = when (action.kind) {
+        ComposeDialogActionKind.DEFAULT -> colors.primary
+        else -> neutralFill
+    }
+    val foreground: Color = when (action.kind) {
+        ComposeDialogActionKind.DEFAULT -> colors.onPrimary
+        ComposeDialogActionKind.DESTRUCTIVE -> colors.destructive
+        ComposeDialogActionKind.NEUTRAL -> colors.onSurface
+    }
+    val strong = action.kind == ComposeDialogActionKind.DEFAULT
+    Box(
+        modifier
             .clip(shape)
             .background(background)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(color = foreground, bounded = true),
-                onClick = onClick,
+                onClick = action.onClick,
             )
             .heightIn(min = ComposeTokens.DIALOG_ACTION_HEIGHT.dp)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) {
         ComposeText(
-            text = label,
+            text = action.label,
             style = styles.body(textScale, foreground, strong = strong).let {
-                if (strong) it else it.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(500))
+                if (strong) it else it.copy(fontWeight = FontWeight(500))
             },
             maxLines = 1,
+        )
+    }
+}
+
+/** 通用提示对话框（`CommonDialog` 的非输入形态）。 */
+@Composable
+internal fun ComposeAlertDialog(
+    dialog: ComposeNoticeDialog,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    onDismiss: () -> Unit,
+) {
+    val dismiss = {
+        dialog.onDismiss?.invoke()
+        onDismiss()
+    }
+    ComposeDialogShell(
+        title = dialog.title,
+        hasFields = false,
+        colors = colors,
+        textScale = textScale,
+        styles = styles,
+        onDismiss = dismiss,
+        actions = buildList {
+            if (dialog.cancelLabel != null) {
+                add(
+                    ComposeDialogAction(
+                        label = dialog.cancelLabel,
+                        kind = ComposeDialogActionKind.NEUTRAL,
+                        onClick = dismiss,
+                    ),
+                )
+            }
+            add(
+                ComposeDialogAction(
+                    label = dialog.confirmLabel,
+                    kind = if (dialog.destructive) {
+                        ComposeDialogActionKind.DESTRUCTIVE
+                    } else {
+                        ComposeDialogActionKind.DEFAULT
+                    },
+                    onClick = {
+                        dialog.onConfirm?.invoke()
+                        dismiss()
+                    },
+                ),
+            )
+        },
+    ) {
+        ComposeText(
+            text = dialog.body,
+            modifier = Modifier.fillMaxWidth(),
+            style = styles.body(
+                textScale,
+                colors.onSurfaceVariant.copy(
+                    alpha = if (colors.brightnessDark) 1f else 0.85f,
+                ),
+            ).copy(textAlign = TextAlign.Start),
         )
     }
 }

@@ -5,6 +5,7 @@ import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/system/developer_page.dart';
 import 'package:diting_android/pages/system/language_settings_page.dart';
+import 'package:diting_android/pages/hub/network/http_inspection_page.dart';
 import 'package:diting_android/pages/hub/network/outbound_proxy_page.dart';
 import 'package:diting_android/pages/network/connection_monitor_page.dart';
 import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
@@ -86,6 +87,23 @@ void openLocation(BuildContext context, String location) {
   // 「出站代理」同样是独立的原生 Activity。
   if (location == '/hub/outbound-proxy') {
     openOutboundProxy(context);
+    return;
+  }
+  // 「HTTPS 检查」及其全部子页面也由独立的原生 Activity 承载。
+  if (location == '/hub/https-inspection' ||
+      location.startsWith('/hub/https-inspection/')) {
+    openHttpsInspection(
+      context,
+      initialScreen: switch (location) {
+        '/hub/https-inspection/apps' => 'apps',
+        '/hub/https-inspection/advanced' => 'advanced',
+        '/hub/https-inspection/host-scope' => 'hostScope',
+        '/hub/https-inspection/bypass' => 'bypass',
+        '/hub/https-inspection/ca' => 'ca',
+        '/hub/https-inspection/ca/guide' => 'caGuide',
+        _ => 'main',
+      },
+    );
     return;
   }
   // 「隐藏功能」同样由独立的原生 Activity 承载。

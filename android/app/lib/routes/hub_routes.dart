@@ -5,7 +5,6 @@ import 'package:diting_android/pages/hub/agent/agent_settings_pages.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
 import 'package:diting_android/pages/hub/rules/app_selection_pages.dart';
 import 'package:diting_android/pages/hub/config/bootstrap_settings_page.dart';
-import 'package:diting_android/pages/hub/network/ca_certificate_pages.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_page.dart';
 import 'package:diting_android/pages/hub/storage/cache_settings_page.dart';
@@ -17,10 +16,6 @@ import 'package:diting_android/pages/hub/config/config_transfer_webdav.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_page.dart';
 import 'package:diting_android/pages/hub/troubleshooting/error_code_detail_page.dart';
-import 'package:diting_android/pages/hub/network/http_inspection_advanced_page.dart';
-import 'package:diting_android/pages/hub/network/http_inspection_bypass_page.dart';
-import 'package:diting_android/pages/hub/network/http_inspection_host_scope_page.dart';
-import 'package:diting_android/pages/hub/network/http_inspection_page.dart';
 import 'package:diting_android/pages/hub/storage/log_retention_page.dart';
 import 'package:diting_android/pages/hub/provider/provider_management_page.dart';
 import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
@@ -130,13 +125,6 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.appRules, const AppRulesPage()),
   _route(HubPaths.blockedApps, const BlockedAppsPage()),
   _route(HubPaths.excludedApps, const ExcludedAppsPage()),
-  _route(HubPaths.httpInspection, const HttpInspectionPage()),
-  _route(HubPaths.httpInspectionApps, const HttpInspectionAppsPage()),
-  _route(HubPaths.httpInspectionAdvanced, const HttpInspectionAdvancedPage()),
-  _route(HubPaths.httpInspectionHostScope, const HttpInspectionHostScopePage()),
-  _route(HubPaths.httpInspectionBypass, const HttpInspectionBypassPage()),
-  _route(HubPaths.caCertificate, const CaCertificatePage()),
-  _route(HubPaths.caGuide, const CaCertificateGuidePage()),
   _route(HubPaths.agentApi, const AgentApiPage()),
   _route(HubPaths.agentProviders, const AgentProvidersPage()),
   _route(HubPaths.agentParams, const AgentParamsPage()),

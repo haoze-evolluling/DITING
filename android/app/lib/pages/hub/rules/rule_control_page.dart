@@ -2,6 +2,7 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/vpn/block_response_settings.dart';
+import 'package:diting_android/routes/branches.dart';
 import 'package:diting_android/state/ca_inspection_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -76,7 +77,7 @@ class RuleControlPage extends ConsumerWidget {
                         : context.l10n.ruleControlNotReady,
                     style: footnote,
                   ),
-                  onTap: () => context.push('/hub/https-inspection'),
+                  onTap: () => openLocation(context, '/hub/https-inspection'),
                 ),
             ],
           ),

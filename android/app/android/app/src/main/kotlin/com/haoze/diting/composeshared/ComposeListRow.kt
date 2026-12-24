@@ -148,11 +148,13 @@ internal fun ComposeSwitchRow(
     leadingGlyph: Int? = null,
     leadingIconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
     leadingColor: Color = colors.onSurfaceVariant,
+    subtitleMaxLines: Int = 1,
     onPressedChange: (Boolean) -> Unit = {},
 ) {
     ComposeListRow(
         title = title,
         subtitle = subtitle,
+        subtitleMaxLines = subtitleMaxLines,
         colors = colors,
         textScale = textScale,
         styles = styles,
@@ -164,6 +166,7 @@ internal fun ComposeSwitchRow(
         leadingIconSize = leadingIconSize,
         leadingColor = leadingColor,
         onPressedChange = onPressedChange,
+        onClick = if (onChanged == null) null else ({ onChanged(!value) }),
         trailing = {
             ComposeSwitch(
                 value = value,

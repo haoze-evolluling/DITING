@@ -15,6 +15,7 @@ import com.haoze.diting.net.DnsLatencyBridge
 import com.haoze.diting.net.NetworkProfileBridge
 import com.haoze.diting.developersettings.DeveloperSettingsBridge
 import com.haoze.diting.hiddenfeatures.HiddenFeaturesBridge
+import com.haoze.diting.httpsinspection.HttpsInspectionBridge
 import com.haoze.diting.languagesettings.LanguageSettingsBridge
 import com.haoze.diting.modepages.ModePagesBridge
 import com.haoze.diting.networkpages.NetworkPagesBridge
@@ -62,6 +63,7 @@ class MainActivity : FlutterActivity() {
     private var modePagesBridge: ModePagesBridge? = null
     private var languageSettingsBridge: LanguageSettingsBridge? = null
     private var developerSettingsBridge: DeveloperSettingsBridge? = null
+    private var httpsInspectionBridge: HttpsInspectionBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -90,6 +92,7 @@ class MainActivity : FlutterActivity() {
         modePagesBridge = ModePagesBridge(this).also { it.register(messenger) }
         languageSettingsBridge = LanguageSettingsBridge(this).also { it.register(messenger) }
         developerSettingsBridge = DeveloperSettingsBridge(this).also { it.register(messenger) }
+        httpsInspectionBridge = HttpsInspectionBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)

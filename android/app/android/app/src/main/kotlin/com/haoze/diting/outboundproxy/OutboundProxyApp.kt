@@ -18,6 +18,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.haoze.diting.composeshared.ComposeAlertDialog
+import com.haoze.diting.composeshared.InstalledAppInfo
+import com.haoze.diting.composeshared.InstalledAppsLoader
 import com.haoze.diting.composeshared.ComposeBanner
 import com.haoze.diting.composeshared.ComposeBannerLevel
 import com.haoze.diting.composeshared.ComposeNoticeDialog

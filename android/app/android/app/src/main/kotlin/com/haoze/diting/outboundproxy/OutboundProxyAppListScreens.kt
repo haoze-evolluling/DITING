@@ -23,7 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import com.haoze.diting.composeshared.AppFilter
+import com.haoze.diting.composeshared.AppListLabels
+import com.haoze.diting.composeshared.AppSort
 import com.haoze.diting.composeshared.ComposeAppIcon
+import com.haoze.diting.composeshared.ComposeAppListCardRow
+import com.haoze.diting.composeshared.ComposeAppListMenuButton
 import com.haoze.diting.composeshared.ComposeCheckbox
 import com.haoze.diting.composeshared.ComposeColors
 import com.haoze.diting.composeshared.ComposeDebouncedSearchField
@@ -37,6 +42,8 @@ import com.haoze.diting.composeshared.ComposeSectionHeader
 import com.haoze.diting.composeshared.ComposeText
 import com.haoze.diting.composeshared.ComposeTextStyles
 import com.haoze.diting.composeshared.ComposeTokens
+import com.haoze.diting.composeshared.InstalledAppInfo
+import com.haoze.diting.composeshared.visibleInstalledApps
 import com.haoze.diting.composeshared.ComposeTopBar
 import com.haoze.diting.composeshared.TablerIcon
 import com.haoze.diting.composeshared.TonalIconButton
@@ -119,7 +126,7 @@ internal fun OutboundProxyAppsScreen(
                 }
                 itemsIndexed(visible, key = { _, app -> app.packageName }) { index, app ->
                     Box(Modifier.padding(horizontal = ComposeTokens.LIST_CONTENT_PADDING_H.dp)) {
-                        AppListCardRow(
+                        ComposeAppListCardRow(
                             app = app,
                             colors = colors,
                             styles = styles,
@@ -159,8 +166,8 @@ internal fun OutboundProxyAppsScreen(
             showBack = true,
             onBack = onBack,
             actions = {
-                AppListMenuButton(
-                    strings = strings,
+                ComposeAppListMenuButton(
+                    labels = strings.appListLabels,
                     colors = colors,
                     styles = styles,
                     textScale = textScale,
@@ -254,7 +261,7 @@ internal fun OutboundProxyTargetsScreen(
                 }
                 itemsIndexed(visible, key = { _, app -> app.packageName }) { index, app ->
                     Box(Modifier.padding(horizontal = ComposeTokens.LIST_CONTENT_PADDING_H.dp)) {
-                        AppListCardRow(
+                        ComposeAppListCardRow(
                             app = app,
                             colors = colors,
                             styles = styles,
@@ -297,8 +304,8 @@ internal fun OutboundProxyTargetsScreen(
             showBack = true,
             onBack = onBack,
             actions = {
-                AppListMenuButton(
-                    strings = strings,
+                ComposeAppListMenuButton(
+                    labels = strings.appListLabels,
                     colors = colors,
                     styles = styles,
                     textScale = textScale,
@@ -318,139 +325,5 @@ internal fun OutboundProxyTargetsScreen(
                 )
             },
         )
-    }
-}
-
-@Composable
-private fun AppListMenuButton(
-    strings: OutboundProxyUiState.Strings,
-    colors: ComposeColors,
-    styles: ComposeTextStyles,
-    textScale: Float,
-    filter: AppFilter,
-    sort: AppSort,
-    onFilterChanged: (AppFilter) -> Unit,
-    onSortChanged: (AppSort) -> Unit,
-    onSelectAll: (() -> Unit)? = null,
-    onClear: (() -> Unit)? = null,
-    onInvert: (() -> Unit)? = null,
-) {
-    val items = buildList {
-        if (onSelectAll != null) {
-            add(ComposeMenuItem(label = strings.selectAll, glyph = ComposeGlyphs.CHECKS, onPressed = onSelectAll))
-        }
-        if (onClear != null) {
-            add(ComposeMenuItem(label = strings.clear, glyph = ComposeGlyphs.TRASH, onPressed = onClear))
-        }
-        if (onInvert != null) {
-            add(
-                ComposeMenuItem(
-                    label = strings.invert,
-                    glyph = ComposeGlyphs.ROTATE_CLOCKWISE,
-                    onPressed = onInvert,
-                ),
-            )
-        }
-        add(
-            ComposeMenuItem(
-                label = strings.filter,
-                glyph = ComposeGlyphs.FILTER,
-                subItems = AppFilter.entries.map { option ->
-                    ComposeMenuItem(
-                        label = option.label(strings),
-                        checked = option == filter,
-                        onPressed = { onFilterChanged(option) },
-                    )
-                },
-            ),
-        )
-        add(
-            ComposeMenuItem(
-                label = strings.sort,
-                glyph = ComposeGlyphs.SORT_ASCENDING,
-                subItems = AppSort.entries.map { option ->
-                    ComposeMenuItem(
-                        label = option.label(strings),
-                        checked = option == sort,
-                        onPressed = { onSortChanged(option) },
-                    )
-                },
-            ),
-        )
-    }
-    ComposePopupMenuBox(
-        items = items,
-        colors = colors,
-        textScale = textScale,
-        styles = styles,
-    ) { open ->
-        TonalIconButton(
-            glyph = ComposeGlyphs.DOTS,
-            iconSize = ComposeTokens.TONAL_BUTTON_BAR_ICON,
-            colors = colors,
-            textScale = textScale,
-            styles = styles,
-            tooltip = null,
-            onClick = open,
-        )
-    }
-}
-
-@Composable
-private fun AppListCardRow(
-    app: InstalledAppInfo,
-    colors: ComposeColors,
-    styles: ComposeTextStyles,
-    textScale: Float,
-    isFirst: Boolean,
-    isLast: Boolean,
-    separatorVisible: Boolean,
-    trailing: (@Composable () -> Unit)?,
-    onClick: () -> Unit,
-) {
-    val density = LocalDensity.current
-    val context = LocalContext.current
-    val rowHeight = ComposeTokens.twoLineRowHeight(textScale)
-    val icon = rememberAppIcon(app.packageName, context)
-    ComposeListRowContainer(
-        colors = colors,
-        topRadius = if (isFirst) ComposeTokens.CORNER_STANDARD else 0f,
-        bottomRadius = if (isLast) ComposeTokens.CORNER_STANDARD else 0f,
-        separatorVisible = separatorVisible,
-        density = density.density,
-        onClick = onClick,
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = rowHeight.dp)
-                .padding(horizontal = ComposeTokens.LIST_CONTENT_PADDING_H.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ComposeAppIcon(
-                icon = icon,
-                colors = colors,
-                styles = styles,
-            )
-            Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
-            Column(Modifier.weight(1f)) {
-                ComposeText(
-                    text = app.label,
-                    style = styles.rowTitle(textScale, colors.onSurface),
-                    maxLines = 1,
-                    lineHeight = ComposeTokens.ROW_TITLE_LEADING * textScale,
-                )
-                ComposeText(
-                    text = app.packageName,
-                    style = styles.supporting(textScale, colors.onSurfaceVariant),
-                    maxLines = 1,
-                    lineHeight = ComposeTokens.SUPPORTING_LEADING * textScale,
-                )
-            }
-            if (trailing != null) {
-                Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
-                trailing()
-            }
-        }
     }
 }

@@ -61,6 +61,14 @@ internal object ComposeGlyphs {
     const val WIFI = 0xeb52
     const val DATABASE = 0xea88
     const val ALERT_TRIANGLE = 0xea06
+    const val ADJUSTMENTS = 0xea03
+    const val SELECT_ALL = 0xf9f7
+    const val DESELECT = 0xf9f3
+    const val GRIP_VERTICAL = 0xec01
+    const val DOWNLOAD = 0xea96
+    const val COPY = 0xea7a
+    const val KEY = 0xeac7
+    const val PLUG_OFF = 0xf180
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {
@@ -96,6 +104,14 @@ internal object ComposeGlyphs {
         "wifi" -> WIFI
         "database" -> DATABASE
         "alertTriangle" -> ALERT_TRIANGLE
+        "adjustments" -> ADJUSTMENTS
+        "selectAll" -> SELECT_ALL
+        "deselect" -> DESELECT
+        "gripVertical" -> GRIP_VERTICAL
+        "download" -> DOWNLOAD
+        "copy" -> COPY
+        "key" -> KEY
+        "plugOff" -> PLUG_OFF
         "alertCircle" -> ALERT_CIRCLE
         "error" -> ALERT_CIRCLE
         "clearAll" -> TRASH

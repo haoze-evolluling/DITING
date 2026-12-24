@@ -1,257 +1,215 @@
+library;
+
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/native/apps_bridge.dart';
-import 'package:diting_android/data/native/ca_bridge.dart';
-import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
-import 'package:diting_android/routes/hub_routes.dart';
-import 'package:diting_android/state/ca_inspection_providers.dart';
-import 'package:diting_android/state/installed_apps_providers.dart';
-import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/app_list_view.dart';
-import 'package:diting_android/widgets/installed_apps_list.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:diting_android/data/errors/native_error.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/native/https_inspection_page_bridge.dart';
+import 'package:diting_android/ui/l10n.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
-part 'http_inspection_apps_page.dart';
+/// 「HTTPS 检查」页已重构为独立的 Android Activity（Kotlin + Jetpack Compose），
+/// 主页面、CA 证书、指南、高级设置、绕过规则、域名范围与目标应用选择都在该
+/// Activity 内实现，界面代码见
+/// `android/app/src/main/kotlin/com/haoze/diting/httpsinspection/`。
+///
+/// Flutter 侧只负责把主题、字号缩放、字体、本地化文案与入口子页面组装成界面快照并
+/// 启动该 Activity；配置读写与证书状态刷新由原生侧直接完成。
+Map<String, Object?> httpsInspectionPayload(
+  BuildContext context,
+  ProviderContainer container, {
+  String initialScreen = 'main',
+}) {
+  final l10n = context.l10n;
+  final ui = UiLocalizations.of(context);
+  final caError = presentNativeError(
+    PlatformException(code: 'ca_operation_failed'),
+    source: 'ca_bridge',
+  );
+  final hostScopeMalformed = presentNativeError(
+    const FormatException('malformed host scope answer'),
+    domain: 'CF',
+    source: 'mitm_host_scope',
+  );
+  final hostScopeTransport = presentNativeError(
+    PlatformException(code: 'mitm_host_scope_failed'),
+    source: 'mitm_host_scope',
+  );
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    'initialScreen': initialScreen,
+    'title': l10n.hubHttpsInspection,
+    'groupStatus': l10n.httpInspGroupStatus,
+    'groupSettings': l10n.httpInspGroupSettings,
+    'checkingCa': l10n.httpInspCheckingCa,
+    'enable': l10n.httpInspEnable,
+    'caCert': l10n.httpInspCaCert,
+    'caStatusMissing': l10n.caCertStatusMissing,
+    'caStatusUntrusted': l10n.caCertStatusUntrusted,
+    'caStatusTrusted': l10n.caCertStatusTrusted,
+    'targetApps': l10n.httpInspTargetApps,
+    'noApps': l10n.httpInspNoApps,
+    'noAppsHint': l10n.httpInspNoAppsHint,
+    'selectedApps': l10n
+        .httpInspSelectedApps(123456789)
+        .replaceAll('123456789', '{count}'),
+    'selectedHint': l10n
+        .httpInspSelectedHint(123456789)
+        .replaceAll('123456789', '{count}'),
+    'hostScopePageTitle': l10n.httpInspHostScopePageTitle,
+    'hostScopeEmptySubtitle': l10n.httpInspHostScopeEmptySubtitle,
+    'ruleCount': l10n
+        .httpInspRuleCount(123456789)
+        .replaceAll('123456789', '{count}'),
+    'bypassPageTitle': l10n.httpInspBypassPageTitle,
+    'bypassEmpty': l10n.httpInspBypassEmpty,
+    'advancedTitle': l10n.httpInspAdvancedTitle,
+    'needEnable': l10n.httpInspNeedEnable,
+    'advancedNone': l10n.httpInspAdvancedNone,
+    'advancedSummary': l10n.httpInspAdvancedSummary('{items}'),
+    'advancedUrlShort': l10n.httpInspAdvancedUrlShort,
+    'advancedHttp3Short': l10n.httpInspAdvancedHttp3Short,
+    'advancedDotShort': l10n.httpInspAdvancedDotShort,
+    'caRequiredTitle': l10n.httpInspCaRequiredTitle,
+    'caRequiredBody': l10n.httpInspCaRequiredBody('{problem}'),
+    'goInstall': l10n.httpInspGoInstall,
+    'caReadingBody': l10n.httpInspCaReadingBody,
+    'caMissing': l10n.httpInspCaMissing,
+    'caNotInstalled': l10n.httpInspCaNotInstalled,
+    'caReadyShort': l10n.httpInspCaReadyShort,
+    'needDomainRulesTitle': l10n.httpInspNeedDomainRulesTitle,
+    'needDomainRulesBody': l10n.httpInspNeedDomainRulesBody,
+    'enableAll': l10n.httpInspEnableAll,
+    'cancel': l10n.uiCancel,
+    'later': l10n.commonLater,
+    'gotIt': l10n.commonGotIt,
+    'add': l10n.bypassAdd,
+    'delete': l10n.commonDelete,
+    'copy': l10n.commonCopy,
+    'close': l10n.uiClose,
+    'unknownReason': l10n.commonUnknownReason,
+    'noticeInfo': l10n.errorSeverityInfo,
+    'noticeSuccess': l10n.commonSuccess,
+    'noticeWarning': l10n.errorSeverityWarning,
+    'noticeError': l10n.errorSeverityError,
+    'caTitle': l10n.caCertTitle,
+    'caSectionStatus': l10n.caCertSectionStatus,
+    'caRootStatus': l10n.caCertRootStatus,
+    'caVerified': l10n.caCertVerified,
+    'caUnverified': l10n.caCertUnverified,
+    'caReadFailed': l10n.caCertReadFailed,
+    'caFingerprint': l10n.caCertFingerprint,
+    'caNoFingerprint': l10n.caCertNoFingerprint,
+    'caFingerprintSubtitle': l10n.caCertFingerprintSubtitle,
+    'caViewPem': l10n.caCertViewPem,
+    'caSectionActions': l10n.caCertSectionActions,
+    'caGuide': l10n.caCertGuide,
+    'caDownload': l10n.caCertDownload,
+    'caInstalled': l10n.caCertInstalled,
+    'caNotInstalledLabel': l10n.caCertNotInstalled,
+    'caNoCertificate': l10n.caCertNoCertificate,
+    'caRegenerate': l10n.caCertRegenerate,
+    'caDownloadsDir': l10n.caCertDownloadsDir,
+    'caSaveFailed': l10n.caCertSaveFailed('{error}'),
+    'caSavedHint': l10n.caCertSavedHint('{name}'),
+    'caRegenerateTitle': l10n.caCertRegenerateTitle,
+    'caRegenerateBody': l10n.caCertRegenerateBody,
+    'caRegenerateAction': l10n.caCertRegenerateAction,
+    'caGenerateFailed': l10n.caCertGenerateFailed('{error}'),
+    'caGenerated': l10n.caCertGenerated,
+    'caFingerprintTitle': l10n.caCertFingerprintTitle,
+    'caFingerprintCopied': l10n.caCertFingerprintCopied,
+    'caPemTitle': l10n.caCertPemTitle,
+    'caPemCopied': l10n.caCertPemCopied,
+    'caOperationError': caError,
+    'caGuideTitle': l10n.caCertGuideTitle,
+    'caWhyTitle': l10n.caCertWhyTitle,
+    'caWhyBody': l10n.caCertWhyBody,
+    'caStepsTitle': l10n.caCertStepsTitle,
+    'caStep1': l10n.caCertStep1,
+    'caStep2': l10n.caCertStep2,
+    'caStep3': l10n.caCertStep3,
+    'caStep4': l10n.caCertStep4,
+    'caWhichAppsTitle': l10n.caCertWhichAppsTitle,
+    'caWhichAppsBody': l10n.caCertWhichAppsBody,
+    'caWhichAppsWarning': l10n.caCertWhichAppsWarning,
+    'caRiskTitle': l10n.caCertRiskTitle,
+    'caRiskWarning': l10n.caCertRiskWarning,
+    'caRiskPinning': l10n.caCertRiskPinning,
+    'protocolSection': l10n.httpInspProtocolSection,
+    'blockHttp3': l10n.httpInspBlockHttp3,
+    'blockHttp3Subtitle': l10n.httpInspBlockHttp3Subtitle,
+    'blockDot': l10n.httpInspBlockDot,
+    'blockDotSubtitle': l10n.httpInspBlockDotSubtitle,
+    'bypassTitle': l10n
+        .httpInspBypassTitle(123456789)
+        .replaceAll('123456789', '{count}'),
+    'bypassAddTitle': l10n.bypassAddTitle,
+    'bypassSuffix': l10n.bypassSuffix,
+    'bypassSuffixBody': l10n.bypassSuffixBody,
+    'hostScopeTitle': l10n
+        .httpInspHostScopeTitle(123456789)
+        .replaceAll('123456789', '{count}'),
+    'hostScopeEmpty': l10n.httpInspHostScopeEmpty,
+    'hostScopeRowSubtitle': l10n.httpInspHostScopeRowSubtitle,
+    'hostScopeExcludeSubtitle': l10n.httpInspHostScopeExcludeRowSubtitle,
+    'hostScopeAddTitle': l10n.httpInspHostScopeAddTitle,
+    'hostScopeAdd': l10n.httpInspHostScopeAdd,
+    'hostScopeField': l10n.httpInspHostScopeField,
+    'hostScopeHelper': l10n.httpInspHostScopeHelper,
+    'hostScopeOrderHint': l10n.httpInspHostScopeOrderHint,
+    'hostScopeAccepted': l10n
+        .httpInspHostScopeAccepted(123456789)
+        .replaceAll('123456789', '{count}'),
+    'hostScopeRejected': l10n
+        .httpInspHostScopeRejected(123456789, '{detail}')
+        .replaceAll('123456789', '{count}'),
+    'hostScopeSavedOnly': l10n.httpInspHostScopeSavedOnly,
+    'hostScopeApplyFailed': l10n.httpInspHostScopeApplyFailed('{reason}'),
+    'hostScopeDuplicate': l10n.httpInspHostScopeDuplicate,
+    'hostScopeMalformed': hostScopeMalformed,
+    'hostScopeTransport': hostScopeTransport,
+    'appsTitle': l10n.httpInspAppsTitle,
+    'selectVisible': l10n.httpInspSelectVisible,
+    'deselectVisible': l10n.httpInspDeselectVisible,
+    'appsCount': l10n
+        .httpInspAppsCount(123456789, 987654321)
+        .replaceAll('123456789', '{selected}')
+        .replaceAll('987654321', '{visible}'),
+    'search': ui.search,
+    'clearSearch': ui.clearSearch,
+    'noAppsAvailable': l10n.appSelectionNoAppsAvailable,
+    'noMatch': l10n.appSelectionNoMatch,
+    'filter': l10n.commonFilter,
+    'sort': l10n.commonSort,
+    'filterAll': l10n.appListFilterAll,
+    'filterSystem': l10n.appListFilterSystem,
+    'filterUser': l10n.appListFilterUser,
+    'filterSelected': l10n.appListFilterSelected,
+    'sortLabelAsc': l10n.appListSortLabelAsc,
+    'sortLabelDesc': l10n.appListSortLabelDesc,
+    'sortPackageAsc': l10n.appListSortPackageAsc,
+    'sortPackageDesc': l10n.appListSortPackageDesc,
+    'selectAll': l10n.commonSelectAll,
+    'clear': l10n.commonClear,
+    'invert': l10n.commonInvertSelection,
+  };
+}
 
-class HttpInspectionPage extends ConsumerWidget {
-  const HttpInspectionPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final settings = ref.watch(legacySettingsProvider);
-    final ca = ref.watch(caCertificateStateProvider).value;
-    final caReady = ca?.ready ?? false;
-    final apps = settings.httpInspectionPackages;
-    final enabled = caReady && settings.httpInspectionEnabled;
-    final caHint = _caHint(context, ca, caReady, apps.length);
-    final bypassCount = settings.httpsBypassRules.length;
-    final hostScopeCount = settings.httpsHostScopeRules.length;
-    final advanced = _advancedSummary(context, settings, enabled);
-    return CommonScaffold(
-      title: l10n.hubHttpsInspection,
-      body: PageBody(
-        children: [
-          generateSection(
-            title: l10n.httpInspGroupStatus,
-            items: [
-              ListItem.toggle(
-                leading: const Icon(TablerIcons.lock),
-                title: Text(l10n.httpInspEnable),
-                subtitle: Text(caHint),
-                value: enabled,
-                onChanged: caReady
-                    ? (value) => _setEnabled(context, ref, settings, value)
-                    : (_) => _explainCaMissing(context, ca),
-              ),
-              ListItem(
-                leading: const Icon(TablerIcons.rosette_discount_check),
-                title: Text(l10n.httpInspCaCert),
-                subtitle: Text(_caStatus(context, ca)),
-                onTap: () => context.push(HubPaths.caCertificate),
-              ),
-            ],
-          ),
-          generateSection(
-            title: l10n.httpInspGroupSettings,
-            items: [
-              ListItem(
-                leading: const Icon(TablerIcons.list),
-                title: Text(l10n.httpInspTargetApps),
-                subtitle: Text(
-                  _appsHint(context, caReady, caHint, apps.length),
-                ),
-                onTap: caReady
-                    ? () => context.push(HubPaths.httpInspectionApps)
-                    : () => _explainCaMissing(context, ca),
-              ),
-              ListItem(
-                leading: const Icon(TablerIcons.route),
-                title: Text(l10n.httpInspHostScopePageTitle),
-                subtitle: Text(
-                  hostScopeCount == 0
-                      ? l10n.httpInspHostScopeEmptySubtitle
-                      : l10n.httpInspRuleCount(hostScopeCount),
-                ),
-                onTap: () => context.push(HubPaths.httpInspectionHostScope),
-              ),
-              ListItem(
-                leading: const Icon(TablerIcons.arrows_split),
-                title: Text(l10n.httpInspBypassPageTitle),
-                subtitle: Text(
-                  bypassCount == 0
-                      ? l10n.httpInspBypassEmpty
-                      : l10n.httpInspRuleCount(bypassCount),
-                ),
-                onTap: () => context.push(HubPaths.httpInspectionBypass),
-              ),
-              ListItem(
-                leading: const Icon(TablerIcons.adjustments),
-                title: Text(l10n.httpInspAdvancedTitle),
-                subtitle: Text(advanced),
-                onTap: () => context.push(HubPaths.httpInspectionAdvanced),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-
-  /// The advanced page turns several switches; the row summarises which ones
-  /// are on so the user does not have to open it to know that a rule applies.
-  static String _advancedSummary(
-    BuildContext context,
-    LegacySettings settings,
-    bool enabled,
-  ) {
-    final l10n = context.l10n;
-    if (!enabled) {
-      return l10n.httpInspNeedEnable;
-    }
-    final items = [
-      if (settings.addressRulesEnabled) l10n.httpInspAdvancedUrlShort,
-      if (settings.http3InspectionEnabled) l10n.httpInspAdvancedHttp3Short,
-      if (settings.encryptedDnsBlockingEnabled) l10n.httpInspAdvancedDotShort,
-    ];
-    return items.isEmpty
-        ? l10n.httpInspAdvancedNone
-        : l10n.httpInspAdvancedSummary(items.join(' · '));
-  }
-
-  static Future<void> _explainCaMissing(
-    BuildContext context,
-    CaCertificateState? state,
-  ) async {
-    final opened = await showFloatingDialog<bool>(
-      context: context,
-      child: CommonDialog(
-        title: context.l10n.httpInspCaRequiredTitle,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.l10n.commonLater),
-          ),
-          if (state != null)
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.httpInspGoInstall),
-            ),
-        ],
-        child: Text(
-          state == null
-              ? context.l10n.httpInspCaReadingBody
-              : context.l10n.httpInspCaRequiredBody(
-                  _caProblem(context.l10n, state.available, state.installed),
-                ),
-        ),
-      ),
-    );
-    if (opened == true && context.mounted) {
-      context.push(HubPaths.caCertificate);
-    }
-  }
-
-  static String _caHint(
-    BuildContext context,
-    CaCertificateState? ca,
-    bool caReady,
-    int appCount,
-  ) {
-    if (!caReady) {
-      return ca == null
-          ? context.l10n.httpInspCheckingCa
-          : _caProblem(context.l10n, ca.available, ca.installed);
-    }
-    return appCount == 0
-        ? context.l10n.httpInspNoAppsHint
-        : context.l10n.httpInspSelectedHint(appCount);
-  }
-
-  static String _appsHint(
-    BuildContext context,
-    bool caReady,
-    String caHint,
-    int appCount,
-  ) {
-    if (!caReady) {
-      return caHint;
-    }
-    return appCount == 0
-        ? context.l10n.httpInspNoApps
-        : context.l10n.httpInspSelectedApps(appCount);
-  }
-
-  /// The CA row states the certificate itself, while the master switch states
-  /// what inspection would cover, so the two rows never repeat one sentence.
-  static String _caStatus(BuildContext context, CaCertificateState? ca) {
-    if (ca == null) {
-      return context.l10n.httpInspCheckingCa;
-    }
-    return switch ((ca.available, ca.installed)) {
-      (false, _) => context.l10n.caCertStatusMissing,
-      (true, false) => context.l10n.caCertStatusUntrusted,
-      (true, true) => context.l10n.caCertStatusTrusted,
-    };
-  }
-
-  static String _caProblem(AppL10n l10n, bool available, bool installed) {
-    if (!available) {
-      return l10n.httpInspCaMissing;
-    }
-    if (!installed) {
-      return l10n.httpInspCaNotInstalled;
-    }
-    return l10n.httpInspCaReadyShort;
-  }
-
-  static void _bump(WidgetRef ref) =>
-      ref.read(legacySettingsRevisionProvider.notifier).bump();
-
-  Future<void> _setEnabled(
-    BuildContext context,
-    WidgetRef ref,
-    LegacySettings settings,
-    bool value,
-  ) async {
-    if (!value) {
-      settings.setHttpInspectionApps(
-        packages: settings.httpInspectionPackages,
-        enabled: false,
-      );
-      _bump(ref);
-      return;
-    }
-    if (!settings.dataset.domainRulesEnabled) {
-      final confirmed = await showFloatingDialog<bool>(
-        context: context,
-        child: CommonDialog(
-          title: context.l10n.httpInspNeedDomainRulesTitle,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.uiCancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.httpInspEnableAll),
-            ),
-          ],
-          child: Text(context.l10n.httpInspNeedDomainRulesBody),
+/// 启动「HTTPS 检查」Activity。
+Future<void> openHttpsInspection(
+  BuildContext context, {
+  String initialScreen = 'main',
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  await container
+      .read(httpsInspectionPageBridgeProvider)
+      .open(
+        httpsInspectionPayload(
+          context,
+          container,
+          initialScreen: initialScreen,
         ),
       );
-      if (confirmed != true || !context.mounted) {
-        return;
-      }
-      settings.dataset.setDomainRulesEnabled(true);
-    }
-    settings.setHttpInspectionApps(
-      packages: settings.httpInspectionPackages,
-      enabled: true,
-    );
-    _bump(ref);
-  }
 }

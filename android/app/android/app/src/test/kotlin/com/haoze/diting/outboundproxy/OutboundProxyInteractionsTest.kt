@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.haoze.diting.composeshared.ComposeGlyphs
+import com.haoze.diting.composeshared.InstalledAppInfo
 import com.haoze.diting.composeshared.ComposePopupHost
 import com.haoze.diting.composeshared.rememberComposeTextStyles
 import com.haoze.diting.proxy.ProxyConfig

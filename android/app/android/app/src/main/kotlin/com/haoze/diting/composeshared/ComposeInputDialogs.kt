@@ -1,0 +1,232 @@
+package com.haoze.diting.composeshared
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+
+/** 对话框文本输入 [CommonDialog] (hasFields=true) 的 Compose 复刻。 */
+@Composable
+internal fun ComposeTextInputDialog(
+    title: String,
+    label: String,
+    hint: String,
+    helper: String,
+    confirmLabel: String,
+    cancelLabel: String,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+    helperMaxLines: Int = 2,
+    maxLength: Int? = null,
+    validate: (String) -> String? = { null },
+    note: String? = null,
+) {
+    var value by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val focusRequester = remember { FocusRequester() }
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val density = LocalDensity.current
+    val shape = remember(density) {
+        val radius = ComposeTokens.CORNER_STANDARD * density.density
+        RoundedSuperellipseShape(radius, radius, radius, radius)
+    }
+    fun submit() {
+        val text = value.trim()
+        if (text.isEmpty()) return
+        val message = validate(text)
+        if (message != null) {
+            error = message
+            return
+        }
+        onConfirm(text)
+    }
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
+    ComposeDialogShell(
+        title = title,
+        hasFields = true,
+        colors = colors,
+        textScale = textScale,
+        styles = styles,
+        onDismiss = onDismiss,
+        actions = listOf(
+            ComposeDialogAction(
+                label = cancelLabel,
+                kind = ComposeDialogActionKind.NEUTRAL,
+                onClick = onDismiss,
+            ),
+            ComposeDialogAction(
+                label = confirmLabel,
+                kind = ComposeDialogActionKind.DEFAULT,
+                onClick = { submit() },
+            ),
+        ),
+    ) {
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                BasicTextField(
+                    value = value,
+                    onValueChange = { next ->
+                        val limited = if (maxLength != null && next.length > maxLength) {
+                            next.take(maxLength)
+                        } else {
+                            next
+                        }
+                        value = limited
+                        error = null
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .focusRequester(focusRequester)
+                        .semantics { contentDescription = label },
+                    singleLine = true,
+                    textStyle = styles.rowTitle(textScale, colors.onSurface),
+                    cursorBrush = SolidColor(colors.primary),
+                    interactionSource = interaction,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    decorationBox = { inner ->
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clip(shape)
+                                .background(if (colors.brightnessDark) colors.inset else colors.block)
+                                .then(
+                                    if (focused) {
+                                        Modifier.border(2.dp, colors.primary, shape)
+                                    } else {
+                                        Modifier
+                                    },
+                                )
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            if (value.isEmpty() && hint.isNotEmpty()) {
+                                ComposeText(
+                                    text = hint,
+                                    style = styles.rowTitle(textScale, colors.onSurfaceVariant),
+                                    maxLines = 1,
+                                )
+                            }
+                            inner()
+                        }
+                    },
+                )
+                if (helper.isNotEmpty()) {
+                    Box(Modifier.padding(start = 14.dp, top = 4.dp, end = 14.dp)) {
+                        ComposeText(
+                            text = helper,
+                            style = styles.supporting(textScale, colors.onSurfaceVariant),
+                            maxLines = helperMaxLines,
+                        )
+                    }
+                }
+            }
+            error?.let { message ->
+                ComposeText(
+                    text = message,
+                    style = styles.supporting(textScale, colors.error),
+                )
+            }
+            if (!note.isNullOrEmpty()) {
+                ComposeText(
+                    text = note,
+                    style = styles.supporting(textScale, colors.onSurfaceVariant),
+                )
+            }
+        }
+    }
+}
+
+/** 展示只读文本并提供复制/关闭操作的对话框（CA 指纹与 PEM）。 */
+@Composable
+internal fun ComposeCopyTextDialog(
+    title: String,
+    text: String,
+    copyLabel: String,
+    closeLabel: String,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    scrollable: Boolean,
+    onCopy: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ComposeDialogShell(
+        title = title,
+        hasFields = false,
+        colors = colors,
+        textScale = textScale,
+        styles = styles,
+        onDismiss = onDismiss,
+        actions = listOf(
+            ComposeDialogAction(
+                label = copyLabel,
+                kind = ComposeDialogActionKind.NEUTRAL,
+                onClick = onCopy,
+            ),
+            ComposeDialogAction(
+                label = closeLabel,
+                kind = ComposeDialogActionKind.DEFAULT,
+                onClick = onDismiss,
+            ),
+        ),
+    ) {
+        val body = @Composable {
+            ComposeText(
+                text = text,
+                style = styles.code(textScale, colors.onSurface),
+                softWrap = true,
+            )
+        }
+        if (scrollable) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                body()
+            }
+        } else {
+            Box(Modifier.fillMaxWidth()) { body() }
+        }
+    }
+}
