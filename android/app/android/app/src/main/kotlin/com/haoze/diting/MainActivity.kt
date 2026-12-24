@@ -89,7 +89,7 @@ class MainActivity : FlutterActivity() {
 
         AppsBridge(applicationContext).register(messenger)
         CaInspectionBridge(applicationContext).register(messenger)
-        OutboundProxyBridge(applicationContext).register(messenger)
+        OutboundProxyBridge(this).register(messenger)
         DiagnosticsBridge(applicationContext).register(messenger)
 
         DnsLatencyBridge(applicationContext).register(messenger)

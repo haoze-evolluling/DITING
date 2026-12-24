@@ -1,4 +1,4 @@
-package com.haoze.diting.othersettings
+package com.haoze.diting.composeshared
 
 import android.graphics.Path as AndroidPath
 import androidx.compose.ui.geometry.Rect

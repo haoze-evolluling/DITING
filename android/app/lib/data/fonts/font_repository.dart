@@ -9,6 +9,19 @@ import 'package:diting_android/data/prefs/legacy_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+/// 在已导入字体列表中查找 [family] 对应的字体文件路径。
+String? fontPathOf(List<ImportedFont> fonts, String? family) {
+  if (family == null) {
+    return null;
+  }
+  for (final font in fonts) {
+    if (font.family == family) {
+      return font.path;
+    }
+  }
+  return null;
+}
+
 @immutable
 class ImportedFont {
   const ImportedFont({

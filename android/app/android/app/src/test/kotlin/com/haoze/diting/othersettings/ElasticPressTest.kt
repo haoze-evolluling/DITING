@@ -10,6 +10,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import com.haoze.diting.composeshared.ElasticPressState
+import com.haoze.diting.composeshared.elasticPress
+import com.haoze.diting.composeshared.pressGrowth
+import com.haoze.diting.composeshared.pressTransform
+import com.haoze.diting.composeshared.rememberElasticPressState
+import com.haoze.diting.composeshared.rubberBand
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

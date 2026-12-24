@@ -1,4 +1,4 @@
-package com.haoze.diting.othersettings
+package com.haoze.diting.composeshared
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SpringSpec
@@ -61,7 +61,7 @@ internal class ElasticPressState(private val scope: CoroutineScope) {
         if (panel.isEmpty()) {
             return
         }
-        val limit = panel.minDimension * OtherSettingsTokens.PULL_LIMIT
+        val limit = panel.minDimension * ComposeTokens.PULL_LIMIT
         val delta = position - origin
         val target = Offset(rubberBand(delta.x, limit), rubberBand(delta.y, limit))
         scope.launch { pullX.animateTo(target.x, TRACK_SPRING) }
@@ -75,8 +75,8 @@ internal class ElasticPressState(private val scope: CoroutineScope) {
         settle?.cancel()
         settle = scope.launch {
             // `_settle`：膨胀尚未到 LIFT_SNAP 时先等它长满，再回弹。
-            if (lift.value < OtherSettingsTokens.LIFT_SNAP) {
-                snapshotFlow { lift.value }.first { it >= OtherSettingsTokens.LIFT_SNAP }
+            if (lift.value < ComposeTokens.LIFT_SNAP) {
+                snapshotFlow { lift.value }.first { it >= ComposeTokens.LIFT_SNAP }
             }
             if (releasing) {
                 releasing = false
@@ -88,18 +88,18 @@ internal class ElasticPressState(private val scope: CoroutineScope) {
     private companion object {
         /** `_pressSpring`：mass 1、stiffness 311、ratio 0.593。 */
         val PRESS_SPRING = spring<Float>(
-            dampingRatio = OtherSettingsTokens.PRESS_SPRING_DAMPING,
-            stiffness = OtherSettingsTokens.PRESS_SPRING_STIFFNESS,
+            dampingRatio = ComposeTokens.PRESS_SPRING_DAMPING,
+            stiffness = ComposeTokens.PRESS_SPRING_STIFFNESS,
         )
 
         /** `_trackSpring`：`withDurationAndBounce(duration: 120ms, bounce: 0)`。 */
         val TRACK_SPRING: SpringSpec<Float> = spring(
-            dampingRatio = OtherSettingsTokens.TRACK_SPRING_DAMPING,
+            dampingRatio = ComposeTokens.TRACK_SPRING_DAMPING,
             stiffness = trackStiffness(),
         )
 
         fun trackStiffness(): Float {
-            val seconds = OtherSettingsTokens.TRACK_SPRING_MILLIS / 1000f
+            val seconds = ComposeTokens.TRACK_SPRING_MILLIS / 1000f
             return (2f * Math.PI.toFloat() / seconds).pow(2)
         }
     }
@@ -150,8 +150,8 @@ internal fun pressTransform(
         return PressTransform(1f, 1f, 0f, 0f)
     }
     val swell = 1f + lift * pressGrowth(panel.maxDimension, maxGrowth)
-    val scaleX = swell * (1f + abs(pull.x) / panel.width * OtherSettingsTokens.PULL_STRETCH)
-    val scaleY = swell * (1f + abs(pull.y) / panel.height * OtherSettingsTokens.PULL_STRETCH)
+    val scaleX = swell * (1f + abs(pull.x) / panel.width * ComposeTokens.PULL_STRETCH)
+    val scaleY = swell * (1f + abs(pull.y) / panel.height * ComposeTokens.PULL_STRETCH)
     return PressTransform(
         scaleX = scaleX,
         scaleY = scaleY,
@@ -165,7 +165,7 @@ internal fun pressGrowth(side: Float, maxGrowth: Float): Float {
     if (side <= 0f) {
         return 0f
     }
-    return min(OtherSettingsTokens.PRESS_GROWTH * 2f, maxGrowth / side)
+    return min(ComposeTokens.PRESS_GROWTH * 2f, maxGrowth / side)
 }
 
 /** `_rubberBand(overshoot, limit)`：位移越大越跟手，最终饱和到 `limit`。 */

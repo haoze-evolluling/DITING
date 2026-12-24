@@ -1,140 +1,95 @@
 package com.haoze.diting.othersettings
 
-import androidx.compose.ui.graphics.Color
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
+import com.haoze.diting.composeshared.ComposeTokens
 
 /**
- * 「其他设置」页的设计令牌，逐项对应 Flutter 侧 `lib/ui` 中的度量与排版常量，
- * 修改时需与 Flutter 端保持一致。
+ * 兼容旧测试与页面引用的设计令牌别名；权威定义位于 [ComposeTokens]。
  */
 internal object OtherSettingsTokens {
-    // 顶栏：pageToolbarHeight / appBarActionSpace / appBarActionInset / TonalButtonSize
-    const val PAGE_TOOLBAR_HEIGHT = 72f
-    const val HEADER_OVERHANG = 16f
-    const val HEADER_SCRIM_ALPHA = 0.96f
-    const val HEADER_FADE_STEPS = 8
-    const val TONAL_BUTTON_BAR = 44f
-    const val TONAL_BUTTON_BAR_ICON = 24f
-    const val APP_BAR_ACTION_SPACE = 4f
-    const val APP_BAR_ACTION_GAP = 8f
-    const val APP_BAR_ACTION_INSET = 16f
-    const val APP_BAR_LEADING_WIDTH = TONAL_BUTTON_BAR + APP_BAR_ACTION_INSET * 2
-    const val APP_BAR_TITLE_SPACING = 16f
-    const val APP_BAR_TITLE_MAX_SCALE = 1.34f
+    const val PAGE_TOOLBAR_HEIGHT = ComposeTokens.PAGE_TOOLBAR_HEIGHT
+    const val HEADER_OVERHANG = ComposeTokens.HEADER_OVERHANG
+    const val HEADER_SCRIM_ALPHA = ComposeTokens.HEADER_SCRIM_ALPHA
+    const val HEADER_FADE_STEPS = ComposeTokens.HEADER_FADE_STEPS
+    const val TONAL_BUTTON_BAR = ComposeTokens.TONAL_BUTTON_BAR
+    const val TONAL_BUTTON_BAR_ICON = ComposeTokens.TONAL_BUTTON_BAR_ICON
+    const val APP_BAR_ACTION_SPACE = ComposeTokens.APP_BAR_ACTION_SPACE
+    const val APP_BAR_ACTION_GAP = ComposeTokens.APP_BAR_ACTION_GAP
+    const val APP_BAR_ACTION_INSET = ComposeTokens.APP_BAR_ACTION_INSET
+    const val APP_BAR_LEADING_WIDTH = ComposeTokens.APP_BAR_LEADING_WIDTH
+    const val APP_BAR_TITLE_SPACING = ComposeTokens.APP_BAR_TITLE_SPACING
+    const val APP_BAR_TITLE_MAX_SCALE = ComposeTokens.APP_BAR_TITLE_MAX_SCALE
 
-    // 列表：metrics.dart / list_row.dart / list_selected.dart
-    const val LIST_ROW_MIN_HEIGHT = 56f
-    const val LIST_ROW_VERTICAL_PADDING = 10f
-    const val LIST_LEADING_SLOT_WIDTH = 24f
-    const val LIST_HORIZONTAL_TITLE_GAP = 16f
-    const val LIST_CONTENT_PADDING_H = 16f
-    const val LIST_MIN_TRAILING_WIDTH = 32f
-    const val LIST_SEPARATOR_END_INDENT = 14f
-    const val LIST_ROW_ICON_SIZE = 20f
-    const val LIST_CHEVRON_SIZE = 20f
+    const val LIST_ROW_MIN_HEIGHT = ComposeTokens.LIST_ROW_MIN_HEIGHT
+    const val LIST_ROW_VERTICAL_PADDING = ComposeTokens.LIST_ROW_VERTICAL_PADDING
+    const val LIST_LEADING_SLOT_WIDTH = ComposeTokens.LIST_LEADING_SLOT_WIDTH
+    const val LIST_HORIZONTAL_TITLE_GAP = ComposeTokens.LIST_HORIZONTAL_TITLE_GAP
+    const val LIST_CONTENT_PADDING_H = ComposeTokens.LIST_CONTENT_PADDING_H
+    const val LIST_MIN_TRAILING_WIDTH = ComposeTokens.LIST_MIN_TRAILING_WIDTH
+    const val LIST_SEPARATOR_END_INDENT = ComposeTokens.LIST_SEPARATOR_END_INDENT
+    const val LIST_ROW_ICON_SIZE = ComposeTokens.LIST_ROW_ICON_SIZE
+    const val LIST_CHEVRON_SIZE = ComposeTokens.LIST_CHEVRON_SIZE
 
-    // 分组标题：listHeaderPaddingOf / ListHeader
-    const val HEADER_PADDING_LEFT = 16f
-    const val HEADER_PADDING_RIGHT = 16f
-    const val HEADER_PADDING_TOP = 24f
-    const val HEADER_PADDING_BOTTOM = 8f
-    const val HEADER_LABEL_PADDING_H = 10f
-    const val HEADER_LABEL_PADDING_V = 4f
-    const val HEADER_ACTIONS_GAP = 6f
-    const val HEADER_ROW_MIN_HEIGHT = 36f
-    const val HEADER_ROW_SPACING = 12f
+    const val HEADER_PADDING_LEFT = ComposeTokens.HEADER_PADDING_LEFT
+    const val HEADER_PADDING_RIGHT = ComposeTokens.HEADER_PADDING_RIGHT
+    const val HEADER_PADDING_TOP = ComposeTokens.HEADER_PADDING_TOP
+    const val HEADER_PADDING_BOTTOM = ComposeTokens.HEADER_PADDING_BOTTOM
+    const val HEADER_LABEL_PADDING_H = ComposeTokens.HEADER_LABEL_PADDING_H
+    const val HEADER_LABEL_PADDING_V = ComposeTokens.HEADER_LABEL_PADDING_V
+    const val HEADER_ACTIONS_GAP = ComposeTokens.HEADER_ACTIONS_GAP
+    const val HEADER_ROW_MIN_HEIGHT = ComposeTokens.HEADER_ROW_MIN_HEIGHT
+    const val HEADER_ROW_SPACING = ComposeTokens.HEADER_ROW_SPACING
 
-    // 圆角：AppCorner.standard
-    const val CORNER_STANDARD = 24f
+    const val CORNER_STANDARD = ComposeTokens.CORNER_STANDARD
 
-    // 交互：ElasticPress（navigation_dock_press.dart / navigation_dock.dart）
-    /** `_pressGrowth`：按下时按面板最长边膨胀，上限为 `_maxPressGrowth` 像素。 */
-    const val PRESS_GROWTH = 1f / 8f
-    const val MAX_PRESS_GROWTH = 16f
-    /** `_liftSnap`：轻点松手后仍先膨胀到该值再回弹。 */
-    const val LIFT_SNAP = 0.975f
-    /** `_pullLimit`：拖拽跟随的橡皮筋上限，按面板最短边取比例。 */
-    const val PULL_LIMIT = 7f / 32f
-    /** `_pullStretch`：拖拽时按位移比例拉伸。 */
-    const val PULL_STRETCH = 0.5f
-    /** `_pressSpring`：mass 1、stiffness 311、ratio 0.593。 */
-    const val PRESS_SPRING_DAMPING = 0.593f
-    const val PRESS_SPRING_STIFFNESS = 311f
-    /** `_trackSpring`：`withDurationAndBounce(120ms)`，bounce 0 即临界阻尼。 */
-    const val TRACK_SPRING_DAMPING = 1f
-    const val TRACK_SPRING_MILLIS = 120f
+    const val PRESS_GROWTH = ComposeTokens.PRESS_GROWTH
+    const val MAX_PRESS_GROWTH = ComposeTokens.MAX_PRESS_GROWTH
+    const val LIFT_SNAP = ComposeTokens.LIFT_SNAP
+    const val PULL_LIMIT = ComposeTokens.PULL_LIMIT
+    const val PULL_STRETCH = ComposeTokens.PULL_STRETCH
+    const val PRESS_SPRING_DAMPING = ComposeTokens.PRESS_SPRING_DAMPING
+    const val PRESS_SPRING_STIFFNESS = ComposeTokens.PRESS_SPRING_STIFFNESS
+    const val TRACK_SPRING_DAMPING = ComposeTokens.TRACK_SPRING_DAMPING
+    const val TRACK_SPRING_MILLIS = ComposeTokens.TRACK_SPRING_MILLIS
 
-    // 分隔线：CommonDivider
-    const val DIVIDER_ALPHA = 0.14f
+    const val DIVIDER_ALPHA = ComposeTokens.DIVIDER_ALPHA
+    const val PAGE_BOTTOM_GAP = ComposeTokens.PAGE_BOTTOM_GAP
+    const val HOVER_ALPHA = ComposeTokens.HOVER_ALPHA
 
-    /** `DockInsetScope.pageBottomGap`：列表底部与窗口底边的间距。 */
-    const val PAGE_BOTTOM_GAP = 16f
+    const val PAGE_TITLE_SIZE = ComposeTokens.PAGE_TITLE_SIZE
+    const val PAGE_TITLE_LEADING = ComposeTokens.PAGE_TITLE_LEADING
+    const val PAGE_TITLE_WEIGHT = ComposeTokens.PAGE_TITLE_WEIGHT
+    const val CARD_TITLE_SIZE = ComposeTokens.CARD_TITLE_SIZE
+    const val CARD_TITLE_LEADING = ComposeTokens.CARD_TITLE_LEADING
+    const val CARD_TITLE_WEIGHT = ComposeTokens.CARD_TITLE_WEIGHT
+    const val ROW_TITLE_SIZE = ComposeTokens.ROW_TITLE_SIZE
+    const val ROW_TITLE_LEADING = ComposeTokens.ROW_TITLE_LEADING
+    const val ROW_TITLE_WEIGHT = ComposeTokens.ROW_TITLE_WEIGHT
+    const val SECTION_LABEL_SIZE = ComposeTokens.SECTION_LABEL_SIZE
+    const val SECTION_LABEL_LEADING = ComposeTokens.SECTION_LABEL_LEADING
+    const val SECTION_LABEL_WEIGHT = ComposeTokens.SECTION_LABEL_WEIGHT
 
-    // 悬停：PressSurface 的 hover 叠加色（与 Flutter 侧对齐，Android 无悬停）
-    const val HOVER_ALPHA = 0.04f
+    fun adaptiveScale(textScale: Float): Float = ComposeTokens.adaptiveScale(textScale)
 
-    // 排版：AppTextRole
-    const val PAGE_TITLE_SIZE = 24f
-    const val PAGE_TITLE_LEADING = 30f
-    const val PAGE_TITLE_WEIGHT = 600
+    fun titleScale(textScale: Float): Float = ComposeTokens.titleScale(textScale)
 
-    const val CARD_TITLE_SIZE = 17f
-    const val CARD_TITLE_LEADING = 22f
-    const val CARD_TITLE_WEIGHT = 600
+    fun headerPadding(textScale: Float): com.haoze.diting.composeshared.HeaderPadding =
+        ComposeTokens.headerPadding(textScale)
 
-    const val ROW_TITLE_SIZE = 17f
-    const val ROW_TITLE_LEADING = 22f
-    const val ROW_TITLE_WEIGHT = 400
+    fun headerLabelPaddingH(textScale: Float): Float = ComposeTokens.headerLabelPaddingH(textScale)
 
-    const val SECTION_LABEL_SIZE = 13f
-    const val SECTION_LABEL_LEADING = 18f
-    const val SECTION_LABEL_WEIGHT = 600
+    fun headerLabelPaddingV(textScale: Float): Float = ComposeTokens.headerLabelPaddingV(textScale)
 
-    /** `1.mAp(context)`：字号缩放对间距只施加一半影响，且不会超过 1 倍。 */
-    fun adaptiveScale(textScale: Float): Float =
-        min(1f + (textScale - 1f) * 0.5f, 1f)
+    fun rowHeight(textScale: Float): Float = ComposeTokens.rowHeight(textScale)
 
-    fun titleScale(textScale: Float): Float = min(textScale, APP_BAR_TITLE_MAX_SCALE)
-
-    /** ListHeader 的外边距，已扣除动作按钮造成的 overhang。 */
-    fun headerPadding(textScale: Float): HeaderPadding {
-        val scale = adaptiveScale(textScale)
-        val lineHeight = SECTION_LABEL_LEADING * textScale
-        val overhang = (HEADER_ROW_MIN_HEIGHT - lineHeight) / 2f
-        return HeaderPadding(
-            left = HEADER_PADDING_LEFT * scale,
-            top = max(0f, HEADER_PADDING_TOP * scale - overhang),
-            right = HEADER_PADDING_RIGHT * scale,
-            bottom = max(HEADER_ACTIONS_GAP, HEADER_PADDING_BOTTOM * scale - overhang),
-        )
-    }
-
-    fun headerLabelPaddingH(textScale: Float): Float = HEADER_LABEL_PADDING_H * adaptiveScale(textScale)
-
-    fun headerLabelPaddingV(textScale: Float): Float = HEADER_LABEL_PADDING_V * adaptiveScale(textScale)
-
-    /** listRowExtent(titleHeight: 22 * textScale)：单行条目高度。 */
-    fun rowHeight(textScale: Float): Float =
-        max(LIST_ROW_MIN_HEIGHT, ROW_TITLE_LEADING * textScale + 2 * LIST_ROW_VERTICAL_PADDING)
-
-    /** 与 `_RenderListRowSeparator._thickness` 相同的发丝线宽度（单位 dp）。 */
-    fun dividerThickness(density: Float): Float {
-        val pixels = (density * 0.75f).roundToInt()
-        val resolved = if (pixels < 1) 1 else pixels
-        return resolved / density
-    }
-
-    fun pageTitleColor(color: Color): Color = color
-
-    /** 列表行内边距（水平）。 */
-    val rowContentPadding: Float = LIST_CONTENT_PADDING_H
+    fun dividerThickness(density: Float): Float = ComposeTokens.dividerThickness(density)
 }
 
-internal data class HeaderPadding(
-    val left: Float,
-    val top: Float,
-    val right: Float,
-    val bottom: Float,
-)
+/** Tabler Icons 码位别名；权威定义位于 `ComposeGlyphs`。 */
+internal object TablerGlyphs {
+    const val TOOL = com.haoze.diting.composeshared.ComposeGlyphs.TOOL
+    const val STACK_2 = com.haoze.diting.composeshared.ComposeGlyphs.STACK_2
+    const val INFO_CIRCLE = com.haoze.diting.composeshared.ComposeGlyphs.INFO_CIRCLE
+    const val LANGUAGE = com.haoze.diting.composeshared.ComposeGlyphs.LANGUAGE
+    const val CHEVRON_RIGHT = com.haoze.diting.composeshared.ComposeGlyphs.CHEVRON_RIGHT
+    const val CHEVRON_LEFT = com.haoze.diting.composeshared.ComposeGlyphs.CHEVRON_LEFT
+}

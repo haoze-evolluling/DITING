@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.WindowCompat
 import com.haoze.diting.MainActivity
+import com.haoze.diting.composeshared.luminance
 
 /**
  * 「其他设置」页的独立 Activity：直接以 Jetpack Compose 渲染 [OtherSettingsScreen]，

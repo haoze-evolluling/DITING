@@ -1,5 +1,6 @@
 library;
 
+import 'package:diting_android/pages/hub/network/outbound_proxy_page.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -72,6 +73,11 @@ void openLocation(BuildContext context, String location) {
   // 「其他设置」已是一个独立的原生 Activity，不再走 Flutter 路由。
   if (location == Routes.settings) {
     openOtherSettings(context);
+    return;
+  }
+  // 「出站代理」同样是独立的原生 Activity。
+  if (location == '/hub/outbound-proxy') {
+    openOutboundProxy(context);
     return;
   }
   if (isBranchRoot(location) && goToBranch(context, location)) {

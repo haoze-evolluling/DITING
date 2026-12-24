@@ -42,20 +42,8 @@ Map<String, Object?> otherSettingsPayload(
     'bottomInset': DockInsetScope.of(context),
     'showBack': ModalRoute.of(context)?.impliesAppBarDismissal ?? false,
     'fontFamily': fontFamily,
-    'fontPath': _fontPathOf(fonts, fontFamily),
+    'fontPath': fontPathOf(fonts, fontFamily),
   };
-}
-
-String? _fontPathOf(List<ImportedFont> fonts, String? family) {
-  if (family == null) {
-    return null;
-  }
-  for (final font in fonts) {
-    if (font.family == family) {
-      return font.path;
-    }
-  }
-  return null;
 }
 
 /// 启动「其他设置」Activity。
