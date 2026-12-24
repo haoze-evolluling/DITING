@@ -1,5 +1,4 @@
-import 'package:diting_android/pages/about/app_update_settings_page.dart';
-import 'package:diting_android/pages/about/open_source_credits_page.dart';
+import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/appearance/appearance_color_page.dart';
 import 'package:diting_android/pages/appearance/appearance_shared_pages.dart';
 import 'package:diting_android/pages/appearance/feedback_motion_page.dart';
@@ -12,7 +11,6 @@ import 'package:diting_android/pages/appearance/settings_route_pages.dart';
 import 'package:diting_android/pages/appearance/theme_page.dart';
 import 'package:diting_android/pages/appearance/wallpaper_page.dart';
 import 'package:diting_android/pages/system/ip_quality_page.dart';
-import 'package:diting_android/pages/system/sponsor_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/navigator.dart';
 import 'package:flutter/widgets.dart';
@@ -83,8 +81,8 @@ List<RouteBase> systemRoutes() => [
     SystemPaths.routeExclude,
     const SettingsRouteListPage(kind: RouteListKind.exclude),
   ),
-  _route(SystemPaths.sponsor, const SponsorPage()),
+  _route(SystemPaths.sponsor, const AboutLauncherPage(initialScreen: 'sponsor')),
   _route(SystemPaths.ipQuality, const IpQualityPage()),
-  _route(SystemPaths.credits, const OpenSourceCreditsPage()),
-  _route(SystemPaths.updateSettings, const AppUpdateSettingsPage()),
+  _route(SystemPaths.credits, const AboutLauncherPage(initialScreen: 'credits')),
+  _route(SystemPaths.updateSettings, const AboutLauncherPage(initialScreen: 'update')),
 ];

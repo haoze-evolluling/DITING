@@ -165,7 +165,7 @@ internal fun ComposeTonalChip(
     }
 }
 
-/** `InlineNotice` 的 Compose 复刻：warningContainer + 10dp 内边距 + 16dp 图标。 */
+/** `InlineNotice` 的 Compose 复刻：warningContainer + 10dp 内边距 + 图标。 */
 @Composable
 internal fun ComposeInlineNotice(
     message: String,
@@ -174,6 +174,7 @@ internal fun ComposeInlineNotice(
     styles: ComposeTextStyles,
     modifier: Modifier = Modifier,
     glyph: Int = ComposeGlyphs.ALERT_TRIANGLE,
+    glyphSize: Float = 16f,
 ) {
     val density = LocalDensity.current.density
     val shape = remember(density) {
@@ -193,7 +194,7 @@ internal fun ComposeInlineNotice(
         ) {
             TablerIcon(
                 glyph = glyph,
-                size = 16f,
+                size = glyphSize,
                 color = colors.onWarningContainer,
                 styles = styles,
             )
@@ -259,7 +260,7 @@ internal fun ComposeTonalButtonBar(
             if (glyph != null) {
                 TablerIcon(
                     glyph = glyph,
-                    size = ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                    size = 18f,
                     color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f),
                     styles = styles,
                 )
@@ -273,6 +274,37 @@ internal fun ComposeTonalButtonBar(
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** `ProgressLine` 的 Compose 复刻：超椭圆裁切轨道与填充条。 */
+@Composable
+internal fun ComposeProgressLine(
+    progress: Float,
+    colors: ComposeColors,
+    modifier: Modifier = Modifier,
+    minHeight: Float = 8f,
+    fillColor: Color = colors.primary,
+) {
+    val density = LocalDensity.current.density
+    val shape = remember(density) {
+        val radius = ComposeTokens.CORNER_STANDARD * density
+        RoundedSuperellipseShape(radius, radius, radius, radius)
+    }
+    val value = progress.coerceIn(0f, 1f)
+    androidx.compose.foundation.Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(minHeight.dp)
+            .clip(shape)
+            .background(colors.card),
+    ) {
+        if (value > 0f) {
+            drawRect(
+                color = fillColor,
+                size = androidx.compose.ui.geometry.Size(size.width * value, size.height),
             )
         }
     }

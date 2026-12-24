@@ -19,7 +19,7 @@ import 'package:diting_android/pages/hub/troubleshooting/error_code_detail_page.
 import 'package:diting_android/pages/hub/storage/log_retention_page.dart';
 import 'package:diting_android/pages/hub/provider/provider_management_page.dart';
 import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
-import 'package:diting_android/pages/hub/recognition/recognition_pages.dart';
+import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/hub/rules/resolution_mode_page.dart';
 import 'package:diting_android/pages/hub/rules/rule_control_page.dart';
 import 'package:diting_android/pages/rules/block_pause_page.dart';
@@ -191,5 +191,5 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.configTransferAuto, const AutoBackupPage()),
   _route(HubPaths.configTransferHistory, const BackupHistoryPage()),
   _route(HubPaths.configTransferWebdav, const ConfigTransferWebdavPage()),
-  _route(HubPaths.sponsorList, const SponsorListPage()),
+  _route(HubPaths.sponsorList, const AboutLauncherPage(initialScreen: 'sponsorList')),
 ];

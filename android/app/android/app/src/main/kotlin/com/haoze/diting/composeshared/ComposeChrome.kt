@@ -232,9 +232,11 @@ internal fun TonalIconButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
     buttonSize: Float = ComposeTokens.TONAL_BUTTON_BAR,
+    selected: Boolean = false,
+    loading: Boolean = false,
 ) {
-    val containerColor = colors.card
-    val tint = colors.onSurface
+    val containerColor = if (selected) colors.primary else colors.card
+    val tint = if (selected) colors.onPrimary else colors.onSurface
     val interaction = remember { MutableInteractionSource() }
     val elastic = rememberElasticPressState()
     var tooltipVisible by remember { mutableStateOf(false) }
@@ -270,7 +272,7 @@ internal fun TonalIconButton(
                 .combinedClickable(
                     interactionSource = interaction,
                     indication = ripple(color = tint, bounded = true),
-                    enabled = enabled,
+                    enabled = enabled && !loading,
                     onClick = onClick,
                     onLongClick = if (tooltip == null) {
                         null
@@ -303,6 +305,8 @@ internal data class ComposeBarIconAction(
     val glyph: Int,
     val tooltip: String? = null,
     val enabled: Boolean = true,
+    val selected: Boolean = false,
+    val loading: Boolean = false,
     val onClick: () -> Unit,
 )
 
@@ -327,6 +331,8 @@ internal fun ComposeGroupedIconButtons(
                 tooltip = action.tooltip,
                 onClick = action.onClick,
                 enabled = action.enabled,
+                selected = action.selected,
+                loading = action.loading,
             )
         }
         return
@@ -360,25 +366,35 @@ internal fun ComposeGroupedIconButtons(
                 Box(
                     Modifier
                         .size(ComposeTokens.TONAL_BUTTON_BAR.dp)
+                        .clip(CircleShape)
+                        .background(if (action.selected) colors.primary else Color.Transparent)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            enabled = action.enabled,
+                            enabled = action.enabled && !action.loading,
                             onClick = action.onClick,
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TablerIcon(
-                        glyph = action.glyph,
-                        size = ComposeTokens.TONAL_BUTTON_BAR_ICON,
-                        color = if (action.enabled) {
-                            colors.onSurface
-                        } else {
-                            colors.onSurface.copy(alpha = 0.38f)
-                        },
-                        styles = styles,
-                        baselineShift = -0.5f / ComposeTokens.TONAL_BUTTON_BAR_ICON,
-                    )
+                    if (action.loading) {
+                        ComposeCircleLoading(
+                            color = colors.primary,
+                            size = ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                        )
+                    } else {
+                        val tint = when {
+                            action.selected -> colors.onPrimary
+                            action.enabled -> colors.onSurface
+                            else -> colors.onSurface.copy(alpha = 0.38f)
+                        }
+                        TablerIcon(
+                            glyph = action.glyph,
+                            size = ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                            color = tint,
+                            styles = styles,
+                            baselineShift = -0.5f / ComposeTokens.TONAL_BUTTON_BAR_ICON,
+                        )
+                    }
                 }
             }
         }
@@ -643,6 +659,7 @@ internal fun ComposeListRowContainer(
     bottomRadius: Float,
     separatorVisible: Boolean,
     density: Float,
+    separatorStart: Float? = null,
     onPressedChange: (Boolean) -> Unit = {},
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -683,9 +700,9 @@ internal fun ComposeListRowContainer(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .padding(
-                        start = (ComposeTokens.LIST_CONTENT_PADDING_H +
+                        start = (separatorStart ?: (ComposeTokens.LIST_CONTENT_PADDING_H +
                             ComposeTokens.LIST_LEADING_SLOT_WIDTH +
-                            ComposeTokens.LIST_HORIZONTAL_TITLE_GAP).dp,
+                            ComposeTokens.LIST_HORIZONTAL_TITLE_GAP)).dp,
                         end = ComposeTokens.LIST_SEPARATOR_END_INDENT.dp,
                     )
                     .height(separatorThickness.dp)

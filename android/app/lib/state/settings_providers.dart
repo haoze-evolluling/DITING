@@ -310,6 +310,11 @@ class AppAutoUpdateNotifier extends Notifier<bool> {
     _settings(ref).setDisableStartupUpdateCheck(!enabled);
     _bump(ref);
   }
+
+  /// 原生「更新设置」页直接写偏好后，回到 Flutter 时只同步状态、不再回写。
+  void sync(bool enabled) {
+    if (state != enabled) state = enabled;
+  }
 }
 
 final appAutoUpdateProvider = NotifierProvider<AppAutoUpdateNotifier, bool>(

@@ -65,6 +65,14 @@ internal class ComposeTextStyles(
         color = color,
     )
 
+    fun sectionTitle(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.SECTION_TITLE_SIZE,
+        leading = ComposeTokens.SECTION_TITLE_LEADING,
+        weight = ComposeTokens.SECTION_TITLE_WEIGHT,
+        scale = textScale,
+        color = color,
+    )
+
     fun sectionLabel(textScale: Float, color: Color): TextStyle = style(
         size = ComposeTokens.SECTION_LABEL_SIZE,
         leading = ComposeTokens.SECTION_LABEL_LEADING,
@@ -108,6 +116,14 @@ internal class ComposeTextStyles(
     fun caption(textScale: Float, color: Color): TextStyle = style(
         size = ComposeTokens.CAPTION_SIZE,
         leading = ComposeTokens.CAPTION_LEADING,
+        weight = 400,
+        scale = textScale,
+        color = color,
+    )
+
+    fun micro(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.MICRO_SIZE,
+        leading = ComposeTokens.MICRO_LEADING,
         weight = 400,
         scale = textScale,
         color = color,

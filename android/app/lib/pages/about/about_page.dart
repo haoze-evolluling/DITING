@@ -1,347 +1,207 @@
 library;
 
+import 'dart:convert';
+
 import 'package:diting_android/app/l10n/l10n.dart';
+import 'package:diting_android/data/mock/mock_system.dart';
+import 'package:diting_android/data/native/about_bridge.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/pages/system/app_info.dart';
-import 'package:diting_android/pages/system/disclaimer_page.dart';
-import 'package:diting_android/routes/hub_routes.dart';
-import 'package:diting_android/routes/system_routes.dart';
+import 'package:diting_android/state/config_providers_resources.dart';
 import 'package:diting_android/state/system_providers.dart';
-import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/app_snack.dart';
-import 'package:diting_android/widgets/nav_entry_row.dart';
-import 'package:diting_android/widgets/note_card.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
-import 'package:diting_android/widgets/status_pill.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AboutPage extends ConsumerWidget {
-  const AboutPage({super.key});
+/// 「关于」页及其全部子页面已迁移为独立的 Android Activity（Kotlin + Jetpack Compose），
+/// 界面代码见 `android/app/src/main/kotlin/com/haoze/diting/about/`。
+///
+/// Flutter 侧只负责把主题快照、本地化文案、免责声明条款与当前更新状态下发给原生；
+/// 更新检查、下载与安装仍复用 Flutter 侧既有实现，并由原生侧发起调用。
+Map<String, Object?> aboutPayload(
+  BuildContext context,
+  ProviderContainer container, {
+  String initialScreen = 'main',
+}) {
+  final l10n = context.l10n;
+  final terms = <Map<String, Object?>>[
+    for (final term in mockDisclaimerTerms(l10n))
+      <String, Object?>{'title': term.title, 'content': term.content},
+  ];
+  final update = container.read(updateProvider);
+  final zh = Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    ...updateStatePayload(update),
+    'initialScreen': initialScreen,
+    'version': container.read(appVersionProvider).name,
+    'userAgent': container.read(requestUserAgentProvider),
+    'projectRepositoryUrl': projectRepositoryUrl,
+    'qqGroupUri': qqGroupUri,
+    'sponsorReadmeUrl': sponsorReadmeUrl,
+    'flClashRepositoryUrl': flClashRepositoryUrl,
+    'blockAdsRepositoryUrl': blockAdsRepositoryUrl,
+    'bettboxRepositoryUrl': bettboxRepositoryUrl,
+    'disclaimerTermsJson': jsonEncode(terms),
+    'titleAbout': l10n.aboutTitle,
+    'titleSponsor': l10n.aboutSponsor,
+    'titleCredits': l10n.aboutCredits,
+    'titleUpdateSettings': l10n.aboutUpdateSettings,
+    'titleDisclaimer': l10n.disclaimerTitle,
+    'titleSponsorList': l10n.recognitionSponsorTitle,
+    'appName': l10n.aboutAppName,
+    'tagline': l10n.aboutTagline,
+    'aboutMore': l10n.aboutMore,
+    'aboutProject': l10n.aboutProject,
+    'aboutJoinQq': l10n.aboutJoinQq,
+    'qqGroupLabel': l10n.aboutQqGroup(qqGroupNumber),
+    'aboutSupport': l10n.aboutSupport,
+    'hubSponsor': l10n.hubSponsor,
+    'aboutSponsorList': l10n.aboutSponsorList,
+    'aboutCreditsSection': l10n.aboutCreditsSection,
+    'aboutCreditsEntry': l10n.aboutCreditsEntry,
+    'aboutLegal': l10n.aboutLegal,
+    'aboutDisclaimerEntry': l10n.aboutDisclaimerEntry,
+    'aboutCreditsProjects': l10n.aboutCreditsProjects,
+    'aboutCreditsUi': l10n.aboutCreditsUi,
+    'aboutCreditsCore': l10n.aboutCreditsCore,
+    'aboutCreditsBettbox': l10n.aboutCreditsBettbox,
+    'aboutUpdateSection': l10n.aboutUpdateSection,
+    'aboutAutoUpdate': l10n.aboutAutoUpdate,
+    'aboutAutoUpdateOn': l10n.aboutAutoUpdateOn,
+    'aboutAutoUpdateOff': l10n.aboutAutoUpdateOff,
+    'aboutChecking': l10n.aboutChecking,
+    'aboutCheckUpdate': l10n.aboutCheckUpdate,
+    'aboutDownloading': l10n.aboutDownloading,
+    'aboutInstall': l10n.aboutInstall,
+    'aboutDownload': l10n.aboutDownload,
+    'aboutCheckingRelease': l10n.aboutCheckingRelease,
+    'aboutUpToDateTemplate': l10n.aboutUpToDate('{version}'),
+    'versionSuffixTemplate': l10n.aboutVersionSuffix('{version}'),
+    'foundVersionTemplate': l10n.aboutFoundVersion('{version}'),
+    'currentSuffixTemplate': l10n.aboutCurrentSuffix('{version}'),
+    'aboutNew': l10n.aboutNew,
+    'aboutNewVersion': l10n.aboutNewVersion,
+    'updatePackageTemplate': l10n.aboutUpdatePackage('{version}'),
+    'linkCopyFallbackTemplate': l10n.aboutLinkCopyFallback('{url}'),
+    'aboutInstallerFailed': l10n.aboutInstallerFailed,
+    'genericRetry': zh ? '操作失败，请稍后重试' : 'Operation failed, please try again later',
+    'sponsorGithub': l10n.sponsorGithub,
+    'sponsorReadme': l10n.sponsorReadme,
+    'sponsorReadmeCopied': l10n.sponsorReadmeCopied,
+    'sponsorUsage': l10n.sponsorUsage,
+    'sponsorUsageNewFeatures': l10n.sponsorUsageNewFeatures,
+    'sponsorUsageBugs': l10n.sponsorUsageBugs,
+    'sponsorUsageTokens': l10n.sponsorUsageTokens,
+    'sponsorFreeWays': l10n.sponsorFreeWays,
+    'sponsorFreeStar': l10n.sponsorFreeStar,
+    'sponsorFreeIssue': l10n.sponsorFreeIssue,
+    'sponsorFreePr': l10n.sponsorFreePr,
+    'sponsorFreeShare': l10n.sponsorFreeShare,
+    'sponsorBuyDrink': l10n.sponsorBuyDrink,
+    'sponsorSupportKicker': l10n.sponsorSupportKicker,
+    'sponsorNote': l10n.sponsorNote,
+    'sponsorAlipay': l10n.sponsorAlipay,
+    'sponsorWechat': l10n.sponsorWechat,
+    'sponsorNickname': l10n.sponsorNickname,
+    'sponsorScan': l10n.sponsorScan,
+    'sponsorQrCodeTemplate': l10n.sponsorQrCode('{label}'),
+    'sponsorClose': l10n.sponsorClose,
+    'sponsorNoteShort': l10n.sponsorNoteShort,
+    'disclaimerTerms': l10n.disclaimerTerms,
+    'disclaimerSource': l10n.disclaimerSource,
+    'disclaimerReadFirst': l10n.disclaimerReadFirst,
+    'disclaimerIntro': l10n.disclaimerIntro,
+    'disclaimerLawful': l10n.disclaimerLawful,
+    'disclaimerFirstRun': l10n.disclaimerFirstRun,
+    'disclaimerImmutable': l10n.disclaimerImmutable,
+    'agreementMessage': l10n.agreementMessage,
+    'recognitionSponsorSection': l10n.recognitionSponsorSection,
+    'recognitionUpdated': l10n.recognitionUpdated,
+    'recognitionRefresh': l10n.recognitionRefresh,
+    'recognitionSortAsc': l10n.recognitionSortAsc,
+    'recognitionSortDesc': l10n.recognitionSortDesc,
+    'recognitionEmpty': l10n.recognitionEmpty,
+    'recognitionLoadFailed': l10n.recognitionLoadFailed,
+    'recognitionEmptyBody': l10n.recognitionEmptyBody,
+    'recognitionLoad': l10n.recognitionLoad,
+    'recognitionRetry': l10n.recognitionRetry,
+    'recognitionNoMembers': l10n.recognitionNoMembers,
+    'recognitionNoMembersBody': l10n.recognitionNoMembersBody,
+    'recognitionRefreshShort': l10n.recognitionRefreshShort,
+    'recognitionCached': l10n.recognitionCached,
+    'recognitionLastUpdateTemplate': l10n.recognitionLastUpdate('{time}'),
+    'recognitionCloudNote': l10n.recognitionCloudNote,
+    'recognitionGithubInterrupted': l10n.recognitionGithubInterrupted,
+    'recognitionGithubTimeout': l10n.recognitionGithubTimeout,
+    'recognitionNetworkUnavailable': l10n.recognitionNetworkUnavailable,
+    'recognitionInvalidConfigKeptTemplate': l10n.recognitionInvalidConfigKept(
+      '{detail}',
+    ),
+    'recognitionAvatarTooLarge': l10n.recognitionAvatarTooLarge,
+    'recognitionConfigTooLarge': l10n.recognitionConfigTooLarge,
+    'noticeInfo': l10n.errorSeverityInfo,
+    'noticeSuccess': l10n.commonSuccess,
+    'noticeWarning': l10n.errorSeverityWarning,
+    'noticeError': l10n.errorSeverityError,
+    'gotIt': l10n.commonGotIt,
+  };
+}
+
+/// 启动「关于」Activity。
+Future<void> openAboutPage(
+  BuildContext context, {
+  String initialScreen = 'main',
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  await container
+      .read(aboutBridgeProvider)
+      .open(aboutPayload(context, container, initialScreen: initialScreen));
+}
+
+/// 通过路由进入关于页时的宿主页：立即打开原生 Activity，返回 Flutter 后收起当前路由。
+class AboutLauncherPage extends ConsumerStatefulWidget {
+  const AboutLauncherPage({super.key, this.initialScreen = 'main'});
+
+  final String initialScreen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final update = ref.watch(updateProvider);
-    final notifier = ref.read(updateProvider.notifier);
-    return CommonScaffold(
-      title: context.l10n.aboutTitle,
-      iconActions: [
-        IconButtonData(
-          glyph: TablerIcons.settings,
-          tooltip: context.l10n.aboutUpdateSettings,
-          onPressed: () => context.push(SystemPaths.updateSettings),
-        ),
-      ],
-      body: PageBody(
-        children: [
-          _AboutHero(
-            version: ref.watch(appVersionProvider).name,
-            update: update,
-            onCheck: update.stage.isBusy ? null : notifier.check,
-            onDownload: update.stage.isBusy ? null : notifier.download,
-            onInstall: () => _install(context, ref),
-          ),
-          const SizedBox(height: 8),
-          generateSection(
-            title: context.l10n.aboutMore,
-            items: [
-              _LinkRow(
-                glyph: TablerIcons.code,
-                title: context.l10n.aboutProject,
-                label: projectRepositoryUrl.replaceFirst('https://', ''),
-                url: projectRepositoryUrl,
-              ),
-              _LinkRow(
-                glyph: TablerIcons.send,
-                title: context.l10n.aboutJoinQq,
-                label: context.l10n.aboutQqGroup(qqGroupNumber),
-                url: qqGroupUri,
-              ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.aboutSupport,
-            items: [
-              NavEntryRow(
-                glyph: TablerIcons.heart,
-                title: context.l10n.hubSponsor,
-                onPressed: () => context.push(SystemPaths.sponsor),
-              ),
-              NavEntryRow(
-                glyph: TablerIcons.star,
-                title: context.l10n.aboutSponsorList,
-                onPressed: () => context.push(HubPaths.sponsorList),
-              ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.aboutCreditsSection,
-            items: [
-              NavEntryRow(
-                glyph: TablerIcons.code,
-                title: context.l10n.aboutCredits,
-                subtitle: context.l10n.aboutCreditsEntry,
-                onPressed: () => context.push(SystemPaths.credits),
-              ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.aboutLegal,
-            items: [
-              ListItem.next(
-                leading: const Icon(TablerIcons.gavel),
-                title: Text(context.l10n.aboutDisclaimerEntry),
-                widget: const DisclaimerPage(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
+  ConsumerState<AboutLauncherPage> createState() => _AboutLauncherPageState();
+}
+
+class _AboutLauncherPageState extends ConsumerState<AboutLauncherPage> {
+  bool _dispatched = false;
+  bool _opened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
   }
 
-  Future<void> _install(BuildContext context, WidgetRef ref) async {
-    final ok = await ref.read(updateProvider.notifier).install();
-    if (!context.mounted) return;
-    if (!ok) {
-      final reason =
-          ref.read(updateProvider).error ?? context.l10n.aboutInstallerFailed;
-      showAppSnack(
-        context,
-        reason,
-        duration: const Duration(milliseconds: 2200),
-      );
+  Future<void> _open() async {
+    if (_dispatched || !mounted) return;
+    _dispatched = true;
+    try {
+      _opened = true;
+      await openAboutPage(context, initialScreen: widget.initialScreen);
+    } finally {
+      _dispatched = false;
     }
   }
-}
-
-class _AboutHero extends StatelessWidget {
-  const _AboutHero({
-    required this.version,
-    required this.update,
-    required this.onCheck,
-    required this.onDownload,
-    required this.onInstall,
-  });
-
-  static const _logoSize = 96.0;
-  static const _logoInset = 14.0;
-
-  final String version;
-  final UpdateState update;
-  final VoidCallback? onCheck;
-  final VoidCallback? onDownload;
-  final VoidCallback onInstall;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final stage = update.stage;
-    final logoAsset = colorScheme.brightness == Brightness.dark
-        ? 'assets/images/icon_dark.webp'
-        : 'assets/images/icon.webp';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Column(
-        children: [
-          DecoratedBox(
-            decoration: ShapeDecoration(
-              color: context.raisedSurfaceLevel.colorOf(colorScheme),
-              shape: AppShape.standard,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(_logoInset),
-              child: Image.asset(
-                logoAsset,
-                width: _logoSize - _logoInset * 2,
-                height: _logoSize - _logoInset * 2,
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            context.l10n.aboutAppName,
-            style: AppTextRole.sectionTitle.of(context),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              _Pill(
-                label: 'v$version',
-                color: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
-              ),
-              _Pill(
-                label: 'GPL-3.0',
-                color: context.raisedSurfaceLevel.colorOf(colorScheme),
-                foregroundColor: colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Text(
-              context.l10n.aboutTagline,
-              textAlign: TextAlign.center,
-              style: AppTextRole.body
-                  .of(context)
-                  .copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-          ),
-          const SizedBox(height: 20),
-          TonalButton(
-            size: TonalButtonSize.bar,
-            glyph: TablerIcons.rotate_clockwise,
-            label: stage == UpdateStage.checking
-                ? context.l10n.aboutChecking
-                : context.l10n.aboutCheckUpdate,
-            onPressed: onCheck,
-          ),
-          if (stage == UpdateStage.downloading ||
-              stage == UpdateStage.downloaded)
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: _DownloadProgress(state: update),
-            ),
-          if (stage == UpdateStage.available ||
-              stage == UpdateStage.downloading ||
-              stage == UpdateStage.downloaded)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: TonalButton(
-                size: TonalButtonSize.section,
-                glyph: stage == UpdateStage.downloaded
-                    ? TablerIcons.check
-                    : TablerIcons.cloud_download,
-                label: switch (stage) {
-                  UpdateStage.downloading => context.l10n.aboutDownloading,
-                  UpdateStage.downloaded => context.l10n.aboutInstall,
-                  _ => context.l10n.aboutDownload,
-                },
-                onPressed: stage == UpdateStage.downloaded
-                    ? onInstall
-                    : onDownload,
-              ),
-            ),
-          if (_caption(context) case final caption?)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                caption.text,
-                textAlign: TextAlign.center,
-                style: AppTextRole.supportingText
-                    .of(context)
-                    .copyWith(color: caption.color),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  ({String text, Color color})? _caption(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final latest = update.info?.version;
-    final current = update.currentVersion;
-    return switch (update.stage) {
-      UpdateStage.idle => switch (update.error) {
-        final error? => (text: error, color: colorScheme.error),
-        null => null,
-      },
-      UpdateStage.checking => (
-        text: context.l10n.aboutCheckingRelease,
-        color: colorScheme.onSurfaceVariant,
-      ),
-      UpdateStage.upToDate => (
-        text: context.l10n.aboutUpToDate(
-          current == null ? '' : context.l10n.aboutVersionSuffix(current),
-        ),
-        color: colorScheme.success,
-      ),
-      UpdateStage.available => (
-        text: [
-          context.l10n.aboutFoundVersion(latest ?? context.l10n.aboutNew),
-          if (current != null) context.l10n.aboutCurrentSuffix(current),
-          if (update.error != null) ' · ${update.error}',
-        ].join(),
-        color: update.error == null ? colorScheme.primary : colorScheme.error,
-      ),
-      UpdateStage.downloading || UpdateStage.downloaded => (
-        text: context.l10n.aboutUpdatePackage(
-          latest ?? context.l10n.aboutNewVersion,
-        ),
-        color: colorScheme.onSurfaceVariant,
-      ),
-    };
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.color,
-    required this.foregroundColor,
-  });
-
-  final String label;
-  final Color color;
-  final Color foregroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return StatusPill(
-      label: label,
-      color: color,
-      foregroundColor: foregroundColor,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-    );
-  }
-}
-
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    required this.glyph,
-    required this.title,
-    required this.label,
-    required this.url,
-  });
-
-  final IconData glyph;
-  final String title;
-  final String label;
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem(
-      leading: Icon(glyph),
-      title: Text(title),
-      subtitle: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: const Icon(TablerIcons.external_link, size: 20),
-      onTap: () =>
-          openLinkOrCopy(context, url, context.l10n.aboutLinkCopyFallback(url)),
-    );
-  }
-}
-
-class _DownloadProgress extends StatelessWidget {
-  const _DownloadProgress({required this.state});
-
-  final UpdateState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final done = state.stage == UpdateStage.downloaded;
-    return ProgressLine(
-      value: state.progress,
-      minHeight: 8,
-      color: done ? colorScheme.success : colorScheme.primary,
-    );
+    ref.listen(nativePrefsSyncProvider, (_, _) {
+      if (!mounted || !_opened) return;
+      _opened = false;
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/');
+      }
+    });
+    return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer);
   }
 }

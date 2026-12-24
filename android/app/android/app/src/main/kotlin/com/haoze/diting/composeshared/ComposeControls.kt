@@ -422,6 +422,7 @@ internal fun ComposeTonalButton(
     styles: ComposeTextStyles,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    glyph: Int? = null,
 ) {
     val elastic = rememberElasticPressState()
     val density = LocalDensity.current.density
@@ -458,15 +459,38 @@ internal fun ComposeTonalButton(
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        ComposeText(
-            text = label,
-            style = styles.button(
-                textScale,
-                if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f),
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (glyph == null) {
+            ComposeText(
+                text = label,
+                style = styles.button(
+                    textScale,
+                    if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f),
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TablerIcon(
+                    glyph = glyph,
+                    size = ComposeTokens.TONAL_BUTTON_SECTION_ICON,
+                    color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f),
+                    styles = styles,
+                )
+                ComposeText(
+                    text = label,
+                    style = styles.button(
+                        textScale,
+                        if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f),
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
 

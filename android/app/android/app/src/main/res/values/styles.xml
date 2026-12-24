@@ -16,6 +16,7 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+    <style name="AboutTheme" parent="@style/OtherSettingsTheme" />
     <style name="OutboundProxyTheme" parent="@style/OtherSettingsTheme" />
     <style name="HttpsInspectionTheme" parent="@style/OtherSettingsTheme" />
     <style name="NetworkPagesTheme" parent="@style/OtherSettingsTheme" />

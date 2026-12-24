@@ -128,7 +128,10 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
         path: Routes.about,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) =>
-            androidDefaultPage(state, const AboutPage()),
+            androidDefaultPage(
+          state,
+          const AboutLauncherPage(initialScreen: 'main'),
+        ),
       ),
       GoRoute(
         path: Routes.modeSelect,

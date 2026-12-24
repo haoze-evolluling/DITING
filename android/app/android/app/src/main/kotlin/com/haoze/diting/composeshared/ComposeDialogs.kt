@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ripple
@@ -201,6 +202,7 @@ internal fun ComposeDialogShell(
     styles: ComposeTextStyles,
     onDismiss: (() -> Unit)?,
     actions: List<ComposeDialogAction> = emptyList(),
+    width: Float? = null,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -224,7 +226,13 @@ internal fun ComposeDialogShell(
         Column(
             Modifier
                 .padding(horizontal = ComposeTokens.DIALOG_INSET.dp)
-                .widthIn(min = 280.dp, max = ComposeTokens.DIALOG_ALERT_WIDTH.dp)
+                .then(
+                    if (width != null) {
+                        Modifier.width(width.dp)
+                    } else {
+                        Modifier.widthIn(min = 280.dp, max = ComposeTokens.DIALOG_ALERT_WIDTH.dp)
+                    },
+                )
                 .clip(shape)
                 .background(colors.floating)
                 .clickable(

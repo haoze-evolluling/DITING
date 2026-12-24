@@ -2,6 +2,7 @@ package com.haoze.diting
 
 import android.content.Intent
 import android.os.Bundle
+import com.haoze.diting.about.AboutBridge
 import com.haoze.diting.apps.AppsBridge
 import com.haoze.diting.automation.AutomationBridge
 import com.haoze.diting.cert.CaInspectionBridge
@@ -51,6 +52,7 @@ class MainActivity : FlutterActivity() {
         const val EXTRA_OPEN_ROUTE = "open_route"
     }
 
+    private var aboutBridge: AboutBridge? = null
     private var vpnBridge: VpnBridge? = null
     private var expressVpnBridge: ExpressVpnBridge? = null
     private var platformBridge: PlatformBridge? = null
@@ -86,6 +88,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        aboutBridge = AboutBridge(this).also { it.register(messenger) }
         otherSettingsBridge = OtherSettingsBridge(this).also { it.register(messenger) }
         networkPagesBridge = NetworkPagesBridge(this).also { it.register(messenger) }
         hiddenFeaturesBridge = HiddenFeaturesBridge(this).also { it.register(messenger) }

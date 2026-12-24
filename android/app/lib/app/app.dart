@@ -8,6 +8,7 @@ import 'package:diting_android/app/l10n/ui_strings.dart';
 import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
+import 'package:diting_android/data/native/about_bridge.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
@@ -56,6 +57,8 @@ class _DitingAppState extends ConsumerState<DitingApp> {
 
   AppLifecycleListener? _lifecycle;
   bool _autoUpdateChecking = false;
+
+  ProviderSubscription<UpdateState>? _updateSubscription;
 
   static const _autoUpdateDelay = Duration(seconds: 5);
 
@@ -132,6 +135,30 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     ref
         .read(developerSettingsBridgeProvider)
         .listenActions((action) => runDeveloperAction(ref, action));
+    ref.read(aboutBridgeProvider).listenUpdateRequests(
+      onCheckUpdate: () async {
+        await ref.read(updateProvider.notifier).check();
+        return updateStatePayload(ref.read(updateProvider));
+      },
+      onDownloadUpdate: () async {
+        await ref.read(updateProvider.notifier).download();
+        return updateStatePayload(ref.read(updateProvider));
+      },
+      onInstallUpdate: () async {
+        final ok = await ref.read(updateProvider.notifier).install();
+        final state = ref.read(updateProvider);
+        return <String, Object?>{
+          ...updateStatePayload(state),
+          'installOk': ok,
+          'installError': state.error,
+        };
+      },
+    );
+    _updateSubscription = ref.listenManual<UpdateState>(updateProvider, (_, next) {
+      unawaited(
+        ref.read(aboutBridgeProvider).publishUpdateState(updateStatePayload(next)),
+      );
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _runStartupChecks(immediate: true);
       _deferredStartupTimer = Timer(
@@ -191,6 +218,11 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         true;
     if (ref.read(developerModeProvider) != developer) {
       ref.read(developerModeProvider.notifier).toggle(developer);
+    }
+
+    final autoUpdate = !settings.disableStartupUpdateCheck;
+    if (ref.read(appAutoUpdateProvider) != autoUpdate) {
+      ref.read(appAutoUpdateProvider.notifier).sync(autoUpdate);
     }
 
     ref.read(nativePrefsSyncProvider.notifier).bump();
@@ -357,6 +389,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     _autoBackupDelayTimer?.cancel();
     _autoBackupDueTimer?.cancel();
     _deferredStartupTimer?.cancel();
+    _updateSubscription?.close();
     _lifecycle?.dispose();
     super.dispose();
   }

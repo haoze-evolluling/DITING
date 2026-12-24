@@ -35,6 +35,7 @@ internal fun ComposeListRow(
     leadingGlyph: Int? = null,
     leadingIconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
     leadingColor: Color = colors.onSurfaceVariant,
+    leadingSlotWidth: Float = ComposeTokens.LIST_LEADING_SLOT_WIDTH,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     onPressedChange: (Boolean) -> Unit = {},
@@ -42,16 +43,25 @@ internal fun ComposeListRow(
     subtitleMaxLines: Int = 1,
     titleColor: Color? = null,
     leadingContent: (@Composable () -> Unit)? = null,
+    titleContent: (@Composable () -> Unit)? = null,
+    subtitleContent: (@Composable () -> Unit)? = null,
     contentPaddingStart: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
     contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
 ) {
     val density = LocalDensity.current
     val subtitleHasLatin = subtitle != null &&
         subtitle.any { it.code < 0x2E80 && it.isLetterOrDigit() }
-    val rowHeight = if (subtitle != null) {
+    val hasSubtitle = subtitle != null || subtitleContent != null
+    val rowHeight = if (hasSubtitle) {
         ComposeTokens.twoLineRowHeight(textScale, subtitleHasLatin)
     } else {
         ComposeTokens.rowHeight(textScale)
+    }
+    val hasLeading = leadingContent != null || leadingGlyph != null
+    val separatorStart = if (hasLeading && leadingSlotWidth != ComposeTokens.LIST_LEADING_SLOT_WIDTH) {
+        contentPaddingStart + leadingSlotWidth + ComposeTokens.LIST_HORIZONTAL_TITLE_GAP
+    } else {
+        null
     }
     ComposeListRowContainer(
         colors = colors,
@@ -59,6 +69,7 @@ internal fun ComposeListRow(
         bottomRadius = bottomRadius,
         separatorVisible = separatorVisible,
         density = density.density,
+        separatorStart = separatorStart,
         onPressedChange = onPressedChange,
         onClick = onClick,
         modifier = modifier,
@@ -75,7 +86,7 @@ internal fun ComposeListRow(
         ) {
             if (leadingContent != null) {
                 Box(
-                    Modifier.width(ComposeTokens.LIST_LEADING_SLOT_WIDTH.dp),
+                    Modifier.width(leadingSlotWidth.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     leadingContent()
@@ -83,7 +94,7 @@ internal fun ComposeListRow(
                 Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
             } else if (leadingGlyph != null) {
                 Box(
-                    Modifier.width(ComposeTokens.LIST_LEADING_SLOT_WIDTH.dp),
+                    Modifier.width(leadingSlotWidth.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     TablerIcon(
@@ -107,14 +118,20 @@ internal fun ComposeListRow(
                         },
                     ),
             ) {
-                ComposeText(
-                    text = title,
-                    modifier = Modifier.offset(y = cjkRowTitleOffset(title, textScale)),
-                    style = styles.rowTitle(textScale, titleColor ?: colors.onSurface),
-                    maxLines = titleMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (subtitle != null) {
+                if (titleContent != null) {
+                    titleContent()
+                } else {
+                    ComposeText(
+                        text = title,
+                        modifier = Modifier.offset(y = cjkRowTitleOffset(title, textScale)),
+                        style = styles.rowTitle(textScale, titleColor ?: colors.onSurface),
+                        maxLines = titleMaxLines,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (subtitleContent != null) {
+                    subtitleContent()
+                } else if (subtitle != null) {
                     ComposeText(
                         text = subtitle,
                         style = styles.supporting(textScale, colors.onSurfaceVariant),
@@ -149,6 +166,9 @@ internal fun ComposeSwitchRow(
     leadingIconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
     leadingColor: Color = colors.onSurfaceVariant,
     subtitleMaxLines: Int = 1,
+    contentPaddingStart: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
+    contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
+    rowClickable: Boolean = true,
     onPressedChange: (Boolean) -> Unit = {},
 ) {
     ComposeListRow(
@@ -165,8 +185,10 @@ internal fun ComposeSwitchRow(
         leadingGlyph = leadingGlyph,
         leadingIconSize = leadingIconSize,
         leadingColor = leadingColor,
+        contentPaddingStart = contentPaddingStart,
+        contentPaddingEnd = contentPaddingEnd,
         onPressedChange = onPressedChange,
-        onClick = if (onChanged == null) null else ({ onChanged(!value) }),
+        onClick = if (onChanged == null || !rowClickable) null else ({ onChanged(!value) }),
         trailing = {
             ComposeSwitch(
                 value = value,

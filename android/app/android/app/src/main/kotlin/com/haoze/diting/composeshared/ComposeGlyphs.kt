@@ -69,6 +69,16 @@ internal object ComposeGlyphs {
     const val COPY = 0xea7a
     const val KEY = 0xeac7
     const val PLUG_OFF = 0xf180
+    const val CLOUD_DOWNLOAD = 0xea71
+    const val CODE = 0xea77
+    const val EXTERNAL_LINK = 0xea99
+    const val GAVEL = 0xef90
+    const val HEART = 0xeabe
+    const val PHOTO = 0xeb0a
+    const val QRCODE = 0xeb11
+    const val SEND = 0xeb1e
+    const val STAR = 0xeb2e
+    const val USER = 0xeb4d
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {

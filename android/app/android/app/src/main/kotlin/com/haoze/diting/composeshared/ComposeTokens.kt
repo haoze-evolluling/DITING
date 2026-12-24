@@ -161,6 +161,10 @@ internal object ComposeTokens {
     const val PAGE_TITLE_LEADING = 30f
     const val PAGE_TITLE_WEIGHT = 600
 
+    const val SECTION_TITLE_SIZE = 20f
+    const val SECTION_TITLE_LEADING = 26f
+    const val SECTION_TITLE_WEIGHT = 600
+
     const val CARD_TITLE_SIZE = 17f
     const val CARD_TITLE_LEADING = 22f
     const val CARD_TITLE_WEIGHT = 600
@@ -183,6 +187,9 @@ internal object ComposeTokens {
 
     const val CAPTION_SIZE = 12f
     const val CAPTION_LEADING = 16f
+
+    const val MICRO_SIZE = 11f
+    const val MICRO_LEADING = 14f
 
     const val BUTTON_SIZE = 15f
     const val BUTTON_LEADING = 20f

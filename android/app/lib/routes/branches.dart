@@ -1,5 +1,6 @@
 library;
 
+import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
@@ -82,6 +83,27 @@ void openLocation(BuildContext context, String location) {
   // 「其他设置」已是一个独立的原生 Activity，不再走 Flutter 路由。
   if (location == Routes.settings) {
     openOtherSettings(context);
+    return;
+  }
+  // 「关于」及其子页面（更新设置、致谢、免责声明、赞助、赞助者名单）由独立原生 Activity 承载。
+  if (location == Routes.about) {
+    openAboutPage(context);
+    return;
+  }
+  if (location == '/sponsor') {
+    openAboutPage(context, initialScreen: 'sponsor');
+    return;
+  }
+  if (location == '/about/credits') {
+    openAboutPage(context, initialScreen: 'credits');
+    return;
+  }
+  if (location == '/about/update') {
+    openAboutPage(context, initialScreen: 'update');
+    return;
+  }
+  if (location == '/hub/sponsor-list') {
+    openAboutPage(context, initialScreen: 'sponsorList');
     return;
   }
   // 「出站代理」同样是独立的原生 Activity。
