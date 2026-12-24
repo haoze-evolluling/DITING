@@ -1,10 +1,7 @@
 import 'package:diting_android/pages/config/user_agents_page.dart';
 import 'package:diting_android/pages/health/health_page.dart';
 import 'package:diting_android/pages/hub/subscription/subscription_version_page.dart';
-import 'package:diting_android/pages/network/connection_monitor_page.dart';
-import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
 import 'package:diting_android/pages/network/dns64_page.dart';
-import 'package:diting_android/pages/network/privacy_suite_page.dart';
 import 'package:diting_android/pages/network/profiles/net_profile_page.dart';
 import 'package:diting_android/pages/search/global_search_page.dart';
 import 'package:diting_android/pages/server/server_settings_page.dart';
@@ -26,19 +23,6 @@ List<RouteBase> configRoutes() => [
   ),
 ];
 
-abstract final class ConnectionRateLimitPaths {
-  static const root = '/network/connection-rate-limit';
-}
-
-List<RouteBase> connectionRateLimitRoutes() => [
-  GoRoute(
-    path: ConnectionRateLimitPaths.root,
-    parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const ConnectionRateLimitPage()),
-  ),
-];
-
 abstract final class Dns64Paths {
   static const root = '/network/dns64';
 }
@@ -49,19 +33,6 @@ List<RouteBase> dns64Routes() => [
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
         androidDefaultPage(state, const Dns64Page()),
-  ),
-];
-
-abstract final class FlowPaths {
-  static const root = '/network/flow';
-}
-
-List<RouteBase> flowRoutes() => [
-  GoRoute(
-    path: FlowPaths.root,
-    parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const ConnectionMonitorPage()),
   ),
 ];
 
@@ -88,19 +59,6 @@ List<RouteBase> networkProfileRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
         androidDefaultPage(state, const NetProfilePage()),
-  ),
-];
-
-abstract final class PrivacySuitePaths {
-  static const root = '/network/privacy';
-}
-
-List<RouteBase> privacySuiteRoutes() => [
-  GoRoute(
-    path: PrivacySuitePaths.root,
-    parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const PrivacySuitePage()),
   ),
 ];
 

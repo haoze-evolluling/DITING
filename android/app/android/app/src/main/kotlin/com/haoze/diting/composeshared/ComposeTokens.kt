@@ -222,10 +222,15 @@ internal object ComposeTokens {
     fun rowHeight(textScale: Float): Float =
         max(LIST_ROW_MIN_HEIGHT, ROW_TITLE_LEADING * textScale + 2 * LIST_ROW_VERTICAL_PADDING)
 
-    /** listRowExtent(titleHeight, subtitleHeight)：双行条目高度。 */
-    fun twoLineRowHeight(textScale: Float): Float = max(
+    /**
+     * listRowExtent(titleHeight, subtitleHeight)：双行条目高度。
+     * 副标题包含拉丁字符/数字时，Flutter 段落实际高度为 19dp（22 + 19 + 20 = 61dp）；
+     * 纯中文副标题仍为 18dp（22 + 18 + 20 = 60dp）。
+     */
+    fun twoLineRowHeight(textScale: Float, extraLatinLine: Boolean = false): Float = max(
         LIST_ROW_MIN_HEIGHT,
-        (ROW_TITLE_LEADING + SUPPORTING_LEADING) * textScale + 2 * LIST_TWO_LINE_VERTICAL_PADDING,
+        (ROW_TITLE_LEADING + SUPPORTING_LEADING + if (extraLatinLine) 1f else 0f) * textScale +
+            2 * LIST_TWO_LINE_VERTICAL_PADDING,
     )
 
     /** 与 `_RenderListRowSeparator._thickness` 相同的发丝线宽度（单位 dp）。 */

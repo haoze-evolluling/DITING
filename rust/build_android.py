@@ -122,6 +122,7 @@ REQUIRED_NATIVE_EXPORTS = (
     "diting_kernels_abi_version",
     "diting_rule_import_core_abi_version",
     "Java_com_haoze_diting_rule_RuleImportNative_call",
+    "Java_com_haoze_diting_networkpages_DnsConfigNative_tunnel",
 )
 
 TARGETS = {

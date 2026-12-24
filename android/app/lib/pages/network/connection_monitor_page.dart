@@ -1,135 +1,46 @@
 library;
 
-import 'dart:async';
-
-import 'package:diting_android/pages/network/app_insights_view.dart';
-import 'package:diting_android/pages/network/flow_connections_view.dart';
-import 'package:diting_android/state/flow_providers.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/native/network_pages_bridge.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
-enum ConnectionMonitorTab { live, insights }
-
-class ConnectionMonitorPage extends ConsumerStatefulWidget {
-  const ConnectionMonitorPage({super.key});
-
-  @override
-  ConsumerState<ConnectionMonitorPage> createState() =>
-      _ConnectionMonitorPageState();
+/// 「连接监控」页已重构为独立的 Android Activity（Kotlin + Jetpack Compose），
+/// 界面代码见 `android/app/src/main/kotlin/com/haoze/diting/networkpages/`。
+///
+/// Flutter 侧只负责把主题、字号缩放、字体与本地化文案组装成界面快照并启动该
+/// Activity；连接快照与汇总统计由原生侧直接完成。
+Map<String, Object?> connectionMonitorPayload(
+  BuildContext context,
+  ProviderContainer container,
+) {
+  final l10n = context.l10n;
+  final statTemplate = l10n
+      .appInsightsStat(123456789, 987654321, '__BYTES__')
+      .replaceAll('123456789', '{connections}')
+      .replaceAll('987654321', '{blocked}')
+      .replaceAll('__BYTES__', '{bytes}');
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    'title': l10n.flowTitle,
+    'liveTab': l10n.flowLiveTab,
+    'insightsTab': l10n.appInsightsTitle,
+    'refresh': l10n.flowRefresh,
+    'appsSection': l10n.flowAppsSection,
+    'reports': l10n.appInsightsReports,
+    'noDomains': l10n.appInsightsNoDomains,
+    'statTemplate': statTemplate,
+    'statusActive': l10n.flowStatusActive,
+    'statusFailed': l10n.flowStatusFailed,
+    'statusClosed': l10n.flowStatusClosed,
+  };
 }
 
-class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage>
-    with SingleTickerProviderStateMixin {
-  Timer? _timer;
-  late final _tabs = CommonTabController(length: 2, vsync: this);
-
-  ConnectionMonitorTab get _tab => ConnectionMonitorTab.values[_tabs.index];
-
-  @override
-  void initState() {
-    super.initState();
-    _tabs.addListener(_syncTab);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _refresh(full: true);
-      _timer = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _tabs
-      ..removeListener(_syncTab)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _syncTab() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  void _refresh({bool full = false}) {
-    if (!mounted) return;
-    ref.read(flowViewProvider.notifier).refresh(full: full);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final rows = ref.watch(flowViewProvider).rows;
-    final actions = [
-      IconButton(
-        tooltip: l10n.flowRefresh,
-        onPressed: () => _refresh(full: true),
-        icon: const Icon(TablerIcons.refresh),
-      ),
-    ];
-    return CommonScaffold(
-      title: l10n.flowTitle,
-      actions: actions,
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, context.appBarInset + 14, 16, 4),
-            child: SegmentedControl<ConnectionMonitorTab>(
-              segments: [
-                (ConnectionMonitorTab.live, l10n.flowLiveTab),
-                (ConnectionMonitorTab.insights, l10n.appInsightsTitle),
-              ],
-              value: _tab,
-              onChanged: (value) => _tabs.index = value.index,
-            ),
-          ),
-          Expanded(
-            child: CommonTabBarView(
-              controller: _tabs,
-              children: [
-                _TabBody(
-                  children: [FlowConnectionsView(rows: rows)],
-                ),
-                _TabBody(
-                  children: [
-                    AppInsightsView(
-                      reports: ref.watch(appReportsProvider),
-                      map: ref.watch(connectionMapProvider),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TabBody extends StatelessWidget {
-  const _TabBody({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return MediaQuery.removePadding(
-      context: context,
-      removeTop: true,
-      child: FloatingBarScope(
-        inset: 0,
-        child: RouteArrivalScope(
-          builder: (_, cacheExtent) => ListView(
-            scrollCacheExtent: cacheExtent,
-            padding: const EdgeInsets.only(top: 8),
-            children: [...children, const DockSpacer()],
-          ),
-        ),
-      ),
-    );
-  }
+/// 启动「连接监控」Activity。
+Future<void> openConnectionMonitor(BuildContext context) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  await container
+      .read(networkPagesBridgeProvider)
+      .openConnectionMonitor(connectionMonitorPayload(context, container));
 }

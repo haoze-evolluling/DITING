@@ -1,0 +1,160 @@
+package com.haoze.diting.composeshared
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+
+/**
+ * `ListItem` + `ListRow` 的 Compose 复刻：左侧图标槽 24、图标与标题间距 16、
+ * 右侧 trailing 与标题间距 16；行高与 Flutter 的 `listRowExtent` 一致。
+ */
+@Composable
+internal fun ComposeListRow(
+    title: String,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    topRadius: Float,
+    bottomRadius: Float,
+    separatorVisible: Boolean,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    leadingGlyph: Int? = null,
+    leadingIconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
+    leadingColor: Color = colors.onSurfaceVariant,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    onPressedChange: (Boolean) -> Unit = {},
+    titleMaxLines: Int = 1,
+    subtitleMaxLines: Int = 1,
+) {
+    val density = LocalDensity.current
+    val subtitleHasLatin = subtitle != null &&
+        subtitle.any { it.code < 0x2E80 && it.isLetterOrDigit() }
+    val rowHeight = if (subtitle != null) {
+        ComposeTokens.twoLineRowHeight(textScale, subtitleHasLatin)
+    } else {
+        ComposeTokens.rowHeight(textScale)
+    }
+    ComposeListRowContainer(
+        colors = colors,
+        topRadius = topRadius,
+        bottomRadius = bottomRadius,
+        separatorVisible = separatorVisible,
+        density = density.density,
+        onPressedChange = onPressedChange,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = rowHeight.dp)
+                .padding(horizontal = ComposeTokens.LIST_CONTENT_PADDING_H.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingGlyph != null) {
+                Box(
+                    Modifier.width(ComposeTokens.LIST_LEADING_SLOT_WIDTH.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TablerIcon(
+                        glyph = leadingGlyph,
+                        size = leadingIconSize,
+                        color = leadingColor,
+                        styles = styles,
+                    )
+                }
+                Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
+            }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .then(
+                        if (subtitleHasLatin) {
+                            Modifier.offset(y = (-0.5f * textScale).dp)
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                BasicText(
+                    text = title,
+                    modifier = Modifier.offset(y = cjkRowTitleOffset(title, textScale)),
+                    style = styles.rowTitle(textScale, colors.onSurface),
+                    maxLines = titleMaxLines,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle != null) {
+                    BasicText(
+                        text = subtitle,
+                        style = styles.supporting(textScale, colors.onSurfaceVariant),
+                        maxLines = subtitleMaxLines,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (trailing != null) {
+                Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
+                trailing()
+            }
+        }
+    }
+}
+
+/** 带右侧开关的列表行（`ListItem` + `CommonSwitch`）。 */
+@Composable
+internal fun ComposeSwitchRow(
+    title: String,
+    value: Boolean,
+    onChanged: ((Boolean) -> Unit)?,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    topRadius: Float,
+    bottomRadius: Float,
+    separatorVisible: Boolean,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    leadingGlyph: Int? = null,
+    leadingIconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
+    leadingColor: Color = colors.onSurfaceVariant,
+    onPressedChange: (Boolean) -> Unit = {},
+) {
+    ComposeListRow(
+        title = title,
+        subtitle = subtitle,
+        colors = colors,
+        textScale = textScale,
+        styles = styles,
+        topRadius = topRadius,
+        bottomRadius = bottomRadius,
+        separatorVisible = separatorVisible,
+        modifier = modifier,
+        leadingGlyph = leadingGlyph,
+        leadingIconSize = leadingIconSize,
+        leadingColor = leadingColor,
+        onPressedChange = onPressedChange,
+        trailing = {
+            ComposeSwitch(
+                value = value,
+                colors = colors,
+                onChanged = onChanged,
+            )
+        },
+    )
+}

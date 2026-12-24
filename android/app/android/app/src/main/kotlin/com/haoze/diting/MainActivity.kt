@@ -13,6 +13,7 @@ import com.haoze.diting.net.DiagnosticsBridge
 import com.haoze.diting.log.AutoCleanupBridge
 import com.haoze.diting.net.DnsLatencyBridge
 import com.haoze.diting.net.NetworkProfileBridge
+import com.haoze.diting.networkpages.NetworkPagesBridge
 import com.haoze.diting.othersettings.OtherSettingsBridge
 import com.haoze.diting.overlay.FloatingLogOverlay
 import com.haoze.diting.platform.AutoBackupBridge
@@ -52,6 +53,7 @@ class MainActivity : FlutterActivity() {
     private var permissionsBridge: PermissionsBridge? = null
     private var deepLinkBridge: DeepLinkBridge? = null
     private var otherSettingsBridge: OtherSettingsBridge? = null
+    private var networkPagesBridge: NetworkPagesBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -75,6 +77,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         otherSettingsBridge = OtherSettingsBridge(this).also { it.register(messenger) }
+        networkPagesBridge = NetworkPagesBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)

@@ -416,6 +416,7 @@ version = "0.1.0"
 dependencies = [
  "diting-config-core",
  "diting-ffi-core",
+ "jni",
  "serde",
  "serde_json",
 ]

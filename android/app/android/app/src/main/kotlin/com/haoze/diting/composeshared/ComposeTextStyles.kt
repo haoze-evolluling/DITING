@@ -7,6 +7,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -16,6 +18,7 @@ import androidx.compose.ui.unit.sp
 internal class ComposeTextStyles(
     private val textFamily: FontFamily?,
     private val iconFamily: FontFamily?,
+    private val localeList: androidx.compose.ui.text.intl.LocaleList? = null,
 ) {
     private fun style(
         size: Float,
@@ -30,6 +33,7 @@ internal class ComposeTextStyles(
         fontWeight = FontWeight(weight),
         letterSpacing = 0.sp,
         color = color,
+        localeList = localeList,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = LineHeightStyle(
             alignment = LineHeightStyle.Alignment.Proportional,
@@ -123,10 +127,29 @@ internal class ComposeTextStyles(
         lineHeight = size.sp,
         letterSpacing = 0.sp,
         color = color,
+        localeList = localeList,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = LineHeightStyle(
             alignment = LineHeightStyle.Alignment.Proportional,
             trim = LineHeightStyle.Trim.None,
         ),
     )
+}
+
+/**
+ * 行标题（17sp/22sp）在中文回退字体下 Android 行盒高于 Flutter 的固定 22sp 行高，
+ * 视觉上会下沉约 1.5dp；仅对包含 CJK 字形的文本做等量上移以保持基线一致。
+ */
+internal fun cjkRowTitleOffset(text: String, textScale: Float): Dp {
+    val hasCjk = text.any { it.code >= 0x2E80 }
+    if (!hasCjk) return 0.dp
+    val hasLatin = text.any { it.code < 0x2E80 && it.isLetterOrDigit() }
+    val dp = if (hasLatin) -1.5f else -0.5f
+    return (dp * textScale).dp
+}
+
+/** 13sp/17sp 半粗中文标题在 Android 行盒中约下沉 0.5dp 的光学修正。 */
+internal fun cjkLabelOffset(text: String, textScale: Float): Dp {
+    val hasCjk = text.any { it.code >= 0x2E80 }
+    return if (hasCjk) (-0.5f * textScale).dp else 0.dp
 }

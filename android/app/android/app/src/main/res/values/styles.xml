@@ -17,4 +17,5 @@
         <item name="android:windowLightNavigationBar">true</item>
     </style>
     <style name="OutboundProxyTheme" parent="@style/OtherSettingsTheme" />
+    <style name="NetworkPagesTheme" parent="@style/OtherSettingsTheme" />
 </resources>

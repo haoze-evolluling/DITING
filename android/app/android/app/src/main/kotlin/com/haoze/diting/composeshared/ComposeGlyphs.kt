@@ -31,6 +31,13 @@ internal object ComposeGlyphs {
     const val LIST = 0xeb6b
     const val RESTORE = 0xfafd
     const val CIRCLE_X_FILLED = 0xf739
+    const val REFRESH = 0xeb13
+    const val GAUGE = 0xeab1
+    const val TOPOLOGY_STAR = 0xf5e5
+    const val LOCK = 0xeae2
+    const val MINUS = 0xeaf2
+    const val PLUS = 0xeb0b
+    const val BAN = 0xea2e
 }
 
 /** Flutter 资源中随包分发的 Tabler 图标字体。 */

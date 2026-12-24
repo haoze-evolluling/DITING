@@ -1,6 +1,9 @@
 library;
 
 import 'package:diting_android/pages/hub/network/outbound_proxy_page.dart';
+import 'package:diting_android/pages/network/connection_monitor_page.dart';
+import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
+import 'package:diting_android/pages/network/privacy_suite_page.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -78,6 +81,19 @@ void openLocation(BuildContext context, String location) {
   // 「出站代理」同样是独立的原生 Activity。
   if (location == '/hub/outbound-proxy') {
     openOutboundProxy(context);
+    return;
+  }
+  // 「连接限速 / 隐私保护 / 连接监控」也由独立的原生 Activity 承载。
+  if (location == '/network/connection-rate-limit') {
+    openConnectionRateLimit(context);
+    return;
+  }
+  if (location == '/network/privacy') {
+    openPrivacySuite(context);
+    return;
+  }
+  if (location == '/network/flow') {
+    openConnectionMonitor(context);
     return;
   }
   if (isBranchRoot(location) && goToBranch(context, location)) {

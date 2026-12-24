@@ -2,6 +2,7 @@ pub mod bootstrap;
 pub mod document;
 pub mod ffi;
 pub mod input;
+pub mod jni_bridge;
 pub mod presets;
 pub mod protocol;
 pub mod providers;

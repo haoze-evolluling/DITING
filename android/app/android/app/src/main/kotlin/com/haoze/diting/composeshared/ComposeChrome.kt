@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,11 +95,19 @@ internal fun rememberTablerFamily(): FontFamily? {
 }
 
 @Composable
-internal fun rememberComposeTextStyles(fontFamily: String?, fontPath: String?): ComposeTextStyles {
+internal fun rememberComposeTextStyles(
+    fontFamily: String?,
+    fontPath: String?,
+    localeTag: String? = null,
+): ComposeTextStyles {
     val tablerFamily = rememberTablerFamily()
     val textFontFamily = remember(fontFamily, fontPath) { resolveFontFamily(fontFamily, fontPath) }
-    return remember(textFontFamily, tablerFamily) {
-        ComposeTextStyles(textFontFamily, tablerFamily)
+    val localeList = remember(localeTag) {
+        localeTag?.takeIf { it.isNotEmpty() }
+            ?.let { androidx.compose.ui.text.intl.LocaleList(it) }
+    }
+    return remember(textFontFamily, tablerFamily, localeList) {
+        ComposeTextStyles(textFontFamily, tablerFamily, localeList)
     }
 }
 
@@ -108,13 +117,21 @@ internal fun TablerIcon(
     size: Float,
     color: Color,
     styles: ComposeTextStyles,
+    baselineShift: Float? = null,
 ) {
+    val style = styles.icon(size, color).let { base ->
+        if (baselineShift != null) {
+            base.copy(baselineShift = androidx.compose.ui.text.style.BaselineShift(baselineShift))
+        } else {
+            base
+        }
+    }
     BasicText(
         text = String(Character.toChars(glyph)),
         modifier = Modifier
             .size(size.dp)
             .wrapContentSize(Alignment.Center),
-        style = styles.icon(size, color),
+        style = style,
         maxLines = 1,
         softWrap = false,
     )
@@ -177,7 +194,12 @@ internal fun ComposeTopBar(
             }
             BasicText(
                 text = title,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (showBack) Modifier.offset(y = cjkLabelOffset(title, textScale))
+                        else Modifier,
+                    ),
                 style = if (showBack) {
                     styles.appBarCompactTitle(textScale, colors.onSurface)
                 } else {
@@ -262,6 +284,7 @@ internal fun TonalIconButton(
                 size = iconSize,
                 color = if (enabled) tint else tint.copy(alpha = 0.38f),
                 styles = styles,
+                baselineShift = -0.5f / iconSize,
             )
         }
         if (tooltip != null && tooltipVisible) {
