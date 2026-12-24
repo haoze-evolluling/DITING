@@ -1,5 +1,6 @@
 library;
 
+import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,7 +28,6 @@ const branchOrder = <String>[
   Routes.logs,
   Routes.traffic,
   Routes.tools,
-  Routes.settings,
 ];
 
 int branchIndexOf(String location) {
@@ -69,6 +69,11 @@ bool goToBranch(BuildContext context, String location) {
 }
 
 void openLocation(BuildContext context, String location) {
+  // 「其他设置」已是一个独立的原生 Activity，不再走 Flutter 路由。
+  if (location == Routes.settings) {
+    openOtherSettings(context);
+    return;
+  }
   if (isBranchRoot(location) && goToBranch(context, location)) {
     return;
   }

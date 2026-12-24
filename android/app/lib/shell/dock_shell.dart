@@ -1,5 +1,6 @@
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/app/theme/layout.dart';
+import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:diting_android/routes/branches.dart';
 import 'package:diting_android/state/appearance_extra_providers.dart';
 import 'package:diting_android/state/appearance_providers.dart';
@@ -27,7 +28,13 @@ class DockShell extends ConsumerWidget {
     final selected = _selectedIndex(destinations, navigationShell.currentIndex);
 
     void onSelected(int index) {
-      final branch = branchIndexOf(destinationLocation(destinations[index]));
+      final destination = destinations[index];
+      // 「其他设置」是独立的原生 Activity，不占用 Flutter 分支。
+      if (destination == BottomBarDestination.settings) {
+        openOtherSettings(context);
+        return;
+      }
+      final branch = branchIndexOf(destinationLocation(destination));
       if (branch == navigationShell.currentIndex) {
         navigationShell.goBranch(branch, initialLocation: true);
         return;

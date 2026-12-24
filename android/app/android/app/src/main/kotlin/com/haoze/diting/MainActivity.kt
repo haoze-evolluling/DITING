@@ -13,6 +13,7 @@ import com.haoze.diting.net.DiagnosticsBridge
 import com.haoze.diting.log.AutoCleanupBridge
 import com.haoze.diting.net.DnsLatencyBridge
 import com.haoze.diting.net.NetworkProfileBridge
+import com.haoze.diting.othersettings.OtherSettingsBridge
 import com.haoze.diting.overlay.FloatingLogOverlay
 import com.haoze.diting.platform.AutoBackupBridge
 import com.haoze.diting.platform.BackgroundBridge
@@ -41,6 +42,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     companion object {
         const val EXTRA_AUTO_START_VPN = "auto_start_vpn"
+        const val EXTRA_OPEN_ROUTE = "open_route"
     }
 
     private var vpnBridge: VpnBridge? = null
@@ -49,10 +51,18 @@ class MainActivity : FlutterActivity() {
     private var backgroundBridge: BackgroundBridge? = null
     private var permissionsBridge: PermissionsBridge? = null
     private var deepLinkBridge: DeepLinkBridge? = null
+    private var otherSettingsBridge: OtherSettingsBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            // 「其他设置」Activity 的子入口会把目标路由带回来，由 Dart 侧启动后取走。
+            intent?.getStringExtra(EXTRA_OPEN_ROUTE)?.let { route ->
+                otherSettingsBridge?.setPendingRoute(route)
+                intent?.removeExtra(EXTRA_OPEN_ROUTE)
+            }
+        }
         if (attempts > 3) {
             Thread(
                 { CrashGuard.exportOnLaunchIfNeeded(applicationContext, attempts) },
@@ -64,6 +74,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        otherSettingsBridge = OtherSettingsBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)
@@ -119,6 +130,10 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         deepLinkBridge?.handleNewIntent(intent)
+        intent.getStringExtra(EXTRA_OPEN_ROUTE)?.let { route ->
+            otherSettingsBridge?.deliverRoute(route)
+            intent.removeExtra(EXTRA_OPEN_ROUTE)
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

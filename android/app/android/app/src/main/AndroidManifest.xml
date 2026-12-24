@@ -56,6 +56,12 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".othersettings.OtherSettingsActivity"
+            android:exported="false"
+            android:theme="@style/OtherSettingsTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".QuickActionActivity"
             android:exported="true"
             android:excludeFromRecents="true"

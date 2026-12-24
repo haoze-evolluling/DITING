@@ -46,6 +46,9 @@ class UnderlyingNetworkMonitorTest {
         manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         shadowOf(manager).clearAllNetworks()
         shadowOf(manager).setActiveNetworkInfo(null)
+        // 单元测试会加载真实 Application（Robolectric includeAndroidResources），
+        // 其启动流程已注册过网络回调，这里清空以隔离被测监听器。
+        shadowOf(manager).networkCallbacks.clear()
         service = RecordingVpnService()
         monitor = UnderlyingNetworkMonitor(context, service) { state, changed ->
             changes.add(state to changed)

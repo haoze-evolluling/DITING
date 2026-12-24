@@ -6,7 +6,6 @@ import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/rules/batch_editor_page.dart';
 import 'package:diting_android/pages/rules/rules_page.dart';
-import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:diting_android/pages/subscriptions/subscriptions_page.dart';
 import 'package:diting_android/pages/system/unknown_route_page.dart';
 import 'package:diting_android/pages/tools/tools_page.dart';
@@ -100,14 +99,6 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
               GoRoute(
                 path: Routes.tools,
                 builder: (context, state) => const ToolsPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.settings,
-                builder: (context, state) => const SettingsPage(),
               ),
             ],
           ),

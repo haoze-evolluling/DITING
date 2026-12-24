@@ -6,4 +6,14 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/diting_window_background</item>
     </style>
+    <style name="OtherSettingsTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/diting_window_background</item>
+        <!-- 状态栏/导航栏透明并由页面内容绘制：缺少 windowDrawsSystemBarBackgrounds 时
+             系统会用默认黑底盖住状态栏，与 Flutter 页面的边缘到边缘效果不一致。 -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>

@@ -9,6 +9,7 @@ import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
+import 'package:diting_android/data/native/other_settings_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
 import 'package:diting_android/data/subscriptions/subscription_deeplink.dart';
 import 'package:diting_android/router.dart';
@@ -120,6 +121,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
       onPause: _cancelAutoUpdateDue,
     );
     ref.read(deepLinkBridgeProvider).listen(_handleDeepLink);
+    ref.read(otherSettingsBridgeProvider).listen(_handleNativeRoute);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _runStartupChecks(immediate: true);
       _deferredStartupTimer = Timer(
@@ -134,6 +136,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   void _runStartupChecks({bool immediate = false}) {
     _maybeApplyTileStart();
     _maybeApplyDeepLink();
+    _maybeApplyNativeRoute();
     _maybeRunAutoUpdate();
     _maybeRunAutoBackup();
     _maybeCheckStartupUpdate();
@@ -209,6 +212,20 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     if (!mounted) return;
     final link = await ref.read(deepLinkBridgeProvider).consumeInitialLink();
     if (link != null) _handleDeepLink(link);
+  }
+
+  /// 「其他设置」Activity 的子入口会带着目标路由回到 MainActivity。
+  Future<void> _maybeApplyNativeRoute() async {
+    if (!mounted) return;
+    final route = await ref
+        .read(otherSettingsBridgeProvider)
+        .consumeInitialRoute();
+    if (route != null) _handleNativeRoute(route);
+  }
+
+  void _handleNativeRoute(String route) {
+    if (!mounted) return;
+    _router.push(route);
   }
 
   void _handleDeepLink(String link) {
