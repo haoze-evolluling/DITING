@@ -2,6 +2,7 @@ package com.haoze.diting.composeshared
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -42,6 +43,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
@@ -243,18 +246,22 @@ internal fun ComposeSwitch(
     }
 }
 
-/** Flutter `AppCheckbox`（isCircle）的 Compose 复刻。 */
+/** Flutter `AppCheckbox` 的 Compose 复刻（`isCircle` 对应圆形/圆角方框两种形态）。 */
 @Composable
 internal fun ComposeCheckbox(
     checked: Boolean,
     colors: ComposeColors,
     onChanged: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
+    isCircle: Boolean = true,
 ) {
     val enabled = onChanged != null
     val progress = remember { Animatable(if (checked) 1f else 0f) }
     LaunchedEffect(checked) {
-        progress.animateTo(if (checked) 1f else 0f, tween(ComposeTokens.CHECKBOX_ANIMATION_MILLIS, easing = EaseOutCubic))
+        progress.animateTo(
+            targetValue = if (checked) 1f else 0f,
+            animationSpec = tween(ComposeTokens.CHECKBOX_ANIMATION_MILLIS, easing = EaseOutCubic),
+        )
     }
     val press = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -270,13 +277,23 @@ internal fun ComposeCheckbox(
                 if (!enabled) return@pointerInput
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
-                    scope.launch { press.animateTo(1f, tween(ComposeTokens.CHECKBOX_ANIMATION_MILLIS)) }
+                    scope.launch {
+                        press.animateTo(
+                            1f,
+                            tween(ComposeTokens.CHECKBOX_ANIMATION_MILLIS, easing = LinearEasing),
+                        )
+                    }
                     while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull() ?: break
                         if (!change.pressed) break
                     }
-                    scope.launch { press.animateTo(0f, tween(ComposeTokens.CHECKBOX_ANIMATION_MILLIS)) }
+                    scope.launch {
+                        press.animateTo(
+                            0f,
+                            tween(ComposeTokens.CHECKBOX_ANIMATION_MILLIS, easing = LinearEasing),
+                        )
+                    }
                 }
             }
             .clickable(
@@ -299,36 +316,57 @@ internal fun ComposeCheckbox(
             val left = (size.width - boxPx) / 2f
             val top = (size.height - boxPx) / 2f
             val t = progress.value
-            val radiusPx = boxPx / 2f
-            if (t <= 0f) {
-                drawRoundRect(
-                    color = idle,
-                    topLeft = Offset(left, top),
-                    size = Size(boxPx, boxPx),
-                    cornerRadius = CornerRadius(radiusPx, radiusPx),
-                    style = Stroke(width = 2f * density),
+            val corner = (if (isCircle) boxSize / 2f else 2f) * density
+            // 与 Flutter AppCheckbox 一致：描边路径为 box 内缩 1dp 后的形状，
+            // 填充与勾选路径基于完整 box；描边/填充按动画进度交叉淡入淡出。
+            if (t < 1f) {
+                val outline = roundedSuperellipsePath(
+                    width = boxPx - 2f * density,
+                    height = boxPx - 2f * density,
+                    topLeft = corner,
+                    topRight = corner,
+                    bottomRight = corner,
+                    bottomLeft = corner,
                 )
-            } else {
-                drawRoundRect(
-                    color = active,
-                    topLeft = Offset(left, top),
-                    size = Size(boxPx, boxPx),
-                    cornerRadius = CornerRadius(radiusPx, radiusPx),
+                translate(left + density, top + density) {
+                    drawPath(
+                        path = outline,
+                        color = idle.copy(alpha = idle.alpha * (1f - t)),
+                        style = Stroke(width = 2f * density),
+                    )
+                }
+            }
+            if (t > 0f) {
+                val fill = roundedSuperellipsePath(
+                    width = boxPx,
+                    height = boxPx,
+                    topLeft = corner,
+                    topRight = corner,
+                    bottomRight = corner,
+                    bottomLeft = corner,
                 )
-                if (t > 0.2f) {
-                    val path = Path().apply {
-                        val p = (t - 0.2f) / 0.8f
-                        moveTo(left + boxPx * 0.25f, top + boxPx * 0.52f)
-                        lineTo(
-                            left + boxPx * 0.25f + boxPx * 0.17f * p,
-                            top + boxPx * 0.52f + boxPx * 0.17f * p,
-                        )
-                        lineTo(
-                            left + boxPx * 0.42f + boxPx * 0.33f * p,
-                            top + boxPx * 0.69f - boxPx * 0.39f * p,
-                        )
-                    }
-                    drawPath(path, color = mark, style = Stroke(width = 2f * density))
+                translate(left, top) {
+                    drawPath(
+                        path = fill,
+                        color = active.copy(alpha = active.alpha * t),
+                    )
+                }
+                val s = boxPx
+                val check = Path().apply {
+                    moveTo(s * 0.22f, s * 0.52f)
+                    lineTo(s * 0.42f, s * 0.72f)
+                    lineTo(s * 0.78f, s * 0.3f)
+                }
+                val measure = PathMeasure()
+                measure.setPath(check, false)
+                val partial = Path()
+                measure.getSegment(0f, measure.length * t, partial, true)
+                translate(left, top) {
+                    drawPath(
+                        path = partial,
+                        color = mark,
+                        style = Stroke(width = 2f * density, cap = StrokeCap.Square),
+                    )
                 }
             }
         }

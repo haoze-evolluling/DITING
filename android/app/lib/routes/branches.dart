@@ -1,5 +1,6 @@
 library;
 
+import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/hub/network/outbound_proxy_page.dart';
 import 'package:diting_android/pages/network/connection_monitor_page.dart';
 import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
@@ -81,6 +82,11 @@ void openLocation(BuildContext context, String location) {
   // 「出站代理」同样是独立的原生 Activity。
   if (location == '/hub/outbound-proxy') {
     openOutboundProxy(context);
+    return;
+  }
+  // 「隐藏功能」同样由独立的原生 Activity 承载。
+  if (location == '/hub/hidden-features') {
+    openHiddenFeatures(context);
     return;
   }
   // 「连接限速 / 隐私保护 / 连接监控」也由独立的原生 Activity 承载。

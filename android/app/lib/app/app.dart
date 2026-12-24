@@ -11,6 +11,8 @@ import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
+import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
+import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/subscriptions/subscription_deeplink.dart';
 import 'package:diting_android/router.dart';
 import 'package:diting_android/state/appearance_extra_providers.dart';
@@ -131,7 +133,20 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     });
   }
 
-  void _onResume() => _runStartupChecks();
+  void _onResume() {
+    _runStartupChecks();
+    unawaited(_reloadNativePrefs());
+  }
+
+  /// 独立 Activity 会直接写 SharedPreferences；回到 Flutter 时重新同步快照，
+  /// 让隐藏功能等依赖本地偏好的界面立即反映原生侧的改动。
+  Future<void> _reloadNativePrefs() async {
+    final store = ref.read(legacyPrefsStoreProvider);
+    if (store is! MethodChannelLegacyPrefsStore) return;
+    await store.reload();
+    if (!mounted) return;
+    ref.read(legacySettingsRevisionProvider.notifier).bump();
+  }
 
   void _runStartupChecks({bool immediate = false}) {
     _maybeApplyTileStart();

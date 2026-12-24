@@ -17,7 +17,6 @@ import 'package:diting_android/pages/hub/config/config_transfer_webdav.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_page.dart';
 import 'package:diting_android/pages/hub/troubleshooting/error_code_detail_page.dart';
-import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/hub/network/http_inspection_advanced_page.dart';
 import 'package:diting_android/pages/hub/network/http_inspection_bypass_page.dart';
 import 'package:diting_android/pages/hub/network/http_inspection_host_scope_page.dart';
@@ -142,7 +141,6 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.agentProviders, const AgentProvidersPage()),
   _route(HubPaths.agentParams, const AgentParamsPage()),
   _route(HubPaths.providerVisibility, const ProviderVisibilityPage()),
-  _route(HubPaths.hiddenFeatures, const HiddenFeaturesPage()),
   _route(HubPaths.logRetention, const LogRetentionPage()),
   _route(HubPaths.autoCleanup, const AutoCleanupPage()),
   GoRoute(

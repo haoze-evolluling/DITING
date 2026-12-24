@@ -38,6 +38,47 @@ internal object ComposeGlyphs {
     const val MINUS = 0xeaf2
     const val PLUS = 0xeb0b
     const val BAN = 0xea2e
+    const val CLOUD_UPLOAD = 0xea75
+    const val ARROWS_SHUFFLE = 0xf000
+    const val CPU_2 = 0xf075
+    const val SETTINGS = 0xeb20
+    const val CLOUD_NETWORK = 0xfc78
+    const val CHART_PIE = 0xea5d
+    const val TOOLS = 0xebca
+    const val LINK = 0xeade
+    const val FILE_EXPORT = 0xede9
+    const val CALENDAR = 0xea53
+    const val LOGS = 0xfea7
+    const val STETHOSCOPE = 0xedbe
+    const val BRUSH = 0xebb8
+    const val PALETTE = 0xeb01
+
+    /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
+    fun byName(name: String): Int = when (name) {
+        "upstream" -> CLOUD_UPLOAD
+        "shuffle" -> ARROWS_SHUFFLE
+        "memory" -> CPU_2
+        "eye" -> EYE
+        "settings" -> SETTINGS
+        "rules" -> LIST_DETAILS
+        "cloudSync" -> CLOUD_NETWORK
+        "appsList" -> LIST
+        "eyeOff" -> EYE_OFF
+        "connections" -> TOPOLOGY_STAR
+        "dataUsage" -> CHART_PIE
+        "tools" -> TOOLS
+        "speed" -> GAUGE
+        "lock" -> LOCK
+        "link" -> LINK
+        "export" -> FILE_EXPORT
+        "calendar" -> CALENDAR
+        "logs" -> LOGS
+        "stethoscope" -> STETHOSCOPE
+        "broom" -> BRUSH
+        "palette" -> PALETTE
+        "info" -> INFO_CIRCLE
+        else -> INFO_CIRCLE
+    }
 }
 
 /** Flutter 资源中随包分发的 Tabler 图标字体。 */

@@ -572,6 +572,23 @@ private fun buildSuperellipseParam(
     )
 }
 
+/** 供其它组件（如复选框）复用同一套圆角超椭圆几何。 */
+internal fun roundedSuperellipsePath(
+    width: Float,
+    height: Float,
+    topLeft: Float,
+    topRight: Float,
+    bottomRight: Float,
+    bottomLeft: Float,
+): androidx.compose.ui.graphics.Path = buildRoundedSuperellipsePath(
+    width = width.toDouble(),
+    height = height.toDouble(),
+    topLeft = topLeft.toDouble(),
+    topRight = topRight.toDouble(),
+    bottomRight = bottomRight.toDouble(),
+    bottomLeft = bottomLeft.toDouble(),
+)
+
 private fun buildRoundedSuperellipsePath(
     width: Double,
     height: Double,

@@ -25,6 +25,9 @@ abstract class LegacyPrefsStore {
   void putStringSet(String container, String key, Set<String> value);
 
   void remove(String container, String key);
+
+  /// 重新从原生侧读取全部容器快照（原生 Activity 直接写 SharedPreferences 后调用）。
+  Future<void> reload();
 }
 
 class MemoryLegacyPrefsStore implements LegacyPrefsStore {
@@ -75,6 +78,9 @@ class MemoryLegacyPrefsStore implements LegacyPrefsStore {
   void remove(String container, String key) {
     _values[container]?.remove(key);
   }
+
+  @override
+  Future<void> reload() async {}
 }
 
 class MethodChannelLegacyPrefsStore implements LegacyPrefsStore {
@@ -144,16 +150,25 @@ class MethodChannelLegacyPrefsStore implements LegacyPrefsStore {
           }),
     );
   }
+
+  @override
+  Future<void> reload() async {
+    final snapshot = await _readAllContainers(channel);
+    if (snapshot == null) return;
+    _snapshot
+      ..clear()
+      ..addAll(snapshot);
+  }
 }
 
-Future<LegacyPrefsStore> loadLegacyPrefsStore({
-  MethodChannel channel = legacyPrefsChannel,
-}) async {
-  final snapshot = <String, Map<String, Object?>>{};
+Future<Map<String, Map<String, Object?>>?> _readAllContainers(
+  MethodChannel channel,
+) async {
   try {
     final containers = await channel.invokeMethod<Map<Object?, Object?>>(
       'readAllAll',
     );
+    final snapshot = <String, Map<String, Object?>>{};
     for (final entry in (containers ?? const {}).entries) {
       final values = entry.value;
       if (values is! Map) continue;
@@ -161,11 +176,19 @@ Future<LegacyPrefsStore> loadLegacyPrefsStore({
         for (final value in values.entries) '${value.key}': value.value,
       };
     }
+    return snapshot;
   } on MissingPluginException {
-    return MemoryLegacyPrefsStore();
+    return null;
   } on PlatformException catch (error) {
     debugPrint('legacy prefs load failed: $error');
-    return MemoryLegacyPrefsStore();
+    return null;
   }
+}
+
+Future<LegacyPrefsStore> loadLegacyPrefsStore({
+  MethodChannel channel = legacyPrefsChannel,
+}) async {
+  final snapshot = await _readAllContainers(channel);
+  if (snapshot == null) return MemoryLegacyPrefsStore();
   return MethodChannelLegacyPrefsStore(snapshot, channel: channel);
 }
