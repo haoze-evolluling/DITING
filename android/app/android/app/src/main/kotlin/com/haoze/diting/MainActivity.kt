@@ -13,7 +13,10 @@ import com.haoze.diting.net.DiagnosticsBridge
 import com.haoze.diting.log.AutoCleanupBridge
 import com.haoze.diting.net.DnsLatencyBridge
 import com.haoze.diting.net.NetworkProfileBridge
+import com.haoze.diting.developersettings.DeveloperSettingsBridge
 import com.haoze.diting.hiddenfeatures.HiddenFeaturesBridge
+import com.haoze.diting.languagesettings.LanguageSettingsBridge
+import com.haoze.diting.modepages.ModePagesBridge
 import com.haoze.diting.networkpages.NetworkPagesBridge
 import com.haoze.diting.othersettings.OtherSettingsBridge
 import com.haoze.diting.overlay.FloatingLogOverlay
@@ -56,6 +59,9 @@ class MainActivity : FlutterActivity() {
     private var otherSettingsBridge: OtherSettingsBridge? = null
     private var networkPagesBridge: NetworkPagesBridge? = null
     private var hiddenFeaturesBridge: HiddenFeaturesBridge? = null
+    private var modePagesBridge: ModePagesBridge? = null
+    private var languageSettingsBridge: LanguageSettingsBridge? = null
+    private var developerSettingsBridge: DeveloperSettingsBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -81,6 +87,9 @@ class MainActivity : FlutterActivity() {
         otherSettingsBridge = OtherSettingsBridge(this).also { it.register(messenger) }
         networkPagesBridge = NetworkPagesBridge(this).also { it.register(messenger) }
         hiddenFeaturesBridge = HiddenFeaturesBridge(this).also { it.register(messenger) }
+        modePagesBridge = ModePagesBridge(this).also { it.register(messenger) }
+        languageSettingsBridge = LanguageSettingsBridge(this).also { it.register(messenger) }
+        developerSettingsBridge = DeveloperSettingsBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)

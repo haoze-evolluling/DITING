@@ -10,11 +10,10 @@ import 'package:diting_android/pages/server/server_home_status.dart';
 import 'package:diting_android/state/server_providers.dart';
 import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/routes/branches.dart';
+import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServerHomePage extends ConsumerStatefulWidget {
@@ -101,7 +100,7 @@ class _ServerHomePageState extends ConsumerState<ServerHomePage>
       actions: [
         IconButton(
           tooltip: context.l10n.homeSwitchWorkMode,
-          onPressed: () => context.push(Routes.modeSelect),
+          onPressed: () => openModeSelect(context),
           icon: const Icon(TablerIcons.arrows_exchange),
         ),
       ],

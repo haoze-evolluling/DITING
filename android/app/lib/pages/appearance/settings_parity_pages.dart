@@ -231,33 +231,3 @@ class SettingsBackgroundPage extends ConsumerWidget {
     );
   }
 }
-
-class SettingsLanguagePage extends ConsumerWidget {
-  const SettingsLanguagePage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(languageModeProvider);
-    return CommonScaffold(
-      title: context.l10n.languageTitle,
-      body: PageBody(
-        children: [
-          generateSection(
-            title: context.l10n.languageInterfaceSection,
-            items: [
-              ListItem<AppLanguageMode>.options(
-                title: Text(context.l10n.languageTitle),
-                leading: const Icon(TablerIcons.language),
-                value: mode,
-                options: AppLanguageMode.values,
-                textBuilder: (option) => option.label(context.l10n),
-                onChanged: (option) =>
-                    ref.read(languageModeProvider.notifier).select(option),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}

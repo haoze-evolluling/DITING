@@ -1,6 +1,10 @@
 library;
 
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
+import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
+import 'package:diting_android/pages/mode/mode_select_page.dart';
+import 'package:diting_android/pages/system/developer_page.dart';
+import 'package:diting_android/pages/system/language_settings_page.dart';
 import 'package:diting_android/pages/hub/network/outbound_proxy_page.dart';
 import 'package:diting_android/pages/network/connection_monitor_page.dart';
 import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
@@ -100,6 +104,23 @@ void openLocation(BuildContext context, String location) {
   }
   if (location == '/network/flow') {
     openConnectionMonitor(context);
+    return;
+  }
+  // 「运行模式 / 使用向导 / 语言设置 / 开发者选项」均为独立原生 Activity。
+  if (location == Routes.modeSelect) {
+    openModeSelect(context);
+    return;
+  }
+  if (location == Routes.modeOnboarding) {
+    openModeOnboarding(context);
+    return;
+  }
+  if (location == '/settings/language') {
+    openLanguageSettings(context);
+    return;
+  }
+  if (location == '/developer') {
+    openDeveloperSettings(context);
     return;
   }
   if (isBranchRoot(location) && goToBranch(context, location)) {

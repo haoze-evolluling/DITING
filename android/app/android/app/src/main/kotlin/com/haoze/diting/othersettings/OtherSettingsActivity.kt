@@ -14,7 +14,12 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.WindowCompat
 import com.haoze.diting.MainActivity
+import com.haoze.diting.composeshared.composeJsonPayload
 import com.haoze.diting.composeshared.luminance
+import com.haoze.diting.developersettings.DeveloperActivity
+import com.haoze.diting.languagesettings.LanguageActivity
+import com.haoze.diting.modepages.ModeOnboardingActivity
+import com.haoze.diting.modepages.ModeSelectActivity
 
 /**
  * 「其他设置」页的独立 Activity：直接以 Jetpack Compose 渲染 [OtherSettingsScreen]，
@@ -55,6 +60,27 @@ class OtherSettingsActivity : ComponentActivity() {
             finish()
             return
         }
+        // 子页面已迁移为独立 Activity：直接携带内嵌快照启动，返回时仍停留在「其他设置」。
+        val embedded = when (action) {
+            OtherSettingsActions.MODE_SELECT -> KEY_SUB_MODE_SELECT
+            OtherSettingsActions.MODE_ONBOARDING -> KEY_SUB_ONBOARDING
+            OtherSettingsActions.LANGUAGE -> KEY_SUB_LANGUAGE
+            OtherSettingsActions.DEVELOPER -> KEY_SUB_DEVELOPER
+            else -> null
+        }
+        if (embedded != null) {
+            val payload = composeJsonPayload(intent?.getStringExtra(embedded))
+            if (payload != null) {
+                val target = when (action) {
+                    OtherSettingsActions.MODE_SELECT -> ModeSelectActivity.intent(this, payload)
+                    OtherSettingsActions.MODE_ONBOARDING -> ModeOnboardingActivity.intent(this, payload)
+                    OtherSettingsActions.LANGUAGE -> LanguageActivity.intent(this, payload)
+                    else -> DeveloperActivity.intent(this, payload)
+                }
+                startActivity(target)
+                return
+            }
+        }
         val route = routeOf(action) ?: return
         startActivity(
             Intent(this, MainActivity::class.java).apply {
@@ -66,6 +92,11 @@ class OtherSettingsActivity : ComponentActivity() {
     }
 
     companion object {
+        const val KEY_SUB_MODE_SELECT = "subModeSelect"
+        const val KEY_SUB_ONBOARDING = "subOnboarding"
+        const val KEY_SUB_LANGUAGE = "subLanguage"
+        const val KEY_SUB_DEVELOPER = "subDeveloper"
+
         private const val ROUTE_MODE_SELECT = "/mode/select"
         private const val ROUTE_MODE_ONBOARDING = "/mode/onboarding"
         private const val ROUTE_LANGUAGE = "/settings/language"
@@ -90,6 +121,7 @@ class OtherSettingsActivity : ComponentActivity() {
             return Intent(context, OtherSettingsActivity::class.java).putExtras(extras)
         }
 
+        @Suppress("DEPRECATION")
         private fun payloadOf(bundle: Bundle?): Map<String, Any?> {
             if (bundle == null) {
                 return emptyMap()

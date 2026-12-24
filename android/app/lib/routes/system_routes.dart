@@ -11,7 +11,6 @@ import 'package:diting_android/pages/appearance/settings_parity_pages.dart';
 import 'package:diting_android/pages/appearance/settings_route_pages.dart';
 import 'package:diting_android/pages/appearance/theme_page.dart';
 import 'package:diting_android/pages/appearance/wallpaper_page.dart';
-import 'package:diting_android/pages/system/developer_page.dart';
 import 'package:diting_android/pages/system/ip_quality_page.dart';
 import 'package:diting_android/pages/system/sponsor_page.dart';
 import 'package:diting_android/routes/page.dart';
@@ -84,8 +83,6 @@ List<RouteBase> systemRoutes() => [
     SystemPaths.routeExclude,
     const SettingsRouteListPage(kind: RouteListKind.exclude),
   ),
-  _route(SystemPaths.language, const SettingsLanguagePage()),
-  _route(SystemPaths.developer, const DeveloperPage()),
   _route(SystemPaths.sponsor, const SponsorPage()),
   _route(SystemPaths.ipQuality, const IpQualityPage()),
   _route(SystemPaths.credits, const OpenSourceCreditsPage()),

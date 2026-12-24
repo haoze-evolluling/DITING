@@ -9,8 +9,13 @@ import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
+import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
+import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
+import 'package:diting_android/pages/mode/mode_select_page.dart';
+import 'package:diting_android/pages/system/developer_page.dart';
+import 'package:diting_android/pages/system/language_settings_page.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/subscriptions/subscription_deeplink.dart';
@@ -124,6 +129,9 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     );
     ref.read(deepLinkBridgeProvider).listen(_handleDeepLink);
     ref.read(otherSettingsBridgeProvider).listen(_handleNativeRoute);
+    ref
+        .read(developerSettingsBridgeProvider)
+        .listenActions((action) => runDeveloperAction(ref, action));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _runStartupChecks(immediate: true);
       _deferredStartupTimer = Timer(
@@ -139,13 +147,53 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   }
 
   /// 独立 Activity 会直接写 SharedPreferences；回到 Flutter 时重新同步快照，
-  /// 让隐藏功能等依赖本地偏好的界面立即反映原生侧的改动。
+  /// 让隐藏功能、运行模式、语言与开发者模式等依赖本地偏好的状态立即反映原生侧的改动。
   Future<void> _reloadNativePrefs() async {
     final store = ref.read(legacyPrefsStoreProvider);
     if (store is! MethodChannelLegacyPrefsStore) return;
     await store.reload();
     if (!mounted) return;
     ref.read(legacySettingsRevisionProvider.notifier).bump();
+    final settings = LegacySettings(store);
+
+    final storedMode = AppWorkMode.fromStorageValue(settings.workModeRaw);
+    if (ref.read(workModeProvider) != storedMode) {
+      ref.read(workModeProvider.notifier).select(storedMode);
+    }
+
+    final selected = settings.workModeSelected;
+    if (ref.read(workModeSelectedProvider) != selected) {
+      if (selected) {
+        ref.read(workModeSelectedProvider.notifier).markSelected();
+      } else {
+        ref.read(workModeSelectedProvider.notifier).reset();
+      }
+    }
+
+    final onboarding = settings.modeOnboardingCompleted;
+    if (ref.read(onboardingProvider) != onboarding) {
+      if (onboarding) {
+        ref.read(onboardingProvider.notifier).complete();
+      } else {
+        ref.read(onboardingProvider.notifier).reset();
+      }
+    }
+
+    final language = AppLanguageMode.fromStorageValue(
+      settings.appLanguageModeRaw,
+    );
+    if (ref.read(languageModeProvider) != language) {
+      ref.read(languageModeProvider.notifier).select(language);
+    }
+
+    final developer =
+        store.read(LegacySettings.uiContainer, 'developer_mode_enabled') ==
+        true;
+    if (ref.read(developerModeProvider) != developer) {
+      ref.read(developerModeProvider.notifier).toggle(developer);
+    }
+
+    ref.read(nativePrefsSyncProvider.notifier).bump();
   }
 
   void _runStartupChecks({bool immediate = false}) {
@@ -240,7 +288,36 @@ class _DitingAppState extends ConsumerState<DitingApp> {
 
   void _handleNativeRoute(String route) {
     if (!mounted) return;
+    if (route == Routes.home) {
+      unawaited(_goHomeAfterSync());
+      return;
+    }
+    final context = rootNavigatorKey.currentContext;
+    if (context != null) {
+      if (route == Routes.modeSelect) {
+        unawaited(openModeSelect(context));
+        return;
+      }
+      if (route == Routes.modeOnboarding) {
+        unawaited(openModeOnboarding(context));
+        return;
+      }
+      if (route == '/settings/language') {
+        unawaited(openLanguageSettings(context));
+        return;
+      }
+      if (route == '/developer') {
+        unawaited(openDeveloperSettings(context));
+        return;
+      }
+    }
     _router.push(route);
+  }
+
+  Future<void> _goHomeAfterSync() async {
+    await _reloadNativePrefs();
+    if (!mounted) return;
+    _router.go(Routes.home);
   }
 
   void _handleDeepLink(String link) {

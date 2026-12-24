@@ -1,282 +1,133 @@
+library;
+
+import 'dart:convert';
+
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/router.dart';
-import 'package:diting_android/routes/branches.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/native/mode_pages_bridge.dart';
+import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
+import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
-import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/icon_badge.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class ModeSelectPage extends ConsumerStatefulWidget {
-  const ModeSelectPage({super.key});
-
-  @override
-  ConsumerState<ModeSelectPage> createState() => _ModeSelectPageState();
+/// 「运行模式」页已重构为独立的 Android Activity（Kotlin + Jetpack Compose），
+/// 界面代码见 `android/app/src/main/kotlin/com/haoze/diting/modepages/`。
+Map<String, Object?> modeSelectPayload(
+  BuildContext context,
+  ProviderContainer container, {
+  bool? showBack,
+}) {
+  final l10n = context.l10n;
+  final modes = <Map<String, Object?>>[
+    for (final mode in AppWorkMode.values)
+      <String, Object?>{
+        'key': mode.storageValue,
+        'title': mode.title(l10n),
+        'badge': mode.badge(l10n),
+        'summary': mode.summary(l10n),
+        'glyph': switch (mode) {
+          AppWorkMode.normal => 'stack2',
+          AppWorkMode.express => 'bolt',
+          AppWorkMode.server => 'server2',
+        },
+        'features': [
+          for (final (glyph, title, detail) in _modeFeatures(mode, l10n))
+            <String, Object?>{
+              'glyph': glyph,
+              'title': title,
+              'detail': detail,
+            },
+        ],
+      },
+  ];
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    'showBack': ?showBack,
+    'title': l10n.modeSelectTitle,
+    'continueLabel': l10n.modeContinue,
+    'modes': jsonEncode(modes),
+    'onboardingPayload': jsonEncode(
+      modeOnboardingPayload(context, container, showBack: showBack),
+    ),
+  };
 }
 
-class _ModeSelectPageState extends ConsumerState<ModeSelectPage> {
-  AppWorkMode? _expanded;
+List<(String, String, String)> _modeFeatures(AppWorkMode mode, AppL10n l10n) =>
+    switch (mode) {
+      AppWorkMode.normal => [
+        ('shieldLock', l10n.modeNormalFeature1, l10n.modeNormalFeature1Body),
+        ('listDetails', l10n.modeNormalFeature2, l10n.modeNormalFeature2Body),
+        (
+          'rosetteDiscountCheck',
+          l10n.modeNormalFeature3,
+          l10n.modeNormalFeature3Body,
+        ),
+        ('chartPie', l10n.modeNormalFeature4, l10n.modeNormalFeature4Body),
+      ],
+      AppWorkMode.express => [
+        ('bolt', l10n.modeExpressFeature1, l10n.modeExpressFeature1Body),
+        ('arrowsSplit', l10n.modeExpressFeature2, l10n.modeExpressFeature2Body),
+        ('cpu2', l10n.modeExpressFeature3, l10n.modeExpressFeature3Body),
+      ],
+      AppWorkMode.server => [
+        ('server2', l10n.modeServerFeature1, l10n.modeServerFeature1Body),
+        ('wifi', l10n.modeServerFeature2, l10n.modeServerFeature2Body),
+        ('listDetails', l10n.modeServerFeature3, l10n.modeServerFeature3Body),
+        ('logs', l10n.modeServerFeature4, l10n.modeServerFeature4Body),
+      ],
+    };
+
+/// 启动「运行模式」Activity。
+Future<void> openModeSelect(BuildContext context, {bool? showBack}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  await container
+      .read(modePagesBridgeProvider)
+      .openModeSelect(modeSelectPayload(context, container, showBack: showBack));
+}
+
+/// 启动重定向到「运行模式」时的宿主页：立即打开原生 Activity，
+/// 原生侧完成或返回后依据偏好同步结果重新分发。
+class ModeSelectLauncherPage extends ConsumerStatefulWidget {
+  const ModeSelectLauncherPage({super.key});
+
+  @override
+  ConsumerState<ModeSelectLauncherPage> createState() =>
+      _ModeSelectLauncherPageState();
+}
+
+class _ModeSelectLauncherPageState
+    extends ConsumerState<ModeSelectLauncherPage> {
+  bool _dispatching = false;
 
   @override
   void initState() {
     super.initState();
-    _expanded = ref.read(workModeProvider);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _dispatch());
   }
 
-  void _select(AppWorkMode mode) {
-    if (_expanded == mode && ref.read(workModeProvider) == mode) {
-      _confirm(mode);
-      return;
+  Future<void> _dispatch() async {
+    if (_dispatching || !mounted) return;
+    _dispatching = true;
+    try {
+      final selected = ref.read(workModeSelectedProvider);
+      final onboarding = ref.read(onboardingProvider);
+      if (!selected) {
+        await openModeSelect(context, showBack: false);
+      } else if (!onboarding) {
+        if (mounted) context.go('/mode/onboarding');
+      } else {
+        if (mounted) context.go('/');
+      }
+    } finally {
+      _dispatching = false;
     }
-    setState(() => _expanded = mode);
-    ref.read(workModeProvider.notifier).select(mode);
-  }
-
-  void _confirm(AppWorkMode mode) {
-    ref.read(workModeProvider.notifier).select(mode);
-    ref.read(workModeSelectedProvider.notifier).markSelected();
-    if (ref.read(onboardingProvider)) {
-      context.pop();
-    } else {
-      context.pushReplacement(Routes.modeOnboarding);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final current = ref.watch(workModeProvider);
-    final expanded = _expanded ?? current;
-    return CommonScaffold(
-      title: context.l10n.modeSelectTitle,
-      body: PageBody(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 10,
-              children: [
-                for (final mode in AppWorkMode.values)
-                  _WorkModeCard(
-                    mode: mode,
-                    selected: current == mode,
-                    expanded: expanded == mode,
-                    onPressed: () => _select(mode),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TonalButton(
-              size: TonalButtonSize.bar,
-              glyph: TablerIcons.chevron_right,
-              label: context.l10n.modeContinue,
-              onPressed: () => _confirm(expanded),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WorkModeCard extends StatelessWidget {
-  const _WorkModeCard({
-    required this.mode,
-    required this.selected,
-    required this.expanded,
-    required this.onPressed,
-  });
-
-  final AppWorkMode mode;
-  final bool selected;
-  final bool expanded;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final accent = selected
-        ? colorScheme.primary
-        : colorScheme.onSurfaceVariant;
-    return CommonCard(
-      isSelected: selected,
-      onPressed: onPressed,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            spacing: 12,
-            children: [
-              IconBadge(
-                glyph: _glyphOf(mode),
-                size: 44,
-                glyphSize: 24,
-                color: selected
-                    ? colorScheme.primary.withValues(alpha: 0.14)
-                    : colorScheme.surfaceContainerHigh,
-                foregroundColor: accent,
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 3,
-                  children: [
-                    Row(
-                      spacing: 6,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            mode.title(context.l10n),
-                            style: AppTextRole.cardTitle.of(context),
-                          ),
-                        ),
-                        MetaChip(label: mode.badge(context.l10n)),
-                      ],
-                    ),
-                    Text(
-                      mode.summary(context.l10n),
-                      style: AppTextRole.supportingText
-                          .of(context)
-                          .copyWith(color: colorScheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected) const SelectionCheck(),
-            ],
-          ),
-          AnimatedSize(
-            duration: commonDuration,
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: expanded
-                ? _ModeFeatureList(mode: mode)
-                : const SizedBox(width: double.infinity),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static IconData _glyphOf(AppWorkMode mode) => switch (mode) {
-    AppWorkMode.normal => TablerIcons.stack_2,
-    AppWorkMode.express => TablerIcons.bolt,
-    AppWorkMode.server => TablerIcons.server_2,
-  };
-}
-
-class _ModeFeatureList extends StatelessWidget {
-  const _ModeFeatureList({required this.mode});
-
-  final AppWorkMode mode;
-
-  static Map<AppWorkMode, List<(IconData, String, String)>> _features(
-    AppL10n l10n,
-  ) => <AppWorkMode, List<(IconData, String, String)>>{
-    AppWorkMode.normal: [
-      (
-        TablerIcons.shield_lock,
-        l10n.modeNormalFeature1,
-        l10n.modeNormalFeature1Body,
-      ),
-      (
-        TablerIcons.list_details,
-        l10n.modeNormalFeature2,
-        l10n.modeNormalFeature2Body,
-      ),
-      (
-        TablerIcons.rosette_discount_check,
-        l10n.modeNormalFeature3,
-        l10n.modeNormalFeature3Body,
-      ),
-      (
-        TablerIcons.chart_pie,
-        l10n.modeNormalFeature4,
-        l10n.modeNormalFeature4Body,
-      ),
-    ],
-    AppWorkMode.express: [
-      (
-        TablerIcons.bolt,
-        l10n.modeExpressFeature1,
-        l10n.modeExpressFeature1Body,
-      ),
-      (
-        TablerIcons.arrows_split,
-        l10n.modeExpressFeature2,
-        l10n.modeExpressFeature2Body,
-      ),
-      (
-        TablerIcons.cpu_2,
-        l10n.modeExpressFeature3,
-        l10n.modeExpressFeature3Body,
-      ),
-    ],
-    AppWorkMode.server: [
-      (
-        TablerIcons.server_2,
-        l10n.modeServerFeature1,
-        l10n.modeServerFeature1Body,
-      ),
-      (TablerIcons.wifi, l10n.modeServerFeature2, l10n.modeServerFeature2Body),
-      (
-        TablerIcons.list_details,
-        l10n.modeServerFeature3,
-        l10n.modeServerFeature3Body,
-      ),
-      (TablerIcons.logs, l10n.modeServerFeature4, l10n.modeServerFeature4Body),
-    ],
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
-    final features = _features(context.l10n)[mode] ?? const [];
-    return Padding(
-      padding: const EdgeInsets.only(top: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: colorScheme.onSurface.withValues(alpha: 0.08),
-          ),
-          for (final (glyph, title, detail) in features)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 10,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Icon(glyph, size: 18, color: colorScheme.primary),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 1,
-                    children: [
-                      Text(title, style: AppTextRole.bodyStrong.of(context)),
-                      Text(
-                        detail,
-                        style: AppTextRole.caption
-                            .of(context)
-                            .copyWith(color: colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
+    ref.listen(nativePrefsSyncProvider, (_, _) => _dispatch());
+    return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer);
   }
 }

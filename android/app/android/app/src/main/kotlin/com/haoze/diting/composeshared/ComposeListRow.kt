@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +40,10 @@ internal fun ComposeListRow(
     onPressedChange: (Boolean) -> Unit = {},
     titleMaxLines: Int = 1,
     subtitleMaxLines: Int = 1,
+    titleColor: Color? = null,
+    leadingContent: (@Composable () -> Unit)? = null,
+    contentPaddingStart: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
+    contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
 ) {
     val density = LocalDensity.current
     val subtitleHasLatin = subtitle != null &&
@@ -64,10 +67,21 @@ internal fun ComposeListRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = rowHeight.dp)
-                .padding(horizontal = ComposeTokens.LIST_CONTENT_PADDING_H.dp),
+                .padding(
+                    start = contentPaddingStart.dp,
+                    end = contentPaddingEnd.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (leadingGlyph != null) {
+            if (leadingContent != null) {
+                Box(
+                    Modifier.width(ComposeTokens.LIST_LEADING_SLOT_WIDTH.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    leadingContent()
+                }
+                Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
+            } else if (leadingGlyph != null) {
                 Box(
                     Modifier.width(ComposeTokens.LIST_LEADING_SLOT_WIDTH.dp),
                     contentAlignment = Alignment.Center,
@@ -84,6 +98,7 @@ internal fun ComposeListRow(
             Column(
                 Modifier
                     .weight(1f)
+                    .padding(vertical = ComposeTokens.LIST_ROW_VERTICAL_PADDING.dp)
                     .then(
                         if (subtitleHasLatin) {
                             Modifier.offset(y = (-0.5f * textScale).dp)
@@ -92,15 +107,15 @@ internal fun ComposeListRow(
                         },
                     ),
             ) {
-                BasicText(
+                ComposeText(
                     text = title,
                     modifier = Modifier.offset(y = cjkRowTitleOffset(title, textScale)),
-                    style = styles.rowTitle(textScale, colors.onSurface),
+                    style = styles.rowTitle(textScale, titleColor ?: colors.onSurface),
                     maxLines = titleMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle != null) {
-                    BasicText(
+                    ComposeText(
                         text = subtitle,
                         style = styles.supporting(textScale, colors.onSurfaceVariant),
                         maxLines = subtitleMaxLines,

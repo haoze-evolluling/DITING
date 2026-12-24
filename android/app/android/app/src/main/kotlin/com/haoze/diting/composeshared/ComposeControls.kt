@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -406,7 +405,7 @@ internal fun ComposeSectionNote(
                 )
             }
         }
-        BasicText(
+        ComposeText(
             text = text,
             modifier = Modifier.weight(1f),
             style = styles.supporting(textScale, colors.onSurfaceVariant),
@@ -459,7 +458,7 @@ internal fun ComposeTonalButton(
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        BasicText(
+        ComposeText(
             text = label,
             style = styles.button(
                 textScale,
@@ -537,7 +536,7 @@ internal fun ComposeEmptyState(
                 density = density,
             )
             Spacer(Modifier.height(16.dp))
-            BasicText(
+            ComposeText(
                 text = label,
                 style = styles.cardTitle(textScale, colors.onSurface).copy(
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -649,7 +648,7 @@ internal fun ComposeSearchField(
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
-                        BasicText(
+                        ComposeText(
                             text = hint,
                             style = styles.body(textScale, colors.onSurfaceVariant),
                             maxLines = 1,
@@ -719,38 +718,6 @@ internal fun ComposeDebouncedSearchField(
                 text = next
                 if (next.isEmpty()) onChanged("")
             },
-        )
-    }
-}
-
-/** 简单文本（带省略）封装，减少重复样板；[lineHeight] 显式固定行盒高度以对齐 Flutter 强制行高。 */
-@Composable
-internal fun ComposeText(
-    text: String,
-    style: androidx.compose.ui.text.TextStyle,
-    modifier: Modifier = Modifier,
-    maxLines: Int = Int.MAX_VALUE,
-    lineHeight: Float? = null,
-) {
-    if (lineHeight == null) {
-        BasicText(
-            text = text,
-            modifier = modifier,
-            style = style,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
-        return
-    }
-    Box(
-        modifier.height(lineHeight.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        BasicText(
-            text = text,
-            style = style,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

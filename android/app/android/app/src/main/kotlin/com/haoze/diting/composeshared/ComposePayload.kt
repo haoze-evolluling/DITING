@@ -58,6 +58,8 @@ internal data class ComposePageChrome(
                     onPrimary = color(KEY_ON_PRIMARY, defaults.onPrimary),
                     primaryContainer = color(KEY_PRIMARY_CONTAINER, defaults.primaryContainer),
                     onPrimaryContainer = color(KEY_ON_PRIMARY_CONTAINER, defaults.onPrimaryContainer),
+                    secondaryContainer = color(KEY_SECONDARY_CONTAINER, defaults.secondaryContainer),
+                    onSecondaryContainer = color(KEY_ON_SECONDARY_CONTAINER, defaults.onSecondaryContainer),
                     tertiary = color(KEY_TERTIARY, defaults.tertiary),
                     tertiaryContainer = color(KEY_TERTIARY_CONTAINER, defaults.tertiaryContainer),
                     error = color(KEY_ERROR, defaults.error),
@@ -73,6 +75,7 @@ internal data class ComposePageChrome(
                     destructive = color(KEY_DESTRUCTIVE, defaults.destructive),
                     outline = color(KEY_OUTLINE, defaults.outline),
                     surface = color(KEY_SURFACE, defaults.surface),
+                    surfaceContainerHigh = color(KEY_SURFACE_CONTAINER_HIGH, defaults.surfaceContainerHigh),
                     surfaceContainerHighest = color(
                         KEY_SURFACE_CONTAINER_HIGHEST,
                         defaults.surfaceContainerHighest,
@@ -103,6 +106,8 @@ internal data class ComposePageChrome(
         const val KEY_ON_PRIMARY = "onPrimary"
         const val KEY_PRIMARY_CONTAINER = "primaryContainer"
         const val KEY_ON_PRIMARY_CONTAINER = "onPrimaryContainer"
+        const val KEY_SECONDARY_CONTAINER = "secondaryContainer"
+        const val KEY_ON_SECONDARY_CONTAINER = "onSecondaryContainer"
         const val KEY_TERTIARY = "tertiary"
         const val KEY_TERTIARY_CONTAINER = "tertiaryContainer"
         const val KEY_ERROR = "error"
@@ -118,6 +123,7 @@ internal data class ComposePageChrome(
         const val KEY_DESTRUCTIVE = "destructive"
         const val KEY_OUTLINE = "outline"
         const val KEY_SURFACE = "surface"
+        const val KEY_SURFACE_CONTAINER_HIGH = "surfaceContainerHigh"
         const val KEY_SURFACE_CONTAINER_HIGHEST = "surfaceContainerHighest"
         const val KEY_SHADOW = "shadow"
         const val KEY_SCRIM = "scrim"
@@ -155,6 +161,7 @@ internal fun composePayloadBundle(payload: Map<*, *>?): Bundle {
     return extras
 }
 
+@Suppress("DEPRECATION")
 internal fun composeBundlePayload(bundle: Bundle?): Map<String, Any?> {
     if (bundle == null) return emptyMap()
     val payload = HashMap<String, Any?>(bundle.size())
@@ -172,3 +179,24 @@ internal fun Map<*, *>.float(key: String, default: Float): Float =
 
 internal fun Map<*, *>.bool(key: String, default: Boolean): Boolean =
     this[key] as? Boolean ?: default
+
+
+/** 解析以 JSON 字符串下发的子页面快照（如「其他设置」内嵌的子页快照）。 */
+internal fun composeJsonPayload(json: String?): Map<String, Any?>? {
+    if (json.isNullOrEmpty()) return null
+    return runCatching {
+        val obj = org.json.JSONObject(json)
+        buildMap {
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = obj.get(key)
+                put(key, if (value == org.json.JSONObject.NULL) null else value)
+            }
+        }
+    }.getOrNull()
+}
+
+/** 用 JSON 字符串快照启动 Activity。 */
+internal fun composeJsonIntent(context: Context, activityClass: Class<*>, json: String?): Intent =
+    composeIntent(context, activityClass, composeJsonPayload(json))

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -79,7 +78,7 @@ internal fun ComposeStepperRow(
                 )
             }
             Spacer(Modifier.width(ComposeTokens.LIST_HORIZONTAL_TITLE_GAP.dp))
-            BasicText(
+            ComposeText(
                 text = label,
                 modifier = Modifier
                     .weight(1f)
@@ -98,7 +97,7 @@ internal fun ComposeStepperRow(
                     styles = styles,
                     onClick = { onChanged((value - step).coerceIn(min, max)) },
                 )
-                BasicText(
+                ComposeText(
                     text = value.toString(),
                     style = styles.rowTitle(
                         textScale,

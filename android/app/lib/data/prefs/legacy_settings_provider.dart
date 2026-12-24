@@ -19,6 +19,17 @@ class LegacySettingsRevision extends Notifier<int> {
 final legacySettingsRevisionProvider =
     NotifierProvider<LegacySettingsRevision, int>(LegacySettingsRevision.new);
 
+/// 原生独立 Activity 返回后完成偏好同步的信号，供启动重定向宿主页重新分发。
+class NativePrefsSyncRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final nativePrefsSyncProvider =
+    NotifierProvider<NativePrefsSyncRevision, int>(NativePrefsSyncRevision.new);
+
 class ActiveDataSet extends Notifier<DataSet> {
   @override
   DataSet build() {

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -148,7 +147,7 @@ internal fun <T> ComposeSegmentedControl(
                         contentAlignment = Alignment.Center,
                     ) {
                         val labelOffset = if (label.any { it.code >= 0x2E80 }) 0.5f * textScale else 0f
-                        BasicText(
+                        ComposeText(
                             text = label,
                             modifier = Modifier.offset(y = labelOffset.dp),
                             style = (if (selected) {

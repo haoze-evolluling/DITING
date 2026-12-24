@@ -52,6 +52,15 @@ internal object ComposeGlyphs {
     const val STETHOSCOPE = 0xedbe
     const val BRUSH = 0xebb8
     const val PALETTE = 0xeb01
+    const val BOLT = 0xea38
+    const val SERVER_2 = 0xf07c
+    const val SHIELD_LOCK = 0xed58
+    const val ROSETTE_DISCOUNT_CHECK = 0xf1f8
+    const val ARROWS_SPLIT = 0xedb5
+    const val ARROWS_EXCHANGE = 0xf1f4
+    const val WIFI = 0xeb52
+    const val DATABASE = 0xea88
+    const val ALERT_TRIANGLE = 0xea06
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {
@@ -77,6 +86,34 @@ internal object ComposeGlyphs {
         "broom" -> BRUSH
         "palette" -> PALETTE
         "info" -> INFO_CIRCLE
+        "infoCircle" -> INFO_CIRCLE
+        "bolt" -> BOLT
+        "server2" -> SERVER_2
+        "shieldLock" -> SHIELD_LOCK
+        "rosetteDiscountCheck" -> ROSETTE_DISCOUNT_CHECK
+        "arrowsSplit" -> ARROWS_SPLIT
+        "arrowsExchange" -> ARROWS_EXCHANGE
+        "wifi" -> WIFI
+        "database" -> DATABASE
+        "alertTriangle" -> ALERT_TRIANGLE
+        "alertCircle" -> ALERT_CIRCLE
+        "error" -> ALERT_CIRCLE
+        "clearAll" -> TRASH
+        "trash" -> TRASH
+        "check" -> CHECK
+        "checkCircle" -> CIRCLE_CHECK
+        "circleCheck" -> CIRCLE_CHECK
+        "listDetails" -> LIST_DETAILS
+        "chartPie" -> CHART_PIE
+        "cpu2" -> CPU_2
+        "stack2" -> STACK_2
+        "tool" -> TOOL
+        "x" -> X
+        "chevronRight" -> CHEVRON_RIGHT
+        "chevronLeft" -> CHEVRON_LEFT
+        "selector" -> SELECTOR
+        "language" -> LANGUAGE
+        "list" -> LIST
         else -> INFO_CIRCLE
     }
 }

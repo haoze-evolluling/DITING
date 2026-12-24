@@ -1,8 +1,14 @@
 library;
 
+import 'dart:convert';
+
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/fonts/font_repository.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
+import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
+import 'package:diting_android/pages/mode/mode_select_page.dart';
+import 'package:diting_android/pages/system/developer_page.dart';
+import 'package:diting_android/pages/system/language_settings_page.dart';
 import 'package:diting_android/state/appearance_extra_providers.dart';
 import 'package:diting_android/state/font_providers.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -43,6 +49,18 @@ Map<String, Object?> otherSettingsPayload(
     'showBack': ModalRoute.of(context)?.impliesAppBarDismissal ?? false,
     'fontFamily': fontFamily,
     'fontPath': fontPathOf(fonts, fontFamily),
+    'subModeSelect': jsonEncode(
+      modeSelectPayload(context, container, showBack: true),
+    ),
+    'subOnboarding': jsonEncode(
+      modeOnboardingPayload(context, container, showBack: true),
+    ),
+    'subLanguage': jsonEncode(
+      languageSettingsPayload(context, container),
+    ),
+    'subDeveloper': jsonEncode(
+      developerPayload(context, container),
+    ),
   };
 }
 

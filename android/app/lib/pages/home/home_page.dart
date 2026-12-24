@@ -2,8 +2,8 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/pages/home/dashboard/dashboard_board.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_density.dart';
 import 'package:diting_android/pages/home/widgets/home_headline.dart';
+import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/server/server_home_page.dart';
-import 'package:diting_android/router.dart';
 import 'package:diting_android/routes/routes.dart';
 import 'package:diting_android/state/dashboard_providers.dart';
 import 'package:diting_android/state/log_refresh_providers.dart';
@@ -88,7 +88,7 @@ class _HomePageState extends ConsumerState<HomePage>
           if (!editing)
             IconButton(
               tooltip: context.l10n.homeSwitchWorkMode,
-              onPressed: () => context.push(Routes.modeSelect),
+              onPressed: () => openModeSelect(context),
               icon: const Icon(TablerIcons.arrows_exchange),
             ),
         ],

@@ -134,13 +134,13 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
         path: Routes.modeSelect,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) =>
-            androidDefaultPage(state, const ModeSelectPage()),
+            androidDefaultPage(state, const ModeSelectLauncherPage()),
       ),
       GoRoute(
         path: Routes.modeOnboarding,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) =>
-            androidDefaultPage(state, const ModeOnboardingPage()),
+            androidDefaultPage(state, const ModeOnboardingLauncherPage()),
       ),
       ...dashboardRoutes(),
       ...homeDetailRoutes(),

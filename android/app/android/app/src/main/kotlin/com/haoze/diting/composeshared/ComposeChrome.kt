@@ -192,7 +192,7 @@ internal fun ComposeTopBar(
             } else {
                 Spacer(Modifier.width(ComposeTokens.APP_BAR_TITLE_SPACING.dp))
             }
-            BasicText(
+            ComposeText(
                 text = title,
                 modifier = Modifier
                     .weight(1f)
@@ -347,7 +347,7 @@ private fun TooltipPopup(
                     vertical = TOOLTIP_PADDING_V.dp,
                 ),
         ) {
-            BasicText(
+            ComposeText(
                 text = text,
                 style = styles.supporting(textScale, colors.onSurfaceVariant),
                 maxLines = 1,
@@ -395,7 +395,7 @@ internal fun ComposeSectionHeader(
                 .padding(horizontal = labelH.dp)
                 .wrapContentSize(Alignment.CenterStart),
         ) {
-            BasicText(
+            ComposeText(
                 text = title,
                 style = styles.sectionLabel(textScale, colors.onSurfaceVariant),
                 maxLines = 2,

@@ -57,6 +57,14 @@ internal class ComposeTextStyles(
         color = color,
     )
 
+    fun pageTitle(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.PAGE_TITLE_SIZE,
+        leading = ComposeTokens.PAGE_TITLE_LEADING,
+        weight = ComposeTokens.PAGE_TITLE_WEIGHT,
+        scale = textScale,
+        color = color,
+    )
+
     fun sectionLabel(textScale: Float, color: Color): TextStyle = style(
         size = ComposeTokens.SECTION_LABEL_SIZE,
         leading = ComposeTokens.SECTION_LABEL_LEADING,
@@ -119,7 +127,7 @@ internal class ComposeTextStyles(
         weight = ComposeTokens.BADGE_WEIGHT,
         scale = textScale,
         color = color,
-    )
+    ).copy(fontFeatureSettings = "tnum")
 
     fun icon(size: Float, color: Color): TextStyle = TextStyle(
         fontFamily = iconFamily,
