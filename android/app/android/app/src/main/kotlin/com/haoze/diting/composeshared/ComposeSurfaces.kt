@@ -175,6 +175,8 @@ internal fun ComposeInlineNotice(
     modifier: Modifier = Modifier,
     glyph: Int = ComposeGlyphs.ALERT_TRIANGLE,
     glyphSize: Float = 16f,
+    backgroundColor: Color = colors.warningContainer,
+    foregroundColor: Color = colors.onWarningContainer,
 ) {
     val density = LocalDensity.current.density
     val shape = remember(density) {
@@ -185,7 +187,7 @@ internal fun ComposeInlineNotice(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(colors.warningContainer)
+            .background(backgroundColor)
             .padding(10.dp),
     ) {
         Row(
@@ -195,13 +197,13 @@ internal fun ComposeInlineNotice(
             TablerIcon(
                 glyph = glyph,
                 size = glyphSize,
-                color = colors.onWarningContainer,
+                color = foregroundColor,
                 styles = styles,
             )
             ComposeText(
                 text = message,
                 modifier = Modifier.weight(1f),
-                style = styles.supporting(textScale, colors.onWarningContainer),
+                style = styles.supporting(textScale, foregroundColor),
             )
         }
     }

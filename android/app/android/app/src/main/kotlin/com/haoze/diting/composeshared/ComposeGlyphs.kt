@@ -97,6 +97,16 @@ internal object ComposeGlyphs {
     const val SPARKLES = 0xf6d7
     const val ARROW_UP = 0xea25
     const val ARROW_DOWN = 0xea16
+    const val SCALE = 0xebc2
+    const val CHART_BAR = 0xea59
+    const val ACTIVITY = 0xed23
+    const val BUG = 0xea48
+    const val ROUTER = 0xeb18
+    const val FILES = 0xedef
+    const val CALENDAR_REPEAT = 0xfad2
+    const val HOURGLASS = 0xef93
+    const val ALIGN_LEFT = 0xea09
+    const val PLAYER_RECORD = 0xed47
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {

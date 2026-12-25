@@ -10,10 +10,13 @@ import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/native/about_bridge.dart';
 import 'package:diting_android/data/native/app_rules_bridge.dart';
+import 'package:diting_android/data/cleanup/cleanup_models.dart';
 import 'package:diting_android/data/native/config_transfer_bridge.dart';
+import 'package:diting_android/data/native/data_cleanup_bridge.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
+import 'package:diting_android/data/native/troubleshooting_page_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_requests.dart';
@@ -30,7 +33,9 @@ import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/auto_backup_providers.dart';
 import 'package:diting_android/state/auto_update_providers.dart';
 import 'package:diting_android/state/auto_update_runner.dart';
+import 'package:diting_android/state/cleanup_providers.dart';
 import 'package:diting_android/state/db_health_providers.dart';
+import 'package:diting_android/state/error_code_providers.dart';
 import 'package:diting_android/state/deep_link_providers.dart';
 import 'package:diting_android/state/on_demand_runner.dart';
 import 'package:diting_android/state/settings_providers.dart';
@@ -180,6 +185,31 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     ref.read(appRulesBridgeProvider).listenRequests(
       (method, args) => handleAppRulesRequest(container, method, args),
     );
+    ref.read(dataCleanupBridgeProvider).listenRequests((actionName) async {
+      final action = CleanupAction.values.firstWhere(
+        (value) => value.name == actionName,
+        orElse: () => CleanupAction.logs,
+      );
+      final result = await ref.read(cleanupRunnerProvider).run(action);
+      return <String, Object?>{
+        'message': result.message,
+        'exitsApp': action.exitsApp,
+      };
+    });
+    ref
+        .read(troubleshootingPageBridgeProvider)
+        .listenRequests(
+          (selectedCode, description, includeEvents) => ref
+              .read(errorReportServiceProvider)
+              .export(
+                l10n: currentL10n,
+                version: ref.read(appVersionProvider),
+                selectedCode: selectedCode,
+                description: description,
+                includeEvents: includeEvents,
+                records: ref.read(errorRecordsProvider),
+              ),
+        );
     _autoBackupSettingsSub = ref.listenManual<AutoBackupSettings>(
       autoBackupSettingsProvider,
       (_, _) => _publishConfigTransferState(container),

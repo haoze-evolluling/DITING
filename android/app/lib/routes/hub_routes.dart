@@ -4,13 +4,9 @@ import 'package:diting_android/pages/hub/agent/agent_providers_page.dart';
 import 'package:diting_android/pages/hub/agent/agent_settings_pages.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
 import 'package:diting_android/pages/hub/config/bootstrap_settings_page.dart';
-import 'package:diting_android/pages/hub/storage/auto_cleanup_category_page.dart';
-import 'package:diting_android/pages/hub/storage/auto_cleanup_page.dart';
 import 'package:diting_android/pages/hub/storage/cache_settings_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
-import 'package:diting_android/pages/hub/storage/data_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_page.dart';
-import 'package:diting_android/pages/hub/troubleshooting/error_code_detail_page.dart';
 import 'package:diting_android/pages/hub/storage/log_retention_page.dart';
 import 'package:diting_android/pages/hub/provider/provider_management_page.dart';
 import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
@@ -20,8 +16,7 @@ import 'package:diting_android/pages/hub/rules/rule_control_page.dart';
 import 'package:diting_android/pages/rules/block_pause_page.dart';
 import 'package:diting_android/pages/rules/rule_test_page.dart';
 import 'package:diting_android/pages/hub/subscription/subscription_tools_pages.dart';
-import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_log_content_page.dart';
-import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_page.dart';
+import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_launcher_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:flutter/widgets.dart';
@@ -139,37 +134,37 @@ List<RouteBase> hubRoutes() => [
     HubPaths.providerVisibility,
     const ProviderVisibilityLauncherPage(),
   ),
-  _route(HubPaths.logRetention, const LogRetentionPage()),
-  _route(HubPaths.autoCleanup, const AutoCleanupPage()),
+  _route(HubPaths.logRetention, const LogRetentionLauncherPage()),
+  _route(HubPaths.autoCleanup, const AutoCleanupLauncherPage()),
   GoRoute(
     path: HubPaths.autoCleanupCategory,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      AutoCleanupCategoryPage(
+      AutoCleanupCategoryLauncherPage(
         categoryId: state.pathParameters['categoryId'] ?? '',
       ),
     ),
   ),
-  _route(HubPaths.troubleshooting, const TroubleshootingPage()),
+  _route(HubPaths.troubleshooting, const TroubleshootingLauncherPage()),
   _route(
     HubPaths.troubleshootingLogs,
-    const TroubleshootingPage(initialTab: TroubleshootingTab.logs),
+    const TroubleshootingLauncherPage(initialTab: 'logs'),
   ),
   _route(
     HubPaths.troubleshootingEvents,
-    const TroubleshootingPage(initialTab: TroubleshootingTab.issues),
+    const TroubleshootingLauncherPage(initialTab: 'issues'),
   ),
   _route(
     HubPaths.errorCodes,
-    const TroubleshootingPage(initialTab: TroubleshootingTab.codes),
+    const TroubleshootingLauncherPage(initialTab: 'codes'),
   ),
   GoRoute(
     path: '${HubPaths.errorCodes}/:code',
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      ErrorCodeDetailPage(code: state.pathParameters['code'] ?? ''),
+      ErrorCodeDetailLauncherPage(code: state.pathParameters['code'] ?? ''),
     ),
   ),
   GoRoute(
@@ -177,21 +172,22 @@ List<RouteBase> hubRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      TroubleshootingLogContentPage(
+      TroubleshootingLogContentLauncherPage(
         kind:
-            TroubleshootLogKind.fromTag(state.pathParameters['kind']) ??
-            TroubleshootLogKind.runtime,
+            (TroubleshootLogKind.fromTag(state.pathParameters['kind']) ??
+                    TroubleshootLogKind.runtime)
+                .tag,
         name: state.pathParameters['name'] ?? '',
       ),
     ),
   ),
-  _route(HubPaths.dataCleanup, const DataCleanupPage()),
+  _route(HubPaths.dataCleanup, const DataCleanupLauncherPage()),
   GoRoute(
     path: HubPaths.dataCleanupCategory,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      DataCleanupCategoryPage(
+      DataCleanupCategoryLauncherPage(
         categoryId: state.pathParameters['categoryId'] ?? 'runtime',
       ),
     ),

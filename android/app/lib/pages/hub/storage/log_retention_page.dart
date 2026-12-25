@@ -1,175 +1,182 @@
 library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/native/permissions_bridge.dart';
-import 'package:diting_android/pages/appearance/appearance_inputs.dart';
-import 'package:diting_android/routes/hub_routes.dart';
-import 'package:diting_android/state/permission_providers.dart';
-import 'package:diting_android/state/settings_providers.dart';
-import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/native/log_mode_bridge.dart';
+import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LogRetentionPage extends ConsumerWidget {
-  const LogRetentionPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final mode = ref.watch(logModeProvider);
-    return CommonScaffold(
-      title: context.l10n.logRetentionTitle,
-      body: PageBody(
-        children: [
-          generateSection(
-            title: context.l10n.logRetentionDnsLogs,
-            items: [
-              ListItem<LegacyLogMode>.options(
-                leading: const Icon(TablerIcons.logs),
-                title: Text(context.l10n.logRetentionDnsLogs),
-                value: mode,
-                options: LegacyLogMode.values,
-                textBuilder: (option) => option.label(context.l10n),
-                onChanged: (option) =>
-                    ref.read(logModeProvider.notifier).select(option),
-              ),
-            ],
-          ),
-          const _FloatingLogSection(),
-          generateSection(
-            title: context.l10n.logRetentionCleanup,
-            items: [
-              ListItem(
-                leading: const Icon(TablerIcons.clock),
-                title: Text(context.l10n.logRetentionAutoCleanup),
-                trailing: const Icon(TablerIcons.chevron_right, size: 18),
-                onTap: () => context.push(HubPaths.autoCleanup),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
+/// 「日志模式」及其子页面（自动清理）已迁移为独立的 Android Activity（Kotlin + Jetpack Compose），
+/// 界面代码见 `android/app/src/main/kotlin/com/haoze/diting/logmode/`。
+Map<String, Object?> logModePayload(
+  BuildContext context,
+  ProviderContainer container, {
+  required String screen,
+  String categoryId = 'dnsLogs',
+}) {
+  final l10n = context.l10n;
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    'screen': screen,
+    'categoryId': categoryId,
+    'strings': <String, Object?>{
+      'title': l10n.logRetentionTitle,
+      'dnsLogs': l10n.logRetentionDnsLogs,
+      'overlay': l10n.logRetentionOverlay,
+      'overlayLogs': l10n.logRetentionOverlayLogs,
+      'cleanup': l10n.logRetentionCleanup,
+      'autoCleanup': l10n.logRetentionAutoCleanup,
+      'modeAll': l10n.logModeAllLabel,
+      'modeBlocked': l10n.logModeBlockedLabel,
+      'modeOff': l10n.logModeOffLabel,
+      'sizeTitle': l10n.floatingLogSizeTitle,
+      'sizeSmall': l10n.floatingLogSizeSmall,
+      'sizeMedium': l10n.floatingLogSizeMedium,
+      'sizeLarge': l10n.floatingLogSizeLarge,
+      'opacity': l10n.floatingLogOpacity,
+      'permissionTitle': l10n.floatingLogPermissionTitle,
+      'permissionGranted': l10n.floatingLogPermissionGranted,
+      'permissionMissing': l10n.floatingLogPermissionMissing,
+      'autoTitle': l10n.autoCleanupTitle,
+      'categoriesSection': l10n.autoCleanupCategoriesSection,
+      'disabled': l10n.autoCleanupDisabled,
+      'everyDay': l10n.autoCleanupEveryDay,
+      'cycle': l10n.autoCleanupCycleDays(0).replaceFirst('0', '{days}'),
+      'cycleTitle': l10n.autoCleanupCycle,
+      'time': l10n.autoCleanupTime,
+      'policy': l10n.autoCleanupPolicy,
+      'enabled': l10n.autoCleanupEnabled,
+      'useDays': l10n.autoCleanupUseDays,
+      'keepDays': l10n.autoCleanupKeepDays,
+      'daysUnit': l10n.autoCleanupDaysUnit,
+      'useMaxRows': l10n.autoCleanupUseMaxRows,
+      'useMaxFiles': l10n.autoCleanupUseMaxFiles,
+      'maxRows': l10n.autoCleanupMaxRows,
+      'maxFiles': l10n.autoCleanupMaxFiles,
+      'rowsUnit': l10n.autoCleanupRowsUnit,
+      'filesUnit': l10n.autoCleanupFilesUnit,
+      'policyDays': l10n.autoCleanupPolicyDays(0).replaceFirst('0', '{days}'),
+      'policyDaysFiles': l10n
+          .autoCleanupPolicyDaysFiles(0)
+          .replaceFirst('0', '{days}'),
+      'policyRows': l10n.autoCleanupPolicyRows(0).replaceFirst('0', '{count}'),
+      'policyFiles': l10n
+          .autoCleanupPolicyFiles(0)
+          .replaceFirst('0', '{count}'),
+      'summary': l10n.autoCleanupSummary('{schedule}', '{policy}'),
+      'policyRequired': l10n.autoCleanupPolicyRequired,
+      'range': l10n
+          .autoCleanupRange(0, 0)
+          .replaceFirst('0', '{min}')
+          .replaceFirst('0', '{max}'),
+      'fileNote': l10n.autoCleanupFileNote,
+      'interval': l10n.autoCleanupInterval,
+      'categoryDnsLogs': l10n.autoCleanupCategoryDnsLogs,
+      'categoryHttpLogs': l10n.autoCleanupCategoryHttpLogs,
+      'categoryRaceLogs': l10n.autoCleanupCategoryRaceLogs,
+      'categoryBootstrapLogs': l10n.autoCleanupCategoryBootstrapLogs,
+      'categoryTrafficStats': l10n.autoCleanupCategoryTrafficStats,
+      'categoryRuntimeLogs': l10n.autoCleanupCategoryRuntimeLogs,
+      'categoryCrashLogs': l10n.autoCleanupCategoryCrashLogs,
+      'categoryDnsCache': l10n.autoCleanupCategoryDnsCache,
+      'commonConfirm': l10n.commonConfirm,
+      'commonCancel': l10n.commonCancel,
+    },
+  };
 }
 
-class _FloatingLogSection extends ConsumerStatefulWidget {
-  const _FloatingLogSection();
+class LogRetentionLauncherPage extends StatelessWidget {
+  const LogRetentionLauncherPage({super.key});
 
   @override
-  ConsumerState<_FloatingLogSection> createState() =>
-      _FloatingLogSectionState();
+  Widget build(BuildContext context) =>
+      const _LogModeLauncher(method: 'openLogMode', screen: 'main');
 }
 
-class _FloatingLogSectionState extends ConsumerState<_FloatingLogSection> {
-  AppLifecycleListener? _lifecycle;
+class AutoCleanupLauncherPage extends StatelessWidget {
+  const AutoCleanupLauncherPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const _LogModeLauncher(method: 'openAutoCleanup', screen: 'autoCleanup');
+}
+
+class AutoCleanupCategoryLauncherPage extends StatelessWidget {
+  const AutoCleanupCategoryLauncherPage({
+    super.key,
+    required this.categoryId,
+  });
+
+  final String categoryId;
+
+  @override
+  Widget build(BuildContext context) => _LogModeLauncher(
+    method: 'openAutoCleanupCategory',
+    screen: 'autoCleanupCategory',
+    categoryId: categoryId,
+  );
+}
+
+class _LogModeLauncher extends ConsumerStatefulWidget {
+  const _LogModeLauncher({
+    required this.method,
+    required this.screen,
+    this.categoryId = '',
+  });
+
+  final String method;
+  final String screen;
+  final String categoryId;
+
+  @override
+  ConsumerState<_LogModeLauncher> createState() => _LogModeLauncherState();
+}
+
+class _LogModeLauncherState extends ConsumerState<_LogModeLauncher> {
+  bool _dispatched = false;
+  bool _opened = false;
 
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(permissionStatesProvider.notifier).refresh(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
   }
 
-  @override
-  void dispose() {
-    _lifecycle?.dispose();
-    super.dispose();
-  }
-
-  Future<void> _requestPermission() => ref
-      .read(permissionStatesProvider.notifier)
-      .request(AppPermission.overlay);
-
-  Future<void> _toggle(bool value) async {
-    ref.read(floatingLogProvider.notifier).toggle(value);
-    if (!value) return;
-    final granted = ref
-        .read(permissionStatesProvider)
-        .value
-        ?.of(AppPermission.overlay);
-    if (granted == false) await _requestPermission();
+  Future<void> _open() async {
+    if (_dispatched || !mounted) return;
+    _dispatched = true;
+    try {
+      _opened = true;
+      final container = ProviderScope.containerOf(context, listen: false);
+      await container
+          .read(logModeBridgeProvider)
+          .open(
+            widget.method,
+            logModePayload(
+              context,
+              container,
+              screen: widget.screen,
+              categoryId: widget.categoryId,
+            ),
+          );
+    } finally {
+      _dispatched = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colorScheme = context.colorScheme;
-    final enabled = ref.watch(floatingLogProvider);
-    final granted = ref
-        .watch(permissionStatesProvider)
-        .value
-        ?.of(AppPermission.overlay);
-    return Column(
-      children: [
-        generateSection(
-          title: l10n.logRetentionOverlay,
-          items: [
-            ListItem.toggle(
-              leading: const Icon(TablerIcons.eye),
-              title: Text(l10n.logRetentionOverlayLogs),
-              value: enabled,
-              onChanged: _toggle,
-            ),
-            if (enabled && granted != null)
-              ListItem(
-                leading: Icon(
-                  granted
-                      ? TablerIcons.circle_check
-                      : TablerIcons.alert_triangle,
-                  size: 20,
-                  color: granted ? colorScheme.success : colorScheme.warning,
-                ),
-                title: Text(l10n.floatingLogPermissionTitle),
-                subtitle: Text(
-                  granted
-                      ? l10n.floatingLogPermissionGranted
-                      : l10n.floatingLogPermissionMissing,
-                ),
-                trailing: granted
-                    ? null
-                    : const Icon(TablerIcons.chevron_right, size: 18),
-                onTap: granted ? null : _requestPermission,
-              ),
-          ],
-        ),
-        if (enabled) ...[
-          const SizedBox(height: 12),
-          generateSection(
-            title: l10n.floatingLogSizeTitle,
-            items: [
-              ListItem<int>.options(
-                leading: const Icon(TablerIcons.eye),
-                title: Text(l10n.floatingLogSizeTitle),
-                value: ref.watch(floatingLogPanelSizeProvider),
-                options: const [0, 1, 2],
-                textBuilder: (size) => switch (size) {
-                  0 => l10n.floatingLogSizeSmall,
-                  1 => l10n.floatingLogSizeMedium,
-                  _ => l10n.floatingLogSizeLarge,
-                },
-                onChanged: ref.read(floatingLogPanelSizeProvider.notifier).set,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          generateSection(
-            title: l10n.floatingLogOpacity,
-            items: [
-              SliderCardRow(
-                label: l10n.floatingLogOpacity,
-                value: ref.watch(floatingLogOpacityProvider),
-                min: 0.3,
-                divisions: 14,
-                onChanged: ref.read(floatingLogOpacityProvider.notifier).set,
-              ),
-            ],
-          ),
-        ],
-      ],
-    );
+    ref.listen(nativePrefsSyncProvider, (_, _) {
+      if (!mounted || !_opened) return;
+      _opened = false;
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/');
+      }
+    });
+    return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer);
   }
 }

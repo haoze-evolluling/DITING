@@ -665,6 +665,7 @@ internal fun ComposeListRowContainer(
     onPressedChange: (Boolean) -> Unit = {},
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    backgroundColor: Color? = colors.card,
     content: @Composable () -> Unit,
 ) {
     val shape = remember(density, topRadius, bottomRadius) {
@@ -683,7 +684,13 @@ internal fun ComposeListRowContainer(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(colors.card)
+            .then(
+                if (backgroundColor != null) {
+                    Modifier.background(backgroundColor)
+                } else {
+                    Modifier
+                },
+            )
             .then(
                 if (onClick == null) {
                     Modifier

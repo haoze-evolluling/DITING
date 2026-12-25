@@ -114,6 +114,7 @@ private fun ComposeNullIllustration(
         ComposeEmptyIllustration.APPS -> ComposeGlyphs.LIST
         ComposeEmptyIllustration.DATA -> ComposeGlyphs.SERVER
         ComposeEmptyIllustration.ERROR -> ComposeGlyphs.ALERT_CIRCLE
+        ComposeEmptyIllustration.LOGS -> ComposeGlyphs.LOGS
     }
     Box(Modifier.size(side.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(side.dp)) {

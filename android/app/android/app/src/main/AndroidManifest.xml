@@ -116,6 +116,24 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".logmode.LogModeActivity"
+            android:exported="false"
+            android:theme="@style/LogModeTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".datacleanup.DataCleanupActivity"
+            android:exported="false"
+            android:theme="@style/DataCleanupTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".troubleshooting.TroubleshootingActivity"
+            android:exported="false"
+            android:theme="@style/TroubleshootingTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".networkpages.ConnectionRateLimitActivity"
             android:exported="false"
             android:theme="@style/NetworkPagesTheme"

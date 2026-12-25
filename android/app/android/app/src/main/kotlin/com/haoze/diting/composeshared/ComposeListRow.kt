@@ -47,6 +47,7 @@ internal fun ComposeListRow(
     subtitleContent: (@Composable () -> Unit)? = null,
     contentPaddingStart: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
     contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
+    backgroundColor: Color? = colors.card,
 ) {
     val density = LocalDensity.current
     val subtitleHasLatin = subtitle != null &&
@@ -74,6 +75,7 @@ internal fun ComposeListRow(
         onPressedChange = onPressedChange,
         onClick = onClick,
         modifier = modifier,
+        backgroundColor = backgroundColor,
     ) {
         Row(
             Modifier
@@ -172,6 +174,7 @@ internal fun ComposeSwitchRow(
     contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
     rowClickable: Boolean = true,
     onPressedChange: (Boolean) -> Unit = {},
+    backgroundColor: Color? = colors.card,
 ) {
     ComposeListRow(
         title = title,
@@ -191,6 +194,7 @@ internal fun ComposeSwitchRow(
         contentPaddingStart = contentPaddingStart,
         contentPaddingEnd = contentPaddingEnd,
         onPressedChange = onPressedChange,
+        backgroundColor = backgroundColor,
         onClick = if (onChanged == null || !rowClickable) null else ({ onChanged(!value) }),
         trailing = {
             ComposeSwitch(

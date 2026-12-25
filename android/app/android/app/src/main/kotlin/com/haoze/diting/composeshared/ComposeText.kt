@@ -48,6 +48,7 @@ internal fun ComposeText(
     softWrap: Boolean = true,
     leading: Dp? = null,
     lineHeight: Float? = null,
+    textAlign: TextAlign? = null,
 ) {
     if (lineHeight != null) {
         Box(
@@ -56,7 +57,7 @@ internal fun ComposeText(
         ) {
             BasicText(
                 text = text,
-                style = style,
+                style = if (textAlign != null) style.copy(textAlign = textAlign) else style,
                 maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -69,6 +70,7 @@ internal fun ComposeText(
     val hasNonCjk = text.any { it.code < 0x2E80 && !it.isWhitespace() }
     val mixed = hasCjk && hasNonCjk
     if (leading == null &&
+        textAlign == null &&
         mixed &&
         softWrap &&
         maxLines == Int.MAX_VALUE &&
@@ -92,6 +94,7 @@ internal fun ComposeText(
         softWrap = softWrap,
         leading = leading,
         hasNonCjk = mixed,
+        textAlign = textAlign,
     )
 }
 
@@ -105,6 +108,7 @@ private fun ComposeMeasuredText(
     softWrap: Boolean,
     leading: Dp?,
     hasNonCjk: Boolean,
+    textAlign: TextAlign? = null,
 ) {
     val density = LocalDensity.current
     val size = style.fontSize.value
@@ -132,7 +136,7 @@ private fun ComposeMeasuredText(
     BasicText(
         text = text,
         modifier = modifier.then(exactModifier),
-        style = style,
+        style = if (textAlign != null) style.copy(textAlign = textAlign) else style,
         maxLines = maxLines,
         overflow = overflow,
         softWrap = softWrap,

@@ -577,7 +577,7 @@ internal fun ComposeAppIcon(
     }
 }
 
-internal enum class ComposeEmptyIllustration { APPS, SEARCH, DATA, ERROR }
+internal enum class ComposeEmptyIllustration { APPS, SEARCH, DATA, ERROR, LOGS }
 
 /** 空状态占位（`AppListEmptyState` / `NullStatus`）。 */
 @Composable

@@ -43,6 +43,9 @@ internal enum class AutoCleanupCategory(
 
     enum class FilesKind { NONE, RUNTIME, CRASH }
 
+    val isFileBased: Boolean
+        get() = files != FilesKind.NONE
+
     val maxRowsLimit: Int
         get() = if (files == FilesKind.NONE) 10_000_000 else 1_000
 

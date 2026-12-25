@@ -26,4 +26,7 @@
     <style name="SettingsPagesTheme" parent="@style/OtherSettingsTheme" />
     <style name="AppRulesTheme" parent="@style/OtherSettingsTheme" />
     <style name="DnsPagesTheme" parent="@style/OtherSettingsTheme" />
+    <style name="LogModeTheme" parent="@style/OtherSettingsTheme" />
+    <style name="DataCleanupTheme" parent="@style/OtherSettingsTheme" />
+    <style name="TroubleshootingTheme" parent="@style/OtherSettingsTheme" />
 </resources>

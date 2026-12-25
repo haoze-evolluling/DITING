@@ -92,6 +92,31 @@ internal class AutoCleanupSettings(
     fun policy(category: AutoCleanupCategory): AutoCleanupPolicy =
         policies[category] ?: AutoCleanupPolicy.defaultFor(category)
 
+    fun withPolicy(category: AutoCleanupCategory, policy: AutoCleanupPolicy): AutoCleanupSettings =
+        AutoCleanupSettings(policies + (category to policy.normalized(category)))
+
+    fun encode(): String {
+        val categories = JSONObject()
+        for (category in AutoCleanupCategory.values()) {
+            val policy = policy(category)
+            categories.put(
+                category.name,
+                JSONObject()
+                    .put("enabled", policy.enabled)
+                    .put("intervalDays", policy.intervalDays)
+                    .put("timeMinutes", policy.timeMinutes)
+                    .put("useDays", policy.useDays)
+                    .put("keepDays", policy.keepDays)
+                    .put("useMaxRows", policy.useMaxRows)
+                    .put("maxRows", policy.maxRows),
+            )
+        }
+        return JSONObject()
+            .put("version", SCHEMA_VERSION)
+            .put("categories", categories)
+            .toString()
+    }
+
     companion object {
         const val PREFS = "dns_vpn_prefs"
         const val POLICY_KEY = "auto_cleanup_policies_v1"

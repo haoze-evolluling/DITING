@@ -147,18 +147,28 @@ internal fun composePayloadBundle(payload: Map<*, *>?): Bundle {
     val extras = Bundle()
     payload?.forEach { (rawKey, value) ->
         val key = rawKey as? String ?: return@forEach
-        when (value) {
+        when (val converted = toBundleValue(value)) {
             null -> Unit
-            is Boolean -> extras.putBoolean(key, value)
-            is Int -> extras.putInt(key, value)
-            is Long -> extras.putLong(key, value)
-            is Float -> extras.putFloat(key, value)
-            is Double -> extras.putDouble(key, value)
-            is String -> extras.putString(key, value)
-            is Number -> extras.putDouble(key, value.toDouble())
+            is Boolean -> extras.putBoolean(key, converted)
+            is Int -> extras.putInt(key, converted)
+            is Long -> extras.putLong(key, converted)
+            is Float -> extras.putFloat(key, converted)
+            is Double -> extras.putDouble(key, converted)
+            is String -> extras.putString(key, converted)
+            is Number -> extras.putDouble(key, converted.toDouble())
         }
     }
     return extras
+}
+
+private const val JSON_PREFIX = "\u0001json:"
+
+private fun toBundleValue(value: Any?): Any? = when (value) {
+    null -> null
+    is Boolean, is Int, is Long, is Float, is Double, is String, is Number -> value
+    is Map<*, *> -> JSON_PREFIX + org.json.JSONObject(value).toString()
+    is List<*> -> JSON_PREFIX + org.json.JSONArray(value).toString()
+    else -> null
 }
 
 @Suppress("DEPRECATION")
@@ -166,9 +176,47 @@ internal fun composeBundlePayload(bundle: Bundle?): Map<String, Any?> {
     if (bundle == null) return emptyMap()
     val payload = HashMap<String, Any?>(bundle.size())
     for (key in bundle.keySet()) {
-        payload[key] = bundle.get(key)
+        payload[key] = fromBundleValue(bundle.get(key))
     }
     return payload
+}
+
+private fun fromBundleValue(value: Any?): Any? = when (value) {
+    is Bundle -> composeBundlePayload(value)
+    is List<*> -> value.map { fromBundleValue(it) }
+    is String -> if (value.startsWith(JSON_PREFIX)) parseJson(value.removePrefix(JSON_PREFIX)) else value
+    else -> value
+}
+
+private fun parseJson(raw: String): Any? {
+    val text = raw.trim()
+    if (text.startsWith("[")) {
+        val array = org.json.JSONArray(text)
+        return (0 until array.length()).map { parseJsonValue(array.opt(it)) }
+    }
+    val obj = org.json.JSONObject(text)
+    val map = HashMap<String, Any?>()
+    val keys = obj.keys()
+    while (keys.hasNext()) {
+        val key = keys.next()
+        map[key] = parseJsonValue(obj.opt(key))
+    }
+    return map
+}
+
+private fun parseJsonValue(value: Any?): Any? = when (value) {
+    org.json.JSONObject.NULL, null -> null
+    is org.json.JSONObject -> {
+        val map = HashMap<String, Any?>()
+        val keys = value.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            map[key] = parseJsonValue(value.opt(key))
+        }
+        map
+    }
+    is org.json.JSONArray -> (0 until value.length()).map { parseJsonValue(value.opt(it)) }
+    else -> value
 }
 
 internal fun Map<*, *>.string(key: String, default: String): String =
