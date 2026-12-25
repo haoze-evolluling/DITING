@@ -1,8 +1,6 @@
-import 'package:diting_android/pages/logs/logs_bootstrap_page.dart';
-import 'package:diting_android/pages/logs/logs_cache_page.dart';
-import 'package:diting_android/pages/logs/logs_race_page.dart';
-import 'package:diting_android/pages/logs/logs_subscription_stats_page.dart';
-import 'package:diting_android/pages/logs/hit_ranking_page.dart';
+library;
+
+import 'package:diting_android/pages/logs/logs_launcher_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:go_router/go_router.dart';
@@ -23,31 +21,41 @@ List<RouteBase> logsRoutes() => [
   GoRoute(
     path: LogPaths.cache,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const LogsCachePage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const LogsSubpageLauncherPage(screen: 'cache'),
+    ),
   ),
   GoRoute(
     path: LogPaths.race,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const LogsRacePage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const LogsSubpageLauncherPage(screen: 'race'),
+    ),
   ),
   GoRoute(
     path: LogPaths.bootstrap,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const LogsBootstrapPage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const LogsSubpageLauncherPage(screen: 'bootstrap'),
+    ),
   ),
   GoRoute(
     path: LogPaths.subscriptionStats,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const LogsSubscriptionStatsPage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const LogsSubpageLauncherPage(screen: 'subscriptionStats'),
+    ),
   ),
   GoRoute(
     path: LogPaths.hitRanking,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const HitRankingPage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const LogsSubpageLauncherPage(screen: 'hitRanking'),
+    ),
   ),
 ];

@@ -31,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -115,6 +118,7 @@ internal fun ComposeFilterPill(
     val labelOffset = if (hasCjk) 0.5f * textScale else 0f
     Box(
         modifier
+            .height(32.dp)
             .clip(shape)
             .background(background)
             .then(
@@ -267,6 +271,17 @@ internal fun ComposeSheet(
         val baseHeight = (screenHeight - topInset) * (9f / 16f)
         val maxSheetHeight = (screenHeight - topInset) * 0.9f
         var expanded by remember { mutableStateOf(false) }
+        val scrollBridge = remember(expanded) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                    if (!expanded && available.y < 0f) {
+                        expanded = true
+                        return available
+                    }
+                    return Offset.Zero
+                }
+            }
+        }
         val expansion by animateFloatAsState(
             targetValue = if (expanded) 1f else 0f,
             label = "sheet-expansion",
@@ -312,7 +327,7 @@ internal fun ComposeSheet(
                     },
                 )
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(scrollBridge)) {
                 content()
             }
         }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.haoze.diting.featurehub.FeatureHubActivity
 import com.haoze.diting.homedashboard.HomeDashboardActivity
+import com.haoze.diting.logpages.LogDashboardActivity
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -60,6 +61,7 @@ internal object TabPageIntents {
     fun intent(context: Context, page: String, payload: Map<*, *>?): Intent? = when (page) {
         TabPageKey.HUB -> FeatureHubActivity.intent(context, payload)
         TabPageKey.HOME -> HomeDashboardActivity.intent(context, payload)
+        TabPageKey.LOGS -> LogDashboardActivity.intent(context, payload)
         else -> null
     }
 
@@ -67,6 +69,7 @@ internal object TabPageIntents {
     fun isMigrated(page: String): Boolean = when (page) {
         TabPageKey.HUB -> true
         TabPageKey.HOME -> true
+        TabPageKey.LOGS -> true
         else -> false
     }
 

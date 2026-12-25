@@ -1,6 +1,6 @@
 library;
 
-import 'package:diting_android/pages/logs/logs_page.dart';
+import 'package:diting_android/pages/logs/logs_launcher_page.dart';
 import 'package:diting_android/pages/tools/tools_page.dart';
 import 'package:diting_android/pages/traffic/traffic_page.dart';
 import 'package:diting_android/routes/page.dart';
@@ -36,7 +36,7 @@ List<RouteBase> standaloneRoutes() => [
     path: StandalonePaths.logs,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const LogsPage()),
+        androidDefaultPage(state, const LogsStandaloneLauncherPage()),
   ),
   GoRoute(
     path: StandalonePaths.traffic,

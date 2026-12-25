@@ -29,6 +29,8 @@ Map<String, Object?> composePageChromePayload(
     'primary': scheme.primary.toARGB32(),
     'onPrimary': scheme.onPrimary.toARGB32(),
     'primaryContainer': scheme.primaryContainer.toARGB32(),
+    'secondary': scheme.secondary.toARGB32(),
+    'onSecondary': scheme.onSecondary.toARGB32(),
     'onPrimaryContainer': scheme.onPrimaryContainer.toARGB32(),
     'secondaryContainer': scheme.secondaryContainer.toARGB32(),
     'onSecondaryContainer': scheme.onSecondaryContainer.toARGB32(),

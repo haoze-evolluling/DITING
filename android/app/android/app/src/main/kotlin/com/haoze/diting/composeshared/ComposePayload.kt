@@ -57,6 +57,8 @@ internal data class ComposePageChrome(
                     primary = color(KEY_PRIMARY, defaults.primary),
                     onPrimary = color(KEY_ON_PRIMARY, defaults.onPrimary),
                     primaryContainer = color(KEY_PRIMARY_CONTAINER, defaults.primaryContainer),
+                    secondary = color(KEY_SECONDARY, defaults.secondary),
+                    onSecondary = color(KEY_ON_SECONDARY, defaults.onSecondary),
                     onPrimaryContainer = color(KEY_ON_PRIMARY_CONTAINER, defaults.onPrimaryContainer),
                     secondaryContainer = color(KEY_SECONDARY_CONTAINER, defaults.secondaryContainer),
                     onSecondaryContainer = color(KEY_ON_SECONDARY_CONTAINER, defaults.onSecondaryContainer),
@@ -105,6 +107,8 @@ internal data class ComposePageChrome(
         const val KEY_PRIMARY = "primary"
         const val KEY_ON_PRIMARY = "onPrimary"
         const val KEY_PRIMARY_CONTAINER = "primaryContainer"
+        const val KEY_SECONDARY = "secondary"
+        const val KEY_ON_SECONDARY = "onSecondary"
         const val KEY_ON_PRIMARY_CONTAINER = "onPrimaryContainer"
         const val KEY_SECONDARY_CONTAINER = "secondaryContainer"
         const val KEY_ON_SECONDARY_CONTAINER = "onSecondaryContainer"

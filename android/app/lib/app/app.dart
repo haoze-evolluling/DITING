@@ -23,6 +23,8 @@ import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:diting_android/pages/home/home_native_actions.dart';
 import 'package:diting_android/pages/home/home_page.dart';
+import 'package:diting_android/pages/logs/logs_dashboard_payload.dart';
+import 'package:diting_android/pages/logs/logs_native_actions.dart';
 import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
 import 'package:diting_android/state/feature_hub_providers.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_requests.dart';
@@ -461,6 +463,8 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         return featureHubPayload(context, container);
       case TabPageKey.home:
         return homePayload(context, container);
+      case TabPageKey.logs:
+        return logsDashboardPayload(context, container);
       default:
         return <String, Object?>{};
     }
@@ -476,6 +480,8 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     final container = ProviderScope.containerOf(context, listen: false);
     final homeResult = await handleHomeTabAction(context, container, action, args);
     if (homeResult.isNotEmpty) return homeResult;
+    final logsResult = await handleLogsTabAction(context, container, action, args);
+    if (logsResult.isNotEmpty) return logsResult;
     switch (action) {
       case 'openFeatureRoute':
         final route = args['route'] as String? ?? '';

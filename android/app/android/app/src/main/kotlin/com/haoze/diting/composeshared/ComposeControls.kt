@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
@@ -577,7 +579,7 @@ internal fun ComposeAppIcon(
     }
 }
 
-internal enum class ComposeEmptyIllustration { APPS, SEARCH, DATA, ERROR, LOGS }
+internal enum class ComposeEmptyIllustration { APPS, SEARCH, DATA, ERROR, LOGS, DNS }
 
 /** 空状态占位（`AppListEmptyState` / `NullStatus`）。 */
 @Composable
@@ -689,6 +691,7 @@ internal fun ComposeSearchField(
     styles: ComposeTextStyles,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    height: Float = ComposeTokens.SEARCH_HEIGHT,
 ) {
     val density = LocalDensity.current.density
     val shape = remember(density) {
@@ -698,7 +701,7 @@ internal fun ComposeSearchField(
     Row(
         modifier
             .fillMaxWidth()
-            .height(ComposeTokens.SEARCH_HEIGHT.dp)
+            .height(height.dp)
             .clip(shape)
             .background(colors.card)
             .padding(start = ComposeTokens.SEARCH_GLYPH_INSET.dp),
@@ -714,12 +717,12 @@ internal fun ComposeSearchField(
         androidx.compose.foundation.text.BasicTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             singleLine = true,
             textStyle = styles.body(textScale, colors.onSurface),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.primary),
             decorationBox = { inner ->
-                Box(contentAlignment = Alignment.CenterStart) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
                         ComposeText(
                             text = hint,

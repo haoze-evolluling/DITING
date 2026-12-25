@@ -19,6 +19,8 @@ internal data class ComposeColors(
     val primary: Color = Color(0xFF0061A4),
     val onPrimary: Color = Color(0xFFFFFFFF),
     val primaryContainer: Color = Color(0xFFD1E4FF),
+    val secondary: Color = Color(0xFF625B71),
+    val onSecondary: Color = Color(0xFFFFFFFF),
     val onPrimaryContainer: Color = Color(0xFF001D36),
     val secondaryContainer: Color = Color(0xFFD7E3F7),
     val onSecondaryContainer: Color = Color(0xFF101C2B),

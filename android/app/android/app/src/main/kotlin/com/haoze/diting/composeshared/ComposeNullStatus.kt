@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -115,6 +116,7 @@ private fun ComposeNullIllustration(
         ComposeEmptyIllustration.DATA -> ComposeGlyphs.SERVER
         ComposeEmptyIllustration.ERROR -> ComposeGlyphs.ALERT_CIRCLE
         ComposeEmptyIllustration.LOGS -> ComposeGlyphs.LOGS
+        ComposeEmptyIllustration.DNS -> ComposeGlyphs.SERVER_2
     }
     Box(Modifier.size(side.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(side.dp)) {
@@ -150,11 +152,13 @@ private fun ComposeNullIllustration(
                 style = Stroke(width = ringDiameter * 0.28f),
             )
         }
-        TablerIcon(
-            glyph = glyph,
-            size = side * 0.4f,
-            color = inkColor,
-            styles = styles,
-        )
+        Box(Modifier.offset(y = (-2.5f).dp)) {
+            TablerIcon(
+                glyph = glyph,
+                size = side * 0.4f,
+                color = inkColor,
+                styles = styles,
+            )
+        }
     }
 }

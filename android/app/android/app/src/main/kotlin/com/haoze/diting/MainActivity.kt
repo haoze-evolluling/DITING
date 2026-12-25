@@ -13,6 +13,7 @@ import com.haoze.diting.dataplane.FlowViewBridge
 import com.haoze.diting.deeplink.DeepLinkBridge
 import com.haoze.diting.dnspages.DnsPagesBridge
 import com.haoze.diting.logmode.LogModeBridge
+import com.haoze.diting.logpages.LogPagesBridge
 import com.haoze.diting.datacleanup.DataCleanupBridge
 import com.haoze.diting.tabpages.TabPagesBridge
 import com.haoze.diting.troubleshooting.TroubleshootingBridge
@@ -79,6 +80,7 @@ class MainActivity : FlutterActivity() {
     private var appRulesBridge: AppRulesBridge? = null
     private var dnsPagesBridge: DnsPagesBridge? = null
     private var logModeBridge: LogModeBridge? = null
+    private var logPagesBridge: LogPagesBridge? = null
     private var dataCleanupBridge: DataCleanupBridge? = null
     private var troubleshootingBridge: TroubleshootingBridge? = null
     private var tabPagesBridge: TabPagesBridge? = null
@@ -117,6 +119,7 @@ class MainActivity : FlutterActivity() {
         appRulesBridge = AppRulesBridge(this).also { it.register(messenger) }
         dnsPagesBridge = DnsPagesBridge(this).also { it.register(messenger) }
         logModeBridge = LogModeBridge(this).also { it.register(messenger) }
+        logPagesBridge = LogPagesBridge(this).also { it.register(messenger) }
         dataCleanupBridge = DataCleanupBridge(this).also { it.register(messenger) }
         troubleshootingBridge = TroubleshootingBridge(this).also { it.register(messenger) }
         tabPagesBridge = TabPagesBridge(this).also { it.register(messenger) }

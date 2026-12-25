@@ -1,7 +1,7 @@
 import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/home/home_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
-import 'package:diting_android/pages/logs/logs_page.dart';
+import 'package:diting_android/pages/logs/logs_launcher_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/rules/batch_editor_page.dart';
@@ -82,7 +82,7 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
             routes: [
               GoRoute(
                 path: Routes.logs,
-                builder: (context, state) => const LogsPage(),
+                builder: (context, state) => const LogsLauncherPage(),
               ),
             ],
           ),
