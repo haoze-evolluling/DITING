@@ -16,9 +16,13 @@ import 'package:diting_android/data/native/data_cleanup_bridge.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
+import 'package:diting_android/data/native/tab_pages_bridge.dart';
 import 'package:diting_android/data/native/troubleshooting_page_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
+import 'package:diting_android/pages/settings/settings_page.dart';
+import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
+import 'package:diting_android/state/feature_hub_providers.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_requests.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
@@ -150,6 +154,13 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     );
     ref.read(deepLinkBridgeProvider).listen(_handleDeepLink);
     ref.read(otherSettingsBridgeProvider).listen(_handleNativeRoute);
+    ref
+        .read(tabPagesBridgeProvider)
+        .listen(
+          onSnapshot: _tabSnapshot,
+          onRoute: _handleNativeRoute,
+          onAction: _tabAction,
+        );
     ref
         .read(developerSettingsBridgeProvider)
         .listenActions((action) => runDeveloperAction(ref, action));
@@ -420,8 +431,51 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         unawaited(openDeveloperSettings(context));
         return;
       }
+      if (route == Routes.settings) {
+        unawaited(openOtherSettings(context));
+        return;
+      }
+      if (isBranchRoot(route) && goToBranch(context, route)) {
+        unawaited(_reloadNativePrefs());
+        return;
+      }
     }
     _router.push(route);
+  }
+
+  /// tab 页面（首页 / 功能中心 / 日志仪表盘）Activity 按需拉取的界面快照。
+  Future<Map<String, Object?>> _tabSnapshot(String page) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return <String, Object?>{};
+    final container = ProviderScope.containerOf(context, listen: false);
+    switch (page) {
+      case TabPageKey.hub:
+        return featureHubPayload(context, container);
+      default:
+        return <String, Object?>{};
+    }
+  }
+
+  /// tab 页面 Activity 委托的交互动作：复用 Flutter 侧既有实现。
+  Future<Map<String, Object?>> _tabAction(
+    String action,
+    Map<String, Object?> args,
+  ) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return <String, Object?>{};
+    switch (action) {
+      case 'openFeatureRoute':
+        final route = args['route'] as String? ?? '';
+        if (route.isEmpty) return <String, Object?>{};
+        if (args['longPress'] == true) {
+          final container = ProviderScope.containerOf(context, listen: false);
+          container.read(logLongPressHintProvider.notifier).acknowledge();
+        }
+        final nativelyHandled = openLocation(context, route);
+        return <String, Object?>{'ok': true, 'flutter': !nativelyHandled};
+      default:
+        return <String, Object?>{};
+    }
   }
 
   Future<void> _goHomeAfterSync() async {

@@ -128,6 +128,12 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".featurehub.FeatureHubActivity"
+            android:exported="false"
+            android:theme="@style/TabPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".troubleshooting.TroubleshootingActivity"
             android:exported="false"
             android:theme="@style/TroubleshootingTheme"

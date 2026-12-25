@@ -1,80 +1,82 @@
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/mock/mock_data.dart';
-import 'package:diting_android/pages/hub/feature_hub/feature_hub_grid.dart';
-import 'package:diting_android/router.dart';
-import 'package:diting_android/routes/standalone_routes.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/native/tab_pages_bridge.dart';
 import 'package:diting_android/state/feature_hub_providers.dart';
 import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:diting_android/widgets/glyph_lookup.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FeatureHubPage extends ConsumerWidget {
-  const FeatureHubPage({super.key});
+/// 「功能中心」页已迁移为独立的 Android Activity（Kotlin + Jetpack Compose），
+/// 界面代码见 `android/app/src/main/kotlin/com/haoze/diting/featurehub/`。
+Map<String, Object?> featureHubPayload(
+  BuildContext context,
+  ProviderContainer container,
+) {
+  final l10n = context.l10n;
+  final categories = container.read(visibleFeatureCategoriesProvider(l10n));
+  final showHint = container.read(logLongPressHintProvider);
+  final hint = l10n.featureHubLongPress;
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    ...tabDockPayload(container, l10n, TabPageKey.hub),
+    'page': TabPageKey.hub,
+    'title': l10n.bottomBarFeatureHub,
+    'searchTooltip': l10n.searchTitle,
+    'categories': [
+      for (final category in categories)
+        {
+          'title': category.title,
+          'cards': [
+            for (final card in category.cards)
+              {
+                'title': card.title,
+                'description': card.description,
+                'glyph': glyphByName(card.glyphName).codePoint,
+                'route': card.route,
+                'longPressRoute': card.longPressRoute,
+                'hint': card.longPressRoute != null && showHint ? hint : null,
+              },
+          ],
+        },
+    ],
+  };
+}
+
+/// 功能中心页的启动页：本页内容由原生 Activity 承载。
+class FeatureHubLauncherPage extends ConsumerStatefulWidget {
+  const FeatureHubLauncherPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final categories = ref.watch(
-      visibleFeatureCategoriesProvider(context.l10n),
-    );
-    final showLongPressHint = ref.watch(logLongPressHintProvider);
-    return CommonScaffold(
-      title: context.l10n.bottomBarFeatureHub,
-      actions: [
-        IconButton(
-          tooltip: context.l10n.searchTitle,
-          onPressed: () => context.push('/search'),
-          icon: const Icon(TablerIcons.search),
-        ),
-      ],
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: SizedBox(height: context.appBarInset)),
-          for (final category in categories)
-            SliverToBoxAdapter(
-              child: RepaintBoundary(
-                child: FeatureHubCategorySection(
-                  category: FeatureHubCategoryData(
-                    title: category.title,
-                    cards: [
-                      for (final card in category.cards)
-                        FeatureHubCardData(
-                          title: card.title,
-                          description: card.description,
-                          glyph: glyphByName(card.glyphName),
-                          onTap: () => _open(context, card),
-                          onLongPress: card.longPressRoute == null
-                              ? null
-                              : () => _longPress(
-                                  context,
-                                  ref,
-                                  card.longPressRoute!,
-                                ),
-                          hint: card.longPressRoute != null && showLongPressHint
-                              ? context.l10n.featureHubLongPress
-                              : null,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          const SliverToBoxAdapter(child: DockSpacer()),
-        ],
-      ),
-    );
+  ConsumerState<FeatureHubLauncherPage> createState() =>
+      _FeatureHubLauncherPageState();
+}
+
+class _FeatureHubLauncherPageState
+    extends ConsumerState<FeatureHubLauncherPage>
+    with PageVisibilityMixin<FeatureHubLauncherPage> {
+  bool _dispatching = false;
+
+  @override
+  void onPageVisibilityChanged(bool visible) {
+    if (!visible) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
   }
 
-  void _open(BuildContext context, MockFeatureCard card) {
-    if (!pushStandalone(context, card.route)) {
-      openLocation(context, card.route);
+  Future<void> _open() async {
+    if (_dispatching || !mounted) return;
+    _dispatching = true;
+    try {
+      final container = ProviderScope.containerOf(context, listen: false);
+      await container
+          .read(tabPagesBridgeProvider)
+          .open(featureHubPayload(context, container));
+    } finally {
+      _dispatching = false;
     }
   }
 
-  void _longPress(BuildContext context, WidgetRef ref, String route) {
-    ref.read(logLongPressHintProvider.notifier).acknowledge();
-    openLocation(context, route);
-  }
+  @override
+  Widget build(BuildContext context) =>
+      ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer);
 }

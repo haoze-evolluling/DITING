@@ -74,7 +74,7 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
             routes: [
               GoRoute(
                 path: Routes.hub,
-                builder: (context, state) => const FeatureHubPage(),
+                builder: (context, state) => const FeatureHubLauncherPage(),
               ),
             ],
           ),

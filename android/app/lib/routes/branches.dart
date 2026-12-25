@@ -86,49 +86,51 @@ bool goToBranch(BuildContext context, String location) {
   return true;
 }
 
-void openLocation(BuildContext context, String location) {
+/// 打开一个路由：由原生 Activity 承载时返回 `true`（不需要走 Flutter 导航栈），
+/// 需要由 Flutter 自己推入页面/切换分支时返回 `false`。
+bool openLocation(BuildContext context, String location) {
   // 「前后台行为」及其子页面（IPv6、自定义路由、排除路由）由独立原生 Activity 承载。
   if (location == '/settings/background') {
     openForegroundBackground(context);
-    return;
+    return true;
   }
   if (location == '/settings/ipv6') {
     openForegroundBackground(context, initialScreen: 'ipv6');
-    return;
+    return true;
   }
   if (location == '/settings/route-include') {
     openForegroundBackground(context, initialScreen: 'routeInclude');
-    return;
+    return true;
   }
   if (location == '/settings/route-exclude') {
     openForegroundBackground(context, initialScreen: 'routeExclude');
-    return;
+    return true;
   }
   // 「其他设置」已是一个独立的原生 Activity，不再走 Flutter 路由。
   if (location == Routes.settings) {
     openOtherSettings(context);
-    return;
+    return true;
   }
   // 「关于」及其子页面（更新设置、致谢、免责声明、赞助、赞助者名单）由独立原生 Activity 承载。
   if (location == Routes.about) {
     openAboutPage(context);
-    return;
+    return true;
   }
   if (location == '/sponsor') {
     openAboutPage(context, initialScreen: 'sponsor');
-    return;
+    return true;
   }
   if (location == '/about/credits') {
     openAboutPage(context, initialScreen: 'credits');
-    return;
+    return true;
   }
   if (location == '/about/update') {
     openAboutPage(context, initialScreen: 'update');
-    return;
+    return true;
   }
   if (location == '/hub/sponsor-list') {
     openAboutPage(context, initialScreen: 'sponsorList');
-    return;
+    return true;
   }
   // 「备份与迁移」及其全部子页面同样由独立的原生 Activity 承载。
   if (location == '/hub/config-transfer' ||
@@ -143,7 +145,7 @@ void openLocation(BuildContext context, String location) {
         _ => 'main',
       },
     );
-    return;
+    return true;
   }
   // 「应用规则」及其子页面（禁止联网应用、排除应用）由独立原生 Activity 承载。
   if (location == '/hub/app-rules' ||
@@ -157,36 +159,36 @@ void openLocation(BuildContext context, String location) {
         _ => 'main',
       },
     );
-    return;
+    return true;
   }
   // 「解析服务商 / 解析策略 / DNS 缓存 / 服务显示」由独立原生 Activity 承载。
   if (location == '/hub/providers') {
     openDnsProviderManagement(context);
-    return;
+    return true;
   }
   if (location == '/hub/resolution') {
     openDnsResolution(context);
-    return;
+    return true;
   }
   if (location.startsWith('/hub/resolution/')) {
     openDnsResolution(
       context,
       modeId: location.substring('/hub/resolution/'.length),
     );
-    return;
+    return true;
   }
   if (location == '/hub/cache') {
     openDnsCache(context);
-    return;
+    return true;
   }
   if (location == '/hub/provider-visibility') {
     openProviderVisibility(context);
-    return;
+    return true;
   }
   // 「出站代理」同样是独立的原生 Activity。
   if (location == '/hub/outbound-proxy') {
     openOutboundProxy(context);
-    return;
+    return true;
   }
   // 「HTTPS 检查」及其全部子页面也由独立的原生 Activity 承载。
   if (location == '/hub/https-inspection' ||
@@ -203,45 +205,46 @@ void openLocation(BuildContext context, String location) {
         _ => 'main',
       },
     );
-    return;
+    return true;
   }
   // 「隐藏功能」同样由独立的原生 Activity 承载。
   if (location == '/hub/hidden-features') {
     openHiddenFeatures(context);
-    return;
+    return true;
   }
   // 「连接限速 / 隐私保护 / 连接监控」也由独立的原生 Activity 承载。
   if (location == '/network/connection-rate-limit') {
     openConnectionRateLimit(context);
-    return;
+    return true;
   }
   if (location == '/network/privacy') {
     openPrivacySuite(context);
-    return;
+    return true;
   }
   if (location == '/network/flow') {
     openConnectionMonitor(context);
-    return;
+    return true;
   }
   // 「运行模式 / 使用向导 / 语言设置 / 开发者选项」均为独立原生 Activity。
   if (location == Routes.modeSelect) {
     openModeSelect(context);
-    return;
+    return true;
   }
   if (location == Routes.modeOnboarding) {
     openModeOnboarding(context);
-    return;
+    return true;
   }
   if (location == '/settings/language') {
     openLanguageSettings(context);
-    return;
+    return true;
   }
   if (location == '/developer') {
     openDeveloperSettings(context);
-    return;
+    return true;
   }
   if (isBranchRoot(location) && goToBranch(context, location)) {
-    return;
+    return true;
   }
   context.push(location);
+  return false;
 }

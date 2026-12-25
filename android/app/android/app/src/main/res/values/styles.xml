@@ -29,4 +29,5 @@
     <style name="LogModeTheme" parent="@style/OtherSettingsTheme" />
     <style name="DataCleanupTheme" parent="@style/OtherSettingsTheme" />
     <style name="TroubleshootingTheme" parent="@style/OtherSettingsTheme" />
+    <style name="TabPagesTheme" parent="@style/OtherSettingsTheme" />
 </resources>

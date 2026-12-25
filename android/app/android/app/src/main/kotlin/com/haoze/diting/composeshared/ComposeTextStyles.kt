@@ -129,6 +129,60 @@ internal class ComposeTextStyles(
         color = color,
     )
 
+    /** `AppTextRole.dockLabel`：10sp / 14.5sp、字重 500，用于底部 dock 标签。 */
+    fun dockLabel(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.DOCK_LABEL_SIZE,
+        leading = ComposeTokens.DOCK_LABEL_LEADING,
+        weight = 500,
+        scale = textScale,
+        color = color,
+    )
+
+    private fun metric(
+        size: Float,
+        leading: Float,
+        weight: Int,
+        textScale: Float,
+        color: Color,
+    ): TextStyle = style(size, leading, weight, textScale, color).copy(
+        letterSpacing = (-0.02f * size * textScale).sp,
+        fontFeatureSettings = "tnum",
+    )
+
+    /** `AppTextRole.metricLarge`：28 / 34、字重 700。 */
+    fun metricLarge(textScale: Float, color: Color): TextStyle =
+        metric(ComposeTokens.METRIC_LARGE_SIZE, ComposeTokens.METRIC_LARGE_LEADING, 700, textScale, color)
+
+    /** `AppTextRole.metricMedium`：22 / 28、字重 700。 */
+    fun metricMedium(textScale: Float, color: Color): TextStyle =
+        metric(ComposeTokens.METRIC_MEDIUM_SIZE, ComposeTokens.METRIC_MEDIUM_LEADING, 700, textScale, color)
+
+    /** `AppTextRole.metricSmall`：20 / 26、字重 700。 */
+    fun metricSmall(textScale: Float, color: Color): TextStyle =
+        metric(ComposeTokens.METRIC_SMALL_SIZE, ComposeTokens.METRIC_SMALL_LEADING, 700, textScale, color)
+
+    /** `AppTextRole.metricCompact`：17 / 22、字重 700。 */
+    fun metricCompact(textScale: Float, color: Color): TextStyle =
+        metric(ComposeTokens.METRIC_COMPACT_SIZE, ComposeTokens.METRIC_COMPACT_LEADING, 700, textScale, color)
+
+    /** `AppTextRole.metricUnit`：13 / 18、字重 600、等宽数字。 */
+    fun metricUnit(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.METRIC_UNIT_SIZE,
+        leading = ComposeTokens.METRIC_UNIT_LEADING,
+        weight = 600,
+        scale = textScale,
+        color = color,
+    ).copy(fontFeatureSettings = "tnum")
+
+    /** `AppTextRole.numeric`：13 / 18、等宽数字。 */
+    fun numeric(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.NUMERIC_SIZE,
+        leading = ComposeTokens.NUMERIC_LEADING,
+        weight = 400,
+        scale = textScale,
+        color = color,
+    ).copy(fontFeatureSettings = "tnum")
+
     fun bodyReading(textScale: Float, color: Color): TextStyle = style(
         size = 17f,
         leading = 26f,

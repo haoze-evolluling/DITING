@@ -199,6 +199,24 @@ internal object ComposeTokens {
     const val MICRO_SIZE = 11f
     const val MICRO_LEADING = 14f
 
+    // 底栏标签：AppTextRole.dockLabel
+    const val DOCK_LABEL_SIZE = 10f
+    const val DOCK_LABEL_LEADING = 14.5f
+
+    // 仪表盘数字：AppTextRole.metric* / numeric
+    const val METRIC_LARGE_SIZE = 28f
+    const val METRIC_LARGE_LEADING = 34f
+    const val METRIC_MEDIUM_SIZE = 22f
+    const val METRIC_MEDIUM_LEADING = 28f
+    const val METRIC_SMALL_SIZE = 20f
+    const val METRIC_SMALL_LEADING = 26f
+    const val METRIC_COMPACT_SIZE = 17f
+    const val METRIC_COMPACT_LEADING = 22f
+    const val METRIC_UNIT_SIZE = 13f
+    const val METRIC_UNIT_LEADING = 18f
+    const val NUMERIC_SIZE = 13f
+    const val NUMERIC_LEADING = 18f
+
     const val BUTTON_SIZE = 15f
     const val BUTTON_LEADING = 20f
     const val BUTTON_WEIGHT = 600
