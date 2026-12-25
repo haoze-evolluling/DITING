@@ -67,6 +67,7 @@ desktop.ini
 LearningObjects/
 screenshots/
 .adb-shots/
+.shots/
 
 .tmp-test/
 .tmp_verify/

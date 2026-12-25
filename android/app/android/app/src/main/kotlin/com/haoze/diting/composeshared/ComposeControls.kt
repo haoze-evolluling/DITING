@@ -856,6 +856,26 @@ internal fun ComposeCircleLoading(
     }
 }
 
+/** 选中标记（`SelectionCheck`）：24dp 主色 check 图标。 */
+@Composable
+internal fun ComposeSelectionCheck(
+    colors: ComposeColors,
+    styles: ComposeTextStyles,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier.size(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        TablerIcon(
+            glyph = ComposeGlyphs.CHECK,
+            size = 24f,
+            color = colors.primary,
+            styles = styles,
+        )
+    }
+}
+
 /** 用于列表卡片的统一行高计算。 */
 internal fun composeRowHeight(textScale: Float, twoLine: Boolean): Float =
     if (twoLine) ComposeTokens.twoLineRowHeight(textScale) else ComposeTokens.rowHeight(textScale)

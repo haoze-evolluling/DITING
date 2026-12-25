@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -711,6 +712,35 @@ internal fun ComposeListRowContainer(
             )
         }
         content()
+    }
+}
+
+/** 分组内可点击卡片（`GroupedCardItem`）：24dp 超椭圆按位置取上下圆角 + 16/14 分隔线。 */
+@Composable
+internal fun ComposeGroupedCardItem(
+    colors: ComposeColors,
+    topRadius: Float,
+    bottomRadius: Float,
+    separatorVisible: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    padding: PaddingValues = PaddingValues(0.dp),
+    onPressedChange: (Boolean) -> Unit = {},
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current.density
+    ComposeListRowContainer(
+        colors = colors,
+        topRadius = topRadius,
+        bottomRadius = bottomRadius,
+        separatorVisible = separatorVisible,
+        density = density,
+        separatorStart = ComposeTokens.GROUPED_CARD_SEPARATOR_START,
+        onPressedChange = onPressedChange,
+        onClick = onClick,
+        modifier = modifier,
+    ) {
+        Box(Modifier.fillMaxWidth().padding(padding)) { content() }
     }
 }
 

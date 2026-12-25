@@ -92,6 +92,30 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".dnspages.DnsProviderActivity"
+            android:exported="false"
+            android:theme="@style/DnsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".dnspages.DnsResolutionActivity"
+            android:exported="false"
+            android:theme="@style/DnsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".dnspages.DnsCacheActivity"
+            android:exported="false"
+            android:theme="@style/DnsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".dnspages.ProviderVisibilityActivity"
+            android:exported="false"
+            android:theme="@style/DnsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".networkpages.ConnectionRateLimitActivity"
             android:exported="false"
             android:theme="@style/NetworkPagesTheme"

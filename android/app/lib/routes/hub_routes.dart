@@ -90,20 +90,23 @@ GoRoute _route(String path, Widget page) => GoRoute(
 );
 
 List<RouteBase> hubRoutes() => [
-  _route(HubPaths.providerManagement, const ProviderManagementPage()),
+  _route(
+    HubPaths.providerManagement,
+    const DnsProviderManagementLauncherPage(),
+  ),
   _route(HubPaths.bootstrap, const BootstrapSettingsPage()),
-  _route(HubPaths.resolution, const ResolutionModePage()),
+  _route(HubPaths.resolution, const DnsResolutionLauncherPage()),
   GoRoute(
     path: '${HubPaths.resolution}/:modeId',
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      ResolutionModeConfigPage(
+      DnsResolutionLauncherPage(
         modeId: state.pathParameters['modeId'] ?? 'single',
       ),
     ),
   ),
-  _route(HubPaths.cache, const CacheSettingsPage()),
+  _route(HubPaths.cache, const DnsCacheLauncherPage()),
   _route(HubPaths.ruleControl, const RuleControlPage()),
   GoRoute(
     path: HubPaths.ruleTest,
@@ -132,7 +135,10 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.agentApi, const AgentApiPage()),
   _route(HubPaths.agentProviders, const AgentProvidersPage()),
   _route(HubPaths.agentParams, const AgentParamsPage()),
-  _route(HubPaths.providerVisibility, const ProviderVisibilityPage()),
+  _route(
+    HubPaths.providerVisibility,
+    const ProviderVisibilityLauncherPage(),
+  ),
   _route(HubPaths.logRetention, const LogRetentionPage()),
   _route(HubPaths.autoCleanup, const AutoCleanupPage()),
   GoRoute(

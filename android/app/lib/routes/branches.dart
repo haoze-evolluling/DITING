@@ -3,6 +3,10 @@ library;
 import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/appearance/foreground_background_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
+import 'package:diting_android/pages/hub/provider/provider_management_page.dart';
+import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
+import 'package:diting_android/pages/hub/rules/resolution_mode_page.dart';
+import 'package:diting_android/pages/hub/storage/cache_settings_page.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
@@ -153,6 +157,30 @@ void openLocation(BuildContext context, String location) {
         _ => 'main',
       },
     );
+    return;
+  }
+  // 「解析服务商 / 解析策略 / DNS 缓存 / 服务显示」由独立原生 Activity 承载。
+  if (location == '/hub/providers') {
+    openDnsProviderManagement(context);
+    return;
+  }
+  if (location == '/hub/resolution') {
+    openDnsResolution(context);
+    return;
+  }
+  if (location.startsWith('/hub/resolution/')) {
+    openDnsResolution(
+      context,
+      modeId: location.substring('/hub/resolution/'.length),
+    );
+    return;
+  }
+  if (location == '/hub/cache') {
+    openDnsCache(context);
+    return;
+  }
+  if (location == '/hub/provider-visibility') {
+    openProviderVisibility(context);
     return;
   }
   // 「出站代理」同样是独立的原生 Activity。

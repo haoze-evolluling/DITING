@@ -1,345 +1,129 @@
+library;
+
 import 'package:diting_android/app/l10n/l10n.dart';
-import 'package:diting_android/data/errors/error_presenter.dart';
-import 'package:diting_android/data/mock/mock_data.dart';
-import 'package:diting_android/routes/feature_routes.dart';
-import 'package:diting_android/state/appearance_providers.dart';
-import 'package:diting_android/state/work_mode_providers.dart';
-import 'package:diting_android/ui/ui.dart';
-import 'package:diting_android/widgets/app_snack.dart';
-import 'package:diting_android/widgets/stat_strip.dart';
+import 'package:diting_android/data/native/compose_page_payload.dart';
+import 'package:diting_android/data/native/dns_pages_bridge.dart';
+import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ResolutionModePage extends ConsumerStatefulWidget {
-  const ResolutionModePage({super.key});
-
-  @override
-  ConsumerState<ResolutionModePage> createState() => _ResolutionModePageState();
+/// 「解析策略」及其模式配置子页已迁移为独立的 Android Activity
+/// （Kotlin + Jetpack Compose），界面代码见
+/// `android/app/src/main/kotlin/com/haoze/diting/dnspages/`。
+Map<String, Object?> dnsResolutionPayload(
+  BuildContext context,
+  ProviderContainer container, {
+  String? modeId,
+}) {
+  final l10n = context.l10n;
+  String count(String Function(int) build) =>
+      build(123456789).replaceAll('123456789', '{count}');
+  return <String, Object?>{
+    ...composePageChromePayload(context, container),
+    ...dnsPagesPresetPayload(l10n),
+    'modeId': ?modeId,
+    'title': l10n.resolutionModeTitle,
+    'modeTitle': l10n.resolutionModeTitle,
+    'modeSingle': l10n.resolutionModeSingle,
+    'modeSmart': l10n.resolutionModeSmart,
+    'modeParallel': l10n.resolutionModeParallel,
+    'modePrimaryBackup': l10n.resolutionModePrimaryBackup,
+    'currentSection': l10n.resolutionCurrentSection,
+    'builtinSection': l10n.resolutionBuiltinSection,
+    'builtinProtocol': l10n.resolutionBuiltinProtocol,
+    'configSection': l10n.resolutionConfigSection,
+    'notConfigured': l10n.resolutionNotConfigured,
+    'providerCount': count(l10n.resolutionProviderCount),
+    'minProviders': l10n.resolutionMinProviders,
+    'singleHint': l10n.resolutionSingleHint,
+    'raceHint': count(l10n.resolutionRaceHint),
+    'ready': l10n.resolutionReady,
+    'pending': l10n.resolutionPending,
+    'sectionSingle': l10n.resolutionSectionSingle,
+    'sectionSmart': l10n.resolutionSectionSmart,
+    'sectionParallel': l10n.resolutionSectionParallel,
+    'sectionBackup': l10n.resolutionSectionBackup,
+    'noProviders': l10n.resolutionNoProviders,
+    'moveUp': l10n.resolutionMoveUp,
+    'moveDown': l10n.resolutionMoveDown,
+    'moduleMore': l10n.hubModuleMore,
+    'dns64Title': l10n.dns64Title,
+    'notifModeSingle': l10n.notifModeSingle,
+    'notifModeSmart': l10n.notifModeSmart,
+    'notifModeParallel': l10n.notifModeParallel,
+    'notifModeBackup': l10n.notifModeBackup,
+    'notifRunningMode': l10n
+        .notifRunningMode('{mode}', 123456789)
+        .replaceAll('123456789', '{count}'),
+    'notifRunningProvider': l10n.notifRunningProvider('{name}'),
+    'stateRunning': l10n.stateRunning,
+    'noticeInfo': l10n.errorSeverityInfo,
+    'noticeSuccess': l10n.commonSuccess,
+    'noticeWarning': l10n.errorSeverityWarning,
+    'noticeError': l10n.errorSeverityError,
+    'gotIt': l10n.commonGotIt,
+  };
 }
 
-class _ResolutionModePageState extends ConsumerState<ResolutionModePage> {
-  Future<void> _selectPresetProtocol(ProviderProtocol protocol) async {
-    if (!ref.read(presetProtocolProvider.notifier).select(protocol)) return;
-    final error = await ref
-        .read(powerProvider.notifier)
-        .applyDnsConfigIfRunning();
-    if (error == null || !mounted) return;
-    showAppSnack(
-      context,
-      presentAppError(error, domain: 'DN', source: 'resolution_apply'),
-    );
+/// 启动「解析策略」Activity；传入 [modeId] 时直接进入对应模式的配置子页。
+Future<void> openDnsResolution(
+  BuildContext context, {
+  String? modeId,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
+  await container
+      .read(dnsPagesBridgeProvider)
+      .open(
+        'openResolution',
+        dnsResolutionPayload(context, container, modeId: modeId),
+      );
+}
+
+/// 通过路由进入「解析策略」时的宿主页：立即打开原生 Activity，返回 Flutter 后收起当前路由。
+class DnsResolutionLauncherPage extends ConsumerStatefulWidget {
+  const DnsResolutionLauncherPage({super.key, this.modeId});
+
+  final String? modeId;
+
+  @override
+  ConsumerState<DnsResolutionLauncherPage> createState() =>
+      _DnsResolutionLauncherPageState();
+}
+
+class _DnsResolutionLauncherPageState
+    extends ConsumerState<DnsResolutionLauncherPage> {
+  bool _dispatched = false;
+  bool _opened = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  Future<void> _open() async {
+    if (_dispatched || !mounted) return;
+    _dispatched = true;
+    try {
+      _opened = true;
+      await openDnsResolution(context, modeId: widget.modeId);
+    } finally {
+      _dispatched = false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final mode = ref.watch(resolutionModeProvider);
-    final presetProtocol = ref.watch(presetProtocolProvider);
-    final selectedId = ref.watch(selectedProviderProvider);
-    final raceIds = ref.watch(raceProvidersProvider);
-    final colorScheme = context.colorScheme;
-    final catalog = ref.watch(dnsProviderCatalogProvider);
-    final singleProvider = catalog
-        .where((provider) => provider.id == selectedId)
-        .firstOrNull;
-    return CommonScaffold(
-      title: context.l10n.resolutionModeTitle,
-      body: PageBody(
-        children: [
-          generateSection(
-            title: context.l10n.resolutionCurrentSection,
-            items: [
-              ListItem<ResolutionMode>.options(
-                leading: const Icon(TablerIcons.arrows_shuffle),
-                title: Text(context.l10n.resolutionModeTitle),
-                value: mode,
-                options: ResolutionMode.values,
-                textBuilder: (option) => option.label(context.l10n),
-                onChanged: (option) =>
-                    ref.read(resolutionModeProvider.notifier).select(option),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          generateSection(
-            title: context.l10n.resolutionBuiltinSection,
-            items: [
-              ListItem<ProviderProtocol>.options(
-                leading: const Icon(TablerIcons.server_2),
-                title: Text(context.l10n.resolutionBuiltinProtocol),
-                value: presetProtocol,
-                options: ProviderProtocol.values,
-                textBuilder: (protocol) => protocol.label,
-                onChanged: _selectPresetProtocol,
-              ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.resolutionConfigSection,
-            items: [
-              for (final option in ResolutionMode.values)
-                ListItem(
-                  leading: Icon(_glyphOf(option), size: 20),
-                  title: Text(option.label(context.l10n)),
-                  trailing: Text(
-                    _summaryOf(
-                      context.l10n,
-                      option,
-                      singleProvider,
-                      raceIds.length,
-                    ),
-                    style: AppTextRole.supportingText
-                        .of(context)
-                        .copyWith(color: colorScheme.onSurfaceVariant),
-                  ),
-                  onTap: () => context.push('/hub/resolution/${_idOf(option)}'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-
-  static IconData _glyphOf(ResolutionMode mode) => switch (mode) {
-    ResolutionMode.single => TablerIcons.cloud_upload,
-    ResolutionMode.smart => TablerIcons.sparkles,
-    ResolutionMode.parallel => TablerIcons.gauge,
-    ResolutionMode.primaryBackup => TablerIcons.arrows_exchange,
-  };
-
-  static String _summaryOf(
-    AppL10n l10n,
-    ResolutionMode mode,
-    MockProvider? singleProvider,
-    int raceCount,
-  ) => switch (mode) {
-    ResolutionMode.single =>
-      singleProvider?.name ?? l10n.resolutionNotConfigured,
-    _ => l10n.resolutionProviderCount(raceCount),
-  };
-
-  static String _idOf(ResolutionMode mode) => switch (mode) {
-    ResolutionMode.single => 'single',
-    ResolutionMode.smart => 'smart',
-    ResolutionMode.parallel => 'parallel',
-    ResolutionMode.primaryBackup => 'backup',
-  };
-}
-
-class ResolutionModeConfigPage extends ConsumerStatefulWidget {
-  const ResolutionModeConfigPage({super.key, required this.modeId});
-
-  final String modeId;
-
-  @override
-  ConsumerState<ResolutionModeConfigPage> createState() =>
-      _ResolutionModeConfigPageState();
-}
-
-class _ResolutionModeConfigPageState
-    extends ConsumerState<ResolutionModeConfigPage> {
-  ProviderProtocol? _protocol;
-
-  ResolutionMode get _mode => switch (widget.modeId) {
-    'smart' => ResolutionMode.smart,
-    'parallel' => ResolutionMode.parallel,
-    'backup' => ResolutionMode.primaryBackup,
-    _ => ResolutionMode.single,
-  };
-
-  bool get _single => _mode == ResolutionMode.single;
-
-  void _select(MockProvider provider) {
-    if (_single) {
-      ref.read(selectedProviderProvider.notifier).select(provider.id);
-      return;
-    }
-    final before = ref.read(raceProvidersProvider);
-    if (before.contains(provider.id) &&
-        before.length <= RaceProvidersNotifier.minCount) {
-      showAppSnack(context, context.l10n.resolutionMinProviders);
-      return;
-    }
-    ref.read(raceProvidersProvider.notifier).toggle(provider.id);
-  }
-
-  void _move(List<String> visibleIds, String id, int delta) {
-    final index = visibleIds.indexOf(id);
-    final target = index + delta;
-    if (index < 0 || target < 0 || target >= visibleIds.length) {
-      return;
-    }
-    final other = visibleIds[target];
-    final next = ref.read(raceProvidersProvider).toList();
-    final from = next.indexOf(id);
-    final to = next.indexOf(other);
-    if (from < 0 || to < 0) {
-      return;
-    }
-    next[from] = other;
-    next[to] = id;
-    ref.read(raceProvidersProvider.notifier).reorder(next);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final selectedId = ref.watch(selectedProviderProvider);
-    final raceIds = ref.watch(raceProvidersProvider);
-    final catalog = ref.watch(dnsProviderCatalogProvider);
-    final ProviderProtocol protocol =
-        _protocol ?? ref.watch(presetProtocolProvider);
-    final providers = catalog
-        .where((provider) => provider.protocol == protocol)
-        .toList(growable: false);
-    final selectedCount = _single ? 1 : raceIds.length;
-    final valid = _single
-        ? providers.any((provider) => provider.id == selectedId)
-        : selectedCount >= RaceProvidersNotifier.minCount;
-    final ordered = [
-      for (final id in raceIds)
-        ...catalog.where(
-          (provider) => provider.id == id && provider.protocol == protocol,
-        ),
-    ];
-    final rest = [
-      for (final provider in providers)
-        if (!raceIds.contains(provider.id)) provider,
-    ];
-    final orderedIds = [for (final provider in ordered) provider.id];
-    return CommonScaffold(
-      title: _mode.label(context.l10n),
-      body: PageBody(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: CommonCard(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                spacing: 12,
-                children: [
-                  Icon(
-                    _single ? TablerIcons.cloud_upload : TablerIcons.gauge,
-                    size: 22,
-                    color: context.colorScheme.primary,
-                  ),
-                  Expanded(
-                    child: Text(
-                      _single
-                          ? context.l10n.resolutionSingleHint
-                          : context.l10n.resolutionRaceHint(selectedCount),
-                      style: AppTextRole.supportingText.of(context),
-                    ),
-                  ),
-                  TonalChip(
-                    label: valid
-                        ? context.l10n.resolutionReady
-                        : context.l10n.resolutionPending,
-                    color: valid
-                        ? context.colorScheme.primary
-                        : context.raisedSurfaceLevel.colorOf(
-                            context.colorScheme,
-                          ),
-                    foregroundColor: valid
-                        ? context.colorScheme.onPrimary
-                        : context.colorScheme.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          generateSection(
-            title: context.l10n.resolutionBuiltinSection,
-            items: [
-              ListItem<ProviderProtocol>.options(
-                leading: const Icon(TablerIcons.server_2),
-                title: Text(context.l10n.resolutionBuiltinProtocol),
-                value: protocol,
-                options: ProviderProtocol.values,
-                textBuilder: (option) => option.label,
-                onChanged: (value) => setState(() => _protocol = value),
-              ),
-            ],
-          ),
-          generateSection(
-            title: switch (_mode) {
-              ResolutionMode.single => context.l10n.resolutionSectionSingle,
-              ResolutionMode.smart => context.l10n.resolutionSectionSmart,
-              ResolutionMode.parallel => context.l10n.resolutionSectionParallel,
-              ResolutionMode.primaryBackup =>
-                context.l10n.resolutionSectionBackup,
-            },
-            items: [
-              if (providers.isEmpty)
-                ListItem(
-                  leading: const Icon(TablerIcons.info_circle),
-                  title: Text(context.l10n.resolutionNoProviders),
-                ),
-              for (final provider in [...ordered, ...rest])
-                ListItem(
-                  leading: Icon(
-                    (_single
-                            ? provider.id == selectedId
-                            : raceIds.contains(provider.id))
-                        ? TablerIcons.circle_check
-                        : TablerIcons.cloud_upload,
-                    size: 20,
-                  ),
-                  title: Text(provider.name),
-                  subtitle: Text(provider.address),
-                  trailing:
-                      _mode == ResolutionMode.primaryBackup &&
-                          raceIds.contains(provider.id)
-                      ? _OrderButtons(
-                          onUp: () => _move(orderedIds, provider.id, -1),
-                          onDown: () => _move(orderedIds, provider.id, 1),
-                        )
-                      : null,
-                  onTap: () => _select(provider),
-                ),
-            ],
-          ),
-          generateSection(
-            title: context.l10n.hubModuleMore,
-            items: [
-              ListItem(
-                leading: const Icon(TablerIcons.link),
-                title: Text(context.l10n.dns64Title),
-                onTap: () => context.push(Dns64Paths.root),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-}
-
-class _OrderButtons extends StatelessWidget {
-  const _OrderButtons({required this.onUp, required this.onDown});
-
-  final VoidCallback onUp;
-  final VoidCallback onDown;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          tooltip: context.l10n.resolutionMoveUp,
-          onPressed: onUp,
-          icon: const Icon(TablerIcons.arrow_up, size: 18),
-        ),
-        IconButton(
-          tooltip: context.l10n.resolutionMoveDown,
-          onPressed: onDown,
-          icon: const Icon(TablerIcons.arrow_down, size: 18),
-        ),
-      ],
-    );
+    ref.listen(nativePrefsSyncProvider, (_, _) {
+      if (!mounted || !_opened) return;
+      _opened = false;
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/');
+      }
+    });
+    return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer);
   }
 }

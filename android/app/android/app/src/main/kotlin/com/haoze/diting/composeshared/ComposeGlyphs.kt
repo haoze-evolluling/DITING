@@ -91,6 +91,12 @@ internal object ComposeGlyphs {
     const val ROUTE_OFF = 0xf194
     const val BATTERY = 0xea34
     const val CIRCLE_MINUS = 0xea68
+    const val PENCIL = 0xeb04
+    const val CIRCLE_PLUS = 0xea69
+    const val TARGET = 0xeb35
+    const val SPARKLES = 0xf6d7
+    const val ARROW_UP = 0xea25
+    const val ARROW_DOWN = 0xea16
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {

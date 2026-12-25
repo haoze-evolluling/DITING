@@ -35,6 +35,7 @@ internal object ComposeTokens {
     const val LIST_CONTENT_PADDING_H = 16f
     const val LIST_MIN_TRAILING_WIDTH = 32f
     const val LIST_SEPARATOR_END_INDENT = 14f
+    const val GROUPED_CARD_SEPARATOR_START = 16f
     const val LIST_ROW_ICON_SIZE = 20f
     const val LIST_CHEVRON_SIZE = 20f
     const val LIST_TWO_LINE_VERTICAL_PADDING = 10f
@@ -93,6 +94,11 @@ internal object ComposeTokens {
     const val SWITCH_PRESS_MILLIS = 150
     const val SWITCH_TAP_LIFT_MILLIS = 200
 
+    // 滑块：slider.dart（CommonSlider）
+    const val SLIDER_HEIGHT = 32f
+    const val SLIDER_TRACK_HEIGHT = 4f
+    const val SLIDER_THUMB_RADIUS = 10f
+
     // 复选框：AppCheckbox
     const val CHECKBOX_TARGET = 48f
     const val CHECKBOX_BOX = 18f
@@ -127,6 +133,8 @@ internal object ComposeTokens {
     const val DIALOG_PRESS_PULL = 3f
     const val DIALOG_TITLE_PADDING_TOP = 21f
     const val DIALOG_CONTENT_PADDING_BOTTOM = 20f
+    const val DIALOG_FIELD_MIN_HEIGHT = 48f
+    const val DIALOG_FIELD_PADDING_H = 10f
 
     // 文本输入：FormRowTextField
     const val FIELD_CURSOR_WIDTH = 2f

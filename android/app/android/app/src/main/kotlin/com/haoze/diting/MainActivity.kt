@@ -11,6 +11,7 @@ import com.haoze.diting.configtransfer.ConfigTransferBridge
 import com.haoze.diting.control.BlockPauseBridge
 import com.haoze.diting.dataplane.FlowViewBridge
 import com.haoze.diting.deeplink.DeepLinkBridge
+import com.haoze.diting.dnspages.DnsPagesBridge
 import com.haoze.diting.express.ExpressVpnBridge
 import com.haoze.diting.foregroundbackground.ForegroundBackgroundBridge
 import com.haoze.diting.net.DiagnosticsBridge
@@ -72,6 +73,7 @@ class MainActivity : FlutterActivity() {
     private var httpsInspectionBridge: HttpsInspectionBridge? = null
     private var foregroundBackgroundBridge: ForegroundBackgroundBridge? = null
     private var appRulesBridge: AppRulesBridge? = null
+    private var dnsPagesBridge: DnsPagesBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -105,6 +107,7 @@ class MainActivity : FlutterActivity() {
         httpsInspectionBridge = HttpsInspectionBridge(this).also { it.register(messenger) }
         foregroundBackgroundBridge = ForegroundBackgroundBridge(this).also { it.register(messenger) }
         appRulesBridge = AppRulesBridge(this).also { it.register(messenger) }
+        dnsPagesBridge = DnsPagesBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)

@@ -25,4 +25,5 @@
     <style name="ModePagesTheme" parent="@style/OtherSettingsTheme" />
     <style name="SettingsPagesTheme" parent="@style/OtherSettingsTheme" />
     <style name="AppRulesTheme" parent="@style/OtherSettingsTheme" />
+    <style name="DnsPagesTheme" parent="@style/OtherSettingsTheme" />
 </resources>
