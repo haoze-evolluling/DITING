@@ -8,11 +8,7 @@ import 'package:diting_android/pages/hub/config/bootstrap_settings_page.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_page.dart';
 import 'package:diting_android/pages/hub/storage/cache_settings_page.dart';
-import 'package:diting_android/pages/hub/config/auto_backup_page.dart';
-import 'package:diting_android/pages/hub/config/backup_history_page.dart';
-import 'package:diting_android/pages/hub/config/config_transfer_io_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
-import 'package:diting_android/pages/hub/config/config_transfer_webdav.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/data_cleanup_page.dart';
 import 'package:diting_android/pages/hub/troubleshooting/error_code_detail_page.dart';
@@ -186,10 +182,25 @@ List<RouteBase> hubRoutes() => [
       ),
     ),
   ),
-  _route(HubPaths.configTransfer, const ConfigTransferPage()),
-  _route(HubPaths.configTransferIo, const ConfigTransferIoPage()),
-  _route(HubPaths.configTransferAuto, const AutoBackupPage()),
-  _route(HubPaths.configTransferHistory, const BackupHistoryPage()),
-  _route(HubPaths.configTransferWebdav, const ConfigTransferWebdavPage()),
+  _route(
+    HubPaths.configTransfer,
+    const ConfigTransferLauncherPage(initialScreen: 'main'),
+  ),
+  _route(
+    HubPaths.configTransferIo,
+    const ConfigTransferLauncherPage(initialScreen: 'io'),
+  ),
+  _route(
+    HubPaths.configTransferAuto,
+    const ConfigTransferLauncherPage(initialScreen: 'auto'),
+  ),
+  _route(
+    HubPaths.configTransferHistory,
+    const ConfigTransferLauncherPage(initialScreen: 'history'),
+  ),
+  _route(
+    HubPaths.configTransferWebdav,
+    const ConfigTransferLauncherPage(initialScreen: 'webdav'),
+  ),
   _route(HubPaths.sponsorList, const AboutLauncherPage(initialScreen: 'sponsorList')),
 ];

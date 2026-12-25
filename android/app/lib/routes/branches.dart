@@ -1,6 +1,7 @@
 library;
 
 import 'package:diting_android/pages/about/about_page.dart';
+import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
@@ -104,6 +105,21 @@ void openLocation(BuildContext context, String location) {
   }
   if (location == '/hub/sponsor-list') {
     openAboutPage(context, initialScreen: 'sponsorList');
+    return;
+  }
+  // 「备份与迁移」及其全部子页面同样由独立的原生 Activity 承载。
+  if (location == '/hub/config-transfer' ||
+      location.startsWith('/hub/config-transfer/')) {
+    openConfigTransferPage(
+      context,
+      initialScreen: switch (location) {
+        '/hub/config-transfer/io' => 'io',
+        '/hub/config-transfer/auto' => 'auto',
+        '/hub/config-transfer/history' => 'history',
+        '/hub/config-transfer/webdav' => 'webdav',
+        _ => 'main',
+      },
+    );
     return;
   }
   // 「出站代理」同样是独立的原生 Activity。

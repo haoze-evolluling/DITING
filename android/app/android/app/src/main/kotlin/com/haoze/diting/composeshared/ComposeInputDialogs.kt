@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 /** 对话框文本输入 [CommonDialog] (hasFields=true) 的 Compose 复刻。 */
@@ -50,8 +52,13 @@ internal fun ComposeTextInputDialog(
     maxLength: Int? = null,
     validate: (String) -> String? = { null },
     note: String? = null,
+    initialValue: String = "",
+    suffix: String? = null,
+    digitsOnly: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    autoFocus: Boolean = true,
 ) {
-    var value by remember { mutableStateOf("") }
+    var value by remember { mutableStateOf(initialValue) }
     var error by remember { mutableStateOf<String?>(null) }
     val focusRequester = remember { FocusRequester() }
     val interaction = remember { MutableInteractionSource() }
@@ -63,16 +70,16 @@ internal fun ComposeTextInputDialog(
     }
     fun submit() {
         val text = value.trim()
-        if (text.isEmpty()) return
         val message = validate(text)
         if (message != null) {
             error = message
             return
         }
+        if (text.isEmpty()) return
         onConfirm(text)
     }
     LaunchedEffect(Unit) {
-        runCatching { focusRequester.requestFocus() }
+        if (autoFocus) runCatching { focusRequester.requestFocus() }
     }
     ComposeDialogShell(
         title = title,
@@ -102,13 +109,16 @@ internal fun ComposeTextInputDialog(
                 BasicTextField(
                     value = value,
                     onValueChange = { next ->
-                        val limited = if (maxLength != null && next.length > maxLength) {
-                            next.take(maxLength)
-                        } else {
-                            next
+                        val filtered = when {
+                            digitsOnly -> next.filter { it.isDigit() }.let {
+                                if (maxLength != null) it.take(maxLength) else it
+                            }
+                            maxLength != null -> next.take(maxLength)
+                            else -> next
                         }
-                        value = limited
-                        error = null
+                        value = filtered
+                        // 与 Flutter `AutovalidateMode.onUserInteraction` 一致：报错后输入时重新校验。
+                        if (error != null) error = validate(filtered.trim())
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -119,10 +129,13 @@ internal fun ComposeTextInputDialog(
                     textStyle = styles.rowTitle(textScale, colors.onSurface),
                     cursorBrush = SolidColor(colors.primary),
                     interactionSource = interaction,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = keyboardType,
+                        imeAction = ImeAction.Done,
+                    ),
                     keyboardActions = KeyboardActions(onDone = { submit() }),
                     decorationBox = { inner ->
-                        Box(
+                        Row(
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -136,16 +149,28 @@ internal fun ComposeTextInputDialog(
                                     },
                                 )
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
-                            contentAlignment = Alignment.CenterStart,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (value.isEmpty() && hint.isNotEmpty()) {
+                            Box(
+                                Modifier.weight(1f),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                if (value.isEmpty() && hint.isNotEmpty()) {
+                                    ComposeText(
+                                        text = hint,
+                                        style = styles.rowTitle(textScale, colors.onSurfaceVariant),
+                                        maxLines = 1,
+                                    )
+                                }
+                                inner()
+                            }
+                            if (!suffix.isNullOrEmpty()) {
                                 ComposeText(
-                                    text = hint,
-                                    style = styles.rowTitle(textScale, colors.onSurfaceVariant),
+                                    text = suffix,
+                                    style = styles.body(textScale, colors.onSurfaceVariant),
                                     maxLines = 1,
                                 )
                             }
-                            inner()
                         }
                     },
                 )

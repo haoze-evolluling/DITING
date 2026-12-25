@@ -64,9 +64,12 @@ internal fun ComposeText(
         return
     }
     val size = style.fontSize.value
+    // Flutter 仅在中西文混排（多个字体回退 run）时行盒多 1dp；纯拉丁或纯中文不增加。
+    val hasCjk = text.any { it.code >= 0x2E80 }
     val hasNonCjk = text.any { it.code < 0x2E80 && !it.isWhitespace() }
+    val mixed = hasCjk && hasNonCjk
     if (leading == null &&
-        hasNonCjk &&
+        mixed &&
         softWrap &&
         maxLines == Int.MAX_VALUE &&
         overflow == TextOverflow.Clip &&
@@ -88,7 +91,7 @@ internal fun ComposeText(
         overflow = overflow,
         softWrap = softWrap,
         leading = leading,
-        hasNonCjk = hasNonCjk,
+        hasNonCjk = mixed,
     )
 }
 

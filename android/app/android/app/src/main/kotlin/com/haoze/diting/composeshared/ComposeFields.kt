@@ -59,6 +59,7 @@ internal fun ComposeFormRow(
         bottomRadius = bottomRadius,
         separatorVisible = separatorVisible,
         density = density,
+        separatorStart = ComposeTokens.LIST_CONTENT_PADDING_H,
         onPressedChange = onPressedChange,
         onClick = onClick,
         modifier = modifier,
@@ -165,6 +166,7 @@ internal fun ComposeTextFieldRow(
     machineText: Boolean = false,
     maxLength: Int? = null,
     digitsOnly: Boolean = false,
+    sensitive: Boolean = false,
     obscureText: Boolean = false,
     trailingAction: (@Composable () -> Unit)? = null,
     onDone: (() -> Unit)? = null,
@@ -218,7 +220,7 @@ internal fun ComposeTextFieldRow(
                 keyboardOptions = KeyboardOptions(
                     keyboardType = keyboardType,
                     imeAction = imeAction,
-                    autoCorrectEnabled = !machineText && !obscureText,
+                    autoCorrectEnabled = !machineText && !obscureText && !sensitive,
                 ),
                 keyboardActions = KeyboardActions(
                     onNext = {

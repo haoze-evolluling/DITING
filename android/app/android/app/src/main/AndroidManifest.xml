@@ -68,6 +68,12 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".configtransfer.ConfigTransferActivity"
+            android:exported="false"
+            android:theme="@style/ConfigTransferTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".outboundproxy.OutboundProxyActivity"
             android:exported="false"
             android:theme="@style/OutboundProxyTheme"

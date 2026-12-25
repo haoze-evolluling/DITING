@@ -1,9 +1,13 @@
 package com.haoze.diting.composeshared
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -39,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -63,6 +68,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.sin
 
 private val EaseOutBack = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
@@ -528,7 +534,7 @@ internal fun ComposeAppIcon(
     }
 }
 
-internal enum class ComposeEmptyIllustration { APPS, SEARCH }
+internal enum class ComposeEmptyIllustration { APPS, SEARCH, DATA, ERROR }
 
 /** 空状态占位（`AppListEmptyState` / `NullStatus`）。 */
 @Composable
@@ -753,14 +759,58 @@ internal fun ComposeCircleLoading(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current.density
+    val transition = rememberInfiniteTransition(label = "loading")
+    val turns by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "turn",
+    )
     Canvas(modifier.size(size.dp)) {
-        drawArc(
-            color = color,
-            startAngle = -90f,
-            sweepAngle = 270f,
-            useCenter = false,
-            style = Stroke(width = 2.5f * density),
+        // 与 Flutter `_CometRingPainter` 一致：20/24 活跃区、彗尾 72%、尾端圆点。
+        val side = this.size.minDimension
+        val strokeWidth = max(side / 12f, 1.5f * density)
+        val radius = (side * (20f / 24f) - strokeWidth) / 2f
+        if (radius <= 0f) return@Canvas
+        val center = Offset(this.size.width / 2f, this.size.height / 2f)
+        drawCircle(
+            color = color.copy(alpha = 0.12f),
+            radius = radius,
+            center = center,
+            style = Stroke(width = strokeWidth),
         )
+        val tail = 0.72f
+        val sweep = tail * 360f
+        rotate(degrees = turns * 360f, pivot = center) {
+            val brush = Brush.sweepGradient(
+                colorStops = arrayOf(
+                    0f to color.copy(alpha = 0f),
+                    tail / 2f to color.copy(alpha = 0.3f),
+                    tail to color,
+                    tail to color.copy(alpha = 0f),
+                    1f to color.copy(alpha = 0f),
+                ),
+                center = center,
+            )
+            drawArc(
+                brush = brush,
+                startAngle = 0f,
+                sweepAngle = sweep,
+                useCenter = false,
+                topLeft = Offset(center.x - radius, center.y - radius),
+                size = Size(radius * 2f, radius * 2f),
+                style = Stroke(width = strokeWidth),
+            )
+            val rad = Math.toRadians(sweep.toDouble())
+            val tailCenter = Offset(
+                center.x + (kotlin.math.cos(rad) * radius).toFloat(),
+                center.y + (kotlin.math.sin(rad) * radius).toFloat(),
+            )
+            drawCircle(color = color, radius = strokeWidth / 2f, center = tailCenter)
+        }
     }
 }
 

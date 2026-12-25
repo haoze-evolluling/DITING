@@ -9,10 +9,12 @@ import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/native/about_bridge.dart';
+import 'package:diting_android/data/native/config_transfer_bridge.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
+import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/system/developer_page.dart';
@@ -59,6 +61,15 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   bool _autoUpdateChecking = false;
 
   ProviderSubscription<UpdateState>? _updateSubscription;
+
+  ProviderSubscription<AutoBackupSettings>? _autoBackupSettingsSub;
+
+  ProviderSubscription<AsyncValue<AutoBackupInfo>>? _autoBackupInfoSub;
+
+  ProviderSubscription<AsyncValue<List<AutoBackupEntry>>>?
+  _autoBackupHistorySub;
+
+  ProviderSubscription<DavState>? _davSub;
 
   static const _autoUpdateDelay = Duration(seconds: 5);
 
@@ -159,6 +170,27 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         ref.read(aboutBridgeProvider).publishUpdateState(updateStatePayload(next)),
       );
     });
+    final container = ProviderScope.containerOf(context, listen: false);
+    ref.read(configTransferBridgeProvider).listenRequests(
+      (method, args) =>
+          handleConfigTransferRequest(container, method, args),
+    );
+    _autoBackupSettingsSub = ref.listenManual<AutoBackupSettings>(
+      autoBackupSettingsProvider,
+      (_, _) => _publishConfigTransferState(container),
+    );
+    _autoBackupInfoSub = ref.listenManual<AsyncValue<AutoBackupInfo>>(
+      autoBackupInfoProvider,
+      (_, _) => _publishConfigTransferState(container),
+    );
+    _autoBackupHistorySub = ref.listenManual<AsyncValue<List<AutoBackupEntry>>>(
+      autoBackupHistoryProvider,
+      (_, _) => _publishConfigTransferState(container),
+    );
+    _davSub = ref.listenManual<DavState>(
+      davProvider,
+      (_, _) => _publishConfigTransferState(container),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _runStartupChecks(immediate: true);
       _deferredStartupTimer = Timer(
@@ -166,6 +198,17 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         _runDeferredStartupChecks,
       );
     });
+  }
+
+  void _publishConfigTransferState(ProviderContainer container) {
+    if (!mounted) return;
+    unawaited(
+      ref
+          .read(configTransferBridgeProvider)
+          .publishState(
+            configTransferStatePayload(container, currentL10n),
+          ),
+    );
   }
 
   void _onResume() {
@@ -390,6 +433,10 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     _autoBackupDueTimer?.cancel();
     _deferredStartupTimer?.cancel();
     _updateSubscription?.close();
+    _autoBackupSettingsSub?.close();
+    _autoBackupInfoSub?.close();
+    _autoBackupHistorySub?.close();
+    _davSub?.close();
     _lifecycle?.dispose();
     super.dispose();
   }

@@ -58,10 +58,11 @@ internal fun ComposeListRow(
         ComposeTokens.rowHeight(textScale)
     }
     val hasLeading = leadingContent != null || leadingGlyph != null
-    val separatorStart = if (hasLeading && leadingSlotWidth != ComposeTokens.LIST_LEADING_SLOT_WIDTH) {
+    // 分隔线起点对齐标题起点：有 leading 时越过图标槽与间距，无 leading 时即内容左内边距。
+    val separatorStart = if (hasLeading) {
         contentPaddingStart + leadingSlotWidth + ComposeTokens.LIST_HORIZONTAL_TITLE_GAP
     } else {
-        null
+        contentPaddingStart
     }
     ComposeListRowContainer(
         colors = colors,

@@ -203,6 +203,7 @@ internal fun ComposeDialogShell(
     onDismiss: (() -> Unit)?,
     actions: List<ComposeDialogAction> = emptyList(),
     width: Float? = null,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -241,24 +242,49 @@ internal fun ComposeDialogShell(
                     onClick = {},
                 ),
         ) {
-            ComposeText(
-                text = title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = ComposeTokens.DIALOG_TEXT_INSET.dp,
-                        top = ComposeTokens.DIALOG_TITLE_PADDING_TOP.dp,
-                        end = ComposeTokens.DIALOG_TEXT_INSET.dp,
-                    ),
-                style = if (hasFields) {
-                    styles.body(textScale, colors.onSurface).copy(textAlign = TextAlign.Center)
-                } else {
-                    styles.cardTitle(textScale, colors.onSurface)
-                },
-                maxLines = 2,
-                softWrap = true,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
+            val titleStyle = if (hasFields) {
+                styles.body(textScale, colors.onSurface).copy(textAlign = TextAlign.Center)
+            } else {
+                styles.cardTitle(textScale, colors.onSurface)
+            }
+            if (trailing == null) {
+                ComposeText(
+                    text = title,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = ComposeTokens.DIALOG_TEXT_INSET.dp,
+                            top = ComposeTokens.DIALOG_TITLE_PADDING_TOP.dp,
+                            end = ComposeTokens.DIALOG_TEXT_INSET.dp,
+                        ),
+                    style = titleStyle,
+                    maxLines = 2,
+                    softWrap = true,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            } else {
+                // CommonDialog.trailing：标题与徽标同一行，徽标靠右垂直居中。
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = ComposeTokens.DIALOG_TEXT_INSET.dp,
+                            top = ComposeTokens.DIALOG_TITLE_PADDING_TOP.dp,
+                            end = ComposeTokens.DIALOG_TEXT_INSET.dp,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ComposeText(
+                        text = title,
+                        modifier = Modifier.weight(1f),
+                        style = titleStyle,
+                        maxLines = 2,
+                        softWrap = true,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    trailing()
+                }
+            }
             val contentInset = if (hasFields) {
                 ComposeTokens.DIALOG_ACTION_INSET
             } else {
