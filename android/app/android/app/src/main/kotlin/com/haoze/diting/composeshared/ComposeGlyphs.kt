@@ -84,6 +84,11 @@ internal object ComposeGlyphs {
     const val CALENDAR_STATS = 0xee20
     const val ARCHIVE = 0xea0b
     const val SERVER = 0xeb1f
+    const val POWER = 0xeb0d
+    const val DEVICES = 0xeb87
+    const val ROUTE_OFF = 0xf194
+    const val BATTERY = 0xea34
+    const val CIRCLE_MINUS = 0xea68
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {

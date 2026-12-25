@@ -1,6 +1,7 @@
 library;
 
 import 'package:diting_android/pages/about/about_page.dart';
+import 'package:diting_android/pages/appearance/foreground_background_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
@@ -81,6 +82,23 @@ bool goToBranch(BuildContext context, String location) {
 }
 
 void openLocation(BuildContext context, String location) {
+  // 「前后台行为」及其子页面（IPv6、自定义路由、排除路由）由独立原生 Activity 承载。
+  if (location == '/settings/background') {
+    openForegroundBackground(context);
+    return;
+  }
+  if (location == '/settings/ipv6') {
+    openForegroundBackground(context, initialScreen: 'ipv6');
+    return;
+  }
+  if (location == '/settings/route-include') {
+    openForegroundBackground(context, initialScreen: 'routeInclude');
+    return;
+  }
+  if (location == '/settings/route-exclude') {
+    openForegroundBackground(context, initialScreen: 'routeExclude');
+    return;
+  }
   // 「其他设置」已是一个独立的原生 Activity，不再走 Flutter 路由。
   if (location == Routes.settings) {
     openOtherSettings(context);

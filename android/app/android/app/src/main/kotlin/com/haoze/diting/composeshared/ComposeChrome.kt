@@ -413,6 +413,8 @@ internal fun ComposePlainIconButton(
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
     iconSize: Float = ComposeTokens.LIST_ROW_ICON_SIZE,
+    buttonSize: Float = 48f,
+    tint: Color = colors.onSurfaceVariant,
 ) {
     val interaction = remember { MutableInteractionSource() }
     var tooltipVisible by remember { mutableStateOf(false) }
@@ -422,11 +424,10 @@ internal fun ComposePlainIconButton(
             tooltipVisible = false
         }
     }
-    val tint = colors.onSurfaceVariant
     Box(modifier) {
         Box(
             Modifier
-                .size(48.dp)
+                .size(buttonSize.dp)
                 .clip(CircleShape)
                 .combinedClickable(
                     interactionSource = interaction,

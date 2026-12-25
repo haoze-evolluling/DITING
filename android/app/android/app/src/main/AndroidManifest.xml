@@ -134,6 +134,12 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".foregroundbackground.ForegroundBackgroundActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".QuickActionActivity"
             android:exported="true"
             android:excludeFromRecents="true"

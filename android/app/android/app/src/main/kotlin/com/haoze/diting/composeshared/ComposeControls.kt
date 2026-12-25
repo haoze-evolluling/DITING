@@ -817,3 +817,44 @@ internal fun ComposeCircleLoading(
 /** 用于列表卡片的统一行高计算。 */
 internal fun composeRowHeight(textScale: Float, twoLine: Boolean): Float =
     if (twoLine) ComposeTokens.twoLineRowHeight(textScale) else ComposeTokens.rowHeight(textScale)
+
+/** 列表行右侧「当前值 + 选择箭头」按钮（`ListItem.options` 的 `_OptionsValueButton`）。 */
+@Composable
+internal fun ComposeOptionValueButton(
+    label: String,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    height: Float = 48f,
+    iconSize: Float = 18f,
+    maxLabelWidth: Float = 160f,
+) {
+    Row(
+        modifier
+            .height(height.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = colors.onSurface, bounded = true),
+                onClick = onClick,
+            )
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ComposeText(
+            text = label,
+            modifier = Modifier.widthIn(max = maxLabelWidth.dp),
+            style = styles.rowTitle(textScale, colors.onSurfaceVariant),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.width(4.dp))
+        TablerIcon(
+            glyph = ComposeGlyphs.SELECTOR,
+            size = iconSize,
+            color = colors.onSurfaceVariant,
+            styles = styles,
+        )
+    }
+}

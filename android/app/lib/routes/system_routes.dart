@@ -5,9 +5,7 @@ import 'package:diting_android/pages/appearance/feedback_motion_page.dart';
 import 'package:diting_android/pages/appearance/font_family_page.dart';
 import 'package:diting_android/pages/appearance/font_size_page.dart';
 import 'package:diting_android/pages/appearance/launcher_icon_page.dart';
-import 'package:diting_android/pages/appearance/settings_ipv6_page.dart';
 import 'package:diting_android/pages/appearance/settings_parity_pages.dart';
-import 'package:diting_android/pages/appearance/settings_route_pages.dart';
 import 'package:diting_android/pages/appearance/theme_page.dart';
 import 'package:diting_android/pages/appearance/wallpaper_page.dart';
 import 'package:diting_android/pages/system/ip_quality_page.dart';
@@ -71,16 +69,6 @@ List<RouteBase> systemRoutes() => [
   _route(SystemPaths.launcherIcon, const LauncherIconPage()),
   _route(SystemPaths.fontFamily, const FontFamilyPage()),
   _route(SystemPaths.fontSize, const FontSizePage()),
-  _route(SystemPaths.foregroundBackground, const SettingsBackgroundPage()),
-  _route(SystemPaths.ipv6Mode, const SettingsIpv6Page()),
-  _route(
-    SystemPaths.routeInclude,
-    const SettingsRouteListPage(kind: RouteListKind.include),
-  ),
-  _route(
-    SystemPaths.routeExclude,
-    const SettingsRouteListPage(kind: RouteListKind.exclude),
-  ),
   _route(SystemPaths.sponsor, const AboutLauncherPage(initialScreen: 'sponsor')),
   _route(SystemPaths.ipQuality, const IpQualityPage()),
   _route(SystemPaths.credits, const AboutLauncherPage(initialScreen: 'credits')),

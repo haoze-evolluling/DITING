@@ -57,6 +57,10 @@ internal fun ComposeTextInputDialog(
     digitsOnly: Boolean = false,
     keyboardType: KeyboardType = KeyboardType.Text,
     autoFocus: Boolean = true,
+    /** `AppTextField`（无显式 style）使用 body 角色，而 `InputDialog` 使用 input/rowTitle 角色。 */
+    bodyFieldStyle: Boolean = false,
+    /** 与 Flutter 文本框 `onChanged` 清除旧错误一致：输入时清空而非立即重新校验。 */
+    clearErrorOnEdit: Boolean = false,
 ) {
     var value by remember { mutableStateOf(initialValue) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -117,8 +121,11 @@ internal fun ComposeTextInputDialog(
                             else -> next
                         }
                         value = filtered
-                        // 与 Flutter `AutovalidateMode.onUserInteraction` 一致：报错后输入时重新校验。
-                        if (error != null) error = validate(filtered.trim())
+                        // 与 Flutter `AutovalidateMode.onUserInteraction` 一致：报错后输入时重新校验；
+                        // 显式请求时按表单原实现直接清除旧错误。
+                        if (error != null) {
+                            error = if (clearErrorOnEdit) null else validate(filtered.trim())
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -126,7 +133,11 @@ internal fun ComposeTextInputDialog(
                         .focusRequester(focusRequester)
                         .semantics { contentDescription = label },
                     singleLine = true,
-                    textStyle = styles.rowTitle(textScale, colors.onSurface),
+                    textStyle = if (bodyFieldStyle) {
+                        styles.body(textScale, colors.onSurface)
+                    } else {
+                        styles.rowTitle(textScale, colors.onSurface)
+                    },
                     cursorBrush = SolidColor(colors.primary),
                     interactionSource = interaction,
                     keyboardOptions = KeyboardOptions(
@@ -158,7 +169,11 @@ internal fun ComposeTextInputDialog(
                                 if (value.isEmpty() && hint.isNotEmpty()) {
                                     ComposeText(
                                         text = hint,
-                                        style = styles.rowTitle(textScale, colors.onSurfaceVariant),
+                                        style = if (bodyFieldStyle) {
+                                            styles.body(textScale, colors.onSurfaceVariant)
+                                        } else {
+                                            styles.rowTitle(textScale, colors.onSurfaceVariant)
+                                        },
                                         maxLines = 1,
                                     )
                                 }
