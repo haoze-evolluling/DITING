@@ -9,12 +9,14 @@ import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/manager.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/native/about_bridge.dart';
+import 'package:diting_android/data/native/app_rules_bridge.dart';
 import 'package:diting_android/data/native/config_transfer_bridge.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
+import 'package:diting_android/pages/hub/rules/app_rules_requests.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/system/developer_page.dart';
@@ -174,6 +176,9 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     ref.read(configTransferBridgeProvider).listenRequests(
       (method, args) =>
           handleConfigTransferRequest(container, method, args),
+    );
+    ref.read(appRulesBridgeProvider).listenRequests(
+      (method, args) => handleAppRulesRequest(container, method, args),
     );
     _autoBackupSettingsSub = ref.listenManual<AutoBackupSettings>(
       autoBackupSettingsProvider,

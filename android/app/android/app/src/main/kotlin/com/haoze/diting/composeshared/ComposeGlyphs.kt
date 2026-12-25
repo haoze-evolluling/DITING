@@ -59,6 +59,8 @@ internal object ComposeGlyphs {
     const val ARROWS_SPLIT = 0xedb5
     const val ARROWS_EXCHANGE = 0xf1f4
     const val WIFI = 0xeb52
+    const val WIFI_OFF = 0xecfa
+    const val SHIELD = 0xeb24
     const val DATABASE = 0xea88
     const val ALERT_TRIANGLE = 0xea06
     const val ADJUSTMENTS = 0xea03

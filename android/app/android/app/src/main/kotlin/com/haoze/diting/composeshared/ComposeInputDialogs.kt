@@ -7,7 +7,9 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -61,6 +63,8 @@ internal fun ComposeTextInputDialog(
     bodyFieldStyle: Boolean = false,
     /** 与 Flutter 文本框 `onChanged` 清除旧错误一致：输入时清空而非立即重新校验。 */
     clearErrorOnEdit: Boolean = false,
+    /** 字段上方的可选内容（如分段选择器），与字段间距 12dp。 */
+    header: (@Composable () -> Unit)? = null,
 ) {
     var value by remember { mutableStateOf(initialValue) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -110,6 +114,10 @@ internal fun ComposeTextInputDialog(
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.fillMaxWidth()) {
+                if (header != null) {
+                    header()
+                    Spacer(Modifier.height(12.dp))
+                }
                 BasicTextField(
                     value = value,
                     onValueChange = { next ->

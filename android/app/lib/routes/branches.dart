@@ -3,6 +3,7 @@ library;
 import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/appearance/foreground_background_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_page.dart';
+import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/hidden_features_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
@@ -135,6 +136,20 @@ void openLocation(BuildContext context, String location) {
         '/hub/config-transfer/auto' => 'auto',
         '/hub/config-transfer/history' => 'history',
         '/hub/config-transfer/webdav' => 'webdav',
+        _ => 'main',
+      },
+    );
+    return;
+  }
+  // 「应用规则」及其子页面（禁止联网应用、排除应用）由独立原生 Activity 承载。
+  if (location == '/hub/app-rules' ||
+      location == '/hub/blocked-apps' ||
+      location == '/hub/excluded-apps') {
+    openAppRules(
+      context,
+      initialScreen: switch (location) {
+        '/hub/blocked-apps' => 'blockedApps',
+        '/hub/excluded-apps' => 'excludedApps',
         _ => 'main',
       },
     );

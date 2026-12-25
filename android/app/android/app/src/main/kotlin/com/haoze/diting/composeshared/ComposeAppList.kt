@@ -216,6 +216,7 @@ internal fun ComposeAppListCardRow(
     separatorVisible: Boolean,
     trailing: (@Composable () -> Unit)?,
     onClick: () -> Unit,
+    subtitle: String = app.packageName,
 ) {
     val density = LocalDensity.current
     val context = LocalContext.current
@@ -250,7 +251,7 @@ internal fun ComposeAppListCardRow(
                     lineHeight = ComposeTokens.ROW_TITLE_LEADING * textScale,
                 )
                 ComposeText(
-                    text = app.packageName,
+                    text = subtitle,
                     style = styles.supporting(textScale, colors.onSurfaceVariant),
                     maxLines = 1,
                     lineHeight = ComposeTokens.SUPPORTING_LEADING * textScale,
@@ -322,6 +323,22 @@ internal fun ComposeAppListMenuButton(
             ),
         )
     }
+    ComposeOverflowMenuButton(
+        items = items,
+        colors = colors,
+        textScale = textScale,
+        styles = styles,
+    )
+}
+
+/** 顶栏「更多」按钮与弹出菜单：统一复用圆角胶囊按钮与菜单动画。 */
+@Composable
+internal fun ComposeOverflowMenuButton(
+    items: List<ComposeMenuItem>,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+) {
     ComposePopupMenuBox(
         items = items,
         colors = colors,

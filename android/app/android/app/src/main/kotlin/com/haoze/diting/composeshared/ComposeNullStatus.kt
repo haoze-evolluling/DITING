@@ -44,6 +44,7 @@ internal fun ComposeNullStatus(
     description: String? = null,
     illustration: ComposeEmptyIllustration = ComposeEmptyIllustration.DATA,
     minHeight: Float = ComposeTokens.EMPTY_STATE_MIN_HEIGHT,
+    action: (@Composable () -> Unit)? = null,
 ) {
     val compact = LocalConfiguration.current.screenHeightDp < 560
     val side = if (compact) 120f else 160f
@@ -82,6 +83,10 @@ internal fun ComposeNullStatus(
                     style = styles.body(textScale, colors.onSurfaceVariant)
                         .copy(textAlign = TextAlign.Center),
                 )
+            }
+            if (action != null) {
+                Spacer(Modifier.height(24.dp))
+                action()
             }
         }
     }

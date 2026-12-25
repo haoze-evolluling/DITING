@@ -3,6 +3,7 @@ package com.haoze.diting
 import android.content.Intent
 import android.os.Bundle
 import com.haoze.diting.about.AboutBridge
+import com.haoze.diting.apprules.AppRulesBridge
 import com.haoze.diting.apps.AppsBridge
 import com.haoze.diting.automation.AutomationBridge
 import com.haoze.diting.cert.CaInspectionBridge
@@ -70,6 +71,7 @@ class MainActivity : FlutterActivity() {
     private var developerSettingsBridge: DeveloperSettingsBridge? = null
     private var httpsInspectionBridge: HttpsInspectionBridge? = null
     private var foregroundBackgroundBridge: ForegroundBackgroundBridge? = null
+    private var appRulesBridge: AppRulesBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -102,6 +104,7 @@ class MainActivity : FlutterActivity() {
         developerSettingsBridge = DeveloperSettingsBridge(this).also { it.register(messenger) }
         httpsInspectionBridge = HttpsInspectionBridge(this).also { it.register(messenger) }
         foregroundBackgroundBridge = ForegroundBackgroundBridge(this).also { it.register(messenger) }
+        appRulesBridge = AppRulesBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)

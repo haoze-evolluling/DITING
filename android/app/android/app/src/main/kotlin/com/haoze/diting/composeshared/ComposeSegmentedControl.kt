@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -55,6 +56,7 @@ internal fun <T> ComposeSegmentedControl(
     textScale: Float,
     styles: ComposeTextStyles,
     modifier: Modifier = Modifier,
+    track: Color = colors.card,
 ) {
     if (segments.isEmpty()) return
     val density = LocalDensity.current
@@ -92,7 +94,7 @@ internal fun <T> ComposeSegmentedControl(
             Modifier
                 .fillMaxSize()
                 .clip(pill)
-                .background(colors.card)
+                .background(track)
                 .pointerInput(controlWidthPx, segmentWidthPx, count) {
                     detectHorizontalDragGestures(
                         onDragStart = { offset ->

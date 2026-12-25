@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -429,6 +430,8 @@ internal fun ComposeTonalButton(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     glyph: Int? = null,
+    height: Float = ComposeTokens.TONAL_BUTTON_SECTION,
+    background: Color = colors.card,
 ) {
     val elastic = rememberElasticPressState()
     val density = LocalDensity.current.density
@@ -454,14 +457,14 @@ internal fun ComposeTonalButton(
                 translationY = transform.translationY
             }
             .clip(shape)
-            .background(colors.card)
+            .background(background)
             .clickable(
                 interactionSource = interaction,
                 indication = ripple(color = colors.onSurface, bounded = true),
                 enabled = enabled,
                 onClick = { onClick?.invoke() },
             )
-            .height(ComposeTokens.TONAL_BUTTON_SECTION.dp)
+            .height(height.dp)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -497,6 +500,46 @@ internal fun ComposeTonalButton(
                 )
             }
         }
+    }
+}
+
+/** Flutter `TextButton` 的 Compose 复刻（用于空状态/错误状态中的文字操作）。 */
+@Composable
+internal fun ComposeTextButton(
+    label: String,
+    colors: ComposeColors,
+    textScale: Float,
+    styles: ComposeTextStyles,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    val enabled = onClick != null
+    val density = LocalDensity.current.density
+    val shape = remember(density) {
+        val radius = ComposeTokens.CORNER_STANDARD * density
+        RoundedSuperellipseShape(radius, radius, radius, radius)
+    }
+    Box(
+        modifier
+            .clip(shape)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = colors.primary, bounded = true),
+                enabled = enabled,
+                onClick = { onClick?.invoke() },
+            )
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        ComposeText(
+            text = label,
+            style = styles.button(
+                textScale,
+                if (enabled) colors.primary else colors.onSurface.copy(alpha = 0.38f),
+            ),
+            maxLines = 1,
+        )
     }
 }
 
@@ -723,6 +766,11 @@ internal fun ComposeDebouncedSearchField(
     styles: ComposeTextStyles,
     onChanged: (String) -> Unit,
     modifier: Modifier = Modifier,
+    padding: PaddingValues = PaddingValues(
+        start = 16.dp,
+        top = ComposeTokens.SEARCH_PADDING_TOP.dp,
+        end = 16.dp,
+    ),
 ) {
     var text by remember { mutableStateOf("") }
     LaunchedEffect(text) {
@@ -730,13 +778,7 @@ internal fun ComposeDebouncedSearchField(
         kotlinx.coroutines.delay(ComposeTokens.SEARCH_DEBOUNCE_MILLIS)
         onChanged(text)
     }
-    Box(
-        modifier.padding(
-            start = 16.dp,
-            end = 16.dp,
-            top = ComposeTokens.SEARCH_PADDING_TOP.dp,
-        ),
-    ) {
+    Box(modifier.padding(padding)) {
         ComposeSearchField(
             value = text,
             hint = hint,

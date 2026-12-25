@@ -539,11 +539,17 @@ private fun ComposePopupOverlay(
                                     colors = request.colors,
                                     textScale = request.textScale,
                                     styles = request.styles,
-                                    onTap = {
-                                        when {
-                                            item.subItems.isNotEmpty() -> pushSubmenu(index)
-                                            item.onPressed != null -> closeWith(item.onPressed)
+                                    onTap = if (
+                                        item.subItems.isNotEmpty() || item.onPressed != null
+                                    ) {
+                                        {
+                                            when {
+                                                item.subItems.isNotEmpty() -> pushSubmenu(index)
+                                                item.onPressed != null -> closeWith(item.onPressed)
+                                            }
                                         }
+                                    } else {
+                                        null
                                     },
                                 )
                             }

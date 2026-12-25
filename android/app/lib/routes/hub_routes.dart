@@ -3,7 +3,6 @@ import 'package:diting_android/pages/hub/agent/agent_api_page.dart';
 import 'package:diting_android/pages/hub/agent/agent_providers_page.dart';
 import 'package:diting_android/pages/hub/agent/agent_settings_pages.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_page.dart';
-import 'package:diting_android/pages/hub/rules/app_selection_pages.dart';
 import 'package:diting_android/pages/hub/config/bootstrap_settings_page.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_category_page.dart';
 import 'package:diting_android/pages/hub/storage/auto_cleanup_page.dart';
@@ -118,9 +117,18 @@ List<RouteBase> hubRoutes() => [
   _route(HubPaths.blockResponse, const BlockResponsePage()),
   _route(HubPaths.autoUpdate, const AutoUpdateSettingsPage()),
   _route(HubPaths.mirrorTemplates, const MirrorTemplatesPage()),
-  _route(HubPaths.appRules, const AppRulesPage()),
-  _route(HubPaths.blockedApps, const BlockedAppsPage()),
-  _route(HubPaths.excludedApps, const ExcludedAppsPage()),
+  _route(
+    HubPaths.appRules,
+    const AppRulesLauncherPage(initialScreen: 'main'),
+  ),
+  _route(
+    HubPaths.blockedApps,
+    const AppRulesLauncherPage(initialScreen: 'blockedApps'),
+  ),
+  _route(
+    HubPaths.excludedApps,
+    const AppRulesLauncherPage(initialScreen: 'excludedApps'),
+  ),
   _route(HubPaths.agentApi, const AgentApiPage()),
   _route(HubPaths.agentProviders, const AgentProvidersPage()),
   _route(HubPaths.agentParams, const AgentParamsPage()),
