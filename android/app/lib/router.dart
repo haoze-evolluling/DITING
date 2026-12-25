@@ -66,7 +66,7 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
             routes: [
               GoRoute(
                 path: Routes.home,
-                builder: (context, state) => const HomePage(),
+                builder: (context, state) => const HomeLauncherPage(),
               ),
             ],
           ),

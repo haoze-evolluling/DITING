@@ -21,6 +21,8 @@ import 'package:diting_android/data/native/troubleshooting_page_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
+import 'package:diting_android/pages/home/home_native_actions.dart';
+import 'package:diting_android/pages/home/home_page.dart';
 import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
 import 'package:diting_android/state/feature_hub_providers.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_requests.dart';
@@ -435,8 +437,14 @@ class _DitingAppState extends ConsumerState<DitingApp> {
         unawaited(openOtherSettings(context));
         return;
       }
-      if (isBranchRoot(route) && goToBranch(context, route)) {
-        unawaited(_reloadNativePrefs());
+      if (isBranchRoot(route)) {
+        // 原生页面点 dock 切到仍由 Flutter 承载的 tab：切分支而不是压栈，
+        // 否则会露出返回按钮。
+        if (goToBranch(context, route)) {
+          unawaited(_reloadNativePrefs());
+        } else {
+          _router.go(route);
+        }
         return;
       }
     }
@@ -451,6 +459,8 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     switch (page) {
       case TabPageKey.hub:
         return featureHubPayload(context, container);
+      case TabPageKey.home:
+        return homePayload(context, container);
       default:
         return <String, Object?>{};
     }
@@ -463,15 +473,21 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   ) async {
     final context = rootNavigatorKey.currentContext;
     if (context == null) return <String, Object?>{};
+    final container = ProviderScope.containerOf(context, listen: false);
+    final homeResult = await handleHomeTabAction(context, container, action, args);
+    if (homeResult.isNotEmpty) return homeResult;
     switch (action) {
       case 'openFeatureRoute':
         final route = args['route'] as String? ?? '';
         if (route.isEmpty) return <String, Object?>{};
         if (args['longPress'] == true) {
-          final container = ProviderScope.containerOf(context, listen: false);
           container.read(logLongPressHintProvider.notifier).acknowledge();
         }
-        final nativelyHandled = openLocation(context, route);
+        final routeContext = rootNavigatorKey.currentContext;
+        if (routeContext == null || !routeContext.mounted) {
+          return <String, Object?>{};
+        }
+        final nativelyHandled = openLocation(routeContext, route);
         return <String, Object?>{'ok': true, 'flutter': !nativelyHandled};
       default:
         return <String, Object?>{};

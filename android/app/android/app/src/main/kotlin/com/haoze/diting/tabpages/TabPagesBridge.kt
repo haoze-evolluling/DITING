@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import com.haoze.diting.featurehub.FeatureHubActivity
+import com.haoze.diting.homedashboard.HomeDashboardActivity
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -58,12 +59,14 @@ internal object TabPageKey {
 internal object TabPageIntents {
     fun intent(context: Context, page: String, payload: Map<*, *>?): Intent? = when (page) {
         TabPageKey.HUB -> FeatureHubActivity.intent(context, payload)
+        TabPageKey.HOME -> HomeDashboardActivity.intent(context, payload)
         else -> null
     }
 
     /** 该 tab 页面是否已迁移为独立 Activity。 */
     fun isMigrated(page: String): Boolean = when (page) {
         TabPageKey.HUB -> true
+        TabPageKey.HOME -> true
         else -> false
     }
 

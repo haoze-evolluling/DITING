@@ -234,6 +234,8 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
+    // 首页电源按钮的圆 ↔ 九边饼干形状插值（MaterialShapes/Morph）。
+    implementation("androidx.graphics:graphics-shapes:1.0.1")
     // 「其他设置」独立 Activity 的 setContent / enableEdgeToEdge。
     implementation("androidx.activity:activity-compose:1.9.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")

@@ -18,6 +18,9 @@ internal object ComposeGlyphs {
     const val CLOCK = 0xea70
     const val SELECTOR = 0xeb1d
     const val DOTS = 0xea95
+    const val BOLT_FILLED = 0x10021
+    const val LAYOUT_GRID_ADD = 0xedb9
+    const val PLAYER_PLAY_FILLED = 0xf691
     const val EYE = 0xea9a
     const val EYE_OFF = 0xecf0
     const val CHECKS = 0xebaa

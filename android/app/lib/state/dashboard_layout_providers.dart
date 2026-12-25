@@ -75,6 +75,15 @@ class DashboardWidgetsNotifier extends Notifier<List<DashboardWidget>> {
 
   void reset() => _commit(defaultDashboardWidgets);
 
+  /// 由原生首页重排/增删卡片后整体落盘（保留顺序与集合）。
+  void replace(List<DashboardWidget> next) {
+    final unique = <DashboardWidget>[];
+    for (final widget in next) {
+      if (!unique.contains(widget)) unique.add(widget);
+    }
+    _commit(unique);
+  }
+
   List<DashboardWidget> get available => [
     for (final widget in DashboardWidget.values)
       if (!state.contains(widget)) widget,
@@ -104,4 +113,6 @@ class DashboardEditingNotifier extends Notifier<bool> {
   void enter() => state = true;
 
   void toggle() => state = !state;
+
+  void set(bool value) => state = value;
 }
