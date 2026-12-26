@@ -1,13 +1,6 @@
 import 'package:diting_android/pages/about/about_page.dart';
-import 'package:diting_android/pages/appearance/appearance_color_page.dart';
-import 'package:diting_android/pages/appearance/appearance_shared_pages.dart';
-import 'package:diting_android/pages/appearance/feedback_motion_page.dart';
-import 'package:diting_android/pages/appearance/font_family_page.dart';
-import 'package:diting_android/pages/appearance/font_size_page.dart';
-import 'package:diting_android/pages/appearance/launcher_icon_page.dart';
-import 'package:diting_android/pages/appearance/settings_parity_pages.dart';
-import 'package:diting_android/pages/appearance/theme_page.dart';
-import 'package:diting_android/pages/appearance/wallpaper_page.dart';
+import 'package:diting_android/pages/appearance/appearance_launcher_page.dart';
+import 'package:diting_android/pages/appearance/appearance_page.dart';
 import 'package:diting_android/pages/system/ip_quality_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/navigator.dart';
@@ -57,18 +50,18 @@ GoRoute _route(String path, Widget page) => GoRoute(
 );
 
 List<RouteBase> systemRoutes() => [
-  _route(SystemPaths.theme, const ThemePage()),
-  _route(SystemPaths.dayNight, const ThemeDayNightPage()),
-  _route(SystemPaths.colorStyle, const ThemeColorPage()),
-  _route(SystemPaths.homeOpacity, const ThemeHomeOpacityPage()),
-  _route(SystemPaths.bottomBar, const ThemeBottomBarPage()),
-  _route(SystemPaths.homeSentence, const ThemeHomeSentencePage()),
-  _route(SystemPaths.notification, const ThemeNotificationPage()),
-  _route(SystemPaths.background, const ThemeBackgroundPage()),
-  _route(SystemPaths.feedbackMotion, const ThemeFeedbackMotionPage()),
-  _route(SystemPaths.launcherIcon, const LauncherIconPage()),
-  _route(SystemPaths.fontFamily, const FontFamilyPage()),
-  _route(SystemPaths.fontSize, const FontSizePage()),
+  _route(SystemPaths.theme, const AppearanceLauncherPage(initialScreen: appearanceInitialMain)),
+  _route(SystemPaths.dayNight, const AppearanceLauncherPage(initialScreen: appearanceInitialDayNight)),
+  _route(SystemPaths.colorStyle, const AppearanceLauncherPage(initialScreen: appearanceInitialColor)),
+  _route(SystemPaths.homeOpacity, const AppearanceLauncherPage(initialScreen: appearanceInitialHomeOpacity)),
+  _route(SystemPaths.bottomBar, const AppearanceLauncherPage(initialScreen: appearanceInitialBottomBar)),
+  _route(SystemPaths.homeSentence, const AppearanceLauncherPage(initialScreen: appearanceInitialHomeSentence)),
+  _route(SystemPaths.notification, const AppearanceLauncherPage(initialScreen: appearanceInitialNotification)),
+  _route(SystemPaths.background, const AppearanceLauncherPage(initialScreen: appearanceInitialBackground)),
+  _route(SystemPaths.feedbackMotion, const AppearanceLauncherPage(initialScreen: appearanceInitialFeedbackMotion)),
+  _route(SystemPaths.launcherIcon, const AppearanceLauncherPage(initialScreen: appearanceInitialLauncherIcon)),
+  _route(SystemPaths.fontFamily, const AppearanceLauncherPage(initialScreen: appearanceInitialFontFamily)),
+  _route(SystemPaths.fontSize, const AppearanceLauncherPage(initialScreen: appearanceInitialFontSize)),
   _route(SystemPaths.sponsor, const AboutLauncherPage(initialScreen: 'sponsor')),
   _route(SystemPaths.ipQuality, const IpQualityPage()),
   _route(SystemPaths.credits, const AboutLauncherPage(initialScreen: 'credits')),

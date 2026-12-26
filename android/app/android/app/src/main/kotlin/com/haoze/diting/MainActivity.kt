@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.haoze.diting.about.AboutBridge
 import com.haoze.diting.apprules.AppRulesBridge
+import com.haoze.diting.appearance.AppearanceBridge
 import com.haoze.diting.apps.AppsBridge
 import com.haoze.diting.automation.AutomationBridge
 import com.haoze.diting.cert.CaInspectionBridge
@@ -63,6 +64,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private var aboutBridge: AboutBridge? = null
+    private var appearanceBridge: AppearanceBridge? = null
     private var configTransferBridge: ConfigTransferBridge? = null
     private var vpnBridge: VpnBridge? = null
     private var expressVpnBridge: ExpressVpnBridge? = null
@@ -109,6 +111,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         aboutBridge = AboutBridge(this).also { it.register(messenger) }
+        appearanceBridge = AppearanceBridge(this).also { it.register(messenger) }
         configTransferBridge = ConfigTransferBridge(this).also { it.register(messenger) }
         otherSettingsBridge = OtherSettingsBridge(this).also { it.register(messenger) }
         networkPagesBridge = NetworkPagesBridge(this).also { it.register(messenger) }

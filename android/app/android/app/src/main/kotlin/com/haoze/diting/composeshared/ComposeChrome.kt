@@ -537,7 +537,8 @@ internal fun ComposeSectionHeader(
     textScale: Float,
     styles: ComposeTextStyles,
     modifier: Modifier = Modifier,
-    actions: @Composable () -> Unit = {},
+    trailing: (@Composable () -> Unit)? = null,
+    actions: (@Composable () -> Unit)? = null,
 ) {
     val pad = ComposeTokens.headerPadding(textScale)
     val labelH = ComposeTokens.headerLabelPaddingH(textScale)
@@ -583,11 +584,16 @@ internal fun ComposeSectionHeader(
                     )
                 }
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ComposeTokens.APP_BAR_ACTION_SPACE.dp),
-            ) {
-                actions()
+            if (trailing != null) {
+                trailing()
+            }
+            if (actions != null) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(ComposeTokens.APP_BAR_ACTION_SPACE.dp),
+                ) {
+                    actions()
+                }
             }
         }
     }

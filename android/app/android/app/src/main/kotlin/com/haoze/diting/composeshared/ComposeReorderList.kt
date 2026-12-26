@@ -39,6 +39,7 @@ internal fun ComposeReorderableCardList(
     styles: ComposeTextStyles,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
     onReorder: (oldIndex: Int, newIndex: Int) -> Unit,
     row: @Composable (
         index: Int,
@@ -126,28 +127,34 @@ internal fun ComposeReorderableCardList(
                             Modifier.graphicsLayer { translationY = animatedShift }
                         },
                     )
-                    .pointerInput(index, count) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = {
-                                dragIndex = index
-                                dragOffset = 0f
-                            },
-                            onDrag = { change, amount ->
-                                change.consume()
-                                dragOffset += amount.y
-                            },
-                            onDragEnd = {
-                                val to = targetIndex(index, dragOffset)
-                                dragIndex = null
-                                dragOffset = 0f
-                                if (to != index) onReorder(index, to)
-                            },
-                            onDragCancel = {
-                                dragIndex = null
-                                dragOffset = 0f
-                            },
-                        )
-                    },
+                    .then(
+                        if (enabled) {
+                            Modifier.pointerInput(index, count) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        dragIndex = index
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragOffset += amount.y
+                                    },
+                                    onDragEnd = {
+                                        val to = targetIndex(index, dragOffset)
+                                        dragIndex = null
+                                        dragOffset = 0f
+                                        if (to != index) onReorder(index, to)
+                                    },
+                                    onDragCancel = {
+                                        dragIndex = null
+                                        dragOffset = 0f
+                                    },
+                                )
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
                 row(
                     index,
@@ -165,27 +172,31 @@ internal fun ComposeReorderableCardList(
                     ComposeDragHandle(
                         colors = colors,
                         styles = styles,
-                        modifier = Modifier.pointerInput(index, count) {
-                            detectDragGestures(
-                                onDragStart = {
-                                    dragIndex = index
-                                    dragOffset = 0f
-                                },
-                                onDrag = { change, amount ->
-                                    change.consume()
-                                    dragOffset += amount.y
-                                },
-                                onDragEnd = {
-                                    val to = targetIndex(index, dragOffset)
-                                    dragIndex = null
-                                    dragOffset = 0f
-                                    if (to != index) onReorder(index, to)
-                                },
-                                onDragCancel = {
-                                    dragIndex = null
-                                    dragOffset = 0f
-                                },
-                            )
+                        modifier = if (enabled) {
+                            Modifier.pointerInput(index, count) {
+                                detectDragGestures(
+                                    onDragStart = {
+                                        dragIndex = index
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragOffset += amount.y
+                                    },
+                                    onDragEnd = {
+                                        val to = targetIndex(index, dragOffset)
+                                        dragIndex = null
+                                        dragOffset = 0f
+                                        if (to != index) onReorder(index, to)
+                                    },
+                                    onDragCancel = {
+                                        dragIndex = null
+                                        dragOffset = 0f
+                                    },
+                                )
+                            }
+                        } else {
+                            Modifier
                         },
                     )
                 }

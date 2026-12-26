@@ -20,7 +20,6 @@ internal object ComposeGlyphs {
     const val DOTS = 0xea95
     const val BOLT_FILLED = 0x10021
     const val LAYOUT_GRID_ADD = 0xedb9
-    const val PLAYER_PLAY_FILLED = 0xf691
     const val EYE = 0xea9a
     const val EYE_OFF = 0xecf0
     const val CHECKS = 0xebaa
@@ -112,6 +111,26 @@ internal object ComposeGlyphs {
     const val CALENDAR_REPEAT = 0xfad2
     const val HOURGLASS = 0xef93
     const val ALIGN_LEFT = 0xea09
+    const val BELL = 0xea35
+    const val BLUR = 0xef8c
+    const val COLOR_PICKER = 0xebe6
+    const val DEVICE_DESKTOP = 0xea89
+    const val DEVICE_MOBILE_VIBRATION = 0xeb86
+    const val DROPLET = 0xea97
+    const val LAYOUT_DASHBOARD = 0xf02c
+    const val PHOTO_COG = 0xf992
+    const val PHOTO_OFF = 0xecf6
+    const val PHOTO_PLUS = 0xf363
+    const val SUN = 0xeb30
+    const val TEXT_SIZE = 0xf2b1
+    const val TYPOGRAPHY = 0xebc5
+    const val WALLPAPER = 0xef56
+    const val WIND = 0xec34
+    const val PLAYER_PLAY_FILLED = 0xf691
+    const val LAYOUT_DASHBOARD_FILLED = 0xfe1f
+    const val PUZZLE_FILLED = 0xf699
+    const val CHART_PIE_FILLED = 0xf670
+    const val SETTINGS_FILLED = 0xf69e
     const val PLAYER_RECORD = 0xed47
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */

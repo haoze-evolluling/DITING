@@ -76,7 +76,10 @@ internal data class ComposePageChrome(
                     onWarningContainer = color(KEY_ON_WARNING_CONTAINER, defaults.onWarningContainer),
                     destructive = color(KEY_DESTRUCTIVE, defaults.destructive),
                     outline = color(KEY_OUTLINE, defaults.outline),
+                    outlineVariant = color(KEY_OUTLINE_VARIANT, defaults.outlineVariant),
                     surface = color(KEY_SURFACE, defaults.surface),
+                    surfaceContainerLowest = color(KEY_SURFACE_CONTAINER_LOWEST, defaults.surfaceContainerLowest),
+                    inversePrimary = color(KEY_INVERSE_PRIMARY, defaults.inversePrimary),
                     surfaceContainerHigh = color(KEY_SURFACE_CONTAINER_HIGH, defaults.surfaceContainerHigh),
                     surfaceContainerHighest = color(
                         KEY_SURFACE_CONTAINER_HIGHEST,
@@ -126,6 +129,9 @@ internal data class ComposePageChrome(
         const val KEY_ON_WARNING_CONTAINER = "onWarningContainer"
         const val KEY_DESTRUCTIVE = "destructive"
         const val KEY_OUTLINE = "outline"
+        const val KEY_OUTLINE_VARIANT = "outlineVariant"
+        const val KEY_SURFACE_CONTAINER_LOWEST = "surfaceContainerLowest"
+        const val KEY_INVERSE_PRIMARY = "inversePrimary"
         const val KEY_SURFACE = "surface"
         const val KEY_SURFACE_CONTAINER_HIGH = "surfaceContainerHigh"
         const val KEY_SURFACE_CONTAINER_HIGHEST = "surfaceContainerHighest"
