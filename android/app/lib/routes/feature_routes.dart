@@ -4,8 +4,8 @@ import 'package:diting_android/pages/hub/subscription/subscription_version_page.
 import 'package:diting_android/pages/network/dns64_page.dart';
 import 'package:diting_android/pages/network/profiles/net_profile_page.dart';
 import 'package:diting_android/pages/search/global_search_page.dart';
-import 'package:diting_android/pages/server/server_settings_page.dart';
-import 'package:diting_android/pages/tools/tools_page.dart';
+import 'package:diting_android/pages/server/server_launcher_page.dart';
+import 'package:diting_android/pages/tools/tools_launcher_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:go_router/go_router.dart';
@@ -84,7 +84,7 @@ List<RouteBase> serverRoutes() => [
     path: ServerPaths.settings,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const ServerSettingsPage()),
+        androidDefaultPage(state, const ServerSettingsLauncherPage()),
   ),
 ];
 
@@ -115,36 +115,36 @@ List<RouteBase> toolsRoutes() => [
     path: ToolPaths.speedTest,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const SpeedTestPage()),
+        androidDefaultPage(state, const ToolsLauncherPage(initialScreen: 'speedTest', standalone: true)),
   ),
   GoRoute(
     path: ToolPaths.ping,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const PingTestPage()),
+        androidDefaultPage(state, const ToolsLauncherPage(initialScreen: 'ping', standalone: true)),
   ),
   GoRoute(
     path: ToolPaths.dnsLookup,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const DnsLookupPage()),
+        androidDefaultPage(state, const ToolsLauncherPage(initialScreen: 'dnsLookup', standalone: true)),
   ),
   GoRoute(
     path: ToolPaths.traceroute,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const TraceroutePage()),
+        androidDefaultPage(state, const ToolsLauncherPage(initialScreen: 'traceroute', standalone: true)),
   ),
   GoRoute(
     path: ToolPaths.dnsLeak,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const DnsLeakPage()),
+        androidDefaultPage(state, const ToolsLauncherPage(initialScreen: 'dnsLeak', standalone: true)),
   ),
   GoRoute(
     path: ToolPaths.captivePortal,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const CaptivePortalPage()),
+        androidDefaultPage(state, const ToolsLauncherPage(initialScreen: 'captivePortal', standalone: true)),
   ),
 ];

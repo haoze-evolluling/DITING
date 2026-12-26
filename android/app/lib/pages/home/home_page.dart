@@ -7,7 +7,7 @@ import 'package:diting_android/data/native/diagnostics_bridge.dart';
 import 'package:diting_android/data/native/tab_pages_bridge.dart';
 import 'package:diting_android/pages/home/dashboard/cards/resolution_card.dart';
 import 'package:diting_android/routes/hub_routes.dart';
-import 'package:diting_android/pages/server/server_home_page.dart';
+import 'package:diting_android/pages/server/server_launcher_page.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/dashboard_providers.dart';
 import 'package:diting_android/state/diagnostics_providers.dart';
@@ -452,7 +452,7 @@ class _HomeLauncherPageState extends ConsumerState<HomeLauncherPage>
   Widget build(BuildContext context) {
     // 「服务器」模式的首页是另一套界面，仍由 Flutter 承载。
     if (ref.watch(workModeProvider) == AppWorkMode.server) {
-      return const ServerHomePage();
+      return const ServerLauncherPage();
     }
     return ColoredBox(color: Theme.of(context).colorScheme.surfaceContainer);
   }

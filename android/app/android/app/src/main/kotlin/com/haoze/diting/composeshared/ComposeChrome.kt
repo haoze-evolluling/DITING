@@ -149,6 +149,8 @@ internal fun ComposeTopBar(
     modifier: Modifier = Modifier,
     showBack: Boolean = false,
     onBack: () -> Unit = {},
+    onTitleClick: (() -> Unit)? = null,
+    titleTextStyle: androidx.compose.ui.text.TextStyle? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val barHeight = topInset + ComposeTokens.PAGE_TOOLBAR_HEIGHT
@@ -200,8 +202,15 @@ internal fun ComposeTopBar(
                     .then(
                         if (showBack) Modifier.offset(y = cjkLabelOffset(title, textScale))
                         else Modifier,
+                    )
+                    .then(
+                        if (onTitleClick == null) Modifier else Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onTitleClick,
+                        ),
                     ),
-                style = if (showBack) {
+                style = titleTextStyle ?: if (showBack) {
                     styles.appBarCompactTitle(textScale, colors.onSurface)
                 } else {
                     styles.appBarTitle(textScale, colors.onSurface)

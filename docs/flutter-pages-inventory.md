@@ -4,13 +4,7 @@
 
 ## 根分支与主入口页
 
-| 页面 | 类 | 路由 | 文件 |
-|---|---|---|---|
-| 应用流量 | `TrafficPage` | `/traffic`、`/standalone/traffic` | `pages/traffic/traffic_page.dart` |
-| 网络工具箱 | `ToolsPage` | `/tools`、`/standalone/tools` | `pages/tools/tools_page.dart` |
-| 服务器模式首页 | `ServerHomePage` | `/`（服务器模式下由 `HomeLauncherPage` 直接返回） | `pages/server/server_home_page.dart` |
-
-普通模式首页、简洁模式首页、功能中心与日志仪表盘均已改为启动页 + 原生 Compose Activity。
+普通模式首页、简洁模式首页、功能中心、日志仪表盘、应用流量（含流量总量 / 全部记录）、网络工具箱（含测速 / Ping / DNS 查询 / Traceroute / DNS 泄漏检测 / Captive Portal 检测）、服务器模式首页与服务器设置均已改为启动页 + 原生 Compose Activity。
 
 ## 外观设置
 
@@ -89,24 +83,6 @@
 | 请求日志导出 | `RequestLogExportPage` | `/requests/export` | `pages/observability/request_export_page.dart` |
 | 全局搜索 | `GlobalSearchPage` | `/search` | `pages/search/global_search_page.dart` |
 
-## 服务器模式
-
-| 页面 | 类 | 路由 | 文件 |
-|---|---|---|---|
-| 服务器设置 | `ServerSettingsPage` | `/server/settings` | `pages/server/server_settings_page.dart` |
-| 服务器首页 | `ServerHomePage` | `/`（服务器模式） | `pages/server/server_home_page.dart` |
-
-## 网络工具箱子页
-
-| 页面 | 类 | 路由 | 文件 |
-|---|---|---|---|
-| 测速 | `SpeedTestPage` | `/tools/speed-test` | `pages/tools/speed_test_page.dart` |
-| Ping | `PingTestPage` | `/tools/ping` | `pages/tools/ping_test_page.dart` |
-| DNS 查询 | `DnsLookupPage` | `/tools/dns-lookup` | `pages/tools/dns_lookup_page.dart` |
-| Traceroute | `TraceroutePage` | `/tools/traceroute` | `pages/tools/traceroute_page.dart` |
-| DNS 泄漏检测 | `DnsLeakPage` | `/tools/dns-leak` | `pages/tools/dns_leak_page.dart` |
-| Captive Portal 检测 | `CaptivePortalPage` | `/tools/captive-portal` | `pages/tools/captive_portal_page.dart` |
-
 ## 系统与异常页
 
 | 页面 | 类 | 路由 | 文件 |
@@ -118,8 +94,6 @@
 
 | 页面 | 类 | 进入方式 | 文件 |
 |---|---|---|---|
-| 流量总量 | `_TrafficTotalPage` | 流量页内 `BaseNavigator.push` | `pages/traffic/traffic_total_page.dart` |
-| 流量全部记录 | `_TrafficAllPage` | 流量页内 `BaseNavigator.push` | `pages/traffic/traffic_all_page.dart` |
 | 悬浮日志窗 | `FloatingLogPanel` 等 | 独立 Flutter 引擎 `runFloatingLog()` | `overlay/floating_log_main.dart`、`overlay/floating_log_panel.dart` |
 | 首次启动协议弹窗 | `InitialAgreementGate`、`InitialAgreementDialog` | 启动时覆盖层 | `app/initial_agreement.dart` |
 | 壁纸选择面板 | `WallpaperGallerySheet` | 背景页内弹窗 | `pages/appearance/wallpaper_gallery.dart` |
@@ -129,5 +103,5 @@
 ## 特别说明
 
 1. **日志子页**：`LogsCachePage`、`LogsRacePage`、`LogsBootstrapPage`、`LogsSubscriptionStatsPage`、`HitRankingPage` 的 Flutter 文件仍存在，但已无路由或导入引用，实际由 Compose 的 `LogSubpageActivity` 绘制，因此不计入现存 Flutter 页面。
-2. **已完全原生化的页面**：普通/简洁模式首页、功能中心、日志仪表盘、关于、其他设置、备份与迁移、应用规则、解析服务商、解析策略、DNS 缓存、服务显示、出站代理、HTTPS 检查、隐藏功能、连接限速、连接监控、隐私保护、运行模式、使用向导、语言设置、开发者选项、前后台行为、日志模式、数据清理、故障排查，均只保留 Flutter 侧的数据组装与启动，界面由 Kotlin + Compose 绘制。
+2. **已完全原生化的页面**：普通/简洁模式首页、功能中心、日志仪表盘、应用流量（含子页）、网络工具箱（含子页）、服务器模式首页与服务器设置、关于、其他设置、备份与迁移、应用规则、解析服务商、解析策略、DNS 缓存、服务显示、出站代理、HTTPS 检查、隐藏功能、连接限速、连接监控、隐私保护、运行模式、使用向导、语言设置、开发者选项、前后台行为、日志模式、数据清理、故障排查，均只保留 Flutter 侧的数据组装与启动，界面由 Kotlin + Compose 绘制。
 3. `pages/forms/form_page.dart` 是公共表单组件，不属于独立页面。

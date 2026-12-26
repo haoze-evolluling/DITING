@@ -19,6 +19,8 @@ import 'package:diting_android/pages/network/connection_monitor_page.dart';
 import 'package:diting_android/pages/network/connection_rate_limit_page.dart';
 import 'package:diting_android/pages/network/privacy_suite_page.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
+import 'package:diting_android/pages/server/server_launcher_page.dart';
+import 'package:diting_android/pages/tools/tools_launcher_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -89,6 +91,24 @@ bool goToBranch(BuildContext context, String location) {
 /// 打开一个路由：由原生 Activity 承载时返回 `true`（不需要走 Flutter 导航栈），
 /// 需要由 Flutter 自己推入页面/切换分支时返回 `false`。
 bool openLocation(BuildContext context, String location) {
+  // 「网络工具箱」子页面由独立原生 Activity 承载。
+  const toolScreens = <String, String>{
+    '/tools/speed-test': 'speedTest',
+    '/tools/ping': 'ping',
+    '/tools/dns-lookup': 'dnsLookup',
+    '/tools/traceroute': 'traceroute',
+    '/tools/dns-leak': 'dnsLeak',
+    '/tools/captive-portal': 'captivePortal',
+  };
+  final toolScreen = toolScreens[location];
+  if (toolScreen != null) {
+    openToolsPage(context, screen: toolScreen, standalone: true);
+    return true;
+  }
+  if (location == '/server/settings') {
+    openServerPage(context, screen: 'settings', standalone: true);
+    return true;
+  }
   // 「前后台行为」及其子页面（IPv6、自定义路由、排除路由）由独立原生 Activity 承载。
   if (location == '/settings/background') {
     openForegroundBackground(context);

@@ -16,6 +16,7 @@ import 'package:diting_android/data/native/data_cleanup_bridge.dart';
 import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
+import 'package:diting_android/data/native/root_pages_bridge.dart';
 import 'package:diting_android/data/native/tab_pages_bridge.dart';
 import 'package:diting_android/data/native/troubleshooting_page_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
@@ -24,6 +25,9 @@ import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:diting_android/pages/home/home_native_actions.dart';
 import 'package:diting_android/pages/home/home_page.dart';
 import 'package:diting_android/pages/logs/logs_dashboard_payload.dart';
+import 'package:diting_android/pages/server/server_payload.dart';
+import 'package:diting_android/pages/tools/tools_payload.dart';
+import 'package:diting_android/pages/traffic/traffic_payload.dart';
 import 'package:diting_android/pages/logs/logs_native_actions.dart';
 import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
 import 'package:diting_android/state/feature_hub_providers.dart';
@@ -164,6 +168,12 @@ class _DitingAppState extends ConsumerState<DitingApp> {
           onSnapshot: _tabSnapshot,
           onRoute: _handleNativeRoute,
           onAction: _tabAction,
+        );
+    ref
+        .read(rootPagesBridgeProvider)
+        .listen(
+          onSnapshot: _rootSnapshot,
+          onAction: _rootAction,
         );
     ref
         .read(developerSettingsBridgeProvider)
@@ -451,6 +461,63 @@ class _DitingAppState extends ConsumerState<DitingApp> {
       }
     }
     _router.push(route);
+  }
+
+  /// 应用流量 / 网络工具箱 / 服务器页面 Activity 拉取的界面快照。
+  Future<Map<String, Object?>> _rootSnapshot(String page, String screen) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return <String, Object?>{};
+    final container = ProviderScope.containerOf(context, listen: false);
+    switch (page) {
+      case 'traffic':
+        return trafficPayload(context, container, screen: screen);
+      case 'tools':
+        return toolsPayload(context, container, screen: screen);
+      case 'server':
+        return serverPagePayload(context, container, screen: screen);
+      default:
+        return <String, Object?>{};
+    }
+  }
+
+  /// 应用流量 / 网络工具箱 / 服务器页面 Activity 委托的交互动作。
+  Future<Map<String, Object?>> _rootAction(
+    String page,
+    String screen,
+    String action,
+    Map<String, Object?> args,
+  ) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return <String, Object?>{};
+    final container = ProviderScope.containerOf(context, listen: false);
+    switch (page) {
+      case 'traffic':
+        return handleTrafficAction(
+          context,
+          container,
+          screen,
+          action,
+          args,
+        );
+      case 'tools':
+        return handleToolsAction(
+          context,
+          container,
+          screen,
+          action,
+          args,
+        );
+      case 'server':
+        return handleServerAction(
+          context,
+          container,
+          screen,
+          action,
+          args,
+        );
+      default:
+        return <String, Object?>{'ok': false};
+    }
   }
 
   /// tab 页面（首页 / 功能中心 / 日志仪表盘）Activity 按需拉取的界面快照。

@@ -15,6 +15,7 @@ import com.haoze.diting.dnspages.DnsPagesBridge
 import com.haoze.diting.logmode.LogModeBridge
 import com.haoze.diting.logpages.LogPagesBridge
 import com.haoze.diting.datacleanup.DataCleanupBridge
+import com.haoze.diting.rootpages.RootPagesBridge
 import com.haoze.diting.tabpages.TabPagesBridge
 import com.haoze.diting.troubleshooting.TroubleshootingBridge
 import com.haoze.diting.express.ExpressVpnBridge
@@ -84,6 +85,7 @@ class MainActivity : FlutterActivity() {
     private var dataCleanupBridge: DataCleanupBridge? = null
     private var troubleshootingBridge: TroubleshootingBridge? = null
     private var tabPagesBridge: TabPagesBridge? = null
+    private var rootPagesBridge: RootPagesBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -123,6 +125,7 @@ class MainActivity : FlutterActivity() {
         dataCleanupBridge = DataCleanupBridge(this).also { it.register(messenger) }
         troubleshootingBridge = TroubleshootingBridge(this).also { it.register(messenger) }
         tabPagesBridge = TabPagesBridge(this).also { it.register(messenger) }
+        rootPagesBridge = RootPagesBridge(this).also { it.register(messenger) }
         LegacyPrefsBridge(applicationContext).register(messenger)
         vpnBridge = VpnBridge(this, messenger)
         expressVpnBridge = ExpressVpnBridge(this, messenger)

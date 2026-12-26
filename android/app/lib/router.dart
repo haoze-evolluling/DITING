@@ -8,8 +8,8 @@ import 'package:diting_android/pages/rules/batch_editor_page.dart';
 import 'package:diting_android/pages/rules/rules_page.dart';
 import 'package:diting_android/pages/subscriptions/subscriptions_page.dart';
 import 'package:diting_android/pages/system/unknown_route_page.dart';
-import 'package:diting_android/pages/tools/tools_page.dart';
-import 'package:diting_android/pages/traffic/traffic_page.dart';
+import 'package:diting_android/pages/tools/tools_launcher_page.dart';
+import 'package:diting_android/pages/traffic/traffic_launcher_page.dart';
 import 'package:diting_android/routes/branches.dart';
 import 'package:diting_android/shell/branch_transition_shell.dart';
 import 'package:diting_android/routes/routes.dart';
@@ -90,7 +90,7 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
             routes: [
               GoRoute(
                 path: Routes.traffic,
-                builder: (context, state) => const TrafficPage(),
+                builder: (context, state) => const TrafficLauncherPage(),
               ),
             ],
           ),
@@ -98,7 +98,7 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
             routes: [
               GoRoute(
                 path: Routes.tools,
-                builder: (context, state) => const ToolsPage(),
+                builder: (context, state) => const ToolsLauncherPage(),
               ),
             ],
           ),

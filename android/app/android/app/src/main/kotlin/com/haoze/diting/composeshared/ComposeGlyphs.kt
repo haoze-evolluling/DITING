@@ -90,6 +90,9 @@ internal object ComposeGlyphs {
     const val ARCHIVE = 0xea0b
     const val SERVER = 0xeb1f
     const val POWER = 0xeb0d
+    const val PUZZLE = 0xeb10
+    const val NETWORK = 0xf09f
+    const val CPU = 0xef8e
     const val DEVICES = 0xeb87
     const val ROUTE_OFF = 0xf194
     const val BATTERY = 0xea34
