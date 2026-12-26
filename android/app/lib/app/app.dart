@@ -20,6 +20,7 @@ import 'package:diting_android/data/native/root_pages_bridge.dart';
 import 'package:diting_android/data/native/tab_pages_bridge.dart';
 import 'package:diting_android/data/native/troubleshooting_page_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
+import 'package:diting_android/pages/automation/automation_launcher_page.dart';
 import 'package:diting_android/pages/hub/config/config_transfer_requests.dart';
 import 'package:diting_android/pages/settings/settings_page.dart';
 import 'package:diting_android/pages/home/home_native_actions.dart';
@@ -48,6 +49,7 @@ import 'package:diting_android/state/auto_update_runner.dart';
 import 'package:diting_android/state/cleanup_providers.dart';
 import 'package:diting_android/state/db_health_providers.dart';
 import 'package:diting_android/state/error_code_providers.dart';
+import 'package:diting_android/state/config_providers_resources.dart';
 import 'package:diting_android/state/deep_link_providers.dart';
 import 'package:diting_android/state/on_demand_runner.dart';
 import 'package:diting_android/state/settings_providers.dart';
@@ -178,6 +180,14 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     ref
         .read(developerSettingsBridgeProvider)
         .listenActions((action) => runDeveloperAction(ref, action));
+    ref.read(automationPagesBridgeProvider).listenOnDemandApply(() async {
+      final store = ref.read(legacyPrefsStoreProvider);
+      await store.reload();
+      ref.invalidate(configResourcesProvider);
+      ref.read(legacySettingsRevisionProvider.notifier).bump();
+      final outcome = await ref.read(onDemandRunnerProvider).apply(force: true);
+      return outcome.name;
+    });
     ref.read(aboutBridgeProvider).listenUpdateRequests(
       onCheckUpdate: () async {
         await ref.read(updateProvider.notifier).check();

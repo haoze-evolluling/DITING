@@ -1,8 +1,4 @@
-import 'package:diting_android/pages/automation/automation_edit_page.dart';
-import 'package:diting_android/pages/automation/automation_page.dart';
-import 'package:diting_android/pages/automation/profiles_page.dart';
-import 'package:diting_android/pages/automation/timetable_page.dart';
-import 'package:diting_android/pages/config/on_demand_page.dart';
+import 'package:diting_android/pages/automation/automation_launcher_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:go_router/go_router.dart';
@@ -19,33 +15,44 @@ List<RouteBase> automationRoutes() => [
   GoRoute(
     path: AutomationPaths.root,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const AutomationPage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const AutomationLauncherPage(page: 'automation'),
+    ),
   ),
   GoRoute(
     path: AutomationPaths.profiles,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const ProfilesPage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const AutomationLauncherPage(page: 'profiles'),
+    ),
   ),
   GoRoute(
     path: AutomationPaths.timetable,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const TimetablePage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const AutomationLauncherPage(page: 'timetable'),
+    ),
   ),
   GoRoute(
     path: AutomationPaths.onDemand,
     parentNavigatorKey: rootNavigatorKey,
-    pageBuilder: (context, state) =>
-        androidDefaultPage(state, const OnDemandConfigPage()),
+    pageBuilder: (context, state) => androidDefaultPage(
+      state,
+      const AutomationLauncherPage(page: 'onDemand'),
+    ),
   ),
   GoRoute(
     path: '/automation/edit/:id',
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      AutomationEditPage(ruleId: state.pathParameters['id'] ?? 'new'),
+      AutomationLauncherPage(
+        page: 'automationEdit',
+        ruleId: state.pathParameters['id'] ?? 'new',
+      ),
     ),
   ),
 ];

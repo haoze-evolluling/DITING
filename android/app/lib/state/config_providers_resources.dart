@@ -42,6 +42,9 @@ class ConfigResourcesNotifier extends Notifier<ConfigResources> {
 
   @override
   ConfigResources build() {
+    // 原生 Activity 直接写偏好后由 `_reloadNativePrefs` 提升版本号；此处跟随重建，
+    // 避免返回 Flutter 时仍读到旧的 User-Agent / SSID / 按需连接配置。
+    ref.watch(legacySettingsRevisionProvider);
     final snapshot = ConfigResourceStore(ref.watch(legacyPrefsStoreProvider))
         .load();
     return ConfigResources(

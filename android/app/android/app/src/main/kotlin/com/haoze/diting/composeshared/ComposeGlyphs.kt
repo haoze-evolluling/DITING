@@ -132,6 +132,11 @@ internal object ComposeGlyphs {
     const val CHART_PIE_FILLED = 0xf670
     const val SETTINGS_FILLED = 0xf69e
     const val PLAYER_RECORD = 0xed47
+    const val AUTOMATION = 0xfef8
+    const val FILE_TEXT = 0xeaa2
+    const val BROADCAST = 0xf1e9
+    const val CROSSHAIR = 0xec3e
+    const val PLAYER_PLAY = 0xed46
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {

@@ -7,6 +7,7 @@ import com.haoze.diting.apprules.AppRulesBridge
 import com.haoze.diting.appearance.AppearanceBridge
 import com.haoze.diting.apps.AppsBridge
 import com.haoze.diting.automation.AutomationBridge
+import com.haoze.diting.automation.AutomationPagesBridge
 import com.haoze.diting.cert.CaInspectionBridge
 import com.haoze.diting.configtransfer.ConfigTransferBridge
 import com.haoze.diting.control.BlockPauseBridge
@@ -88,6 +89,7 @@ class MainActivity : FlutterActivity() {
     private var troubleshootingBridge: TroubleshootingBridge? = null
     private var tabPagesBridge: TabPagesBridge? = null
     private var rootPagesBridge: RootPagesBridge? = null
+    private var automationPagesBridge: AutomationPagesBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -138,6 +140,7 @@ class MainActivity : FlutterActivity() {
         RuleImportBridge(applicationContext).register(messenger)
         BlockPauseBridge(applicationContext, messenger)
         AutomationBridge(applicationContext, messenger)
+        automationPagesBridge = AutomationPagesBridge(this).also { it.register(messenger) }
         FlowViewBridge(applicationContext, messenger)
         NetworkProfileBridge(applicationContext, messenger)
 

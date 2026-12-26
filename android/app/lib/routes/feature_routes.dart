@@ -1,4 +1,4 @@
-import 'package:diting_android/pages/config/user_agents_page.dart';
+import 'package:diting_android/pages/automation/automation_launcher_page.dart';
 import 'package:diting_android/pages/health/health_page.dart';
 import 'package:diting_android/pages/hub/subscription/subscription_version_page.dart';
 import 'package:diting_android/pages/network/dns64_page.dart';
@@ -19,7 +19,7 @@ List<RouteBase> configRoutes() => [
     path: ConfigPaths.userAgents,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const UserAgentsConfigPage()),
+        androidDefaultPage(state, const AutomationLauncherPage(page: 'userAgents')),
   ),
 ];
 

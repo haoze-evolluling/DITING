@@ -187,6 +187,7 @@ internal data class ComposeDialogAction(
     val label: String,
     val kind: ComposeDialogActionKind = ComposeDialogActionKind.NEUTRAL,
     val onClick: () -> Unit,
+    val enabled: Boolean = true,
 )
 
 /**
@@ -395,14 +396,22 @@ private fun ComposeDialogButton(
     modifier: Modifier = Modifier,
 ) {
     val neutralFill = if (colors.brightnessDark) colors.inset else colors.block
-    val background = when (action.kind) {
-        ComposeDialogActionKind.DEFAULT -> colors.primary
-        else -> neutralFill
+    val background = if (!action.enabled) {
+        neutralFill
+    } else {
+        when (action.kind) {
+            ComposeDialogActionKind.DEFAULT -> colors.primary
+            else -> neutralFill
+        }
     }
-    val foreground: Color = when (action.kind) {
-        ComposeDialogActionKind.DEFAULT -> colors.onPrimary
-        ComposeDialogActionKind.DESTRUCTIVE -> colors.destructive
-        ComposeDialogActionKind.NEUTRAL -> colors.onSurface
+    val foreground: Color = if (!action.enabled) {
+        colors.onSurface.copy(alpha = 0.38f)
+    } else {
+        when (action.kind) {
+            ComposeDialogActionKind.DEFAULT -> colors.onPrimary
+            ComposeDialogActionKind.DESTRUCTIVE -> colors.destructive
+            ComposeDialogActionKind.NEUTRAL -> colors.onSurface
+        }
     }
     val strong = action.kind == ComposeDialogActionKind.DEFAULT
     Box(
@@ -412,6 +421,7 @@ private fun ComposeDialogButton(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(color = foreground, bounded = true),
+                enabled = action.enabled,
                 onClick = action.onClick,
             )
             .heightIn(min = ComposeTokens.DIALOG_ACTION_HEIGHT.dp)
