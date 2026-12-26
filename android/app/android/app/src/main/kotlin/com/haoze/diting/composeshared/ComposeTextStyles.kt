@@ -215,6 +215,14 @@ internal class ComposeTextStyles(
         color = color,
     )
 
+    fun labelLarge(textScale: Float, color: Color): TextStyle = style(
+        size = ComposeTokens.LABEL_LARGE_SIZE,
+        leading = ComposeTokens.LABEL_LARGE_LEADING,
+        weight = ComposeTokens.LABEL_LARGE_WEIGHT,
+        scale = textScale,
+        color = color,
+    )
+
     fun badge(textScale: Float, color: Color): TextStyle = style(
         size = ComposeTokens.BADGE_SIZE,
         leading = ComposeTokens.BADGE_LEADING,

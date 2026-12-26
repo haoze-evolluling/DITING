@@ -17,6 +17,7 @@ import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/developer_settings_bridge.dart';
 import 'package:diting_android/data/native/other_settings_bridge.dart';
 import 'package:diting_android/data/native/root_pages_bridge.dart';
+import 'package:diting_android/data/native/rules_pages_bridge.dart';
 import 'package:diting_android/data/native/tab_pages_bridge.dart';
 import 'package:diting_android/data/native/troubleshooting_page_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
@@ -33,6 +34,7 @@ import 'package:diting_android/pages/logs/logs_native_actions.dart';
 import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
 import 'package:diting_android/state/feature_hub_providers.dart';
 import 'package:diting_android/pages/hub/rules/app_rules_requests.dart';
+import 'package:diting_android/pages/rules/rules_pages_requests.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
 import 'package:diting_android/pages/system/developer_page.dart';
@@ -219,6 +221,9 @@ class _DitingAppState extends ConsumerState<DitingApp> {
     );
     ref.read(appRulesBridgeProvider).listenRequests(
       (method, args) => handleAppRulesRequest(container, method, args),
+    );
+    ref.read(rulesPagesBridgeProvider).listenRequests(
+      (method, args) => handleRulesPagesRequest(container, method, args),
     );
     ref.read(dataCleanupBridgeProvider).listenRequests((actionName) async {
       final action = CleanupAction.values.firstWhere(

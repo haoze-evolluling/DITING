@@ -1,6 +1,6 @@
 import 'package:diting_android/pages/automation/automation_launcher_page.dart';
 import 'package:diting_android/pages/health/health_page.dart';
-import 'package:diting_android/pages/hub/subscription/subscription_version_page.dart';
+import 'package:diting_android/pages/rules/rules_launcher_page.dart';
 import 'package:diting_android/pages/network/dns64_page.dart';
 import 'package:diting_android/pages/network/profiles/net_profile_page.dart';
 import 'package:diting_android/pages/search/global_search_page.dart';
@@ -97,7 +97,10 @@ List<RouteBase> subscriptionVersionRoutes() => [
     path: SubscriptionVersionPaths.root,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) =>
-        androidDefaultPage(state, const SubscriptionVersionPage()),
+        androidDefaultPage(
+        state,
+        const RulesLauncherPage(page: 'subscriptionVersions'),
+      ),
   ),
 ];
 

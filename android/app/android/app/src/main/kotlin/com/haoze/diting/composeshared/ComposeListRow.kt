@@ -47,6 +47,7 @@ internal fun ComposeListRow(
     subtitleContent: (@Composable () -> Unit)? = null,
     contentPaddingStart: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
     contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
+    verticalPadding: Float = ComposeTokens.LIST_ROW_VERTICAL_PADDING,
     backgroundColor: Color? = colors.card,
 ) {
     val density = LocalDensity.current
@@ -54,9 +55,16 @@ internal fun ComposeListRow(
         subtitle.any { it.code < 0x2E80 && it.isLetterOrDigit() }
     val hasSubtitle = subtitle != null || subtitleContent != null
     val rowHeight = if (hasSubtitle) {
-        ComposeTokens.twoLineRowHeight(textScale, subtitleHasLatin)
+        maxOf(
+            ComposeTokens.LIST_ROW_MIN_HEIGHT,
+            (ComposeTokens.ROW_TITLE_LEADING + ComposeTokens.SUPPORTING_LEADING +
+                if (subtitleHasLatin) 1f else 0f) * textScale + 2 * verticalPadding,
+        )
     } else {
-        ComposeTokens.rowHeight(textScale)
+        maxOf(
+            ComposeTokens.LIST_ROW_MIN_HEIGHT,
+            ComposeTokens.ROW_TITLE_LEADING * textScale + 2 * verticalPadding,
+        )
     }
     val hasLeading = leadingContent != null || leadingGlyph != null
     // 分隔线起点对齐标题起点：有 leading 时越过图标槽与间距，无 leading 时即内容左内边距。
@@ -112,7 +120,7 @@ internal fun ComposeListRow(
             Column(
                 Modifier
                     .weight(1f)
-                    .padding(vertical = ComposeTokens.LIST_ROW_VERTICAL_PADDING.dp)
+                    .padding(vertical = verticalPadding.dp)
                     .then(
                         if (subtitleHasLatin) {
                             Modifier.offset(y = (-0.5f * textScale).dp)
@@ -172,6 +180,7 @@ internal fun ComposeSwitchRow(
     subtitleMaxLines: Int = 1,
     contentPaddingStart: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
     contentPaddingEnd: Float = ComposeTokens.LIST_CONTENT_PADDING_H,
+    verticalPadding: Float = ComposeTokens.LIST_ROW_VERTICAL_PADDING,
     rowClickable: Boolean = true,
     onPressedChange: (Boolean) -> Unit = {},
     backgroundColor: Color? = colors.card,
@@ -193,6 +202,7 @@ internal fun ComposeSwitchRow(
         leadingColor = leadingColor,
         contentPaddingStart = contentPaddingStart,
         contentPaddingEnd = contentPaddingEnd,
+        verticalPadding = verticalPadding,
         onPressedChange = onPressedChange,
         backgroundColor = backgroundColor,
         onClick = if (onChanged == null || !rowClickable) null else ({ onChanged(!value) }),

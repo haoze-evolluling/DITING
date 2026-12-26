@@ -18,6 +18,7 @@ import com.haoze.diting.logmode.LogModeBridge
 import com.haoze.diting.logpages.LogPagesBridge
 import com.haoze.diting.datacleanup.DataCleanupBridge
 import com.haoze.diting.rootpages.RootPagesBridge
+import com.haoze.diting.rulespages.RulesPagesBridge
 import com.haoze.diting.tabpages.TabPagesBridge
 import com.haoze.diting.troubleshooting.TroubleshootingBridge
 import com.haoze.diting.express.ExpressVpnBridge
@@ -90,6 +91,7 @@ class MainActivity : FlutterActivity() {
     private var tabPagesBridge: TabPagesBridge? = null
     private var rootPagesBridge: RootPagesBridge? = null
     private var automationPagesBridge: AutomationPagesBridge? = null
+    private var rulesPagesBridge: RulesPagesBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val attempts = CrashGuard.recordLaunch(applicationContext)
@@ -141,6 +143,7 @@ class MainActivity : FlutterActivity() {
         BlockPauseBridge(applicationContext, messenger)
         AutomationBridge(applicationContext, messenger)
         automationPagesBridge = AutomationPagesBridge(this).also { it.register(messenger) }
+        rulesPagesBridge = RulesPagesBridge(this).also { it.register(messenger) }
         FlowViewBridge(applicationContext, messenger)
         NetworkProfileBridge(applicationContext, messenger)
 

@@ -254,6 +254,72 @@
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:windowSoftInputMode="adjustResize"/>
         <activity
+            android:name=".rulespages.RulesActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.BatchEditorActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.RuleControlActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.BlockResponseActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.RuleTestActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.BlockPauseActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.SubscriptionsActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.SubscriptionEditActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.SubscriptionVersionActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.AutoUpdateActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".rulespages.MirrorTemplatesActivity"
+            android:exported="false"
+            android:theme="@style/SettingsPagesTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
             android:name=".QuickActionActivity"
             android:exported="true"
             android:excludeFromRecents="true"

@@ -32,8 +32,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 
 /** 对话框文本输入 [CommonDialog] (hasFields=true) 的 Compose 复刻。 */
@@ -65,8 +67,25 @@ internal fun ComposeTextInputDialog(
     clearErrorOnEdit: Boolean = false,
     /** 字段上方的可选内容（如分段选择器），与字段间距 12dp。 */
     header: (@Composable () -> Unit)? = null,
+    fieldPaddingH: Float = 14f,
+    selectAll: Boolean = false,
+    resetValue: String? = null,
+    resetLabel: String = "",
+    singleLine: Boolean = true,
 ) {
-    var value by remember { mutableStateOf(initialValue) }
+    var fieldValue by remember {
+        mutableStateOf(
+            TextFieldValue(
+                initialValue,
+                selection = if (selectAll) {
+                    TextRange(0, initialValue.length)
+                } else {
+                    TextRange(initialValue.length)
+                },
+            ),
+        )
+    }
+    val value = fieldValue.text
     var error by remember { mutableStateOf<String?>(null) }
     val focusRequester = remember { FocusRequester() }
     val interaction = remember { MutableInteractionSource() }
@@ -87,7 +106,7 @@ internal fun ComposeTextInputDialog(
         onConfirm(text)
     }
     LaunchedEffect(Unit) {
-        if (autoFocus) runCatching { focusRequester.requestFocus() }
+        if (autoFocus || selectAll) runCatching { focusRequester.requestFocus() }
     }
     ComposeDialogShell(
         title = title,
@@ -97,11 +116,19 @@ internal fun ComposeTextInputDialog(
         styles = styles,
         onDismiss = onDismiss,
         actions = listOf(
-            ComposeDialogAction(
-                label = cancelLabel,
-                kind = ComposeDialogActionKind.NEUTRAL,
-                onClick = onDismiss,
-            ),
+            if (resetValue != null && value != resetValue) {
+                ComposeDialogAction(
+                    label = resetLabel,
+                    kind = ComposeDialogActionKind.NEUTRAL,
+                    onClick = { onConfirm(resetValue) },
+                )
+            } else {
+                ComposeDialogAction(
+                    label = cancelLabel,
+                    kind = ComposeDialogActionKind.NEUTRAL,
+                    onClick = onDismiss,
+                )
+            },
             ComposeDialogAction(
                 label = confirmLabel,
                 kind = ComposeDialogActionKind.DEFAULT,
@@ -119,16 +146,20 @@ internal fun ComposeTextInputDialog(
                     Spacer(Modifier.height(12.dp))
                 }
                 BasicTextField(
-                    value = value,
+                    value = fieldValue,
                     onValueChange = { next ->
                         val filtered = when {
-                            digitsOnly -> next.filter { it.isDigit() }.let {
+                            digitsOnly -> next.text.filter { it.isDigit() }.let {
                                 if (maxLength != null) it.take(maxLength) else it
                             }
-                            maxLength != null -> next.take(maxLength)
-                            else -> next
+                            maxLength != null -> next.text.take(maxLength)
+                            else -> next.text
                         }
-                        value = filtered
+                        fieldValue = if (filtered == next.text) {
+                            next
+                        } else {
+                            TextFieldValue(filtered, selection = TextRange(filtered.length))
+                        }
                         // 与 Flutter `AutovalidateMode.onUserInteraction` 一致：报错后输入时重新校验；
                         // 显式请求时按表单原实现直接清除旧错误。
                         if (error != null) {
@@ -140,7 +171,7 @@ internal fun ComposeTextInputDialog(
                         .heightIn(min = 48.dp)
                         .focusRequester(focusRequester)
                         .semantics { contentDescription = label },
-                    singleLine = true,
+                    singleLine = singleLine,
                     textStyle = if (bodyFieldStyle) {
                         styles.body(textScale, colors.onSurface)
                     } else {
@@ -167,7 +198,7 @@ internal fun ComposeTextInputDialog(
                                         Modifier
                                     },
                                 )
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                .padding(horizontal = fieldPaddingH.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(

@@ -1,4 +1,4 @@
-import 'package:diting_android/pages/subscriptions/subscription_edit_page.dart';
+import 'package:diting_android/pages/rules/rules_launcher_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +19,10 @@ List<RouteBase> subscriptionFormRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      SubscriptionEditPage(prefillUrl: state.uri.queryParameters['url']),
+      RulesLauncherPage(
+        page: 'subscriptionEdit',
+        prefillUrl: state.uri.queryParameters['url'],
+      ),
     ),
   ),
   GoRoute(
@@ -27,7 +30,8 @@ List<RouteBase> subscriptionFormRoutes() => [
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      SubscriptionEditPage(
+      RulesLauncherPage(
+        page: 'subscriptionEdit',
         subscriptionId: int.tryParse(state.pathParameters['id'] ?? ''),
       ),
     ),

@@ -76,6 +76,7 @@ internal data class ComposeMenuItem(
     val glyph: Int? = null,
     val danger: Boolean = false,
     val checked: Boolean? = null,
+    val sectionBefore: Boolean = false,
     val subItems: List<ComposeMenuItem> = emptyList(),
     val onPressed: (() -> Unit)? = null,
 )
@@ -534,6 +535,21 @@ private fun ComposePopupOverlay(
                     ) {
                         Column {
                             activeItems.forEachIndexed { index, item ->
+                                if (index > 0 && item.sectionBefore) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .height(ComposeTokens.POPUP_DIVIDER_HEIGHT.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .height(1.dp)
+                                                .background(request.colors.divider),
+                                        )
+                                    }
+                                }
                                 PopupMenuRow(
                                     item = item,
                                     colors = request.colors,

@@ -4,9 +4,7 @@ import 'package:diting_android/pages/hub/feature_hub/feature_hub_page.dart';
 import 'package:diting_android/pages/logs/logs_launcher_page.dart';
 import 'package:diting_android/pages/mode/mode_onboarding_page.dart';
 import 'package:diting_android/pages/mode/mode_select_page.dart';
-import 'package:diting_android/pages/rules/batch_editor_page.dart';
-import 'package:diting_android/pages/rules/rules_page.dart';
-import 'package:diting_android/pages/subscriptions/subscriptions_page.dart';
+import 'package:diting_android/pages/rules/rules_launcher_page.dart';
 import 'package:diting_android/pages/system/unknown_route_page.dart';
 import 'package:diting_android/pages/tools/tools_launcher_page.dart';
 import 'package:diting_android/pages/traffic/traffic_launcher_page.dart';
@@ -108,21 +106,27 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
         path: Routes.batchEditor,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) =>
-            androidDefaultPage(state, const BatchEditorPage()),
+            androidDefaultPage(state, const RulesLauncherPage(page: 'batch')),
       ),
       GoRoute(
         path: '${Routes.rules}/:kind',
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) => androidDefaultPage(
           state,
-          RulesPage(kind: state.pathParameters['kind'] ?? 'block'),
+          RulesLauncherPage(
+            page: 'rules',
+            kind: state.pathParameters['kind'] ?? 'block',
+          ),
         ),
       ),
       GoRoute(
         path: Routes.subscriptions,
         parentNavigatorKey: rootNavigatorKey,
         pageBuilder: (context, state) =>
-            androidDefaultPage(state, const SubscriptionsPage()),
+            androidDefaultPage(
+          state,
+          const RulesLauncherPage(page: 'subscriptions'),
+        ),
       ),
       GoRoute(
         path: Routes.about,

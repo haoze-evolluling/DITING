@@ -221,6 +221,10 @@ internal object ComposeTokens {
     const val BUTTON_LEADING = 20f
     const val BUTTON_WEIGHT = 600
 
+    const val LABEL_LARGE_SIZE = 14f
+    const val LABEL_LARGE_LEADING = 20f
+    const val LABEL_LARGE_WEIGHT = 500
+
     const val BADGE_SIZE = 12f
     const val BADGE_LEADING = 16f
     const val BADGE_WEIGHT = 600

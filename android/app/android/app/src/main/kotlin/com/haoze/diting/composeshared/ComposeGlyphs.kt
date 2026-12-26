@@ -137,6 +137,13 @@ internal object ComposeGlyphs {
     const val BROADCAST = 0xf1e9
     const val CROSSHAIR = 0xec3e
     const val PLAYER_PLAY = 0xed46
+    const val PLAYLIST_ADD = 0xf008
+    const val FLIP_HORIZONTAL = 0xeaa7
+    const val FOLDER_SYMLINK = 0xf91b
+    const val SHIELD_BOLT = 0xf9c0
+    const val PLAYER_PAUSE = 0xed45
+    const val TROPHY = 0xeb45
+    const val FOLDER = 0xeaad
 
     /** 与 Flutter 侧 `glyphByName` 一致：按名称解析图标码位，未知名称回退到信息图标。 */
     fun byName(name: String): Int = when (name) {
@@ -198,6 +205,48 @@ internal object ComposeGlyphs {
         "selector" -> SELECTOR
         "language" -> LANGUAGE
         "list" -> LIST
+        "swap" -> ARROWS_EXCHANGE
+        "mirror" -> FLIP_HORIZONTAL
+        "flipHorizontal" -> FLIP_HORIZONTAL
+        "listAdd" -> PLAYLIST_ADD
+        "playlistAdd" -> PLAYLIST_ADD
+        "pause" -> PLAYER_PAUSE
+        "playerPause" -> PLAYER_PAUSE
+        "shieldBolt" -> SHIELD_BOLT
+        "trophy" -> TROPHY
+        "folder" -> FOLDER
+        "folderSymlink" -> FOLDER_SYMLINK
+        "qrCode" -> QRCODE
+        "block" -> BAN
+        "ban" -> BAN
+        "target" -> TARGET
+        "search" -> SEARCH
+        "rosetteDiscountCheck" -> ROSETTE_DISCOUNT_CHECK
+        "automation" -> AUTOMATION
+        "adjustments" -> ADJUSTMENTS
+        "infoCircle" -> INFO_CIRCLE
+        "alertCircle" -> ALERT_CIRCLE
+        "link" -> LINK
+        "user" -> USER
+        "fileImport" -> FILE_IMPORT
+        "cloudNetwork" -> CLOUD_NETWORK
+        "selector" -> SELECTOR
+        "copy" -> COPY
+        "chevronRight" -> CHEVRON_RIGHT
+        "chevronDown" -> CHEVRON_DOWN
+        "x" -> X
+        "check" -> CHECK
+        "restore" -> RESTORE
+        "brush" -> BRUSH
+        "listDetails" -> LIST_DETAILS
+        "shield" -> SHIELD
+        "arrowsExchange" -> ARROWS_EXCHANGE
+        "clock" -> CLOCK
+        "refresh" -> REFRESH
+        "plus" -> PLUS
+        "pencil" -> PENCIL
+        "trash" -> TRASH
+        "dots" -> DOTS
         else -> INFO_CIRCLE
     }
 }

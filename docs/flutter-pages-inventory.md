@@ -34,22 +34,6 @@
 | 按需连接 | `OnDemandConfigPage` | `/automation/on-demand` | `pages/config/on_demand_page.dart` |
 | User-Agent 管理 | `UserAgentsConfigPage` | `/config/user-agents` | `pages/config/user_agents_page.dart` |
 
-## 规则与订阅
-
-| 页面 | 类 | 路由 | 文件 |
-|---|---|---|---|
-| 规则列表（拦截/放行/重写） | `RulesPage` | `/rules/:kind` | `pages/rules/rules_page.dart` |
-| 批量编辑 | `BatchEditorPage` | `/rules/batch` | `pages/rules/batch_editor_page.dart` |
-| 规则控制 | `RuleControlPage` | `/hub/rules` | `pages/hub/rules/rule_control_page.dart` |
-| 拦截响应 | `BlockResponsePage` | `/hub/rules/block-response` | `pages/hub/rules/rule_control_page.dart` |
-| 规则检测 | `RuleTestPage` | `/hub/rules/test` | `pages/rules/rule_test_page.dart` |
-| 临时暂停 | `BlockPausePage` | `/hub/rules/pause` | `pages/rules/block_pause_page.dart` |
-| 订阅列表 | `SubscriptionsPage` | `/subscriptions` | `pages/subscriptions/subscriptions_page.dart` |
-| 订阅新增/编辑 | `SubscriptionEditPage` | `/subscriptions/add`、`/subscriptions/edit/:id` | `pages/subscriptions/subscription_edit_page.dart` |
-| 规则版本历史 | `SubscriptionVersionPage` | `/hub/rules/versions` | `pages/hub/subscription/subscription_version_page.dart` |
-| 自动更新 | `AutoUpdateSettingsPage` | `/hub/rules/auto-update` | `pages/hub/subscription/subscription_tools_pages.dart` |
-| 镜像源模板 | `MirrorTemplatesPage` | `/hub/rules/mirrors` | `pages/hub/subscription/mirror_templates_page.dart` |
-
 ## 功能中心下属页
 
 | 页面 | 类 | 路由 | 文件 |
@@ -103,5 +87,5 @@
 ## 特别说明
 
 1. **日志子页**：`LogsCachePage`、`LogsRacePage`、`LogsBootstrapPage`、`LogsSubscriptionStatsPage`、`HitRankingPage` 的 Flutter 文件仍存在，但已无路由或导入引用，实际由 Compose 的 `LogSubpageActivity` 绘制，因此不计入现存 Flutter 页面。
-2. **已完全原生化的页面**：普通/简洁模式首页、功能中心、日志仪表盘、应用流量（含子页）、网络工具箱（含子页）、服务器模式首页与服务器设置、关于、其他设置、备份与迁移、应用规则、解析服务商、解析策略、DNS 缓存、服务显示、出站代理、HTTPS 检查、隐藏功能、连接限速、连接监控、隐私保护、运行模式、使用向导、语言设置、开发者选项、前后台行为、日志模式、数据清理、故障排查，均只保留 Flutter 侧的数据组装与启动，界面由 Kotlin + Compose 绘制。
+2. **已完全原生化的页面**：普通/简洁模式首页、功能中心、日志仪表盘、应用流量（含子页）、网络工具箱（含子页）、服务器模式首页与服务器设置、关于、其他设置、备份与迁移、应用规则、解析服务商、解析策略、DNS 缓存、服务显示、出站代理、HTTPS 检查、隐藏功能、连接限速、连接监控、隐私保护、运行模式、使用向导、语言设置、开发者选项、前后台行为、日志模式、数据清理、故障排查、规则列表（拦截/放行/重写）、批量编辑、规则控制、拦截响应、规则检测、临时暂停、订阅列表、订阅新增/编辑、规则版本历史、自动更新、镜像源模板，均只保留 Flutter 侧的数据组装与启动，界面由 Kotlin + Compose 绘制。
 3. `pages/forms/form_page.dart` 是公共表单组件，不属于独立页面。

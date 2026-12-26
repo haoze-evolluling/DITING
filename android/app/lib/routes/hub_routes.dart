@@ -12,10 +12,7 @@ import 'package:diting_android/pages/hub/provider/provider_management_page.dart'
 import 'package:diting_android/pages/hub/provider/provider_visibility_page.dart';
 import 'package:diting_android/pages/about/about_page.dart';
 import 'package:diting_android/pages/hub/rules/resolution_mode_page.dart';
-import 'package:diting_android/pages/hub/rules/rule_control_page.dart';
-import 'package:diting_android/pages/rules/block_pause_page.dart';
-import 'package:diting_android/pages/rules/rule_test_page.dart';
-import 'package:diting_android/pages/hub/subscription/subscription_tools_pages.dart';
+import 'package:diting_android/pages/rules/rules_launcher_page.dart';
 import 'package:diting_android/pages/hub/troubleshooting/troubleshooting_launcher_page.dart';
 import 'package:diting_android/routes/page.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -102,19 +99,31 @@ List<RouteBase> hubRoutes() => [
     ),
   ),
   _route(HubPaths.cache, const DnsCacheLauncherPage()),
-  _route(HubPaths.ruleControl, const RuleControlPage()),
+  _route(HubPaths.ruleControl, const RulesLauncherPage(page: 'ruleControl')),
   GoRoute(
     path: HubPaths.ruleTest,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => androidDefaultPage(
       state,
-      RuleTestPage(initialDomain: state.uri.queryParameters['domain']),
+      RulesLauncherPage(
+        page: 'ruleTest',
+        domain: state.uri.queryParameters['domain'],
+      ),
     ),
   ),
-  _route(HubPaths.blockPause, const BlockPausePage()),
-  _route(HubPaths.blockResponse, const BlockResponsePage()),
-  _route(HubPaths.autoUpdate, const AutoUpdateSettingsPage()),
-  _route(HubPaths.mirrorTemplates, const MirrorTemplatesPage()),
+  _route(HubPaths.blockPause, const RulesLauncherPage(page: 'blockPause')),
+  _route(
+    HubPaths.blockResponse,
+    const RulesLauncherPage(page: 'blockResponse'),
+  ),
+  _route(
+    HubPaths.autoUpdate,
+    const RulesLauncherPage(page: 'autoUpdate'),
+  ),
+  _route(
+    HubPaths.mirrorTemplates,
+    const RulesLauncherPage(page: 'mirrorTemplates'),
+  ),
   _route(
     HubPaths.appRules,
     const AppRulesLauncherPage(initialScreen: 'main'),
