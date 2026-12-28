@@ -65,7 +65,10 @@ bool _toolbarShown(WidgetTester tester) => tester
     .toolbarIsVisible;
 
 Finder _paneFinder(WidgetTester tester) => find
-    .ancestor(of: find.text('Copy'), matching: find.byType(DecoratedBox))
+    .descendant(
+      of: find.byType(ElasticPress),
+      matching: find.byType(DecoratedBox),
+    )
     .first;
 
 Rect _paintedMenu(WidgetTester tester) => ElasticPress.paintBoundsOf(

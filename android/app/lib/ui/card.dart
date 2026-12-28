@@ -1,10 +1,15 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 
 import 'package:diting_android/ui/context.dart';
+import 'package:diting_android/ui/list.dart';
+import 'package:diting_android/ui/list_leading_space.dart';
+import 'package:diting_android/ui/metrics.dart';
+import 'package:diting_android/ui/models.dart';
 import 'package:diting_android/ui/page_background.dart';
 import 'package:diting_android/ui/press_surface.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
+import 'package:diting_android/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -15,6 +20,76 @@ class Info {
   final IconData? glyph;
 
   const Info({required this.label, this.glyph});
+}
+
+class InfoHeader extends StatelessWidget {
+  final Info info;
+  final List<IconButtonData> actions;
+  final EdgeInsets? padding;
+
+  const InfoHeader({
+    super.key,
+    required this.info,
+    this.padding,
+    this.actions = const [],
+  });
+
+  /// Where a header set over a page's grouped lists starts: its glyph's ink
+  /// on the lists' inner inset, as a row's leading glyph, and its end where
+  /// a [ListHeader]'s does.
+  EdgeInsetsGeometry _pagePaddingOf(BuildContext context, Widget? glyph) {
+    final vertical = 8.mAp(context);
+    return EdgeInsetsDirectional.fromSTEB(
+      16 - listLeadingFitOf(glyph, context).ink,
+      vertical,
+      16,
+      vertical,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = info.glyph == null
+        ? null
+        : ListLeadingIcon(
+            info.glyph!,
+            size: commonCardIconSize,
+            color: context.colorScheme.onSurfaceVariant,
+          );
+    return HeaderWithActions(
+      padding: padding ?? _pagePaddingOf(context, glyph),
+      actions: actions,
+      gap: 8,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            flex: 1,
+            child: Row(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                if (glyph != null) ...[
+                  glyph,
+                  const SizedBox(width: infoHeaderGlyphGap),
+                ],
+                Flexible(
+                  flex: 1,
+                  child: Text(
+                    info.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextRole.cardTitle.of(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (actions.isEmpty) const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
 }
 
 const commonCardIconSize = 20.0;

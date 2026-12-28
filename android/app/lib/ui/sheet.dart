@@ -5,6 +5,7 @@ import 'package:diting_android/ui/color.dart';
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/inherited.dart';
 import 'package:diting_android/ui/navigator.dart';
+import 'package:diting_android/ui/paged_sheet.dart';
 import 'package:diting_android/ui/view_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +20,13 @@ class SheetProps {
 
   final List<double> detents;
 
-  const SheetProps({this.backgroundColor, this.detents = snapSheetDetents});
+  final double? sideMaxWidth;
+
+  const SheetProps({
+    this.backgroundColor,
+    this.detents = snapSheetDetents,
+    this.sideMaxWidth,
+  });
 }
 
 @immutable
@@ -53,6 +60,7 @@ Future<T?> showSheet<T>({
   return _showSideSheet<T>(
     context,
     backgroundColor: props.backgroundColor,
+    maxWidth: props.sideMaxWidth,
     builder: builder,
   );
 }
@@ -84,7 +92,7 @@ Future<T?> _showBottomSheet<T>(
   final navigator = sheetNavigatorOf(context);
   return navigator.push(
     SnapSheetRoute<T>(
-      builder: (sheetContext, _) => builder(sheetContext),
+      builder: (_, _) => Builder(builder: builder),
       detents: props.detents,
       fitsContent: true,
       backgroundColor: props.backgroundColor,
@@ -98,17 +106,17 @@ Future<T?> _showSideSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   Color? backgroundColor,
+  double? maxWidth,
 }) {
   return showModalSideSheet<T>(
     context: context,
     backgroundColor: backgroundColor,
+    maxWidth: maxWidth,
     barrierColor: context.colorScheme.modalScrim,
-    builder: (sheetContext) {
-      return SheetProvider(
-        type: SheetType.sideSheet,
-        child: builder(sheetContext),
-      );
-    },
+    builder: (_) => SheetProvider(
+      type: SheetType.sideSheet,
+      child: Builder(builder: builder),
+    ),
   );
 }
 
@@ -116,16 +124,60 @@ Future<T?> showExtend<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   ExtendProps props = const ExtendProps(),
+}) => _showExtend<T>(context, builder: builder, props: props);
+
+Future<T?> _showExtend<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  required ExtendProps props,
 }) {
-  final isMobile = context.isMobileView;
-  return switch (isMobile || props.forceFull) {
-    true => BaseNavigator.push(
+  if (context.isMobileView || props.forceFull) {
+    return BaseNavigator.push(
       context,
-      SheetProvider(type: SheetType.page, child: builder(context)),
-    ),
-    false => _showSideSheet<T>(context, builder: builder),
-  };
+      SheetProvider(
+        type: SheetType.page,
+        child: Builder(builder: builder),
+      ),
+    );
+  }
+  return _showSideSheet<T>(context, builder: builder);
 }
+
+Future<T?>? _pushSheetPage<T>(BuildContext context, WidgetBuilder builder) =>
+    isSheetPage(context)
+    ? Navigator.of(context).push(PagedSheetRoute<T>(builder: builder))
+    : null;
+
+/// Opened from a sheet, moves in as that sheet's next page, which the sheet
+/// sizes itself to; elsewhere, pushes [page] as a page of its own.
+Future<T?> pushNestedPage<T>(BuildContext context, Widget page) =>
+    _pushSheetPage<T>(context, (_) => page) ??
+    BaseNavigator.push<T>(context, page);
+
+/// Opened from a sheet, moves in as that sheet's next page on every layout;
+/// elsewhere, opens a sheet that holds the pages opened from it.
+Future<T?> showNestedSheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  List<double> detents = snapSheetDetents,
+}) =>
+    _pushSheetPage<T>(context, builder) ??
+    showSheet<T>(
+      context: context,
+      props: SheetProps(
+        backgroundColor: Colors.transparent,
+        detents: detents,
+      ),
+      builder: builder,
+    );
+
+Future<T?> showNestedExtend<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  ExtendProps props = const ExtendProps(),
+}) =>
+    _pushSheetPage<T>(context, builder) ??
+    _showExtend<T>(context, builder: builder, props: props);
 
 Future<T?> showSnapSheet<T>(
   BuildContext context, {
@@ -167,7 +219,7 @@ Future<T?> showSnapSheet<T>(
           open(isMobile: !isMobile);
         },
         onDispose: reopenIfDropped,
-        child: builder(sheetContext, controller),
+        child: Builder(builder: (context) => builder(context, controller)),
       );
     }
 

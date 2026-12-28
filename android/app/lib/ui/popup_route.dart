@@ -79,6 +79,10 @@ final _foldSpring = SpringDescription.withDurationAndBounce(
   duration: const Duration(milliseconds: 340),
 );
 
+// The platter and the card swap on this alone: a frame landing on the duration
+// has the value at 1 a frame before the status completes.
+bool _isOpened(Animation<double> animation) => animation.value >= 1;
+
 class CommonPopupRoute<T> extends PopupRoute<T> {
   CommonPopupRoute({
     required this.builder,
@@ -160,7 +164,7 @@ class CommonPopupRoute<T> extends PopupRoute<T> {
       }
       return;
     }
-    _platter.value = !animation.isCompleted && !_unfolded.value;
+    _platter.value = !_isOpened(animation) && !_unfolded.value;
   }
 
   @override

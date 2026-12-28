@@ -3,6 +3,7 @@ import 'package:diting_android/ui/ui.dart';
 IconData glyphByName(String name) => switch (name) {
   'account' => TablerIcons.user,
   'add' => TablerIcons.plus,
+  'backupRestore' => TablerIcons.history,
   'addCircle' => TablerIcons.circle_plus,
   'automation' => TablerIcons.automation,
   'appsList' => TablerIcons.list,
@@ -103,6 +104,7 @@ IconData glyphByName(String name) => switch (name) {
   'resize' => TablerIcons.resize,
   'requests' => TablerIcons.clock,
   'reset' => TablerIcons.restore,
+  'resourceBox' => TablerIcons.archive,
   'resources' => TablerIcons.server,
   'rulePresets' => TablerIcons.list_tree,
   'rules' => TablerIcons.list_details,
@@ -116,6 +118,7 @@ IconData glyphByName(String name) => switch (name) {
   'shuffle' => TablerIcons.arrows_shuffle,
   'sliders' => TablerIcons.adjustments,
   'sort' => TablerIcons.sort_ascending,
+  'sortDone' => TablerIcons.list_check,
   'sparkle' => TablerIcons.sparkles,
   'stethoscope' => TablerIcons.stethoscope,
   'speed' => TablerIcons.gauge,
@@ -149,4 +152,37 @@ IconData glyphByName(String name) => switch (name) {
   'wrench' => TablerIcons.tool,
   'playPause' => TablerIcons.player_play,
   _ => TablerIcons.info_circle,
+};
+
+GlyphTone glyphToneOf(IconData glyph) => switch (glyph) {
+  TablerIcons.chart_pie ||
+  TablerIcons.history ||
+  TablerIcons.cloud_network ||
+  TablerIcons.server ||
+  TablerIcons.photo ||
+  TablerIcons.puzzle ||
+  TablerIcons.user ||
+  TablerIcons.cloud_download => GlyphTone.data,
+  TablerIcons.brush ||
+  TablerIcons.language ||
+  TablerIcons.keyboard ||
+  TablerIcons.list_details ||
+  TablerIcons.filter ||
+  TablerIcons.adjustments ||
+  TablerIcons.key ||
+  TablerIcons.settings ||
+  TablerIcons.cpu ||
+  TablerIcons.stack_2 ||
+  TablerIcons.eye => GlyphTone.settings,
+  TablerIcons.logs ||
+  TablerIcons.gavel ||
+  TablerIcons.info_circle ||
+  TablerIcons.code ||
+  TablerIcons.lock_open ||
+  TablerIcons.x ||
+  TablerIcons.clock ||
+  TablerIcons.ban ||
+  TablerIcons.eye_off ||
+  TablerIcons.devices => GlyphTone.system,
+  _ => GlyphTone.connection,
 };

@@ -199,32 +199,46 @@ extension AppSurfaceThemeExt on ThemeData {
 const _focusRingWidth = 2.0;
 const _focusRingGap = 1.0;
 
-BorderSide focusRingSide(ColorScheme colorScheme, {bool standsOff = false}) =>
-    BorderSide(
-      color: colorScheme.primary,
-      width: _focusRingWidth,
-      strokeAlign: standsOff
-          ? 1 + 2 * _focusRingGap / _focusRingWidth
-          : BorderSide.strokeAlignInside,
-    );
+BorderSide focusRingSide(
+  ColorScheme colorScheme, {
+  Color? fill,
+  bool standsOff = false,
+}) => BorderSide(
+  color: fill == colorScheme.primary
+      ? colorScheme.onSurface
+      : colorScheme.primary,
+  width: _focusRingWidth,
+  strokeAlign: standsOff
+      ? 1 + 2 * _focusRingGap / _focusRingWidth
+      : BorderSide.strokeAlignInside,
+);
 
-ButtonStyle focusRingStyle(ColorScheme colorScheme, {bool standsOff = false}) =>
-    ButtonStyle(
-      side: WidgetStateProperty<BorderSide?>.fromMap({
-        WidgetState.focused: focusRingSide(colorScheme, standsOff: standsOff),
-      }),
-    );
+ButtonStyle focusRingStyle(
+  ColorScheme colorScheme, {
+  Color? fill,
+  bool standsOff = false,
+}) => ButtonStyle(
+  side: WidgetStateProperty<BorderSide?>.fromMap({
+    WidgetState.focused: focusRingSide(
+      colorScheme,
+      fill: fill,
+      standsOff: standsOff,
+    ),
+  }),
+);
 
 class FocusRing extends StatefulWidget {
   const FocusRing({
     super.key,
     required this.shape,
     this.standsOff = false,
+    this.fill,
     required this.child,
   });
 
   final OutlinedBorder shape;
   final bool standsOff;
+  final Color? fill;
   final Widget child;
 
   @override
@@ -254,6 +268,7 @@ class _FocusRingState extends State<FocusRing> {
             side: _focused
                 ? focusRingSide(
                     Theme.of(context).colorScheme,
+                    fill: widget.fill,
                     standsOff: widget.standsOff,
                   )
                 : BorderSide.none,

@@ -1,16 +1,28 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/icons/icons.dart';
+import 'package:diting_android/ui/list_leading_space.dart';
+import 'package:diting_android/ui/metrics.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SelectionCheck extends StatelessWidget {
-  const SelectionCheck({super.key});
+class SelectionCheck extends StatelessWidget implements ListLeadingSpace {
+  const SelectionCheck({super.key, this.visible = true});
 
   static const size = 24.0;
 
+  /// Off, it stands as an empty box, so rows leading with it line up.
+  final bool visible;
+
+  @override
+  ListLeadingFit leadingFitIn(BuildContext context) =>
+      ListLeadingFit.ink(listLeadingGlyphInkInset * size / 24);
+
   @override
   Widget build(BuildContext context) {
+    if (!visible) {
+      return const SizedBox.square(dimension: size);
+    }
     return Icon(
       TablerIcons.check,
       size: size,

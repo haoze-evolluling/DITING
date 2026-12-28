@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/haptic_feedback.dart';
+import 'package:diting_android/ui/keyboard_departure.dart';
 import 'package:diting_android/ui/scroll_behavior.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/surface.dart';
@@ -29,9 +30,7 @@ typedef SnapSheetBuilder = Widget Function(
 
 const snapSheetDetents = [9 / 16, 0.9];
 
-const _stiffness = 1000 / 3;
-
-final _omega = math.sqrt(_stiffness);
+final _omega = math.sqrt(sheetSpringStiffness);
 
 const _thrownRatio = 0.8;
 const _fullThrow = 0.3;

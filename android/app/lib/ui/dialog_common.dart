@@ -451,7 +451,11 @@ class _AlertAction extends StatelessWidget {
                 WidgetState.pressed: Colors.transparent,
                 WidgetState.hovered: foreground.withValues(alpha: 0.08),
               }),
-              side: focusRingStyle(colorScheme, standsOff: isDefault).side,
+              side: focusRingStyle(
+                colorScheme,
+                fill: isDefault ? colorScheme.primary : null,
+                standsOff: isDefault,
+              ).side,
             ),
       ),
       child: child,

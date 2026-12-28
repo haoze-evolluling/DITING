@@ -4,6 +4,7 @@ part of 'list.dart';
 
 class ListItem<T> extends StatelessWidget {
   final Widget? leading;
+  final bool useItemIcon;
   final Widget title;
   final Widget? subtitle;
   final EdgeInsets padding;
@@ -21,6 +22,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.useItemIcon = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.trailing,
     this.horizontalTitleGap,
@@ -36,6 +38,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.useItemIcon = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.trailing,
     required Widget widget,
@@ -52,6 +55,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.useItemIcon = false,
     this.padding = const EdgeInsets.only(left: 16, right: 8),
     required List<T> options,
     required T value,
@@ -76,6 +80,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.useItemIcon = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
     this.trailing,
     required String dialogTitle,
@@ -108,6 +113,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.useItemIcon = false,
     this.padding = const EdgeInsets.only(left: 16, right: 8),
     bool value = false,
     ValueChanged<bool?>? onChanged,
@@ -125,6 +131,7 @@ class ListItem<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.useItemIcon = false,
     this.padding = const EdgeInsets.only(left: 16, right: 8),
     required bool value,
     ValueChanged<bool>? onChanged,
@@ -149,6 +156,7 @@ class ListItem<T> extends StatelessWidget {
         position: position,
         child: DecorationListItem(
           leading: leading ?? this.leading,
+          useItemIcon: useItemIcon,
           title: title,
           subtitle: subtitle,
           trailing: trailing ?? this.trailing,
@@ -215,6 +223,7 @@ class ListItem<T> extends StatelessWidget {
           position: position,
           onTap: () => openMenu?.call(),
           trailing: CommonPopupBox(
+            bare: true,
             targetBuilder: (open) {
               openMenu = open;
               return _OptionsValueButton(
@@ -341,14 +350,14 @@ class _OptionsValueButton extends StatelessWidget {
 }
 
 class ListHeader extends StatelessWidget {
-  static const _actionSize = TonalButtonSize.section;
-  static const _actionsGap = 6.0;
+  static const _trailingHeight = 36.0;
   static const _labelPadding = EdgeInsets.symmetric(
     horizontal: 10,
     vertical: 4,
   );
 
   final String title;
+  final String? caption;
   final List<IconButtonData> actions;
   final Widget? trailing;
   final EdgeInsets? padding;
@@ -356,6 +365,7 @@ class ListHeader extends StatelessWidget {
   const ListHeader({
     super.key,
     required this.title,
+    this.caption,
     this.padding,
     this.actions = const [],
     this.trailing,
@@ -394,60 +404,178 @@ class ListHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildActions() {
-    final grouped = actions.length > 1 ? actions.take(2) : null;
-    return TonalButtonTheme(
-      size: _actionSize,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: appBarActionSpace,
-        children: [
-          if (grouped != null)
-            TonalButtonGroup(
-              size: _actionSize,
-              children: [
-                for (final data in grouped) AppBarActionButton(data: data),
-              ],
-            ),
-          for (final data in actions.skip(grouped?.length ?? 0))
-            ElasticPress(
-              enabled: !data.isLoading && data.onPressed != null,
-              child: AppBarActionButton(data: data),
-            ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final padding = this.padding ?? listHeaderPaddingOf(context);
     final header = ListTextScope.of(context).header;
     final lineHeight = MeasureScope.of(context).textHeight(header);
-    final overhang = (_actionSize.button - lineHeight) / 2;
-    return Padding(
+    final caption = this.caption;
+    final grows = trailing != null;
+    final overhang = caption == null && grows
+        ? (_trailingHeight - lineHeight) / 2
+        : 0.0;
+    final titleText = _buildTitle(context, header.of(context));
+    return HeaderWithActions(
       padding: EdgeInsets.fromLTRB(
         padding.left,
-        math.max(0, padding.top - overhang),
+        _LeadSection.maybeOf(context) == true
+            ? 0
+            : math.max(0, padding.top - overhang),
         padding.right,
-        math.max(_actionsGap, padding.bottom - overhang),
+        grows
+            ? math.max(listHeaderGap, padding.bottom - overhang)
+            : padding.bottom,
       ),
+      actions: actions,
+      gap: 12,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: _actionSize.button),
+        constraints: BoxConstraints(minHeight: grows ? _trailingHeight : 0),
         child: Row(
           spacing: 12,
           children: [
             Expanded(
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: _buildTitle(context, header.of(context)),
+                child: caption == null
+                    ? titleText
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          titleText,
+                          Text(caption, style: context.listRowSubtitleStyle),
+                        ],
+                      ),
               ),
             ),
             ?trailing,
-            if (actions.isNotEmpty) _buildActions(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A header's [child] with its actions bare at the end, the last glyph's ink
+/// on the end inset and the tap targets reaching up into the gap above but
+/// never below the header, so the child sits where it does without them.
+class HeaderWithActions extends StatelessWidget {
+  static const _glyphSize = 22.0;
+  static const _actionWidth = 36.0;
+  static const _reach = (_actionWidth - _glyphSize) / 2;
+  static const _actionOverhang =
+      _reach + listLeadingGlyphInkInset * _glyphSize / 24;
+
+  final EdgeInsetsGeometry padding;
+  final List<IconButtonData> actions;
+  final double gap;
+  final Widget child;
+
+  const HeaderWithActions({
+    super.key,
+    required this.padding,
+    required this.actions,
+    required this.gap,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (actions.isEmpty) {
+      return Padding(padding: this.padding, child: child);
+    }
+    final direction = Directionality.of(context);
+    final padding = this.padding.resolve(direction);
+    final row = Padding(
+      padding: padding,
+      child: Row(
+        spacing: gap,
+        children: [
+          Expanded(child: child),
+          SizedBox(width: _actionWidth * actions.length - _actionOverhang),
+        ],
+      ),
+    );
+    final reachTop = math.max(0.0, padding.top - _reach);
+    final glyphShift = padding.top - padding.bottom - reachTop;
+    final end = direction == TextDirection.rtl ? padding.left : padding.right;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        row,
+        PositionedDirectional(
+          top: reachTop,
+          bottom: 0,
+          end: end - _actionOverhang,
+          child: _HeaderActions(
+            actions: actions,
+            padding: EdgeInsets.only(
+              top: math.max(0, glyphShift),
+              bottom: math.max(0, -glyphShift),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeaderActions extends StatelessWidget {
+  const _HeaderActions({required this.actions, required this.padding});
+
+  final List<IconButtonData> actions;
+  final EdgeInsets padding;
+
+  Widget _button(
+    BuildContext context,
+    IconButtonData data,
+    VoidCallback? onPressed,
+  ) {
+    final colorScheme = context.colorScheme;
+    final Widget icon;
+    if (data.isLoading) {
+      icon = const CommonCircleLoading(size: HeaderWithActions._glyphSize);
+    } else {
+      icon = Icon(
+        data.resolveGlyph(selectedFallback: TablerIcons.check),
+        size: HeaderWithActions._glyphSize,
+        fill: 0,
+      );
+    }
+    return IconButton(
+      tooltip: data.tooltip,
+      isSelected: data.isSelected,
+      style: IconButton.styleFrom(
+        foregroundColor: colorScheme.primary,
+        backgroundColor: Colors.transparent,
+        minimumSize: Size.zero,
+        padding: padding,
+        iconSize: HeaderWithActions._glyphSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onPressed: data.isLoading ? null : onPressed,
+      icon: icon,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final data in actions)
+          SizedBox(
+            width: HeaderWithActions._actionWidth,
+            child: switch (data.menuItems) {
+              null => _button(context, data, data.onPressed),
+              final menuItems => CommonPopupBox(
+                targetBuilder: (open) => _button(context, data, open),
+                popupBuilder: (_) => CommonPopupMenu(items: menuItems()),
+              ),
+            },
+          ),
+      ],
     );
   }
 }

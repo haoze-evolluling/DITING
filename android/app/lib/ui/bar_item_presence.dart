@@ -2,7 +2,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:diting_android/ui/liquid_glass.dart';
-import 'package:diting_android/ui/navigator.dart';
+import 'package:diting_android/ui/sheet_navigator.dart';
 import 'package:diting_android/ui/page_transition.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';

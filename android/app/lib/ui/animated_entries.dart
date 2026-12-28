@@ -6,6 +6,7 @@ import 'package:diting_android/ui/metrics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'inherited.dart';
+import 'list.dart';
 
 class EntryTransitions<K> {
   final TickerProvider vsync;
@@ -206,21 +207,22 @@ class _AnimatedEntriesState extends State<AnimatedEntries>
     if (widget.grouped) {
       _transitions.place(_entries.map((entry) => entry.key));
     }
-    return Column(
-      children: [
-        for (final entry in _entries)
-          EntryTransition(
-            key: entry.key,
-            animation: _transitions.animationOf(entry.key),
-            leaving: _transitions.isLeaving(entry.key),
-            child: widget.grouped
-                ? ItemPositionProvider(
-                    position: _transitions.positionOf(entry.key),
-                    child: entry,
-                  )
-                : entry,
-          ),
-      ],
-    );
+    final children = [
+      for (final entry in _entries)
+        EntryTransition(
+          key: entry.key,
+          animation: _transitions.animationOf(entry.key),
+          leaving: _transitions.isLeaving(entry.key),
+          child: widget.grouped
+              ? ItemPositionProvider(
+                  position: _transitions.positionOf(entry.key),
+                  child: entry,
+                )
+              : entry,
+        ),
+    ];
+    return widget.grouped
+        ? Column(children: children)
+        : SectionColumn(children: children);
   }
 }

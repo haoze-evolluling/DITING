@@ -13,7 +13,9 @@ class _SnapSheet extends StatefulWidget {
 
 class _SnapSheetState extends State<_SnapSheet>
     with SingleTickerProviderStateMixin {
-  late final _model = _SheetModel(route: widget.route, vsync: this);
+  final _departure = KeyboardDeparture();
+  late final _model = _SheetModel(route: widget.route, vsync: this)
+    ..departure = _departure;
   late final _scrollController = _SheetScrollController(
     model: _model,
     initialScrollOffset: widget.route.initialScrollOffset,
@@ -25,6 +27,7 @@ class _SnapSheetState extends State<_SnapSheet>
   void initState() {
     super.initState();
     widget.route.animation!.addStatusListener(_handleRouteStatus);
+    _departure.addListener(_model._departed);
   }
 
   void _handleRouteStatus(AnimationStatus status) {
@@ -36,6 +39,9 @@ class _SnapSheetState extends State<_SnapSheet>
   @override
   void dispose() {
     widget.route.animation!.removeStatusListener(_handleRouteStatus);
+    _departure
+      ..removeListener(_model._departed)
+      ..dispose();
     _scrollController.dispose();
     _model.dispose();
     super.dispose();
@@ -69,7 +75,10 @@ class _SnapSheetState extends State<_SnapSheet>
     final sheetColor =
         route.backgroundColor ?? SurfaceLevel.page.colorOf(context.colorScheme);
     final theme = Theme.of(context);
-    Widget content = route.builder(context, _scrollController);
+    Widget content = KeyboardDepartureScope(
+      departure: _departure,
+      child: route.builder(context, _scrollController),
+    );
     if (route.fitsContent) {
       content = PrimaryScrollController(
         controller: _scrollController,
@@ -349,7 +358,7 @@ class _RenderSheetViewport extends RenderBox
   }
 
   Matrix4 get _transform {
-    final sheet = math.max(_shown, _model.minHeight) + _keyboard;
+    final sheet = math.max(_shown, _model.minHeight) + _model._keyboard;
     final cover = _covering.value == null ? 0.0 : _cover.value;
     final scale = 1 - (1 - stackedSheetScale) * cover;
     final below = math.max(_model.minHeight - _shown, 0.0);

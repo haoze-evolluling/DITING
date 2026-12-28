@@ -4,7 +4,7 @@ import 'dart:async';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:diting_android/ui/motion.dart';
-import 'package:diting_android/ui/navigator.dart';
+import 'package:diting_android/ui/sheet_navigator.dart';
 
 const arrivalHoldLimit = Duration(milliseconds: 200);
 

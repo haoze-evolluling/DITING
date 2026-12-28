@@ -1,6 +1,5 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 import 'package:diting_android/ui/inherited.dart';
-import 'package:diting_android/ui/sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 bool isSheetPage(BuildContext context) => SheetProvider.of(context) != null;
@@ -80,15 +79,4 @@ class PagedSheetRoute<T> extends PageRoute<T> {
       ),
     );
   }
-}
-
-Future<T?> showNestedExtend<T>(
-  BuildContext context, {
-  required WidgetBuilder builder,
-  ExtendProps props = const ExtendProps(),
-}) {
-  if (isSheetPage(context)) {
-    return Navigator.of(context).push(PagedSheetRoute<T>(builder: builder));
-  }
-  return showExtend<T>(context, props: props, builder: builder);
 }

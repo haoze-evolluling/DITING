@@ -191,7 +191,11 @@ class TonalButtonTheme extends StatelessWidget {
       );
     }
 
-    ButtonStyle feedback(ButtonStyle? pane, {required bool standsOff}) {
+    ButtonStyle feedback(
+      ButtonStyle? pane, {
+      required bool standsOff,
+      ButtonStyle? ring,
+    }) {
       final behind = pane?.backgroundBuilder;
       return ButtonStyle(
         splashFactory: NoSplash.splashFactory,
@@ -210,8 +214,24 @@ class TonalButtonTheme extends StatelessWidget {
                   child: content,
                 );
         },
-      ).merge(focusRingStyle(colorScheme, standsOff: standsOff));
+      ).merge(
+        ring ?? focusRingStyle(colorScheme, standsOff: standsOff),
+      );
     }
+
+    ButtonStyle ringOf(bool Function(Set<WidgetState> states) tinted) =>
+        ButtonStyle(
+          side: WidgetStateProperty.resolveWith((states) {
+            if (!states.contains(WidgetState.focused)) {
+              return null;
+            }
+            return focusRingSide(
+              colorScheme,
+              fill: paned && tinted(states) ? colorScheme.primary : null,
+              standsOff: paned,
+            );
+          }),
+        );
 
     final iconPane = goo
         ? GooSurface.buttonStyle
@@ -219,10 +239,22 @@ class TonalButtonTheme extends StatelessWidget {
     final filledPane = paneOf(
       (states) => !states.contains(WidgetState.disabled),
     );
-    final filledFeedback = feedback(filledPane, standsOff: !grouped);
+    final filledFeedback = feedback(
+      filledPane,
+      standsOff: !grouped,
+      ring: focusRingStyle(
+        colorScheme,
+        fill: paned || !grouped ? colorScheme.primary : null,
+        standsOff: !grouped,
+      ),
+    );
     final themed = IconButtonTheme(
       data: IconButtonThemeData(
-        style: feedback(iconPane, standsOff: paned).merge(
+        style: feedback(
+          iconPane,
+          standsOff: paned,
+          ring: ringOf((states) => states.contains(WidgetState.selected)),
+        ).merge(
           IconButton.styleFrom(
             backgroundColor: fill,
             foregroundColor: foreground,

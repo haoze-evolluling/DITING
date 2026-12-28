@@ -49,6 +49,10 @@ extension _FloatingNavigationBarPointer on _FloatingNavigationBarState {
     if (event.pointer != _pointer) {
       return;
     }
+    _endPress(event);
+  }
+
+  void _endPress([PointerEvent? event]) {
     _pointer = null;
     final tracker = _tracker;
     _tracker = null;
@@ -59,7 +63,7 @@ extension _FloatingNavigationBarPointer on _FloatingNavigationBarState {
     _glow.springTo(0, _glowOutSpring);
     _glowSpread.springTo(1, _glowOutSpring);
     _stretch.springTo(0, _pressSpring);
-    if (_cursor != null) {
+    if (_cursor != null && event != null) {
       _cursor = event.localPosition;
       _showHover();
     }

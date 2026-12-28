@@ -18,15 +18,18 @@ class _LiquidGlassLayer extends Layer {
   bool steadyFrost = false;
   LiquidGlassRim? rim;
   Object? group;
+  double fade = 1;
   _Placement? _held;
 
   ui.Picture? _frost;
-  (Rect, BorderRadius, Path?, LiquidGlassStyle, LiquidGlassRim?)? _frostKey;
+  (Rect, BorderRadius, Path?, LiquidGlassStyle, LiquidGlassRim?, double)?
+  _frostKey;
 
   int _capturedPass = -1;
   ui.Picture? _captured;
   ui.FragmentShader? _captureShader;
-  (ui.Image, Path?, BlendMode, ui.FragmentProgram?, List<double>)? _captureKey;
+  (ui.Image, Path?, BlendMode, ui.FragmentProgram?, List<double>, double)?
+  _captureKey;
 
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -100,7 +103,7 @@ class _LiquidGlassLayer extends Layer {
   ];
 
   void _addFrost(ui.SceneBuilder builder) {
-    final key = (rect, corners, outline, style, rim);
+    final key = (rect, corners, outline, style, rim, fade);
     if (_frost == null || key != _frostKey) {
       _frost?.dispose();
       _frost = _paintFrost();
@@ -138,19 +141,29 @@ class _LiquidGlassLayer extends Layer {
       ..._look(style),
     ];
     if (_captureKey
-        case (final image, final path, final mode, final shaded, final values)?
+        case (
+          final image,
+          final path,
+          final mode,
+          final shaded,
+          final values,
+          final opacity,
+        )?
         when _captured != null &&
             identical(image, atlas) &&
             identical(path, outline) &&
             mode == blendMode &&
             identical(shaded, program) &&
-            listEquals(values, uniforms)) {
+            listEquals(values, uniforms) &&
+            opacity == fade) {
       return;
     }
+    // Src would replace what lies behind a fading pane.
+    final blend = fade < 1 ? BlendMode.srcOver : blendMode;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     if (program == null) {
-      _frostFrom(canvas, atlas, mapping, blendMode, style);
+      _frostFrom(canvas, atlas, mapping, blend, style);
     } else {
       final shader = _captureShader ??= program.fragmentShader();
       shader.setImageSampler(0, atlas, filterQuality: FilterQuality.low);
@@ -159,15 +172,24 @@ class _LiquidGlassLayer extends Layer {
       }
       final paint = Paint()
         ..shader = shader
-        ..blendMode = blendMode;
+        ..blendMode = blend;
+      if (fade < 1) {
+        canvas.saveLayer(
+          rect,
+          Paint()..color = Color.fromRGBO(0, 0, 0, fade),
+        );
+      }
       if (outline case final outline?) {
         canvas.drawPath(outline, paint);
       } else {
         canvas.drawRSuperellipse(corners.toRSuperellipse(rect), paint);
       }
+      if (fade < 1) {
+        canvas.restore();
+      }
     }
     _hold(recorder.endRecording());
-    _captureKey = (atlas, outline, blendMode, program, uniforms);
+    _captureKey = (atlas, outline, blendMode, program, uniforms, fade);
   }
 
   void _frostFrom(
@@ -199,10 +221,18 @@ class _LiquidGlassLayer extends Layer {
         ..filterQuality = FilterQuality.low
         ..colorFilter = saturate,
     );
-    drawSlot(0, Paint()..blendMode = blendMode);
+    drawSlot(
+      0,
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, fade)
+        ..blendMode = blendMode,
+    );
     final haze = mapping[_hazeShare];
     if (haze > 0) {
-      drawSlot(_hazeSample, Paint()..color = Color.fromRGBO(0, 0, 0, haze));
+      drawSlot(
+        _hazeSample,
+        Paint()..color = Color.fromRGBO(0, 0, 0, haze * fade),
+      );
     }
     final veil = Color.from(
       alpha: mapping[_veilColor + 3],
@@ -211,7 +241,9 @@ class _LiquidGlassLayer extends Layer {
       blue: mapping[_veilColor + 2],
     );
     if (veil.a > 0) {
-      canvas.drawPaint(Paint()..color = veil);
+      canvas.drawPaint(
+        Paint()..color = veil.withValues(alpha: veil.a * fade),
+      );
     }
     _drawFrost(canvas, overCapture: true);
     canvas.restore();
@@ -243,10 +275,10 @@ class _LiquidGlassLayer extends Layer {
   void _drawFrost(Canvas canvas, {bool overCapture = false}) {
     final tint = style.tint;
     final fill = Paint()
-      ..color = overCapture
-          ? tint
-          : tint.withValues(alpha: math.min(1, tint.a + 0.2));
-    final rim = style.rim;
+      ..color = tint.withValues(
+        alpha: (overCapture ? tint.a : math.min(1.0, tint.a + 0.2)) * fade,
+      );
+    final rim = style.rim * fade;
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = style.rimWidth
@@ -262,7 +294,7 @@ class _LiquidGlassLayer extends Layer {
     final hairline = Paint()
       ..style = PaintingStyle.stroke
       ..color = Colors.black.withValues(
-        alpha: (style.hairline + style._hairlineSide) / 2 * 0.3,
+        alpha: (style.hairline + style._hairlineSide) / 2 * 0.3 * fade,
       );
     if (outline case final outline?) {
       canvas
@@ -278,7 +310,7 @@ class _LiquidGlassLayer extends Layer {
           shape.deflate(_hairlineWidth / 2),
           hairline..strokeWidth = _hairlineWidth,
         );
-      this.rim?._paintShine(canvas, rect, corners.topLeft.x);
+      this.rim?.scale(fade)._paintShine(canvas, rect, corners.topLeft.x);
     }
   }
 }

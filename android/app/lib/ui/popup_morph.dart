@@ -181,7 +181,7 @@ class _RenderPopupMorph extends RenderProxyBox {
   }
 
   _MorphFrame? _frame() {
-    if (_animation.value >= 1) {
+    if (_isOpened(_animation)) {
       return null;
     }
     return (time: _animation.value * _openSeconds, platter: _platter.value);

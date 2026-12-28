@@ -6,11 +6,13 @@ class FocusMovedByKey extends ChangeNotifier implements ValueListenable<bool> {
 
   static final instance = FocusMovedByKey._();
 
-  static final _arrowKeys = {
+  /// Keys that move focus or press a control, but only edit a text field.
+  static final _controlKeys = {
     LogicalKeyboardKey.arrowUp,
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowLeft,
     LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.space,
   };
 
   int _adapters = 0;
@@ -44,7 +46,7 @@ class FocusMovedByKey extends ChangeNotifier implements ValueListenable<bool> {
     _value = false;
   }
 
-  static bool get _arrowsMoveCaret =>
+  static bool get _editingText =>
       FocusManager.instance.primaryFocus?.context
           ?.findAncestorStateOfType<EditableTextState>() !=
       null;
@@ -56,7 +58,7 @@ class FocusMovedByKey extends ChangeNotifier implements ValueListenable<bool> {
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.tab ||
         remoteSelectKeys.contains(key) ||
-        (_arrowKeys.contains(key) && !_arrowsMoveCaret)) {
+        (_controlKeys.contains(key) && !_editingText)) {
       _moved = true;
     }
     return false;

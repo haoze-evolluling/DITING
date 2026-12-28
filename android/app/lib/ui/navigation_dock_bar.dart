@@ -113,6 +113,15 @@ class _FloatingNavigationBarState extends State<FloatingNavigationBar>
   @override
   void didUpdateWidget(covariant FloatingNavigationBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_pressedIndex case final index?) {
+      final before = oldWidget.destinations[index];
+      final after = widget.destinations.elementAtOrNull(index);
+      if (before.icon != after?.icon ||
+          before.filledIcon != after?.filledIcon ||
+          before.label != after?.label) {
+        _endPress();
+      }
+    }
     _syncParallax();
     _leanContent();
     final rest = _lensRest;

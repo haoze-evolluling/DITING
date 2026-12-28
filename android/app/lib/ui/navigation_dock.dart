@@ -40,7 +40,7 @@ const double _minCell = 54;
 const double _titleRoom = 12;
 // UIKit overlaps crowded destinations by 20, which reads as cramped under an
 // English bar 375 wide; the uncrowded overlap keeps them apart.
-const double _crowdedOverlap = 8.25;
+const double _crowdedOverlap = 20;
 const double _minFourLens = 94;
 const _fullWidthCount = 5;
 // The widest iPhone: five destinations fill its row, and a wider window

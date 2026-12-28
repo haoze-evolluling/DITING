@@ -9,7 +9,7 @@ import 'package:diting_android/ui/icons/icons.dart';
 import 'package:diting_android/ui/inherited.dart';
 import 'package:diting_android/ui/l10n.dart';
 import 'package:diting_android/ui/metrics.dart';
-import 'package:diting_android/ui/navigator.dart';
+import 'package:diting_android/ui/route_motion_hold.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:material_new_shapes/material_new_shapes.dart';
 import 'package:material_ui/material_ui.dart'
@@ -253,7 +253,9 @@ const _staggerStep = Duration(milliseconds: 60);
 const _enterRise = 12.0;
 
 bool _skipsEntrance(BuildContext context) =>
-    context.disableAnimations || isRouteArriving(context);
+    context.disableAnimations ||
+    isRouteArriving(context) ||
+    isRouteMoving(context);
 
 class _EnterItem extends StatefulWidget {
   final Duration delay;

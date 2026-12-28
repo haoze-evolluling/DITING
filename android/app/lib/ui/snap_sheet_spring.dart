@@ -62,11 +62,31 @@ class _Resting extends _Activity {
 }
 
 class _Holding extends _Activity {
-  _Holding(this.height, {required this.dragged, this.overshoot = 0});
+  _Holding(
+    this.height, {
+    required this.dragged,
+    this.overshoot = 0,
+    this.outside,
+  });
 
   double height;
   double overshoot;
   final bool dragged;
+
+  /// A height past the detents the sheet was taken at, which bounds it
+  /// instead until it comes back between them.
+  double? outside;
+}
+
+/// The sheet with the keyboard's part runs along the sheet spring to where
+/// [stop] rests without the keyboard once the pages' transition ends.
+class _Gliding extends _Activity {
+  _Gliding(this.stop, double from) {
+    glide.begin(from);
+  }
+
+  final int stop;
+  final glide = DepartureGlide();
 }
 
 class _Settling extends _Activity {

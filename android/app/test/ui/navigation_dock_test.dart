@@ -66,8 +66,8 @@ void main() {
       moreOrLessEquals(296, epsilon: 0.001),
     );
     expect(lenses[0].width, greaterThan(lenses[1].width));
-    expect(lenses[0].width, moreOrLessEquals(86.788, epsilon: 0.01));
-    expect(lenses[1].width, moreOrLessEquals(76.654, epsilon: 0.01));
+    expect(lenses[0].width, moreOrLessEquals(95.286, epsilon: 0.01));
+    expect(lenses[1].width, moreOrLessEquals(85.571, epsilon: 0.01));
   });
 
   testWidgets('点按 cell 边缘按实际 cell 命中', (tester) async {

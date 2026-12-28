@@ -121,7 +121,7 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
               tooltip: localizations.close,
             )
           : IconButtonData(
-              glyph: switch (Theme.of(context).platform) {
+              glyph: switch (defaultTargetPlatform) {
                 TargetPlatform.iOS || TargetPlatform.macOS =>
                   TablerIcons.chevron_left,
                 _ => TablerIcons.arrow_left,
@@ -233,6 +233,7 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
     final selection = _SelectionButtons(widget.selectionActions);
     final atFoot = form.pop?.atFoot == true;
     final fold = _foldBarActions(
+      context,
       hasLead: lead != null,
       primary: primaryAction,
       icons: [
@@ -245,8 +246,29 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
       menuItems: widget.menuItems,
     );
     final shown = [?lead, ...fold.shown];
-    final grouped = shown.length > 1 ? shown.take(_maxGroupedActions) : null;
+    final busySlot = _markBusy(
+      shown,
+      loading: widget.isLoading && _inSheet && !atFoot,
+      lastIsButton:
+          widgets.isEmpty && selection.slots + fold.overflow.length == 0,
+    );
+    final separateSearch =
+        lead != null &&
+        (shown.length == 1 ||
+            (shown.length > _maxGroupedActions && fold.overflow.isNotEmpty));
+    final buttons = separateSearch ? shown.skip(1) : shown;
+    final grouped = buttons.length > 1
+        ? buttons.take(_maxGroupedActions)
+        : null;
     final actions = [
+      if (separateSearch)
+        _barButton(
+          lead,
+          icon: _SearchGlyph(
+            motion: _searchMotion,
+            child: Icon(lead.glyph),
+          ),
+        ),
       if (grouped != null)
         TonalButtonGroup(
           children: [
@@ -260,29 +282,23 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
                   : AppBarActionButton(data: data),
           ],
         ),
-      for (final data in shown.skip(grouped?.length ?? 0))
-        _barButton(
-          data,
-          icon: identical(data, lead)
-              ? _SearchGlyph(
-                  motion: _searchMotion,
-                  child: Icon(data.glyph),
-                )
-              : null,
-        ),
+      for (final data in buttons.skip(grouped?.length ?? 0)) _barButton(data),
       ...selection.build(),
       for (final action in widgets) ElasticPress(child: action),
       if (fold.overflow.isNotEmpty)
         ElasticPress(child: _OverflowMenuButton(items: fold.overflow)),
+      if (busySlot) const _BusySlot(),
     ];
     if (lead != null) {
+      final groupedSearch = grouped != null && !separateSearch;
       actions.first = KeyedSubtree(
         key: _searchButtonKey,
         child: _SearchSwell(
           motion: _searchMotion,
-          width: (grouped?.length ?? 1) * TonalButtonSize.bar.button,
-          slotWidth: grouped == null ? 0 : TonalButtonSize.bar.button,
-          droplet: grouped == null ? _searchOrigin : null,
+          width:
+              (groupedSearch ? grouped.length : 1) * TonalButtonSize.bar.button,
+          slotWidth: groupedSearch ? TonalButtonSize.bar.button : 0,
+          droplet: groupedSearch ? null : _searchOrigin,
           liftOf: (frame) => frame.glassLift + frame.groupSwell,
           child: actions.first,
         ),
@@ -294,6 +310,7 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
   Widget _buildBarSearch({required bool fills}) {
     final selection = _SelectionButtons(widget.selectionActions);
     final fold = _foldBarActions(
+      context,
       hasLead: fills,
       icons: widget.searchActions,
       widgetCount: selection.slots,
@@ -342,7 +359,8 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
     );
   }
 
-  Widget _buildFootActions(IconButtonData confirmation) {
+  Widget _buildFootActions(IconButtonData confirmation, {required bool loading}) {
+    final busy = loading || confirmation.isLoading;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: AlertActions(
@@ -352,8 +370,8 @@ extension CommonScaffoldStateBuild on CommonScaffoldState {
             child: Text(UiLocalizations.of(context).cancel),
           ),
           TextButton(
-            onPressed: confirmation.isLoading ? null : confirmation.onPressed,
-            child: confirmation.isLoading
+            onPressed: busy ? null : confirmation.onPressed,
+            child: busy
                 ? CommonCircleLoading(size: TonalButtonSize.bar.icon)
                 : Text(confirmation.tooltip!),
           ),

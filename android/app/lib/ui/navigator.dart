@@ -8,7 +8,6 @@ import 'package:diting_android/ui/keyboard_inset_hold.dart';
 import 'package:diting_android/ui/page_background.dart';
 import 'package:diting_android/ui/page_transition.dart';
 import 'package:diting_android/ui/sheet_navigator.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -20,6 +19,10 @@ class BaseNavigator {
         ? CardPageRoute<T>(builder: (_) => view)
         : FadePageRoute<T>(builder: (_) => view);
   }
+
+  /// Over the sheet [context] is in, rather than among that sheet's pages.
+  static Future<T?> pushOverSheet<T>(BuildContext context, Widget child) =>
+      sheetNavigatorOf(context).push<T>(_routeOf(context, child));
 
   static Future<T?> push<T>(BuildContext context, Widget child) {
     final navigator = Navigator.of(context);
@@ -76,57 +79,6 @@ class _DropWatchState extends State<_DropWatch> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-Iterable<ModalRoute<Object?>> routesCarrying(BuildContext context) sync* {
-  var route = ModalRoute.of(context);
-  while (route != null) {
-    yield route;
-    final navigator = route.navigator;
-    if (navigator == null ||
-        !navigator.mounted ||
-        navigator.widget is! SheetPagesNavigator) {
-      return;
-    }
-    route = ModalRoute.of(navigator.context);
-  }
-}
-
-Future<void> whenRouteSettled(BuildContext context) async {
-  final routes = routesCarrying(context).toList();
-  for (final route in routes) {
-    await _whenSettled(route);
-  }
-}
-
-bool isRouteArriving(BuildContext context) => routesCarrying(context)
-    .any((route) => route.offstage || (route.animation?.isAnimating ?? false));
-
-Future<void> _whenSettled(ModalRoute<Object?> route) async {
-  while (route.offstage && route.isActive) {
-    await SchedulerBinding.instance.endOfFrame;
-  }
-  final animation = route.animation;
-  if (animation != null) {
-    await _whenStill(animation);
-  }
-}
-
-Future<void> _whenStill(Animation<double> animation) {
-  if (!animation.isAnimating) {
-    return Future.value();
-  }
-  final completer = Completer<void>();
-  void handleStatus(AnimationStatus status) {
-    if (status.isAnimating) {
-      return;
-    }
-    animation.removeStatusListener(handleStatus);
-    completer.complete();
-  }
-
-  animation.addStatusListener(handleStatus);
-  return completer.future;
 }
 
 class RootPage<T> extends Page<T> {

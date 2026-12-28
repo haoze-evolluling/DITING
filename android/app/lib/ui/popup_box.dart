@@ -8,6 +8,7 @@ class CommonPopupBox extends StatefulWidget {
     required this.targetBuilder,
     required this.popupBuilder,
     this.placement = PopupPlacement.overAnchorEnd,
+    this.bare = false,
   });
 
   final Widget Function(PopupOpen open) targetBuilder;
@@ -15,6 +16,9 @@ class CommonPopupBox extends StatefulWidget {
   final WidgetBuilder popupBuilder;
 
   final PopupPlacement placement;
+
+  /// Whether the target shows no surface of its own at rest, as a bar's title.
+  final bool bare;
 
   @override
   State<CommonPopupBox> createState() => _CommonPopupBoxState();
@@ -176,7 +180,7 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
       anchorOf: _sourceRect,
       placement: widget.placement,
       elevated: ElevatedSurfaceTheme.isIn(context),
-      sourceColor: _sourceColor(),
+      sourceColor: widget.bare ? Colors.transparent : _sourceColor(),
       sourceImage: snapshot,
     );
     Navigator.of(context).push(route);

@@ -361,6 +361,7 @@ IconButtonData sortModeAction(
   final localizations = UiLocalizations.of(context);
   return IconButtonData(
     glyph: TablerIcons.sort_ascending,
+    selectedGlyph: TablerIcons.list_check,
     onPressed: onPressed,
     tooltip: localizations.sort,
     isSelected: sorting,

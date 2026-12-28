@@ -219,7 +219,7 @@ class _PressSurfaceState extends State<PressSurface>
     _fadeInInk();
   }
 
-  bool get _sparkling => Theme.of(context).platform == TargetPlatform.android;
+  bool get _sparkling => defaultTargetPlatform == TargetPlatform.android;
 
   void _fadeInInk() {
     if (_inkHeld) {
@@ -341,11 +341,11 @@ class _PressSurfaceState extends State<PressSurface>
     if (!ringed) {
       return widget.side;
     }
-    final side = focusRingSide(colorScheme, standsOff: widget.ringStandsOff);
-    return switch (widget.ringColor) {
-      final color? => side.copyWith(color: color),
-      null => side,
-    };
+    return focusRingSide(
+      colorScheme,
+      fill: widget.fill,
+      standsOff: widget.ringStandsOff,
+    ).copyWith(color: widget.ringColor);
   }
 
   void _moveLook(_Look look) {

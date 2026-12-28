@@ -2,11 +2,11 @@
 
 part of 'scaffold.dart';
 
-const _maxBarButtons = 3;
 const _maxGroupedActions = 2;
 
 Widget _barButton(IconButtonData data, {Widget? icon}) => ElasticPress(
-  enabled: !data.isLoading && data.onPressed != null,
+  enabled:
+      !data.isLoading && (data.onPressed != null || data.menuItems != null),
   child: AppBarActionButton(data: data, icon: icon),
 );
 
@@ -34,7 +34,8 @@ class _SelectionButtons {
 }
 
 ({List<IconButtonData> shown, List<CommonPopupMenuItem> overflow})
-_foldBarActions({
+_foldBarActions(
+  BuildContext context, {
   required bool hasLead,
   IconButtonData? primary,
   List<IconButtonData> icons = const [],
@@ -42,13 +43,14 @@ _foldBarActions({
   int widgetCount = 0,
   List<CommonPopupMenuItem> menuItems = const [],
 }) {
+  final maxButtons = ViewScope.isMobileOf(context) ? 3 : 4;
   final foldable = [?primary, ...icons];
   final fixed =
       (hasLead ? 1 : 0) + widgetCount + (confirmation == null ? 0 : 1);
-  if (fixed + foldable.length + (menuItems.isEmpty ? 0 : 1) <= _maxBarButtons) {
+  if (fixed + foldable.length + (menuItems.isEmpty ? 0 : 1) <= maxButtons) {
     return (shown: [...foldable, ?confirmation], overflow: menuItems);
   }
-  final slots = _maxBarButtons - 1 - fixed;
+  final slots = maxButtons - 1 - fixed;
   final kept = foldable.take(slots < 0 ? 0 : slots).toList();
   bool isKept(IconButtonData data) => kept.any((it) => identical(it, data));
   return (
@@ -65,9 +67,52 @@ _foldBarActions({
             label: data.tooltip ?? '',
             checked: data.isSelected,
             onPressed: data.isLoading ? null : data.onPressed,
+            subItems: data.isLoading
+                ? const []
+                : data.menuItems?.call() ?? const [],
           ),
       ...menuItems,
     ],
+  );
+}
+
+bool _markBusy(
+  List<IconButtonData> shown, {
+  required bool loading,
+  required bool lastIsButton,
+}) {
+  if (!loading) {
+    return false;
+  }
+  if (!lastIsButton || shown.isEmpty) {
+    return true;
+  }
+  shown.last = shown.last.busy;
+  return false;
+}
+
+extension on IconButtonData {
+  IconButtonData get busy => IconButtonData(
+    glyph: glyph,
+    onPressed: onPressed,
+    tooltip: tooltip,
+    isLoading: true,
+    isSelected: isSelected,
+    selectedGlyph: selectedGlyph,
+    menuItems: menuItems,
+  );
+}
+
+class _BusySlot extends StatelessWidget {
+  const _BusySlot();
+
+  @override
+  Widget build(BuildContext context) => const AppBarActionButton(
+    data: IconButtonData(
+      glyph: TablerIcons.dots,
+      onPressed: null,
+      isLoading: true,
+    ),
   );
 }
 
@@ -96,8 +141,7 @@ class AppBarActionButton extends StatelessWidget {
 
   final Widget? icon;
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _button(BuildContext context, VoidCallback? onPressed) {
     final colorScheme = context.colorScheme;
     return IconButton(
       tooltip: data.tooltip,
@@ -110,10 +154,22 @@ class AppBarActionButton extends StatelessWidget {
               foregroundColor: colorScheme.onPrimary,
             )
           : null,
-      onPressed: data.isLoading ? null : data.onPressed,
+      onPressed: data.isLoading ? null : onPressed,
       icon: data.isLoading
           ? CommonCircleLoading(size: TonalButtonSize.bar.icon)
-          : BarItemGlyph(child: icon ?? Icon(data.glyph)),
+          : BarItemGlyph(child: icon ?? Icon(data.resolveGlyph())),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final menuItems = data.menuItems;
+    if (menuItems == null) {
+      return _button(context, data.onPressed);
+    }
+    return CommonPopupBox(
+      targetBuilder: (open) => _button(context, open),
+      popupBuilder: (_) => CommonPopupMenu(items: menuItems()),
     );
   }
 }

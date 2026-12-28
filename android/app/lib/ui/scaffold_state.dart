@@ -35,16 +35,35 @@ class CommonScaffoldState extends State<CommonScaffold>
   var _searchFillsBar = true;
   var _searchDocked = false;
   var _sorting = false;
+  SheetCover? _cover;
+  var _inSheet = false;
 
   bool get _isSearch {
     return _appBarState.value.searchState?.query != null;
+  }
+
+  void _syncLoading([AnimationStatus? _]) {
+    _loadingNotifier.value =
+        widget.isLoading && !_inSheet && (_cover?.isDismissed ?? true);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final provider = SheetProvider.of(context);
+    _inSheet = provider != null && provider.type != SheetType.page;
+    final cover = sheetCoverOf(context);
+    if (!identical(cover, _cover)) {
+      _cover?.removeStatusListener(_syncLoading);
+      _cover = cover..addStatusListener(_syncLoading);
+    }
+    _syncLoading();
   }
 
   @override
   void initState() {
     super.initState();
     _appBarState = ValueNotifier(AppBarState(searchState: widget.searchState));
-    _loadingNotifier.value = widget.isLoading;
     _searchFocusNode.addListener(_handleSearchFocusChange);
     _searchMotion.addStatusListener((status) {
       if (!status.isAnimating) {
@@ -175,9 +194,7 @@ class CommonScaffoldState extends State<CommonScaffold>
         _searchCovered.value = false;
       }
     }
-    if (oldWidget.isLoading != widget.isLoading) {
-      _loadingNotifier.value = widget.isLoading;
-    }
+    _syncLoading();
     if (oldWidget.canSort && !widget.canSort) {
       _sorting = false;
     }
@@ -236,6 +253,7 @@ class CommonScaffoldState extends State<CommonScaffold>
     _searchMotion.dispose();
     _searchOrigin.dispose();
     _searchCovered.dispose();
+    _cover?.removeStatusListener(_syncLoading);
     _loadingNotifier.dispose();
     _keywordsNotifier.dispose();
     super.dispose();
@@ -370,7 +388,10 @@ class CommonScaffoldState extends State<CommonScaffold>
                 fit: hugsContent ? FlexFit.loose : FlexFit.tight,
                 child: sheetBody,
               ),
-              _buildFootActions(widget.confirmationAction!),
+              _buildFootActions(
+                widget.confirmationAction!,
+                loading: widget.isLoading,
+              ),
             ],
           )
         : sheetBody;

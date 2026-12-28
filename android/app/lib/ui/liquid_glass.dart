@@ -263,7 +263,12 @@ class LiquidGlassPane {
     bool steadyFrost = false,
     LiquidGlassRim? rim,
     Object? group,
+    double fade = 1,
   }) {
+    if (fade <= 0) {
+      clear();
+      return;
+    }
     final pane = _layer.layer ??= _LiquidGlassLayer();
     // A lens refracts outward, so its shadow paints over the pane; were it
     // under, the clear lens would read it as a grey smudge.
@@ -316,7 +321,8 @@ class LiquidGlassPane {
       ..holdFrost = holdFrost
       ..steadyFrost = steadyFrost
       ..rim = rim
-      ..group = group;
+      ..group = group
+      ..fade = fade;
     context.addLayer(pane);
     if (over) {
       _paintShadows(context.canvas, rect, pane.corners, shadows);

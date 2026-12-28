@@ -154,6 +154,7 @@ class _SheetContentDrag implements Drag {
       return;
     }
     final grow = -delta;
+    _sheet.take();
     if (grow > 0) {
       if (!_sheetHeld && (_position._contentScrolled || _sheet.isOpen)) {
         _content.update(details);

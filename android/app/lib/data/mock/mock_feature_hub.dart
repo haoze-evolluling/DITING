@@ -93,7 +93,7 @@ List<MockFeatureCategory> mockFeatureCategories(AppL10n l10n) =>
           MockFeatureCard(
             title: l10n.ruleControlSubsTitle,
             description: l10n.ruleControlSubsSubtitle,
-            glyphName: 'cloudSync',
+            glyphName: 'backupRestore',
             route: '/subscriptions',
             featureKey: 'subscriptions',
           ),

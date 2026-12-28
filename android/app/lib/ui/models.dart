@@ -1,4 +1,5 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
+import 'package:diting_android/ui/popup.dart';
 import 'package:flutter/widgets.dart';
 
 const _keep = Object();
@@ -11,6 +12,8 @@ class IconButtonData {
     this.tooltip,
     this.isLoading = false,
     this.isSelected,
+    this.selectedGlyph,
+    this.menuItems,
   });
 
   final IconData glyph;
@@ -18,7 +21,15 @@ class IconButtonData {
   final String? tooltip;
   final bool isLoading;
 
+  /// Non-null makes the button a toggle that shows this state.
   final bool? isSelected;
+  final IconData? selectedGlyph;
+
+  IconData resolveGlyph({IconData? selectedFallback}) =>
+      isSelected == true ? selectedGlyph ?? selectedFallback ?? glyph : glyph;
+
+  /// Non-null makes the button open these items as a menu.
+  final List<CommonPopupMenuItem> Function()? menuItems;
 
   IconButtonData copyWith({
     IconData? glyph,
@@ -26,6 +37,8 @@ class IconButtonData {
     Object? tooltip = _keep,
     bool? isLoading,
     Object? isSelected = _keep,
+    Object? selectedGlyph = _keep,
+    Object? menuItems = _keep,
   }) {
     return IconButtonData(
       glyph: glyph ?? this.glyph,
@@ -35,6 +48,12 @@ class IconButtonData {
       tooltip: tooltip == _keep ? this.tooltip : tooltip as String?,
       isLoading: isLoading ?? this.isLoading,
       isSelected: isSelected == _keep ? this.isSelected : isSelected as bool?,
+      selectedGlyph: selectedGlyph == _keep
+          ? this.selectedGlyph
+          : selectedGlyph as IconData?,
+      menuItems: menuItems == _keep
+          ? this.menuItems
+          : menuItems as List<CommonPopupMenuItem> Function()?,
     );
   }
 
@@ -46,11 +65,20 @@ class IconButtonData {
           other.onPressed == onPressed &&
           other.tooltip == tooltip &&
           other.isLoading == isLoading &&
-          other.isSelected == isSelected;
+          other.isSelected == isSelected &&
+          other.selectedGlyph == selectedGlyph &&
+          other.menuItems == menuItems;
 
   @override
-  int get hashCode =>
-      Object.hash(glyph, onPressed, tooltip, isLoading, isSelected);
+  int get hashCode => Object.hash(
+    glyph,
+    onPressed,
+    tooltip,
+    isLoading,
+    isSelected,
+    selectedGlyph,
+    menuItems,
+  );
 }
 
 @immutable

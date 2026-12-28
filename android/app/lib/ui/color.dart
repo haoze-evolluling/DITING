@@ -1,7 +1,7 @@
 // Portions derived from DITING (https://github.com/chen08209/DITING), Copyright (c) the DITING authors, GPL-3.0-or-later.
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show clampDouble;
+import 'package:flutter/foundation.dart' show clampDouble, listEquals;
 import 'package:material_color_utilities/material_color_utilities.dart'
     show
         DynamicColor,
@@ -137,6 +137,51 @@ ColorScheme seededColorScheme({
       _darkInsetTone,
     ),
     outlineVariant: neutral(MaterialDynamicColors.outlineVariant, 4),
+  );
+}
+
+/// The color role a glyph badge takes its plate from.
+enum GlyphTone { connection, data, settings, system }
+
+typedef GlyphFill = (Color, Color);
+
+/// A plate and the ink on it for each [GlyphTone].
+@immutable
+class GlyphFills {
+  GlyphFills(GlyphFill Function(GlyphTone tone) fill)
+    : _fills = [for (final tone in GlyphTone.values) fill(tone)];
+
+  final List<GlyphFill> _fills;
+
+  GlyphFill of(GlyphTone tone) => _fills[tone.index];
+
+  static GlyphFills lerp(GlyphFills a, GlyphFills b, double t) {
+    if (identical(a, b)) return a;
+    return GlyphFills((tone) {
+      final (plate, ink) = a.of(tone);
+      final (toPlate, toInk) = b.of(tone);
+      return (Color.lerp(plate, toPlate, t)!, Color.lerp(ink, toInk, t)!);
+    });
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlyphFills && listEquals(other._fills, _fills);
+
+  @override
+  int get hashCode => Object.hashAll(_fills);
+}
+
+final _glyphFills = Expando<GlyphFills>();
+
+extension GlyphFillsExt on ColorScheme {
+  GlyphFills get glyphFills => _glyphFills[this] ??= GlyphFills(
+    (tone) => switch (tone) {
+      GlyphTone.connection => (primary, onPrimary),
+      GlyphTone.data => (tertiary, onTertiary),
+      GlyphTone.settings => (secondary, onSecondary),
+      GlyphTone.system => (surfaceContainerHighest, onSurfaceVariant),
+    },
   );
 }
 
@@ -317,4 +362,11 @@ extension ColorSchemeExtension on ColorScheme {
   Color get warningContainer => _toneOf(_warningPalette, 90, 30);
 
   Color get onWarningContainer => _toneOf(_warningPalette, 30, 90);
+
+  Color? delayColor(int? delay) {
+    if (delay == null) return null;
+    if (delay < 0) return error;
+    if (delay < 600) return success;
+    return warning;
+  }
 }

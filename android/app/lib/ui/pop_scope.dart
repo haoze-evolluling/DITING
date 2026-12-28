@@ -8,16 +8,8 @@ import 'inherited.dart';
 class BackLayerScope extends StatefulWidget {
   final Widget child;
   final VoidCallback onBack;
-  @visibleForTesting
-  final void Function(void Function(Duration) callback)?
-  schedulePostFrameCallback;
 
-  const BackLayerScope({
-    super.key,
-    required this.onBack,
-    required this.child,
-    @visibleForTesting this.schedulePostFrameCallback,
-  });
+  const BackLayerScope({super.key, required this.onBack, required this.child});
 
   @override
   State<BackLayerScope> createState() => _BackLayerScopeState();
@@ -28,7 +20,6 @@ class _BackLayerScopeState extends State<BackLayerScope> {
   LocalHistoryEntry? _entry;
   bool _isDetaching = false;
   bool _isPageActive = true;
-  int _syncRevision = 0;
 
   @override
   void didChangeDependencies() {
@@ -41,12 +32,8 @@ class _BackLayerScopeState extends State<BackLayerScope> {
     _detach();
     _route = route;
     _isPageActive = isPageActive;
-    final revision = ++_syncRevision;
-    final schedulePostFrameCallback =
-        widget.schedulePostFrameCallback ??
-        WidgetsBinding.instance.addPostFrameCallback;
-    schedulePostFrameCallback((_) {
-      if (!mounted || revision != _syncRevision) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
         return;
       }
       if (!_isPageActive) {
@@ -85,7 +72,6 @@ class _BackLayerScopeState extends State<BackLayerScope> {
 
   @override
   void dispose() {
-    _syncRevision++;
     _detach();
     _route = null;
     super.dispose();
