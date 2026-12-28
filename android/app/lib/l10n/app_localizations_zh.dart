@@ -225,7 +225,7 @@ class AppL10nZh extends AppL10n {
   String get searchEmptyTitle => '输入关键词开始搜索';
 
   @override
-  String get searchEmptyBody => '可搜索全部功能中心页面与常用命令';
+  String get searchEmptyBody => '可搜索全部功能页面、设置项与常用命令';
 
   @override
   String get searchNoResults => '没有找到匹配项';
@@ -9521,4 +9521,13 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get commonSuccess => '成功';
+
+  @override
+  String get searchGroupSettings => '设置项';
+
+  @override
+  String get searchGroupHome => '首页与详情';
+
+  @override
+  String get searchGroupSystem => '系统与关于';
 }

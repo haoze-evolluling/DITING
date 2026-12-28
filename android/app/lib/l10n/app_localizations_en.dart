@@ -240,7 +240,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get searchEmptyBody =>
-      'Searches every feature-center page and common commands';
+      'Searches every feature page, setting and command';
 
   @override
   String get searchNoResults => 'No matches';
@@ -9951,4 +9951,13 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get commonSuccess => 'Success';
+
+  @override
+  String get searchGroupSettings => 'Settings';
+
+  @override
+  String get searchGroupHome => 'Home & details';
+
+  @override
+  String get searchGroupSystem => 'System & about';
 }

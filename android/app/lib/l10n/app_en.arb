@@ -84,7 +84,7 @@
   "searchTitle": "Global search",
   "searchHint": "Search features, settings and commands",
   "searchEmptyTitle": "Type to search",
-  "searchEmptyBody": "Searches every feature-center page and common commands",
+  "searchEmptyBody": "Searches every feature page, setting and command",
   "searchNoResults": "No matches",
   "searchGroupTools": "Commands",
   "flowTitle": "Connection monitor",
@@ -3271,5 +3271,8 @@
   "httpInspAdvancedHttp3Short": "HTTP/3 (QUIC)",
   "httpInspAdvancedDotShort": "Encrypted DNS (DoT)",
   "commonGotIt": "Got it",
-  "commonSuccess": "Success"
+  "commonSuccess": "Success",
+  "searchGroupSettings": "Settings",
+  "searchGroupHome": "Home & details",
+  "searchGroupSystem": "System & about"
 }

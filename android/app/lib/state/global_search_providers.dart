@@ -31,6 +31,8 @@ final globalSearchResultsProvider = Provider<List<GlobalSearchEntry>>((ref) {
     buildGlobalSearchIndex(
       currentL10n,
       excludedKeys: excludedFeatureKeysFor(mode),
+      hasTunnelFeatures: mode.hasTunnelFeatures,
+      serverMode: mode == AppWorkMode.server,
     ),
     query,
   );

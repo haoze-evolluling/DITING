@@ -84,7 +84,7 @@
   "searchTitle": "全局搜索",
   "searchHint": "搜索功能、设置与命令",
   "searchEmptyTitle": "输入关键词开始搜索",
-  "searchEmptyBody": "可搜索全部功能中心页面与常用命令",
+  "searchEmptyBody": "可搜索全部功能页面、设置项与常用命令",
   "searchNoResults": "没有找到匹配项",
   "searchGroupTools": "常用命令",
   "flowTitle": "连接监控",
@@ -5673,5 +5673,8 @@
   "httpInspAdvancedHttp3Short": "HTTP/3 (QUIC)",
   "httpInspAdvancedDotShort": "加密 DNS (DoT)",
   "commonGotIt": "知道了",
-  "commonSuccess": "成功"
+  "commonSuccess": "成功",
+  "searchGroupSettings": "设置项",
+  "searchGroupHome": "首页与详情",
+  "searchGroupSystem": "系统与关于"
 }

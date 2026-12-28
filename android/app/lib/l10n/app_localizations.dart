@@ -5876,6 +5876,12 @@ abstract class AppL10n {
   String get commonGotIt;
 
   String get commonSuccess;
+
+  String get searchGroupSettings;
+
+  String get searchGroupHome;
+
+  String get searchGroupSystem;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {
