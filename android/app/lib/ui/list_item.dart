@@ -349,6 +349,19 @@ class _OptionsValueButton extends StatelessWidget {
   }
 }
 
+({Color fill, BorderSide side}) _headerPillSurface(BuildContext context) {
+  final colorScheme = context.colorScheme;
+  final translucent = PageBackgroundScope.isActiveOf(context);
+  final opacity = PageBackgroundScope.opacityOf(context);
+  final fill = SurfaceLevel.inset.colorOf(colorScheme);
+  return (
+    fill: opacity == null ? fill : fill.withValues(alpha: opacity),
+    side: translucent
+        ? PageBackgroundScope.borderSideOf(colorScheme)
+        : BorderSide.none,
+  );
+}
+
 class ListHeader extends StatelessWidget {
   static const _trailingHeight = 36.0;
   static const _labelPadding = EdgeInsets.symmetric(
@@ -388,17 +401,11 @@ class ListHeader extends StatelessWidget {
         child: label,
       );
     }
-    final translucent = PageBackgroundScope.isActiveOf(context);
-    final opacity = PageBackgroundScope.opacityOf(context);
-    final fill = SurfaceLevel.inset.colorOf(colorScheme);
+    final surface = _headerPillSurface(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: opacity == null ? fill : fill.withValues(alpha: opacity),
-        shape: AppShape.standard.copyWith(
-          side: translucent
-              ? PageBackgroundScope.borderSideOf(colorScheme)
-              : BorderSide.none,
-        ),
+        color: surface.fill,
+        shape: AppShape.standard.copyWith(side: surface.side),
       ),
       child: label,
     );
@@ -456,15 +463,14 @@ class ListHeader extends StatelessWidget {
   }
 }
 
-/// A header's [child] with its actions bare at the end, the last glyph's ink
-/// on the end inset and the tap targets reaching up into the gap above but
-/// never below the header, so the child sits where it does without them.
+/// A header's [child] with its actions as pills at the end, the last pill's
+/// edge on the end inset and the pills centered on the title line, so the
+/// child sits where it does without them.
 class HeaderWithActions extends StatelessWidget {
   static const _glyphSize = 22.0;
-  static const _actionWidth = 36.0;
-  static const _reach = (_actionWidth - _glyphSize) / 2;
-  static const _actionOverhang =
-      _reach + listLeadingGlyphInkInset * _glyphSize / 24;
+  static const _actionSize = 36.0;
+  static const _actionGap = 6.0;
+  static const _reach = (_actionSize - _glyphSize) / 2;
 
   final EdgeInsetsGeometry padding;
   final List<IconButtonData> actions;
@@ -486,13 +492,15 @@ class HeaderWithActions extends StatelessWidget {
     }
     final direction = Directionality.of(context);
     final padding = this.padding.resolve(direction);
+    final actionsWidth =
+        _actionSize * actions.length + _actionGap * (actions.length - 1);
     final row = Padding(
       padding: padding,
       child: Row(
         spacing: gap,
         children: [
           Expanded(child: child),
-          SizedBox(width: _actionWidth * actions.length - _actionOverhang),
+          SizedBox(width: actionsWidth),
         ],
       ),
     );
@@ -506,14 +514,8 @@ class HeaderWithActions extends StatelessWidget {
         PositionedDirectional(
           top: reachTop,
           bottom: 0,
-          end: end - _actionOverhang,
-          child: _HeaderActions(
-            actions: actions,
-            padding: EdgeInsets.only(
-              top: math.max(0, glyphShift),
-              bottom: math.max(0, -glyphShift),
-            ),
-          ),
+          end: end,
+          child: _HeaderActions(actions: actions, shift: glyphShift / 2),
         ),
       ],
     );
@@ -521,17 +523,62 @@ class HeaderWithActions extends StatelessWidget {
 }
 
 class _HeaderActions extends StatelessWidget {
-  const _HeaderActions({required this.actions, required this.padding});
+  const _HeaderActions({required this.actions, required this.shift});
 
   final List<IconButtonData> actions;
-  final EdgeInsets padding;
+  final double shift;
+
+  ButtonStyle _buttonStyle(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final base = IconButton.styleFrom(
+      foregroundColor: colorScheme.primary,
+      disabledForegroundColor: colorScheme.primary.withValues(alpha: 0.38),
+      minimumSize: const Size.square(HeaderWithActions._actionSize),
+      fixedSize: const Size.square(HeaderWithActions._actionSize),
+      padding: EdgeInsets.zero,
+      iconSize: HeaderWithActions._glyphSize,
+      visualDensity: VisualDensity.standard,
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: AppShape.standard,
+    );
+    if (LiquidGlassScope.of(context)) {
+      return base
+          .merge(
+            LiquidGlass.buttonStyle(
+              (_) => LiquidGlassStyle.regular(colorScheme),
+            ),
+          )
+          .merge(
+            const ButtonStyle(
+              splashFactory: NoSplash.splashFactory,
+              overlayColor: WidgetStatePropertyAll(Colors.transparent),
+            ),
+          );
+    }
+    final surface = _headerPillSurface(context);
+    return base
+        .merge(
+          IconButton.styleFrom(
+            backgroundColor: surface.fill,
+            disabledBackgroundColor: surface.fill,
+          ),
+        )
+        .merge(
+          ButtonStyle(
+            side: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.focused)
+                  ? focusRingSide(colorScheme, fill: surface.fill)
+                  : surface.side,
+            ),
+          ),
+        );
+  }
 
   Widget _button(
     BuildContext context,
     IconButtonData data,
     VoidCallback? onPressed,
   ) {
-    final colorScheme = context.colorScheme;
     final Widget icon;
     if (data.isLoading) {
       icon = const CommonCircleLoading(size: HeaderWithActions._glyphSize);
@@ -545,14 +592,7 @@ class _HeaderActions extends StatelessWidget {
     return IconButton(
       tooltip: data.tooltip,
       isSelected: data.isSelected,
-      style: IconButton.styleFrom(
-        foregroundColor: colorScheme.primary,
-        backgroundColor: Colors.transparent,
-        minimumSize: Size.zero,
-        padding: padding,
-        iconSize: HeaderWithActions._glyphSize,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
+      style: _buttonStyle(context),
       onPressed: data.isLoading ? null : onPressed,
       icon: icon,
     );
@@ -562,19 +602,23 @@ class _HeaderActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final data in actions)
-          SizedBox(
-            width: HeaderWithActions._actionWidth,
-            child: switch (data.menuItems) {
-              null => _button(context, data, data.onPressed),
-              final menuItems => CommonPopupBox(
-                targetBuilder: (open) => _button(context, data, open),
-                popupBuilder: (_) => CommonPopupMenu(items: menuItems()),
-              ),
-            },
+        for (final (index, data) in actions.indexed) ...[
+          if (index > 0) const SizedBox(width: HeaderWithActions._actionGap),
+          Transform.translate(
+            offset: Offset(0, shift),
+            child: SizedBox.square(
+              dimension: HeaderWithActions._actionSize,
+              child: switch (data.menuItems) {
+                null => _button(context, data, data.onPressed),
+                final menuItems => CommonPopupBox(
+                  targetBuilder: (open) => _button(context, data, open),
+                  popupBuilder: (_) => CommonPopupMenu(items: menuItems()),
+                ),
+              },
+            ),
           ),
+        ],
       ],
     );
   }
