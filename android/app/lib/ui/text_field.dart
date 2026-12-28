@@ -11,7 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// An input field that selects with the app's own handles, loupe and menu.
 ///
 /// Set [sensitive] for passwords, URLs and keys: it turns off autocorrect,
-/// suggestions, smart punctuation and the keyboard's personalized learning.
+/// smart punctuation and the keyboard's personalized learning. Suggestions are
+/// only disabled for obscured fields, because Android treats a visible field
+/// with suggestions disabled as a password input.
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -142,7 +144,7 @@ class AppTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       enabled: enabled,
       autocorrect: sensitive ? false : autocorrect,
-      enableSuggestions: sensitive ? false : enableSuggestions,
+      enableSuggestions: sensitive && obscureText ? false : enableSuggestions,
       enableIMEPersonalizedLearning: sensitive
           ? false
           : enableIMEPersonalizedLearning,
@@ -311,7 +313,7 @@ class AppTextFormField extends StatelessWidget {
       inputFormatters: inputFormatters,
       enabled: enabled,
       autocorrect: sensitive ? false : autocorrect,
-      enableSuggestions: sensitive ? false : enableSuggestions,
+      enableSuggestions: sensitive && obscureText ? false : enableSuggestions,
       enableIMEPersonalizedLearning: sensitive
           ? false
           : enableIMEPersonalizedLearning,
