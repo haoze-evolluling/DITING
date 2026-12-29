@@ -34,8 +34,17 @@ class _CommonCircleLoadingState extends State<CommonCircleLoading>
   @override
   void initState() {
     super.initState();
-    _turns = AnimationController(vsync: this, duration: _turnDuration)
-      ..repeat();
+    _turns = AnimationController(vsync: this, duration: _turnDuration);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (context.disableAnimations) {
+      _turns.stop();
+    } else if (!_turns.isAnimating) {
+      _turns.repeat();
+    }
   }
 
   @override

@@ -191,22 +191,15 @@ class AutoCleanupCategoryPage extends ConsumerWidget {
     AutoCleanupCategory category,
     AutoCleanupPolicy policy,
   ) async {
-    final picked = await showTimePicker(
+    final l10n = context.l10n;
+    final picked = await showCommonTimePicker(
       context: context,
-      initialTime: TimeOfDay(
-        hour: policy.timeMinutes ~/ 60,
-        minute: policy.timeMinutes % 60,
-      ),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+      initialMinutes: policy.timeMinutes,
+      title: l10n.autoCleanupTime,
+      confirmLabel: l10n.commonConfirm,
+      cancelLabel: l10n.uiCancel,
     );
     if (picked == null) return;
-    _save(
-      ref,
-      category,
-      policy.copyWith(timeMinutes: picked.hour * 60 + picked.minute),
-    );
+    _save(ref, category, policy.copyWith(timeMinutes: picked));
   }
 }

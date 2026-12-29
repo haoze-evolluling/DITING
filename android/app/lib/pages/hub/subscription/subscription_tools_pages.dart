@@ -193,21 +193,16 @@ class AutoUpdateSettingsPage extends ConsumerWidget {
     AutoUpdateSettings settings,
     AutoUpdateSchedule schedule,
   ) async {
-    final picked = await showTimePicker(
+    final l10n = context.l10n;
+    final picked = await showCommonTimePicker(
       context: context,
-      initialTime: TimeOfDay(
-        hour: settings.timeMinutes ~/ 60,
-        minute: settings.timeMinutes % 60,
-      ),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+      initialMinutes: settings.timeMinutes,
+      title: l10n.autoUpdateTimedSection,
+      confirmLabel: l10n.commonConfirm,
+      cancelLabel: l10n.uiCancel,
     );
     if (picked == null) return;
-    ref
-        .read(autoUpdateActionsProvider)
-        .setTimedSchedule(schedule, picked.hour * 60 + picked.minute);
+    ref.read(autoUpdateActionsProvider).setTimedSchedule(schedule, picked);
   }
 
   static String _clock(int minutes) {

@@ -101,6 +101,7 @@ export 'text_field.dart';
 export 'text_loupe.dart';
 export 'theme.dart';
 export 'theme_cross_fade.dart';
+export 'time_picker.dart';
 export 'tooltip.dart';
 export 'typography.dart';
 export 'view_scope.dart';

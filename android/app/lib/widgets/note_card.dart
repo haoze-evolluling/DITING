@@ -11,16 +11,10 @@ class ProgressLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRSuperellipse(
-      borderRadius: AppRadius.standard,
-      child: LinearProgressIndicator(
-        value: value,
-        minHeight: minHeight,
-        backgroundColor: context.raisedSurfaceLevel.colorOf(
-          context.colorScheme,
-        ),
-        color: color,
-      ),
+    return CommonLinearProgress(
+      value: value,
+      minHeight: minHeight,
+      color: color,
     );
   }
 }

@@ -55,62 +55,64 @@ class _ErrorReportSheetState extends ConsumerState<ErrorReportSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: ListView(
-        shrinkWrap: true,
+    return Material(
+      type: MaterialType.transparency,
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           20,
           12,
           20,
           24 + MediaQuery.viewInsetsOf(context).bottom,
         ),
-        children: [
-          Text(l10n.errorReportTitle, style: AppTextRole.pageTitle.of(context)),
-          const SizedBox(height: 8),
-          Text(
-            l10n.errorReportIntro,
-            style: AppTextRole.supportingText.of(context),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            l10n.errorReportDescription,
-            style: AppTextRole.rowTitle.of(context),
-          ),
-          const SizedBox(height: 8),
-          FilledInputTheme(
-            child: AppTextField(
-              controller: _description,
-              minLines: 3,
-              maxLines: 5,
-              maxLength: 1000,
-              decoration: InputDecoration(
-                hintText: l10n.errorReportDescriptionHint,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.errorReportTitle,
+              style: AppTextRole.pageTitle.of(context),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.errorReportIntro,
+              style: AppTextRole.supportingText.of(context),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              l10n.errorReportDescription,
+              style: AppTextRole.rowTitle.of(context),
+            ),
+            const SizedBox(height: 8),
+            FilledInputTheme(
+              child: AppTextField(
+                controller: _description,
+                minLines: 3,
+                maxLines: 5,
+                maxLength: 1000,
+                decoration: InputDecoration(
+                  hintText: l10n.errorReportDescriptionHint,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          ListItem.toggle(
-            padding: EdgeInsets.zero,
-            leading: const Icon(TablerIcons.logs, size: 20),
-            title: Text(l10n.errorReportIncludeEvents),
-            value: _includeEvents,
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _includeEvents = value),
-          ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: _busy ? null : _export,
-            icon: _busy
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(TablerIcons.send),
-            label: Text(l10n.errorReportExport),
-          ),
-        ],
+            const SizedBox(height: 10),
+            ListItem.toggle(
+              padding: EdgeInsets.zero,
+              leading: const Icon(TablerIcons.logs, size: 20),
+              title: Text(l10n.errorReportIncludeEvents),
+              value: _includeEvents,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _includeEvents = value),
+            ),
+            const SizedBox(height: 14),
+            TonalButton(
+              icon: _busy
+                  ? const CommonCircleLoading(size: 18)
+                  : const Icon(TablerIcons.send),
+              label: l10n.errorReportExport,
+              onPressed: _busy ? null : _export,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -30,6 +30,7 @@ import 'chip.dart';
 import 'dialog.dart';
 import 'goo.dart';
 import 'inherited.dart';
+import 'linear_progress.dart';
 import 'liquid_glass.dart';
 import 'loading.dart';
 import 'navigation_dock.dart';

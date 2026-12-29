@@ -36,7 +36,7 @@ class _SubscriptionVersionPageState
     return CommonScaffold(
       title: l10n.ruleVersionsTitle,
       body: entriesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CommonCircleLoading()),
         error: (error, _) => PageBody(
           children: [ErrorNotice(message: l10n.ruleVersionsUnavailable)],
         ),
@@ -294,7 +294,7 @@ class _VersionHistory extends ConsumerWidget {
     final l10n = context.l10n;
     final repositoryAsync = ref.watch(ruleVersionRepositoryProvider);
     return repositoryAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const Center(child: CommonCircleLoading()),
       error: (error, _) => ErrorNotice(message: l10n.ruleVersionsUnavailable),
       data: (repository) {
         if (repository == null) {
@@ -305,7 +305,7 @@ class _VersionHistory extends ConsumerWidget {
           builder: (context, snapshot) {
             final history = snapshot.data;
             if (history == null) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(child: CommonCircleLoading());
             }
             if (history.isEmpty) {
               return const SizedBox.shrink();

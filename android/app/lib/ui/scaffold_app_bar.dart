@@ -148,7 +148,7 @@ extension CommonScaffoldStateAppBar on CommonScaffoldState {
             valueListenable: _loadingNotifier,
             builder: (_, value, _) {
               return value == true
-                  ? const LinearProgressIndicator()
+                  ? const CommonLinearProgress(minHeight: 4)
                   : Container();
             },
           ),

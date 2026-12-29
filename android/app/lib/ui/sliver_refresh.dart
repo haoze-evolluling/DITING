@@ -302,12 +302,14 @@ class _RefreshIndicatorState extends State<_RefreshIndicator>
   void _animate() {
     if (context.disableAnimations) {
       _motion.value = 1;
+    } else if (widget.glyph == null) {
+      if (_motion.isAnimating) _motion.stop();
     } else if (widget.held) {
       _motion
         ..value = 1
         ..repeat(period: _loop);
     } else if (widget.armed) {
-      _motion.forward(from: widget.glyph == null ? null : 0);
+      _motion.forward(from: 0);
     } else if (_motion.isAnimating) {
       _motion.value = 1;
     }
@@ -335,13 +337,14 @@ class _RefreshIndicatorState extends State<_RefreshIndicator>
       return SizedBox.square(
         dimension: 64,
         child: Center(
-          child: SizedBox.square(
-            dimension: 36,
-            child: CircularProgressIndicator(
-              value: widget.armed ? 1 : widget.progress,
-              strokeWidth: 3,
+          child: CustomPaint(
+            size: const Size.square(40),
+            painter: _PullRingPainter(
               color: color,
-              backgroundColor: color.withValues(alpha: 0.12),
+              progress: widget.armed ? 1 : widget.progress,
+              pull: true,
+              pulse: 0,
+              angle: 0,
             ),
           ),
         ),

@@ -113,18 +113,21 @@ class TonalButton extends StatelessWidget {
     super.key,
     this.size = TonalButtonSize.section,
     this.glyph,
+    this.icon,
     required this.label,
     required this.onPressed,
-  });
+  }) : assert(glyph == null || icon == null);
 
   final TonalButtonSize size;
   final IconData? glyph;
+  final Widget? icon;
   final String label;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     final glyph = this.glyph;
+    final icon = this.icon ?? (glyph == null ? null : Icon(glyph));
     final label = Text(this.label);
     return ElasticPress(
       enabled: onPressed != null,
@@ -136,11 +139,11 @@ class TonalButton extends StatelessWidget {
         child: TonalButtonTheme(
           grouped: true,
           size: size,
-          child: glyph == null
+          child: icon == null
               ? FilledButton(onPressed: onPressed, child: label)
               : FilledButton.icon(
                   onPressed: onPressed,
-                  icon: Icon(glyph),
+                  icon: icon,
                   label: label,
                 ),
         ),

@@ -8,11 +8,13 @@ class CommonLinearProgress extends StatefulWidget {
     super.key,
     this.value,
     this.backgroundColor,
+    this.color,
     this.minHeight = 4,
   });
 
   final double? value;
   final Color? backgroundColor;
+  final Color? color;
   final double minHeight;
 
   @override
@@ -38,12 +40,27 @@ class _CommonLinearProgressState extends State<CommonLinearProgress>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
   void didUpdateWidget(CommonLinearProgress oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value == null && !_controller.isAnimating) {
+    _syncAnimation();
+  }
+
+  void _syncAnimation() {
+    if (widget.value != null) {
+      if (_controller.isAnimating) _controller.stop();
+      return;
+    }
+    if (context.disableAnimations) {
+      if (_controller.isAnimating) _controller.stop();
+      if (_controller.value == 0) _controller.value = 0.25;
+    } else if (!_controller.isAnimating) {
       _controller.repeat();
-    } else if (widget.value != null && _controller.isAnimating) {
-      _controller.stop();
     }
   }
 
@@ -65,7 +82,7 @@ class _CommonLinearProgressState extends State<CommonLinearProgress>
       child: CustomPaint(
         painter: _LinearProgressPainter(
           track: widget.backgroundColor ?? colorScheme.secondaryContainer,
-          fill: colorScheme.primary,
+          fill: widget.color ?? colorScheme.primary,
           value: value?.clamp(0.0, 1.0),
           textDirection: Directionality.of(context),
           progress: _controller,
