@@ -1,6 +1,7 @@
 package com.haoze.diting.proxy
 
 import android.content.Context
+import com.haoze.diting.dataplane.DataPlaneState
 import com.haoze.diting.platform.ChannelResults
 import com.haoze.diting.platform.singleThreadExecutor
 import io.flutter.plugin.common.BinaryMessenger
@@ -24,21 +25,20 @@ class OutboundProxyBridge(private val context: Context) :
         private const val KEY_APP = "outbound_proxy_app"
         private const val KEY_SCOPE = "outbound_proxy_scope"
         private const val KEY_TARGET_APPS = "outbound_proxy_target_apps"
-        private const val KEY_STATUS = "outbound_proxy_status"
-        private const val KEY_STATUS_MESSAGE = "outbound_proxy_status_message"
+        private const val LEGACY_KEY_STATUS = "outbound_proxy_status"
+        private const val LEGACY_KEY_STATUS_MESSAGE = "outbound_proxy_status_message"
 
         private const val DEFAULT_HOST = "127.0.0.1"
         private const val DEFAULT_PORT = 7890
-        private const val DEFAULT_STATUS = "disabled"
 
         private val worker = singleThreadExecutor("diting-outbound-proxy")
 
         fun publishStatus(context: Context, state: String, message: String) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putString(KEY_STATUS, state.ifEmpty { DEFAULT_STATUS })
-                .putString(KEY_STATUS_MESSAGE, message)
-                .apply()
+            OutboundProxyStatusStore.write(context, state, message)
+        }
+
+        fun clearStatus(context: Context) {
+            OutboundProxyStatusStore.clear(context)
         }
     }
 
@@ -51,21 +51,20 @@ class OutboundProxyBridge(private val context: Context) :
             "read" -> worker.execute { runCatching { read() }.ship(result) }
             "write" -> worker.execute { runCatching { write(call) }.ship(result) }
             "reset" -> worker.execute { runCatching { reset() }.ship(result) }
-            "setStatus" -> {
-                val state = call.argument<String>("state") ?: DEFAULT_STATUS
-                val message = call.argument<String>("message").orEmpty()
-                worker.execute { runCatching { publishStatus(context, state, message) }.ship(result) }
-            }
             else -> result.notImplemented()
         }
     }
 
     private fun read(): Map<String, Any?> {
         val preferences = prefs()
-        val status = preferences.getString(KEY_STATUS, DEFAULT_STATUS)
-            ?.takeIf { it.isNotEmpty() } ?: DEFAULT_STATUS
+        val enabled = preferences.getBoolean(KEY_ENABLED, false)
+        val status = OutboundProxyStatusStore.resolve(
+            enabled = enabled,
+            stored = OutboundProxyStatusStore.read(context),
+            tunnelRunning = DataPlaneState.isRunning(context, DataPlaneState.Mode.NORMAL),
+        )
         return mapOf(
-            "enabled" to preferences.getBoolean(KEY_ENABLED, false),
+            "enabled" to enabled,
             "protocol" to OutboundProxyNative.protocolOf(
                 preferences.getString(KEY_PROTOCOL, null),
             ),
@@ -80,8 +79,8 @@ class OutboundProxyBridge(private val context: Context) :
             "proxyAppPackage" to preferences.getString(KEY_APP, "").orEmpty(),
             "scope" to OutboundProxyNative.scopeOf(preferences.getString(KEY_SCOPE, null)),
             "targetPackages" to preferences.getStringSet(KEY_TARGET_APPS, null).orEmpty().toList(),
-            "status" to status,
-            "statusMessage" to (preferences.getString(KEY_STATUS_MESSAGE, "") ?: ""),
+            "status" to status.state,
+            "statusMessage" to status.message,
         )
     }
 
@@ -108,6 +107,8 @@ class OutboundProxyBridge(private val context: Context) :
                         .filterIsInstance<String>(),
                 ).toSet(),
             )
+            .remove(LEGACY_KEY_STATUS)
+            .remove(LEGACY_KEY_STATUS_MESSAGE)
             .apply()
     }
 
@@ -122,9 +123,10 @@ class OutboundProxyBridge(private val context: Context) :
             .remove(KEY_APP)
             .remove(KEY_SCOPE)
             .remove(KEY_TARGET_APPS)
-            .remove(KEY_STATUS)
-            .remove(KEY_STATUS_MESSAGE)
+            .remove(LEGACY_KEY_STATUS)
+            .remove(LEGACY_KEY_STATUS_MESSAGE)
             .apply()
+        OutboundProxyStatusStore.clear(context)
     }
 
     private fun prefs() = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

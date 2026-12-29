@@ -66,6 +66,9 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage>
   @override
   void onPageVisibilityChanged(bool visible) {
     _visible = visible;
+    if (visible) {
+      _refresh();
+    }
     _syncPolling(ref.read(outboundProxyConfigProvider).value);
   }
 
@@ -76,7 +79,18 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage>
       return;
     }
     _foreground = foreground;
+    if (foreground) {
+      _refresh();
+    }
     _syncPolling(ref.read(outboundProxyConfigProvider).value);
+  }
+
+  void _refresh() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _bump();
+      }
+    });
   }
 
   void _syncPolling(OutboundProxyConfig? config) {
@@ -108,12 +122,8 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage>
 
   void _bump() => ref.read(outboundProxyRevisionProvider.notifier).bump();
 
-  Future<void> _persist(OutboundProxyConfig config, {String? status}) async {
-    final store = ref.read(outboundProxyStoreProvider);
-    await store.write(config);
-    if (status != null) {
-      await store.setStatus(status, '');
-    }
+  Future<void> _persist(OutboundProxyConfig config) async {
+    await ref.read(outboundProxyStoreProvider).write(config);
     _bump();
   }
 
@@ -150,7 +160,7 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage>
     }
     setState(() => _saving = true);
     try {
-      await _persist(draft, status: draft.enabled ? 'connecting' : 'disabled');
+      await _persist(draft);
       _loaded = draft;
       if (mounted) showAppSnack(context, l10n.outboundSaved);
     } on Object catch (error) {
@@ -267,10 +277,7 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage>
                 value: config.enabled,
                 onChanged: _saving
                     ? null
-                    : (value) => _persist(
-                        config.copyWith(enabled: value),
-                        status: value ? 'connecting' : 'disabled',
-                      ),
+                    : (value) => _persist(config.copyWith(enabled: value)),
               ),
               ListItem(
                 leading: const Icon(TablerIcons.apps),

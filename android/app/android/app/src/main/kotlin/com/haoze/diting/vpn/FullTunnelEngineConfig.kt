@@ -36,6 +36,7 @@ internal object FullTunnelEngineConfig {
         plane: EngineDataPlane,
     ) {
         if (!dnsOnly) {
+            OutboundProxyBridge.clearStatus(context)
             val proxyError = engine.configureOutboundProxy(
                 OutboundProxyScope.resolve(
                     context,

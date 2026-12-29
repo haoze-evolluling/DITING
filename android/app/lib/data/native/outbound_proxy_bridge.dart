@@ -156,8 +156,6 @@ abstract class OutboundProxyStore {
   Future<void> write(OutboundProxyConfig config);
 
   Future<void> reset();
-
-  Future<void> setStatus(String state, String message);
 }
 
 class MethodChannelOutboundProxyStore implements OutboundProxyStore {
@@ -182,10 +180,6 @@ class MethodChannelOutboundProxyStore implements OutboundProxyStore {
 
   @override
   Future<void> reset() => _channel.invokeMethod<void>('reset');
-
-  @override
-  Future<void> setStatus(String state, String message) => _channel
-      .invokeMethod<void>('setStatus', {'state': state, 'message': message});
 }
 
 class MemoryOutboundProxyStore implements OutboundProxyStore {
@@ -199,8 +193,4 @@ class MemoryOutboundProxyStore implements OutboundProxyStore {
 
   @override
   Future<void> reset() async => _config = const OutboundProxyConfig();
-
-  @override
-  Future<void> setStatus(String state, String message) async =>
-      _config = _config.copyWith(status: state, statusMessage: message);
 }

@@ -62,6 +62,7 @@ filesDir/dataplane/state-<mode>.json
 | 文件 | 写入方 | 读取方 | 说明 |
 | --- | --- | --- | --- |
 | `dns_vpn_prefs` / `express_vpn_prefs` | 主进程 | 数据面（启动时） | 用户设置：协议、分流、工作模式等 |
+| `filesDir/dataplane/outbound-proxy-status.json` | 数据面 | 主进程 | 出站代理引擎状态（connecting / ready / error）；原子写入，主进程每次直接读文件 |
 | `?vpn_prefs_start` | 数据面 | 主进程 / 数据面 | 最近一次启动参数；启动时一次性读取 |
 | `vpn_runtime_state` | 数据面 | 数据面 | `vpn_running` 运行标记 |
 | `server_mode_prefs` | 主进程 | 数据面（启动时） | 服务器模式设置与 `cache_dns_config` |
