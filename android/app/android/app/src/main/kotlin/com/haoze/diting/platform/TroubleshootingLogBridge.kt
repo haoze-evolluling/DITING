@@ -23,6 +23,8 @@ class TroubleshootingLogBridge(private val context: Context) : MethodChannel.Met
         private const val SHARE_DIR = "troubleshooting-share"
         private const val MIME_TEXT = "text/plain"
         private const val TAG = "TroubleshootingLogBridge"
+
+        private val workers = singleThreadExecutor("diting-troubleshooting-logs")
     }
 
     private val crashStore = AppStorageCleaner(context)
@@ -33,14 +35,49 @@ class TroubleshootingLogBridge(private val context: Context) : MethodChannel.Met
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "list" -> result.success(list())
-            "read" -> result.success(read(call))
-            "delete" -> result.success(delete(call))
-            "share" -> result.success(share(call))
-            "shareAll" -> result.success(shareAll())
-            "download" -> result.success(download(call))
-            "downloadAll" -> result.success(downloadAll())
-            "clearAll" -> result.success(clearAll())
+            "list" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { list() }
+                        .getOrElse { mapOf("items" to emptyList<Map<String, Any>>()) },
+                )
+            }
+            "read" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { read(call) }
+                        .getOrElse { mapOf("content" to null, "truncated" to false) },
+                )
+            }
+            "delete" -> workers.execute {
+                ChannelResults.success(result, runCatching { delete(call) }.getOrDefault(false))
+            }
+            "share" -> workers.execute {
+                ChannelResults.success(result, runCatching { share(call) }.getOrDefault(false))
+            }
+            "shareAll" -> workers.execute {
+                ChannelResults.success(result, runCatching { shareAll() }.getOrDefault(false))
+            }
+            "download" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { download(call) }.getOrElse { DownloadWrite.failed().toMap() },
+                )
+            }
+            "downloadAll" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { downloadAll() }
+                        .getOrElse { mapOf("saved" to 0, "failed" to 0) },
+                )
+            }
+            "clearAll" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { clearAll() }
+                        .getOrElse { mapOf("runtime" to 0, "crash" to 0) },
+                )
+            }
             else -> result.notImplemented()
         }
     }
@@ -154,7 +191,10 @@ class TroubleshootingLogBridge(private val context: Context) : MethodChannel.Met
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(chooser)
+        mainThreadHandler().post {
+            runCatching { context.startActivity(chooser) }
+                .onFailure { Log.w(TAG, "share launch failed", it) }
+        }
         true
     }.onFailure {
         Log.w(TAG, "share failed: ${files.joinToString { it.name }}", it)

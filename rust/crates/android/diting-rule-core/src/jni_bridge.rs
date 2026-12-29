@@ -1,5 +1,5 @@
 use jni::errors::{Error, LogErrorAndDefault};
-use jni::objects::{JByteArray, JObject};
+use jni::objects::{JByteArray, JObject, JString};
 use jni::sys::{jboolean, jint};
 use jni::{Env, EnvUnowned};
 
@@ -44,6 +44,32 @@ pub extern "system" fn Java_com_haoze_diting_core_rule_RustRuleIndexCompiler_com
                 crate::dtri::compile_packed(payload)
             }
         })
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_haoze_diting_core_rule_RustRuleIndexCompiler_compileFile<'local>(
+    mut env: EnvUnowned<'local>,
+    _this: JObject<'local>,
+    packed_path: JString<'local>,
+    output_path: JString<'local>,
+    dedupe_hierarchy: jboolean,
+) -> jboolean {
+    resolve(&mut env, |env| {
+        let packed = packed_path.try_to_string(env)?;
+        let output = output_path.try_to_string(env)?;
+        let written = std::fs::read(&packed)
+            .ok()
+            .and_then(|payload| {
+                if dedupe_hierarchy {
+                    crate::dtri::compile_packed_deduped(&payload)
+                } else {
+                    crate::dtri::compile_packed(&payload)
+                }
+            })
+            .and_then(|image| std::fs::write(&output, image).ok())
+            .is_some();
+        Ok(written)
     })
 }
 

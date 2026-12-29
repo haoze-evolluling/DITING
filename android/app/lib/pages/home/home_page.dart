@@ -6,6 +6,7 @@ import 'package:diting_android/pages/server/server_home_page.dart';
 import 'package:diting_android/router.dart';
 import 'package:diting_android/routes/routes.dart';
 import 'package:diting_android/state/dashboard_providers.dart';
+import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/state/log_refresh_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -22,7 +23,10 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage>
-    with WidgetsBindingObserver, PageVisibilityMixin<HomePage> {
+    with
+        WidgetsBindingObserver,
+        PageVisibilityMixin<HomePage>,
+        LogScopeVisibilityMixin<HomePage> {
   SpeedSeriesNotifier? _speed;
   LogLiveRefreshNotifier? _logRefresh;
   bool _polling = false;
@@ -36,8 +40,17 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   @override
+  List<LogDataScope> get logScopes => const [
+    LogDataScope.dashboard,
+    LogDataScope.logStats,
+    LogDataScope.trafficSnapshot,
+  ];
+
+  @override
   void onPageVisibilityChanged(bool visible) {
-    if (ref.read(workModeProvider) == AppWorkMode.server) return;
+    final server = ref.read(workModeProvider) == AppWorkMode.server;
+    syncLogScopes(visible && !server);
+    if (server) return;
     if (visible == _polling) return;
     _polling = visible;
     if (visible) {
@@ -58,6 +71,7 @@ class _HomePageState extends ConsumerState<HomePage>
 
   @override
   void dispose() {
+    detachLogScopes();
     if (_polling) {
       _speed?.detachPolling();
       _logRefresh?.detachPolling();
@@ -69,6 +83,7 @@ class _HomePageState extends ConsumerState<HomePage>
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(workModeProvider);
+    syncLogScopes(pageVisible && mode != AppWorkMode.server);
     if (mode == AppWorkMode.server) return const ServerHomePage();
     final power = ref.watch(powerProvider);
     final editing = ref.watch(dashboardEditingProvider);

@@ -1,7 +1,9 @@
 library;
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:diting_android/data/rust/rust_rule_import_core.dart';
 import 'package:diting_android/data/rust/rust_rule_store_core.dart';
@@ -201,6 +203,47 @@ class RuleImporter {
     required String? knownHash,
     required int now,
     int maxVersionRules = 60000,
+  }) => _importDocument(
+    document: document,
+    source: source,
+    staging: staging,
+    enabled: enabled,
+    subscriptionId: subscriptionId,
+    knownHash: knownHash,
+    now: now,
+    maxVersionRules: maxVersionRules,
+  );
+
+  Future<RuleDocumentImport> importDocumentBytes(
+    Uint8List documentBytes, {
+    required String source,
+    required String staging,
+    required bool enabled,
+    required int subscriptionId,
+    required String? knownHash,
+    required int now,
+    int maxVersionRules = 60000,
+  }) => _importDocument(
+    documentBytes: documentBytes,
+    source: source,
+    staging: staging,
+    enabled: enabled,
+    subscriptionId: subscriptionId,
+    knownHash: knownHash,
+    now: now,
+    maxVersionRules: maxVersionRules,
+  );
+
+  Future<RuleDocumentImport> _importDocument({
+    String? document,
+    Uint8List? documentBytes,
+    required String source,
+    required String staging,
+    required bool enabled,
+    required int subscriptionId,
+    required String? knownHash,
+    required int now,
+    int maxVersionRules = 60000,
   }) async {
     final request = <String, Object?>{
       'dbPath': _db.path,
@@ -216,12 +259,21 @@ class RuleImporter {
       'maxVersionRules': maxVersionRules,
     };
     final answer = Platform.isAndroid
-        ? await RuleImportClient.instance.importDocument(request, document)
-        : await Isolate.run(
-            () => RustRuleImportCore.instance.run(
-              Map<String, Object?>.of(request)..['text'] = document,
-            ),
-          );
+        ? documentBytes != null
+              ? await RuleImportClient.instance.importDocumentBytes(
+                  request,
+                  documentBytes,
+                )
+              : await RuleImportClient.instance.importDocument(
+                  request,
+                  document ?? '',
+                )
+        : await Isolate.run(() {
+            final text = document ?? utf8.decode(documentBytes ?? Uint8List(0));
+            return RustRuleImportCore.instance.run(
+              Map<String, Object?>.of(request)..['text'] = text,
+            );
+          });
     if (answer['error'] case final error?) {
       throw RuleImportException(error.toString());
     }

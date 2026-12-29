@@ -4,8 +4,8 @@ pub fn get<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     value.as_object().and_then(|record| record.get(key))
 }
 
-pub fn text(value: &Value, key: &str) -> Option<String> {
-    get(value, key).and_then(Value::as_str).map(str::to_string)
+pub fn text<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
+    get(value, key).and_then(Value::as_str)
 }
 
 pub fn flag(value: &Value, key: &str) -> Option<bool> {

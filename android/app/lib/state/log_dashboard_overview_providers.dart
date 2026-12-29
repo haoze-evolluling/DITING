@@ -136,19 +136,24 @@ LogRecentRequest _recentOfKernel(Map<String, Object?> row) {
 }
 
 final logDashboardProvider = FutureProvider<LogDashboardSnapshot>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.dashboard));
   final mode = ref.watch(logModeProvider);
   final withHttp = ref.watch(workModeProvider).hasTunnelFeatures;
   final off = mode == LegacyLogMode.off;
   final filteredMode = mode == LegacyLogMode.blockedAndErrors;
   final sinceMs = _dayStartMillis();
   final nowMs = DateTime.now().millisecondsSinceEpoch;
-
-  final db = await ref.watch(activeLogDatabaseProvider.future);
-  if (db == null) return const LogDashboardSnapshot.empty();
-  final subscriptionDb = off
+  final names = providerDisplayNames(ref.watch(legacySettingsProvider).dataset);
+  final dbFuture = ref.watch(activeLogDatabaseProvider.future);
+  final subscriptionFuture = off
       ? null
-      : await ref.watch(subscriptionDatabaseProvider.future);
+      : ref.watch(subscriptionDatabaseProvider.future);
+
+  final db = await dbFuture;
+  if (db == null) return const LogDashboardSnapshot.empty();
+  final subscriptionDb = subscriptionFuture == null
+      ? null
+      : await subscriptionFuture;
   final core = RustLogQueryCore.instance;
 
   DnsLogDailyStats? dnsDaily;
@@ -188,8 +193,6 @@ final logDashboardProvider = FutureProvider<LogDashboardSnapshot>((ref) async {
     'race.ranking',
     await _raw(db, 'race.ranking', {'since': sinceMs, 'limit': _topListLimit}),
   );
-
-  final names = providerDisplayNames(ref.watch(legacySettingsProvider).dataset);
 
   final bootstrapRows = core.rows(
     'bootstrap.stat',
@@ -388,30 +391,35 @@ final logDashboardProvider = FutureProvider<LogDashboardSnapshot>((ref) async {
         ),
     ],
   );
-});
+}, isAutoDispose: true);
 
 final logOverviewBreakdownProvider = Provider<LogTrafficBreakdown?>(
   (ref) =>
       ref.watch(logDashboardProvider.select((async) => async.value?.breakdown)),
+  isAutoDispose: true,
 );
 
 final logOverviewQualityProvider = Provider<LogDnsQuality?>(
   (ref) =>
       ref.watch(logDashboardProvider.select((async) => async.value?.quality)),
+  isAutoDispose: true,
 );
 
 final logOverviewRaceProvider = Provider<LogRaceSummary?>(
   (ref) => ref.watch(logDashboardProvider.select((async) => async.value?.race)),
+  isAutoDispose: true,
 );
 
 final logOverviewBootstrapProvider = Provider<LogBootstrapSummary?>(
   (ref) =>
       ref.watch(logDashboardProvider.select((async) => async.value?.bootstrap)),
+  isAutoDispose: true,
 );
 
 final logOverviewOffModeProvider = Provider<LogOffModeStats?>(
   (ref) =>
       ref.watch(logDashboardProvider.select((async) => async.value?.offMode)),
+  isAutoDispose: true,
 );
 
 final logOverviewRecentRequestsProvider = Provider<List<LogRecentRequest>>(
@@ -420,6 +428,7 @@ final logOverviewRecentRequestsProvider = Provider<List<LogRecentRequest>>(
       (async) => async.value?.recentRequests ?? const [],
     ),
   ),
+  isAutoDispose: true,
 );
 
 final logOverviewCacheHotspotsProvider = Provider<List<LogCacheHotspot>>(
@@ -428,6 +437,7 @@ final logOverviewCacheHotspotsProvider = Provider<List<LogCacheHotspot>>(
       (async) => async.value?.cacheHotspots ?? const [],
     ),
   ),
+  isAutoDispose: true,
 );
 
 final logOverviewRaceWinnersProvider = Provider<List<LogRaceWinner>>(
@@ -436,6 +446,7 @@ final logOverviewRaceWinnersProvider = Provider<List<LogRaceWinner>>(
       (async) => async.value?.raceWinners ?? const [],
     ),
   ),
+  isAutoDispose: true,
 );
 
 final logOverviewBootstrapIpsProvider = Provider<List<LogBootstrapIp>>(
@@ -444,6 +455,7 @@ final logOverviewBootstrapIpsProvider = Provider<List<LogBootstrapIp>>(
       (async) => async.value?.bootstrapIps ?? const [],
     ),
   ),
+  isAutoDispose: true,
 );
 
 final logOverviewSubscriptionBlocksProvider =
@@ -453,14 +465,17 @@ final logOverviewSubscriptionBlocksProvider =
           (async) => async.value?.subscriptionBlocks ?? const [],
         ),
       ),
+      isAutoDispose: true,
     );
 
 final logOverviewReadyProvider = Provider<bool>(
   (ref) => ref.watch(logDashboardProvider.select((async) => async.hasValue)),
+  isAutoDispose: true,
 );
 
 final logOverviewHighlightedTotalProvider = Provider<int>(
   (ref) => ref.watch(
     logDashboardProvider.select((async) => async.value?.highlightedTotal ?? 0),
   ),
+  isAutoDispose: true,
 );

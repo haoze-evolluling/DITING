@@ -130,6 +130,8 @@ class DnsQueryRepository {
     };
   }
 
+  static const _searchWindowMs = 7 * 24 * 60 * 60 * 1000;
+
   Future<List<DnsLogRow>> recent({
     int limit = 200,
     RequestStatus status = RequestStatus.all,
@@ -137,12 +139,54 @@ class DnsQueryRepository {
     String? packageName,
     int? before,
   }) async {
+    final searching = query.trim().isNotEmpty || status != RequestStatus.all;
+    if (!searching) {
+      return _recent(
+        limit: limit,
+        status: status,
+        query: query,
+        packageName: packageName,
+        before: before,
+      );
+    }
+    final anchor = before ?? DateTime.now().millisecondsSinceEpoch;
+    final windowStart = anchor - _searchWindowMs;
+    final first = await _recent(
+      limit: limit,
+      status: status,
+      query: query,
+      packageName: packageName,
+      before: before,
+      since: windowStart,
+    );
+    if (first.length >= limit || windowStart <= 0) return first;
+    final remaining = limit - first.length;
+    if (remaining <= 0) return first;
+    final older = await _recent(
+      limit: remaining,
+      status: status,
+      query: query,
+      packageName: packageName,
+      before: windowStart - 1,
+    );
+    return [...first, ...older];
+  }
+
+  Future<List<DnsLogRow>> _recent({
+    required int limit,
+    required RequestStatus status,
+    required String query,
+    String? packageName,
+    int? before,
+    int? since,
+  }) async {
     final plan = RustLogQueryCore.instance.plan('dns.query.recent', {
       'limit': limit,
       'status': status.token,
       'query': query,
       'packageName': ?packageName,
       'before': ?before,
+      'since': ?since,
     });
     final rows = await _db.rawQuery(plan.sql, plan.args);
     return [

@@ -233,7 +233,7 @@ TrafficPoint _dayPoint(
 }
 
 final trafficViewDataProvider = FutureProvider<TrafficViewData>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.trafficView));
   final state = ref.watch(trafficViewProvider);
   final range = ref.watch(trafficRangeProvider);
   final selected =
@@ -270,4 +270,4 @@ final trafficViewDataProvider = FutureProvider<TrafficViewData>((ref) async {
         rows.isNotEmpty &&
         points.every((point) => point.total == 0),
   );
-});
+}, isAutoDispose: true);

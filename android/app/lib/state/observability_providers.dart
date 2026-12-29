@@ -295,7 +295,7 @@ class RequestFeedLoader extends AsyncNotifier<RequestFeed> {
   @override
   Future<RequestFeed> build() async {
     final query = watchQuery(ref);
-    if (!_paged) ref.watch(dnsLogRevisionProvider);
+    if (!_paged) ref.watch(logDataRevisionProvider(LogDataScope.observability));
     final generation = ++_generation;
     _cursor = null;
     _paged = false;
@@ -382,7 +382,7 @@ class AppRequestCount {
 final requestAppCountsProvider = FutureProvider<List<AppRequestCount>>((
   ref,
 ) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.observability));
   final noHttp = !ref.watch(workModeProvider).hasTunnelFeatures;
 
   Future<Map<String, int>> dnsCounts() async {
@@ -414,16 +414,16 @@ final requestAppCountsProvider = FutureProvider<List<AppRequestCount>>((
         count: (row['count'] as num?)?.toInt() ?? 0,
       ),
   ];
-});
+}, isAutoDispose: true);
 
 const _noDnsRows = <DnsLogRow>[];
 
 final dnsQueryWindowProvider = FutureProvider<List<DnsLogRow>>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.observability));
   final db = await ref.watch(activeLogDatabaseProvider.future);
   if (db == null) return _noDnsRows;
   return DnsQueryRepository(db).recent(limit: _dnsWindowSize);
-});
+}, isAutoDispose: true);
 
 const _dnsWindowSize = 300;
 
@@ -459,11 +459,11 @@ final dnsQueryTextProvider = NotifierProvider<DnsQueryTextNotifier, String>(
 );
 
 final dnsQueriesProvider = FutureProvider<List<DnsLogRow>>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.observability));
   final status = ref.watch(dnsQueryStatusProvider);
   final query = ref.watch(dnsQueryTextProvider);
   final db = await ref.watch(activeLogDatabaseProvider.future);
   if (db == null) return _noDnsRows;
   return DnsQueryRepository(db)
       .recent(limit: _dnsWindowSize, status: status, query: query);
-});
+}, isAutoDispose: true);

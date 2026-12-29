@@ -38,6 +38,10 @@ class _RulesPageState extends ConsumerState<RulesPage>
 
   bool _appActive = true;
 
+  List<MockRule>? _sectionsSource;
+
+  List<RuleSection> _sections = const [];
+
   RuleKind get _kind => switch (widget.kind) {
     'allow' => RuleKind.allow,
     'rewrite' => RuleKind.rewrite,
@@ -253,6 +257,13 @@ class _RulesPageState extends ConsumerState<RulesPage>
     ),
   );
 
+  List<RuleSection> _sectionsOf(List<MockRule> visible) {
+    if (identical(_sectionsSource, visible)) return _sections;
+    _sectionsSource = visible;
+    _sections = ruleSections(visible);
+    return _sections;
+  }
+
   Future<void> _togglePresetEditing(bool value) async {
     if (!value) {
       ref.read(allowPresetEditableProvider.notifier).set(false);
@@ -396,7 +407,7 @@ class _RulesPageState extends ConsumerState<RulesPage>
               ),
             )
           else
-            for (final section in ruleSections(visible))
+            for (final section in _sectionsOf(visible))
               ...ruleSectionSlivers(
                 source: section.source,
                 rules: section.rules,

@@ -3,7 +3,6 @@ library;
 import 'package:diting_android/app/l10n/l10n.dart';
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:diting_android/data/db/app_database.dart';

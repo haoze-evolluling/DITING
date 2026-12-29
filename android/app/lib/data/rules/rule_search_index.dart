@@ -34,7 +34,13 @@ class RuleSearchIndex {
 }
 
 Uint8List _encode(List<RuleSearchEntry> entries) {
-  final writer = _PayloadWriter(12 + entries.length * 32);
+  var capacity = 12;
+  for (final entry in entries) {
+    capacity += 4 + _utf8Length(entry.pattern);
+    final target = entry.target;
+    capacity += target == null ? 4 : 4 + _utf8Length(target);
+  }
+  final writer = _PayloadWriter(capacity);
   writer.u32(_buildMagic);
   writer.u32(_searchAbiVersion);
   writer.u32(entries.length);
@@ -50,8 +56,32 @@ Uint8List _encode(List<RuleSearchEntry> entries) {
   return writer.take();
 }
 
+int _utf8Length(String value) {
+  var length = 0;
+  final units = value.length;
+  for (var index = 0; index < units; index++) {
+    final unit = value.codeUnitAt(index);
+    if (unit < 0x80) {
+      length += 1;
+    } else if (unit < 0x800) {
+      length += 2;
+    } else if (unit >= 0xD800 &&
+        unit <= 0xDBFF &&
+        index + 1 < units &&
+        value.codeUnitAt(index + 1) >= 0xDC00 &&
+        value.codeUnitAt(index + 1) <= 0xDFFF) {
+      length += 4;
+      index++;
+    } else {
+      length += 3;
+    }
+  }
+  return length;
+}
+
 class _PayloadWriter {
-  _PayloadWriter(int capacity) : _bytes = Uint8List(capacity < 64 ? 64 : capacity);
+  _PayloadWriter(int capacity)
+    : _bytes = Uint8List(capacity < 64 ? 64 : capacity);
 
   Uint8List _bytes;
   int _length = 0;
@@ -63,14 +93,14 @@ class _PayloadWriter {
   }
 
   void string(String value) {
-    final units = value.codeUnits;
-    _reserve(4 + units.length);
+    final units = value.length;
+    _reserve(4 + units);
     final lengthAt = _length;
     _length += 4;
     final bytesAt = _length;
     var ascii = true;
-    for (var index = 0; index < units.length; index++) {
-      final unit = units[index];
+    for (var index = 0; index < units; index++) {
+      final unit = value.codeUnitAt(index);
       if (unit >= 0x80) {
         ascii = false;
         break;
@@ -84,11 +114,9 @@ class _PayloadWriter {
       _bytes.setRange(_length, _length + bytes.length, bytes);
       _length += bytes.length;
     }
-    _bytes.buffer.asByteData(lengthAt, 4).setUint32(
-      0,
-      _length - bytesAt,
-      Endian.little,
-    );
+    _bytes.buffer
+        .asByteData(lengthAt, 4)
+        .setUint32(0, _length - bytesAt, Endian.little);
   }
 
   Uint8List take() => Uint8List.sublistView(_bytes, 0, _length);

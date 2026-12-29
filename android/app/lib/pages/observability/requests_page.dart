@@ -74,7 +74,10 @@ class RequestFeedView extends ConsumerStatefulWidget {
   ConsumerState<RequestFeedView> createState() => _RequestFeedViewState();
 }
 
-class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
+class _RequestFeedViewState extends ConsumerState<RequestFeedView>
+    with
+        PageVisibilityMixin<RequestFeedView>,
+        LogScopeVisibilityMixin<RequestFeedView> {
   static const _searchDebounce = Duration(milliseconds: 250);
 
   Timer? _searchTimer;
@@ -82,7 +85,14 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
   static const double _loadMoreThreshold = 240;
 
   @override
+  List<LogDataScope> get logScopes => const [LogDataScope.observability];
+
+  @override
+  void onPageVisibilityChanged(bool visible) => syncLogScopes(visible);
+
+  @override
   void dispose() {
+    detachLogScopes();
     _searchTimer?.cancel();
     super.dispose();
   }

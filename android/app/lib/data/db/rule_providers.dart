@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:diting_android/data/db/datasets.dart';
 import 'package:diting_android/data/db/rule_bootstrap.dart';
@@ -68,6 +69,109 @@ final ruleRepositoryProvider = Provider<RuleRepository?>((ref) {
 
 const _ruleFlushInterval = Duration(milliseconds: 320);
 
+class RuleListStats {
+  const RuleListStats({this.total = 0, this.enabled = 0, this.custom = 0});
+
+  final int total;
+  final int enabled;
+  final int custom;
+}
+
+class RuleListChunks extends ListBase<MockRule> {
+  RuleListChunks._(
+    this._chunks,
+    this._offsets,
+    this._length,
+    this.stats,
+    this.hasAppScope,
+  );
+
+  factory RuleListChunks.fromChunks(
+    List<List<MockRule>> chunks,
+    RuleListStats stats,
+    bool hasAppScope,
+  ) {
+    final offsets = <int>[];
+    var total = 0;
+    for (final chunk in chunks) {
+      offsets.add(total);
+      total += chunk.length;
+    }
+    return RuleListChunks._(
+      List.unmodifiable(chunks),
+      List.unmodifiable(offsets),
+      total,
+      stats,
+      hasAppScope,
+    );
+  }
+
+  final List<List<MockRule>> _chunks;
+  final List<int> _offsets;
+  final int _length;
+  final RuleListStats stats;
+  final bool hasAppScope;
+
+  @override
+  int get length => _length;
+
+  @override
+  set length(int value) =>
+      throw UnsupportedError('RuleListChunks is immutable');
+
+  @override
+  MockRule operator [](int index) {
+    if (index < 0 || index >= _length) {
+      throw RangeError.index(index, this);
+    }
+    var low = 0;
+    var high = _offsets.length - 1;
+    while (low < high) {
+      final mid = (low + high + 1) >> 1;
+      if (_offsets[mid] <= index) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    return _chunks[low][index - _offsets[low]];
+  }
+
+  @override
+  void operator []=(int index, MockRule value) =>
+      throw UnsupportedError('RuleListChunks is immutable');
+
+  @override
+  Iterator<MockRule> get iterator => _RuleListChunksIterator(this);
+}
+
+class _RuleListChunksIterator implements Iterator<MockRule> {
+  _RuleListChunksIterator(this._list);
+
+  final RuleListChunks _list;
+  int _chunk = 0;
+  int _index = 0;
+  MockRule? _current;
+
+  @override
+  MockRule get current => _current as MockRule;
+
+  @override
+  bool moveNext() {
+    while (_chunk < _list._chunks.length) {
+      final chunk = _list._chunks[_chunk];
+      if (_index < chunk.length) {
+        _current = chunk[_index++];
+        return true;
+      }
+      _chunk++;
+      _index = 0;
+    }
+    _current = null;
+    return false;
+  }
+}
+
 class InitialRulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
   static const _pageSize = RuleRepository.loadPageSize;
 
@@ -89,6 +193,12 @@ class InitialRulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
 
   final Map<RuleKind, List<MockRule>> _pending = {};
 
+  final Map<RuleKind, List<List<MockRule>>> _chunks = {};
+
+  final Map<RuleKind, RuleListStats> _stats = {};
+
+  final Map<RuleKind, bool> _hasAppScope = {};
+
   final Map<RuleKind, int> _loadedThrough = {};
 
   Timer? _flushTimer;
@@ -103,6 +213,9 @@ class InitialRulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     _generation++;
     _cancelFlush();
     _pending.clear();
+    _chunks.clear();
+    _stats.clear();
+    _hasAppScope.clear();
     _loadedThrough.clear();
     _completed.clear();
     if (_allDone?.isCompleted ?? false) {
@@ -191,6 +304,9 @@ class InitialRulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
   void clear() {
     _cancelFlush();
     _pending.clear();
+    _chunks.clear();
+    _stats.clear();
+    _hasAppScope.clear();
     _loadedThrough.clear();
     _completed.clear();
     state = _emptyRules();
@@ -449,8 +565,26 @@ class InitialRulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     if (_pending.isEmpty) return;
     final next = <RuleKind, List<MockRule>>{...state};
     for (final entry in _pending.entries) {
-      if (entry.value.isEmpty) continue;
-      next[entry.key] = [...?next[entry.key], ...entry.value];
+      final page = entry.value;
+      if (page.isEmpty) continue;
+      final kind = entry.key;
+      var stats = _stats[kind] ?? const RuleListStats();
+      var hasScoped = _hasAppScope[kind] ?? false;
+      var total = stats.total;
+      var enabled = stats.enabled;
+      var custom = stats.custom;
+      for (final rule in page) {
+        total++;
+        if (rule.enabled) enabled++;
+        if (rule.source == RuleSource.user) custom++;
+        if (rule.appScope != null) hasScoped = true;
+      }
+      stats = RuleListStats(total: total, enabled: enabled, custom: custom);
+      _stats[kind] = stats;
+      _hasAppScope[kind] = hasScoped;
+      final chunks = [...?_chunks[kind], page];
+      _chunks[kind] = chunks;
+      next[kind] = RuleListChunks.fromChunks(chunks, stats, hasScoped);
     }
     _pending.clear();
     _cancelFlush();

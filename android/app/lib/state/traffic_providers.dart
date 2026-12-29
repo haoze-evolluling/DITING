@@ -166,16 +166,16 @@ final trafficSearchProvider = NotifierProvider<TrafficSearchNotifier, String>(
 );
 
 final trafficSnapshotProvider = FutureProvider<TrafficSnapshot>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.trafficSnapshot));
   final window = ref.watch(trafficWindowProvider);
   return _loadSnapshot(ref, window);
-});
+}, isAutoDispose: true);
 
 final trafficSnapshotOfProvider =
     FutureProvider.family<TrafficSnapshot, TrafficWindow>((ref, window) {
-      ref.watch(dnsLogRevisionProvider);
+      ref.watch(logDataRevisionProvider(LogDataScope.trafficSnapshot));
       return _loadSnapshot(ref, window);
-    });
+    }, isAutoDispose: true);
 
 const trafficHideSystemAppsKey = 'traffic_stats_hide_system_apps';
 

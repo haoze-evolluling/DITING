@@ -32,9 +32,19 @@ internal object TroubleshootingLogStore {
 
     fun read(context: Context, kind: String, name: String): Pair<String?, Boolean> {
         val file = resolve(context, kind, name) ?: return null to false
-        val text = runCatching { file.readText() }.getOrNull() ?: return null to false
-        val truncated = text.length > MAX_READ_CHARS
-        return text.take(MAX_READ_CHARS) to truncated
+        return runCatching {
+            file.bufferedReader(Charsets.UTF_8).use { reader ->
+                val buffer = CharArray(MAX_READ_CHARS + 1)
+                var total = 0
+                while (total < buffer.size) {
+                    val read = reader.read(buffer, total, buffer.size - total)
+                    if (read < 0) break
+                    total += read
+                }
+                val truncated = total > MAX_READ_CHARS
+                String(buffer, 0, minOf(total, MAX_READ_CHARS)) to truncated
+            }
+        }.getOrNull() ?: (null to false)
     }
 
     fun delete(context: Context, kind: String, name: String): Boolean =

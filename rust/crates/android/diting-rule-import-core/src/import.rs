@@ -24,7 +24,7 @@ pub fn run(request: &Value) -> Result<Value, String> {
     let document = text(request, "text").ok_or_else(|| "missing text".to_string())?;
     let source = text(request, "source").ok_or_else(|| "missing source".to_string())?;
     let staging = text(request, "staging").ok_or_else(|| "missing staging".to_string())?;
-    let kind = text(request, "kind").unwrap_or_else(|| String::from("domain"));
+    let kind = text(request, "kind").unwrap_or("domain");
     let enabled = flag(request, "enabled").unwrap_or(true);
     let subscription_id = integer(request, "subscriptionId").unwrap_or_default();
     let chunk_lines = integer(request, "chunkLines").unwrap_or(2048).max(1) as usize;
@@ -33,8 +33,8 @@ pub fn run(request: &Value) -> Result<Value, String> {
     let known_hash = text(request, "knownHash");
     let max_version = integer(request, "maxVersionRules").unwrap_or(60000).max(0) as usize;
 
-    if let Some(known) = known_hash.as_deref() {
-        if document_hash(&document, chunk_lines) == known {
+    if let Some(known) = known_hash {
+        if document_hash(document, chunk_lines) == known {
             return Ok(json!({
                 "unchanged": true,
                 "deleted": false,
@@ -62,13 +62,13 @@ pub fn run(request: &Value) -> Result<Value, String> {
         .transaction()
         .map_err(|error| error.to_string())?;
 
-    let cleanup = remove_source_plan(&staging);
+    let cleanup = remove_source_plan(staging);
     execute_steps(&transaction, &cleanup.steps)?;
     sweep_orphans(&transaction, &cleanup.orphans)?;
 
     let context = ImportContext {
-        staging: &staging,
-        kind: &kind,
+        staging,
+        kind,
         enabled,
         chunk_size,
         now,
@@ -99,7 +99,7 @@ pub fn run(request: &Value) -> Result<Value, String> {
         }));
     };
 
-    let commit = commit_source_plan(&staging, &source, current_enabled != 0);
+    let commit = commit_source_plan(staging, source, current_enabled != 0);
     execute_steps(&transaction, &commit.steps)?;
     sweep_orphans(&transaction, &commit.orphans)?;
     if subscription_id > 0 {
@@ -223,9 +223,8 @@ impl ImportRun {
         chunk: &CategorizedRules,
         context: &ImportContext<'_>,
     ) -> Result<(), String> {
-        let lines = canonical_lines(chunk);
-        self.hash_state = hash_lines(self.hash_state, &lines);
-        self.collect_version(&lines);
+        self.hash_state = hash_chunk(self.hash_state, chunk);
+        self.collect_version(chunk);
 
         let plan = build_import_plan(
             chunk_rules(chunk),
@@ -262,12 +261,14 @@ impl ImportRun {
         }
     }
 
-    fn collect_version(&mut self, lines: &[String]) {
+    fn collect_version(&mut self, chunk: &CategorizedRules) {
         if self.version_skipped {
             return;
         }
-        if self.version_rules.len() + lines.len() <= self.max_version {
-            self.version_rules.extend(lines.iter().cloned());
+        let count = chunk.size();
+        if self.version_rules.len() + count <= self.max_version {
+            self.version_rules.reserve(count);
+            visit_raw_lines(chunk, |line| self.version_rules.push(line.to_string()));
         } else {
             self.version_skipped = true;
             self.version_rules.clear();
@@ -281,56 +282,59 @@ fn add_count(counts: &mut Map<String, Value>, key: &str, value: i64) {
 }
 
 fn document_hash(text: &str, chunk_lines: usize) -> String {
-    let mut stream = StreamParse::new(text.to_string(), chunk_lines);
+    let mut stream = StreamParse::new(text, chunk_lines);
     let mut state = HASH_SEED;
     while let Some(chunk) = stream.next_rules() {
-        state = hash_lines(state, &canonical_lines(&chunk));
+        state = hash_chunk(state, &chunk);
     }
     format!("{state:08x}")
 }
 
-fn hash_lines(mut state: u32, lines: &[String]) -> u32 {
-    for line in lines {
-        for unit in line.encode_utf16() {
-            state ^= u32::from(unit);
-            state = state.wrapping_mul(HASH_PRIME);
-        }
-        state ^= 0x0a;
-        state = state.wrapping_mul(HASH_PRIME);
-    }
+fn hash_chunk(mut state: u32, chunk: &CategorizedRules) -> u32 {
+    visit_raw_lines(chunk, |line| {
+        state = hash_line(state, line);
+    });
     state
 }
 
-fn canonical_lines(chunk: &CategorizedRules) -> Vec<String> {
-    let mut lines = Vec::new();
+fn hash_line(mut state: u32, line: &str) -> u32 {
+    for unit in line.encode_utf16() {
+        state ^= u32::from(unit);
+        state = state.wrapping_mul(HASH_PRIME);
+    }
+    state ^= 0x0a;
+    state = state.wrapping_mul(HASH_PRIME);
+    state
+}
+
+fn visit_raw_lines(chunk: &CategorizedRules, mut visit: impl FnMut(&str)) {
     for rule in &chunk.block_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.allow_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.rewrite_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.url_block_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.url_allow_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.cosmetic_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.scriptlet_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.removeparam_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
     for rule in &chunk.ip_rules {
-        lines.push(rule.raw_line.clone());
+        visit(&rule.raw_line);
     }
-    lines
 }
 
 fn chunk_rules(chunk: &CategorizedRules) -> ImportRules<'_> {

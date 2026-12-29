@@ -56,6 +56,20 @@ impl PlainAncestors {
         }
     }
 
+    pub fn insert_owned_pattern(&mut self, important: bool, pattern: String) {
+        if pattern.is_empty() {
+            return;
+        }
+        let set = if important {
+            &mut self.important
+        } else {
+            &mut self.normal
+        };
+        if !set.contains(&pattern) {
+            set.insert(pattern);
+        }
+    }
+
     pub fn remove_pattern(&mut self, important: bool, pattern: &str) {
         if important {
             self.important.remove(pattern);

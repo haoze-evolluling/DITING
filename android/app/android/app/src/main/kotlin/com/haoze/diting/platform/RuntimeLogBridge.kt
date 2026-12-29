@@ -23,6 +23,8 @@ class RuntimeLogBridge(private val context: Context) : MethodChannel.MethodCallH
 
         private val eventWriter = singleThreadExecutor("diting-runtime-events")
 
+        private val workers = singleThreadExecutor("diting-runtime-log-bridge")
+
         fun restore(context: Context) {
             if (!RuntimeLogStore.isCapturing(context)) return
             val detailed = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -37,37 +39,77 @@ class RuntimeLogBridge(private val context: Context) : MethodChannel.MethodCallH
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "isCapturing" -> result.success(RuntimeLogStore.isCapturing(context))
+            "isCapturing" -> workers.execute {
+                ChannelResults.success(result, RuntimeLogStore.isCapturing(context))
+            }
             "start" -> {
                 val detailed = call.argument<Boolean>("detailed") ?: detailedMode()
-                setDetailedMode(detailed)
-                RuntimeLogService.start(context, Process.myPid(), detailed)
-                result.success(RuntimeLogStore.isCapturing(context))
+                workers.execute {
+                    ChannelResults.success(
+                        result,
+                        runCatching {
+                            setDetailedMode(detailed)
+                            RuntimeLogService.start(context, Process.myPid(), detailed)
+                            RuntimeLogStore.isCapturing(context)
+                        }.getOrDefault(false),
+                    )
+                }
             }
-            "stop" -> {
-                RuntimeLogService.stop(context)
-                result.success(false)
+            "stop" -> workers.execute {
+                runCatching { RuntimeLogService.stop(context) }
+                ChannelResults.success(result, false)
             }
-            "status" -> result.success(status())
+            "status" -> workers.execute {
+                ChannelResults.success(result, status())
+            }
             "setMode" -> {
                 val detailed = call.argument<Boolean>("detailed") ?: false
-                setDetailedMode(detailed)
-                if (RuntimeLogStore.isCapturing(context)) {
-                    RuntimeLogService.start(context, Process.myPid(), detailed)
+                workers.execute {
+                    ChannelResults.success(
+                        result,
+                        runCatching {
+                            setDetailedMode(detailed)
+                            if (RuntimeLogStore.isCapturing(context)) {
+                                RuntimeLogService.start(context, Process.myPid(), detailed)
+                            }
+                            status()
+                        }.getOrElse { status() },
+                    )
                 }
-                result.success(status())
             }
-            "read" -> result.success(RuntimeLogStore.read(context))
+            "read" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { RuntimeLogStore.read(context) }.getOrDefault(""),
+                )
+            }
             "readEvents" -> {
                 val limit = call.argument<Int>("limit") ?: 80
-                result.success(RuntimeEventLog.readRecent(limit))
+                workers.execute {
+                    ChannelResults.success(
+                        result,
+                        runCatching { RuntimeEventLog.readRecent(limit) }.getOrDefault(""),
+                    )
+                }
             }
             "appendEvent" -> {
                 appendEvent(call)
                 result.success(true)
             }
-            "clear" -> result.success(RuntimeLogStore.clear(context))
-            "shareText" -> result.success(shareText(call))
+            "clear" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { RuntimeLogStore.clear(context) }.getOrDefault(0),
+                )
+            }
+            "shareText" -> {
+                val text = call.argument<String>("text")
+                val name = call.argument<String>("name")?.takeIf { it.isNotBlank() }
+                    ?: "runtime-events.txt"
+                workers.execute {
+                    ChannelResults.success(result, shareText(text, name))
+                }
+            }
             else -> result.notImplemented()
         }
     }
@@ -88,7 +130,6 @@ class RuntimeLogBridge(private val context: Context) : MethodChannel.MethodCallH
     private fun status(): Map<String, Any> = runCatching {
         val capturing = RuntimeLogStore.isCapturing(context)
         val detailed = detailedMode()
-        if (capturing) RuntimeLogService.start(context, Process.myPid(), detailed)
         val events = RuntimeEventLog.files(context)
         mapOf(
             "capturing" to capturing,
@@ -118,9 +159,8 @@ class RuntimeLogBridge(private val context: Context) : MethodChannel.MethodCallH
             .putBoolean(KEY_DETAILED, detailed).apply()
     }
 
-    private fun shareText(call: MethodCall): Boolean = runCatching {
-        val text = call.argument<String>("text") ?: return false
-        val name = call.argument<String>("name")?.takeIf { it.isNotBlank() } ?: "runtime-events.txt"
+    private fun shareText(text: String?, name: String): Boolean = runCatching {
+        if (text == null) return false
         val dir = File(context.cacheDir, "troubleshooting-share").apply { mkdirs() }
         val file = File(dir, name).apply { writeText(text) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -134,7 +174,10 @@ class RuntimeLogBridge(private val context: Context) : MethodChannel.MethodCallH
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(chooser)
+        mainThreadHandler().post {
+            runCatching { context.startActivity(chooser) }
+                .onFailure { Log.w("RuntimeLogBridge", "share launch failed", it) }
+        }
         true
     }.onFailure {
         Log.w("RuntimeLogBridge", "share text failed", it)

@@ -62,9 +62,15 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
             "applyRecentsPrivacy" -> applyRecentsPrivacy(call, result)
             "isIgnoringBatteryOptimizations" -> result.success(isIgnoringBatteryOptimizations())
             "requestIgnoreBatteryOptimizations" -> requestIgnoreBatteryOptimizations(result)
-            "crashLogCount" -> result.success(storage.crashLogCount())
-            "readCrashLogs" -> result.success(storage.readCrashLogs())
-            "clearCrashLogs" -> result.success(storage.clearCrashLogs())
+            "crashLogCount" -> workers.execute {
+                ChannelResults.success(result, runCatching { storage.crashLogCount() }.getOrDefault(0))
+            }
+            "readCrashLogs" -> workers.execute {
+                ChannelResults.success(result, runCatching { storage.readCrashLogs() }.getOrDefault(""))
+            }
+            "clearCrashLogs" -> workers.execute {
+                ChannelResults.success(result, runCatching { storage.clearCrashLogs() }.getOrDefault(0))
+            }
             "exportText" -> exportText(call, result)
             "memoryInfo" -> workers.execute {
                 ChannelResults.ship(
@@ -73,9 +79,24 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
                     "memory_info_failed",
                 )
             }
-            "currentSsid" -> result.success(wifi.currentSsid())
-            "clearUpdateCache" -> result.success(storage.clearUpdateCache(call.argument<Boolean>("includeTemp") ?: true))
-            "clearCustomBackgroundCache" -> result.success(storage.clearCustomBackgroundCache())
+            "currentSsid" -> workers.execute {
+                ChannelResults.success(result, runCatching { wifi.currentSsid() }.getOrNull())
+            }
+            "clearUpdateCache" -> {
+                val includeTemp = call.argument<Boolean>("includeTemp") ?: true
+                workers.execute {
+                    ChannelResults.success(
+                        result,
+                        runCatching { storage.clearUpdateCache(includeTemp) }.getOrDefault(0),
+                    )
+                }
+            }
+            "clearCustomBackgroundCache" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    runCatching { storage.clearCustomBackgroundCache() }.getOrDefault(0),
+                )
+            }
             "beginExportDocument" -> beginExportDocument(call, result)
             "appendExportChunk" -> appendExportChunk(call, result)
             "endExportDocument" -> endExportDocument(call, result)
@@ -121,6 +142,29 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
         return true
     }
 
+    private fun finishPickAsync(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+        cancel: Map<String, Any?>,
+        onError: (Throwable) -> Map<String, Any?>,
+        transform: (Uri) -> Map<String, Any?>,
+    ): Boolean {
+        val pending = pendingPicks.remove(requestCode) ?: return false
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) {
+            pending.success(cancel)
+            return true
+        }
+        workers.execute {
+            ChannelResults.success(
+                pending,
+                runCatching { transform(uri) }.getOrElse(onError),
+            )
+        }
+        return true
+    }
+
     private fun beginExportDocument(call: MethodCall, result: MethodChannel.Result) {
         val suggested = call.argument<String>("name")?.takeIf { it.isNotBlank() }
             ?: "diting-backup.json"
@@ -135,56 +179,76 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
     }
 
     private fun appendExportChunk(call: MethodCall, result: MethodChannel.Result) {
-        val session = exportSession
-        if (session == null || call.argument<Int>("handle") != session.handle) {
-            ChannelResults.error(result, "export_closed", "导出文件已关闭")
-            return
-        }
-        try {
-            session.stream.write(call.argument<String>("chunk").orEmpty().toByteArray(Charsets.UTF_8))
-            session.stream.flush()
-            result.success(true)
-        } catch (error: Throwable) {
-            closeExportSession(delete = true)
-            ChannelResults.error(result, "export_failed", error.message ?: "写入失败")
+        val handle = call.argument<Int>("handle")
+        val chunk = call.argument<String>("chunk").orEmpty()
+        workers.execute {
+            val session = synchronized(exportLock) { exportSession }
+            if (session == null || handle != session.handle) {
+                ChannelResults.error(result, "export_closed", "导出文件已关闭")
+                return@execute
+            }
+            try {
+                session.stream.write(chunk.toByteArray(Charsets.UTF_8))
+                session.stream.flush()
+                ChannelResults.success(result, true)
+            } catch (error: Throwable) {
+                closeExportSession(delete = true)
+                ChannelResults.error(result, "export_failed", error.message ?: "写入失败")
+            }
         }
     }
 
     private fun endExportDocument(call: MethodCall, result: MethodChannel.Result) {
-        val session = exportSession
-        if (session == null || call.argument<Int>("handle") != session.handle) {
-            ChannelResults.error(result, "export_closed", "导出文件已关闭")
-            return
+        val handle = call.argument<Int>("handle")
+        workers.execute {
+            val session = synchronized(exportLock) {
+                val current = exportSession
+                if (current != null && handle == current.handle) {
+                    exportSession = null
+                    current
+                } else {
+                    null
+                }
+            }
+            if (session == null) {
+                ChannelResults.error(result, "export_closed", "导出文件已关闭")
+                return@execute
+            }
+            ChannelResults.success(
+                result,
+                runCatching {
+                    session.stream.flush()
+                    session.stream.close()
+                    mapOf(
+                        "saved" to true,
+                        "name" to (displayNameOf(session.uri) ?: session.uri.lastPathSegment ?: ""),
+                        "cancelled" to false,
+                    )
+                }.getOrElse { error ->
+                    mapOf(
+                        "saved" to false,
+                        "name" to null,
+                        "cancelled" to false,
+                        "error" to error.reason(),
+                    )
+                },
+            )
         }
-        exportSession = null
-        result.success(
-            runCatching {
-                session.stream.flush()
-                session.stream.close()
-                mapOf(
-                    "saved" to true,
-                    "name" to (displayNameOf(session.uri) ?: session.uri.lastPathSegment ?: ""),
-                    "cancelled" to false,
-                )
-            }.getOrElse { error ->
-                mapOf(
-                    "saved" to false,
-                    "name" to null,
-                    "cancelled" to false,
-                    "error" to error.reason(),
-                )
-            },
-        )
     }
 
     private fun abortExportDocument(result: MethodChannel.Result) {
-        closeExportSession(delete = true)
-        result.success(true)
+        workers.execute {
+            closeExportSession(delete = true)
+            ChannelResults.success(result, true)
+        }
     }
 
     private fun closeExportSession(delete: Boolean) {
-        val session = exportSession ?: return
-        exportSession = null
+        val session = synchronized(exportLock) {
+            val current = exportSession ?: return
+            exportSession = null
+            current
+        }
         runCatching { session.stream.close() }
         if (delete) runCatching { activity.contentResolver.delete(session.uri, null, null) }
     }
@@ -220,18 +284,20 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
             val stream = activity.contentResolver.openOutputStream(uri, "wt")
                 ?: error("无法打开导出文件")
             closeExportSession(delete = false)
-            exportHandle += 1
-            exportSession = ExportSession(exportHandle, uri, stream)
-            mapOf(
-                "saved" to true,
-                "name" to (displayNameOf(uri) ?: uri.lastPathSegment ?: ""),
-                "cancelled" to false,
-                "handle" to exportHandle,
-            )
+            synchronized(exportLock) {
+                exportHandle += 1
+                exportSession = ExportSession(exportHandle, uri, stream)
+                mapOf(
+                    "saved" to true,
+                    "name" to (displayNameOf(uri) ?: uri.lastPathSegment ?: ""),
+                    "cancelled" to false,
+                    "handle" to exportHandle,
+                )
+            }
         }
 
     private fun finishImportDocument(resultCode: Int, data: Intent?): Boolean =
-        finishPick(
+        finishPickAsync(
             REQUEST_IMPORT_DOCUMENT,
             resultCode,
             data,
@@ -259,7 +325,7 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
     }
 
     private fun finishPickTextFile(resultCode: Int, data: Intent?): Boolean =
-        finishPick(
+        finishPickAsync(
             REQUEST_PICK_TEXT_FILE,
             resultCode,
             data,
@@ -292,7 +358,7 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
     }
 
     private fun finishPickFontFile(resultCode: Int, data: Intent?): Boolean =
-        finishPick(
+        finishPickAsync(
             REQUEST_PICK_FONT_FILE,
             resultCode,
             data,
@@ -311,8 +377,11 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
         }
 
     private fun deleteFontFile(call: MethodCall, result: MethodChannel.Result) {
-        call.argument<String>("path")?.takeIf { it.isNotBlank() }?.let(fontStore::delete)
-        result.success(null)
+        val path = call.argument<String>("path")?.takeIf { it.isNotBlank() }
+        workers.execute {
+            path?.let(fontStore::delete)
+            ChannelResults.success(result, null)
+        }
     }
 
     private fun readPersistedText(call: MethodCall, result: MethodChannel.Result) {
@@ -322,31 +391,36 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
             return
         }
         val uri = Uri.parse(raw)
-        result.success(
-            runCatching {
-                val text = runCatching { readUriText(uri) }.getOrNull()
-                    ?: ruleCache.read(uri)
-                    ?: error("无法读取该文件")
-                mapOf("text" to text, "error" to null)
-            }.getOrElse { error ->
-                mapOf("text" to null, "error" to error.reason())
-            },
-        )
+        workers.execute {
+            ChannelResults.success(
+                result,
+                runCatching {
+                    val text = runCatching { readUriText(uri) }.getOrNull()
+                        ?: ruleCache.read(uri)
+                        ?: error("无法读取该文件")
+                    mapOf("text" to text, "error" to null)
+                }.getOrElse { error ->
+                    mapOf("text" to null, "error" to error.reason())
+                },
+            )
+        }
     }
 
     private fun releasePersistedText(call: MethodCall, result: MethodChannel.Result) {
         val raw = call.argument<String>("uri")
-        if (!raw.isNullOrBlank()) {
-            val uri = Uri.parse(raw)
-            runCatching {
-                activity.contentResolver.releasePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
+        workers.execute {
+            if (!raw.isNullOrBlank()) {
+                val uri = Uri.parse(raw)
+                runCatching {
+                    activity.contentResolver.releasePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
+                ruleCache.delete(uri)
             }
-            ruleCache.delete(uri)
+            ChannelResults.success(result, null)
         }
-        result.success(null)
     }
 
     private fun readUriText(uri: Uri): String? = activity.contentResolver
@@ -371,6 +445,8 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
 
     private val pendingPicks = mutableMapOf<Int, MethodChannel.Result>()
     private var pendingBatteryResult: MethodChannel.Result? = null
+
+    private val exportLock = Any()
 
     private var exportSession: ExportSession? = null
 
@@ -425,12 +501,18 @@ class PlatformBridge(private val activity: Activity) : MethodChannel.MethodCallH
             ?.replace(Regex("[^A-Za-z0-9._-]"), "_")
             ?: "diting-export.txt"
         val content = call.argument<String>("content").orEmpty()
-        val root = context.getExternalFilesDir(null) ?: context.filesDir
-        val dir = File(root, EXPORT_DIR).apply { mkdirs() }
-        val file = File(dir, name)
-        runCatching { file.writeText(content) }.fold(
-            onSuccess = { result.success(file.absolutePath) },
-            onFailure = { ChannelResults.error(result, "export_failed", it) },
-        )
+        workers.execute {
+            ChannelResults.ship(
+                result,
+                runCatching {
+                    val root = context.getExternalFilesDir(null) ?: context.filesDir
+                    val dir = File(root, EXPORT_DIR).apply { mkdirs() }
+                    val file = File(dir, name)
+                    file.writeText(content)
+                    file.absolutePath
+                },
+                "export_failed",
+            )
+        }
     }
 }

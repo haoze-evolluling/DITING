@@ -48,7 +48,7 @@ typedef LogStatsData = ({int saved, int uploaded, int downloaded});
 
 final logStatsRequestsProvider =
     FutureProvider.family<LogStatsRequests, TrafficWindow>((ref, window) async {
-      ref.watch(dnsLogRevisionProvider);
+      ref.watch(logDataRevisionProvider(LogDataScope.logStats));
       final withHttp = ref.watch(workModeProvider).hasTunnelFeatures;
       final since = logStatsWindowStart(window);
       final db = await ref.watch(activeLogDatabaseProvider.future);
@@ -72,12 +72,14 @@ final logStatsRequestsProvider =
         blocked: (answer['blocked'] as num?)?.toInt() ?? 0,
         cached: (answer['cached'] as num?)?.toInt() ?? 0,
       );
-    });
+    }, isAutoDispose: true);
 
 final logStatsDataProvider = FutureProvider.family<LogStatsData, TrafficWindow>(
   (ref, window) async {
-    final traffic = await ref.watch(trafficSnapshotOfProvider(window).future);
-    final db = await ref.watch(activeLogDatabaseProvider.future);
+    final trafficFuture = ref.watch(trafficSnapshotOfProvider(window).future);
+    final dbFuture = ref.watch(activeLogDatabaseProvider.future);
+    final traffic = await trafficFuture;
+    final db = await dbFuture;
     var cached = 0;
     var average = 0.0;
     if (db != null) {
@@ -97,4 +99,5 @@ final logStatsDataProvider = FutureProvider.family<LogStatsData, TrafficWindow>(
       downloaded: (answer['downloaded'] as num?)?.toInt() ?? 0,
     );
   },
+  isAutoDispose: true,
 );

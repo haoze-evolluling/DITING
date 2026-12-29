@@ -83,7 +83,7 @@ final subscriptionStatsRangeProvider =
     );
 
 final cacheLastHitProvider = FutureProvider<Map<String, int?>>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.cacheStats));
   final db = await ref.watch(activeLogDatabaseProvider.future);
   if (db == null) return const {};
   final core = RustLogQueryCore.instance;
@@ -96,7 +96,7 @@ final cacheLastHitProvider = FutureProvider<Map<String, int?>>((ref) async {
               '${(row['queryType'] as num?)?.toInt() ?? 1}':
           (row['lastHitAt'] as num?)?.toInt(),
   };
-});
+}, isAutoDispose: true);
 
 class BootstrapStatsSnapshot {
   const BootstrapStatsSnapshot({
@@ -127,7 +127,7 @@ class BootstrapStatsSnapshot {
 final bootstrapStatsProvider = FutureProvider<BootstrapStatsSnapshot>((
   ref,
 ) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.bootstrapStats));
   final range = ref.watch(bootstrapStatsRangeProvider);
   final db = await ref.watch(activeLogDatabaseProvider.future);
   if (db == null) return const BootstrapStatsSnapshot.empty();
@@ -148,7 +148,7 @@ final bootstrapStatsProvider = FutureProvider<BootstrapStatsSnapshot>((
     averageElapsedMs: (summary['averageElapsedMs'] as num?)?.toDouble() ?? 0,
     ips: ips,
   );
-});
+}, isAutoDispose: true);
 
 class SubscriptionInterceptionItem {
   const SubscriptionInterceptionItem({
@@ -209,13 +209,13 @@ SubscriptionInterceptionItem _interceptionItemOf(Map<String, Object?> row) {
 
 final subscriptionInterceptionProvider =
     FutureProvider<SubscriptionInterceptionSnapshot>((ref) async {
-      ref.watch(dnsLogRevisionProvider);
+      ref.watch(logDataRevisionProvider(LogDataScope.subscriptionStats));
       final range = ref.watch(subscriptionStatsRangeProvider);
-      final db = await ref.watch(activeLogDatabaseProvider.future);
+      final dbFuture = ref.watch(activeLogDatabaseProvider.future);
+      final subscriptionFuture = ref.watch(subscriptionDatabaseProvider.future);
+      final db = await dbFuture;
       if (db == null) return const SubscriptionInterceptionSnapshot.empty();
-      final subscriptionDb = await ref.watch(
-        subscriptionDatabaseProvider.future,
-      );
+      final subscriptionDb = await subscriptionFuture;
       final since = range.startOf(DateTime.now())?.millisecondsSinceEpoch;
       final core = RustLogQueryCore.instance;
 
@@ -314,4 +314,4 @@ final subscriptionInterceptionProvider =
         }
         rethrow;
       }
-    });
+    }, isAutoDispose: true);

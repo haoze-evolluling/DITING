@@ -12,8 +12,23 @@ class RequestAppsPage extends ConsumerStatefulWidget {
   ConsumerState<RequestAppsPage> createState() => _RequestAppsPageState();
 }
 
-class _RequestAppsPageState extends ConsumerState<RequestAppsPage> {
+class _RequestAppsPageState extends ConsumerState<RequestAppsPage>
+    with
+        PageVisibilityMixin<RequestAppsPage>,
+        LogScopeVisibilityMixin<RequestAppsPage> {
   String _query = '';
+
+  @override
+  List<LogDataScope> get logScopes => const [LogDataScope.observability];
+
+  @override
+  void onPageVisibilityChanged(bool visible) => syncLogScopes(visible);
+
+  @override
+  void dispose() {
+    detachLogScopes();
+    super.dispose();
+  }
 
   void _refresh() => ref.read(dnsLogRevisionProvider.notifier).bump();
 

@@ -19,11 +19,21 @@ internal class MappedSubscriptionRuleIndex private constructor(
             forEachRule: ((EnabledRule) -> Unit) -> Unit
         ): MappedSubscriptionRuleIndex {
             target.parentFile?.mkdirs()
-            val temp = File(target.parentFile, "${target.name}.${System.nanoTime()}.tmp")
+            val stamp = System.nanoTime()
+            val temp = File(target.parentFile, "${target.name}.$stamp.tmp")
+            val packed = File(target.parentFile, "${target.name}.$stamp.pack")
             temp.delete()
+            packed.delete()
             try {
-                temp.outputStream().use {
-                    it.write(RustRuleIndexCompiler.compileDocument(dedupeHierarchy, forEachRule))
+                val compiled = RustRuleIndexCompiler.compileDocumentToFile(
+                    dedupeHierarchy,
+                    packed,
+                    temp,
+                    forEachRule,
+                )
+                check(compiled) { "native rule index writer returned no image" }
+                check(temp.exists() && temp.length() > 0) {
+                    "native rule index writer returned an empty image"
                 }
                 if (target.exists() && !target.delete()) {
                     Log.w("MappedRuleIndex", "Unable to delete existing ${target.name} before replacement")
@@ -36,6 +46,9 @@ internal class MappedSubscriptionRuleIndex private constructor(
             } finally {
                 if (temp.exists()) {
                     temp.delete()
+                }
+                if (packed.exists()) {
+                    packed.delete()
                 }
             }
         }

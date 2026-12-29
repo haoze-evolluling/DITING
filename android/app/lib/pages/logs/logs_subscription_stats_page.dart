@@ -3,6 +3,7 @@ import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/pages/logs/logs_overview_card.dart';
 import 'package:diting_android/pages/logs/logs_shared.dart';
 import 'package:diting_android/state/log_dashboard_providers.dart';
+import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/widgets/icon_badge.dart';
 import 'package:diting_android/widgets/leading_slot.dart';
 import 'package:diting_android/widgets/page_loading.dart';
@@ -11,11 +12,33 @@ import 'package:diting_android/widgets/section_slivers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LogsSubscriptionStatsPage extends ConsumerWidget {
+class LogsSubscriptionStatsPage extends ConsumerStatefulWidget {
   const LogsSubscriptionStatsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LogsSubscriptionStatsPage> createState() =>
+      _LogsSubscriptionStatsPageState();
+}
+
+class _LogsSubscriptionStatsPageState
+    extends ConsumerState<LogsSubscriptionStatsPage>
+    with
+        PageVisibilityMixin<LogsSubscriptionStatsPage>,
+        LogScopeVisibilityMixin<LogsSubscriptionStatsPage> {
+  @override
+  List<LogDataScope> get logScopes => const [LogDataScope.subscriptionStats];
+
+  @override
+  void onPageVisibilityChanged(bool visible) => syncLogScopes(visible);
+
+  @override
+  void dispose() {
+    detachLogScopes();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final asyncStats = ref.watch(subscriptionInterceptionProvider);
     final range = ref.watch(subscriptionStatsRangeProvider);
     return CommonScaffold(

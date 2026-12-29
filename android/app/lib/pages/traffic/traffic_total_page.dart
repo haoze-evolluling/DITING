@@ -1,10 +1,30 @@
 part of 'traffic_page.dart';
 
-class _TrafficTotalPage extends ConsumerWidget {
+class _TrafficTotalPage extends ConsumerStatefulWidget {
   const _TrafficTotalPage();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TrafficTotalPage> createState() => _TrafficTotalPageState();
+}
+
+class _TrafficTotalPageState extends ConsumerState<_TrafficTotalPage>
+    with
+        PageVisibilityMixin<_TrafficTotalPage>,
+        LogScopeVisibilityMixin<_TrafficTotalPage> {
+  @override
+  List<LogDataScope> get logScopes => const [LogDataScope.trafficSnapshot];
+
+  @override
+  void onPageVisibilityChanged(bool visible) => syncLogScopes(visible);
+
+  @override
+  void dispose() {
+    detachLogScopes();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final async = ref.watch(trafficSnapshotOfProvider(TrafficWindow.all));
     final snapshot = async.value;
     final l10n = context.l10n;

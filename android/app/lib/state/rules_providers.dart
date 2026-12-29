@@ -37,6 +37,9 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
 
   final Map<RuleKind, List<MockRule>> _replaced = <RuleKind, List<MockRule>>{};
 
+  final Map<RuleKind, ({List<MockRule> source, List<MockRule> base})>
+  _baseCache = {};
+
   RuleRepository? get _repo => ref.read(ruleRepositoryProvider);
 
   Future<void> _awaitKind(RuleKind kind) =>
@@ -67,6 +70,7 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
       _touched.clear();
       _added.clear();
       _replaced.clear();
+      _baseCache.clear();
     }
     _hadInitialData = !empty;
     return _compose(initial);
@@ -78,13 +82,22 @@ class RulesNotifier extends Notifier<Map<RuleKind, List<MockRule>>> {
     final result = <RuleKind, List<MockRule>>{};
     for (final kind in RuleKind.values) {
       final source = _replaced[kind] ?? initial[kind] ?? const <MockRule>[];
-      final scoped = source.any((rule) => rule.appScope != null);
-      final base = scoped
-          ? [
-              for (final rule in source)
-                if (rule.appScope == null) rule,
-            ]
-          : source;
+      final cached = _baseCache[kind];
+      final List<MockRule> base;
+      if (cached != null && identical(cached.source, source)) {
+        base = cached.base;
+      } else {
+        final scoped = source is RuleListChunks
+            ? source.hasAppScope
+            : source.any((rule) => rule.appScope != null);
+        base = scoped
+            ? [
+                for (final rule in source)
+                  if (rule.appScope == null) rule,
+              ]
+            : source;
+        _baseCache[kind] = (source: source, base: base);
+      }
       final added = _added[kind] ?? const <MockRule>[];
       if (added.isEmpty && !_touched.contains(kind)) {
         result[kind] = base;
@@ -372,6 +385,23 @@ final ruleSearchIndexProvider = Provider.family<RuleSearchIndex, RuleKind>((
   return index;
 });
 
+final ruleKindSummaryProvider = Provider.family<RuleListStats, RuleKind>((
+  ref,
+  kind,
+) {
+  final rules = ref.watch(rulesOfKindProvider(kind));
+  if (rules is RuleListChunks) return rules.stats;
+  var total = 0;
+  var enabled = 0;
+  var custom = 0;
+  for (final rule in rules) {
+    total++;
+    if (rule.enabled) enabled++;
+    if (rule.source == RuleSource.user) custom++;
+  }
+  return RuleListStats(total: total, enabled: enabled, custom: custom);
+});
+
 final filteredRulesProvider = Provider.family<List<MockRule>, RuleListFilter>((
   ref,
   filter,
@@ -380,9 +410,10 @@ final filteredRulesProvider = Provider.family<List<MockRule>, RuleListFilter>((
   final source = filter.source;
   final query = filter.query;
   if (query.isEmpty) {
+    if (source == null) return rules;
     return [
       for (final rule in rules)
-        if (source == null || rule.source == source) rule,
+        if (rule.source == source) rule,
     ];
   }
   final hits = ref.watch(ruleSearchIndexProvider(filter.kind)).match(query);
@@ -427,18 +458,7 @@ final ruleListTallyProvider = Provider.family<RuleListTally, RuleListFilter>((
   ref,
   filter,
 ) {
-  var total = 0;
-  var enabled = 0;
-  var custom = 0;
-  for (final rule in ref.watch(rulesOfKindProvider(filter.kind))) {
-    total++;
-    if (rule.enabled) {
-      enabled++;
-    }
-    if (rule.source == RuleSource.user) {
-      custom++;
-    }
-  }
+  final summary = ref.watch(ruleKindSummaryProvider(filter.kind));
   var matchedEnabled = 0;
   final matched = ref.watch(filteredRulesProvider(filter));
   for (final rule in matched) {
@@ -447,9 +467,9 @@ final ruleListTallyProvider = Provider.family<RuleListTally, RuleListFilter>((
     }
   }
   return RuleListTally(
-    total: total,
-    enabled: enabled,
-    custom: custom,
+    total: summary.total,
+    enabled: summary.enabled,
+    custom: summary.custom,
     matched: matched.length,
     matchedEnabled: matchedEnabled,
   );

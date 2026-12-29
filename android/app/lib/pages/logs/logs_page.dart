@@ -4,6 +4,7 @@ import 'package:diting_android/pages/logs/log_dashboard_board.dart';
 import 'package:diting_android/pages/logs/logs_shared.dart';
 import 'package:diting_android/routes/routes.dart';
 import 'package:diting_android/state/log_dashboard_layout_providers.dart';
+import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/state/settings_providers.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -20,7 +21,29 @@ class LogsPage extends ConsumerStatefulWidget {
 }
 
 class _LogsPageState extends ConsumerState<LogsPage>
-    with PageVisibilityMixin<LogsPage>, LogPollingMixin<LogsPage> {
+    with
+        PageVisibilityMixin<LogsPage>,
+        LogPollingMixin<LogsPage>,
+        LogScopeVisibilityMixin<LogsPage> {
+  @override
+  List<LogDataScope> get logScopes => const [
+    LogDataScope.dashboard,
+    LogDataScope.logStats,
+    LogDataScope.trafficSnapshot,
+  ];
+
+  @override
+  void onPageVisibilityChanged(bool visible) {
+    super.onPageVisibilityChanged(visible);
+    syncLogScopes(visible);
+  }
+
+  @override
+  void dispose() {
+    detachLogScopes();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();

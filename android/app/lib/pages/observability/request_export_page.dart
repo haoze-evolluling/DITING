@@ -7,6 +7,7 @@ import 'package:diting_android/data/export/request_log_export_options.dart';
 import 'package:diting_android/pages/forms/custom_issue.dart';
 import 'package:diting_android/pages/forms/form_page.dart';
 import 'package:diting_android/state/installed_apps_providers.dart';
+import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/state/observability_providers.dart'
     show AppRequestCount, requestAppCountsProvider, requestFeedQueryProvider;
 import 'package:diting_android/state/request_export_providers.dart';
@@ -33,7 +34,10 @@ class RequestLogExportPage extends ConsumerStatefulWidget {
       _RequestLogExportPageState();
 }
 
-class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
+class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage>
+    with
+        PageVisibilityMixin<RequestLogExportPage>,
+        LogScopeVisibilityMixin<RequestLogExportPage> {
   late RequestSource _source;
   late RequestStatus _status;
   RequestLogExportRange _range = RequestLogExportRange.all;
@@ -57,7 +61,14 @@ class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
   }
 
   @override
+  List<LogDataScope> get logScopes => const [LogDataScope.observability];
+
+  @override
+  void onPageVisibilityChanged(bool visible) => syncLogScopes(visible);
+
+  @override
   void dispose() {
+    detachLogScopes();
     _limitController.dispose();
     super.dispose();
   }

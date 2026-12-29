@@ -426,16 +426,27 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     if (!_canContinue(dataset)) return null;
     final source = subscriptionSourceTag(entry.id);
     final staging = subscriptionStagingTag(entry.id);
-    final imported = await importer.importDocument(
-      text ?? utf8.decode(bytes ?? Uint8List(0)),
-      source: source,
-      staging: staging,
-      enabled: entry.enabled,
-      subscriptionId: entry.id,
-      knownHash: entry.record.ruleSetHash,
-      now: DateTime.now().millisecondsSinceEpoch,
-      maxVersionRules: maxVersionSnapshotRules,
-    );
+    final imported = text != null
+        ? await importer.importDocument(
+            text,
+            source: source,
+            staging: staging,
+            enabled: entry.enabled,
+            subscriptionId: entry.id,
+            knownHash: entry.record.ruleSetHash,
+            now: DateTime.now().millisecondsSinceEpoch,
+            maxVersionRules: maxVersionSnapshotRules,
+          )
+        : await importer.importDocumentBytes(
+            bytes ?? Uint8List(0),
+            source: source,
+            staging: staging,
+            enabled: entry.enabled,
+            subscriptionId: entry.id,
+            knownHash: entry.record.ruleSetHash,
+            now: DateTime.now().millisecondsSinceEpoch,
+            maxVersionRules: maxVersionSnapshotRules,
+          );
     if (imported.deleted || imported.unchanged) {
       return imported;
     }

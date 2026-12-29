@@ -3,6 +3,7 @@ import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/pages/logs/logs_overview_card.dart';
 import 'package:diting_android/pages/logs/logs_shared.dart';
 import 'package:diting_android/state/log_dashboard_providers.dart';
+import 'package:diting_android/state/log_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/page_loading.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
@@ -19,7 +20,23 @@ class LogsBootstrapPage extends ConsumerStatefulWidget {
 class _LogsBootstrapPageState extends ConsumerState<LogsBootstrapPage>
     with
         PageVisibilityMixin<LogsBootstrapPage>,
-        LogPollingMixin<LogsBootstrapPage> {
+        LogPollingMixin<LogsBootstrapPage>,
+        LogScopeVisibilityMixin<LogsBootstrapPage> {
+  @override
+  List<LogDataScope> get logScopes => const [LogDataScope.bootstrapStats];
+
+  @override
+  void onPageVisibilityChanged(bool visible) {
+    super.onPageVisibilityChanged(visible);
+    syncLogScopes(visible);
+  }
+
+  @override
+  void dispose() {
+    detachLogScopes();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final asyncStats = ref.watch(bootstrapStatsProvider);

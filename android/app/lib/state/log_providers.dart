@@ -27,6 +27,103 @@ final dnsLogRevisionProvider = NotifierProvider<DnsLogRevisionNotifier, int>(
   DnsLogRevisionNotifier.new,
 );
 
+enum LogDataScope {
+  dashboard,
+  trafficView,
+  trafficSnapshot,
+  logStats,
+  hitRanking,
+  raceStats,
+  bootstrapStats,
+  subscriptionStats,
+  cacheStats,
+  observability,
+}
+
+class LogDataVisibilityNotifier extends Notifier<int> {
+  LogDataVisibilityNotifier(this.scope);
+
+  final LogDataScope scope;
+
+  @override
+  int build() => 0;
+
+  void attach() => state = state + 1;
+
+  void detach() {
+    if (state > 0) state = state - 1;
+  }
+}
+
+final logDataVisibilityProvider =
+    NotifierProvider.family<LogDataVisibilityNotifier, int, LogDataScope>(
+      LogDataVisibilityNotifier.new,
+    );
+
+class LogDataRevisionNotifier extends Notifier<int> {
+  LogDataRevisionNotifier(this.scope);
+
+  final LogDataScope scope;
+
+  int _last = 0;
+
+  @override
+  int build() {
+    final visible = ref.watch(logDataVisibilityProvider(scope)) > 0;
+    if (visible) {
+      ref.listen(dnsLogRevisionProvider, (_, next) {
+        _last = next;
+        state = next;
+      });
+      _last = ref.read(dnsLogRevisionProvider);
+    }
+    return _last;
+  }
+}
+
+final logDataRevisionProvider =
+    NotifierProvider.family<LogDataRevisionNotifier, int, LogDataScope>(
+      LogDataRevisionNotifier.new,
+    );
+
+mixin LogScopeVisibilityMixin<T extends ConsumerStatefulWidget>
+    on ConsumerState<T> {
+  List<LogDataScope> get logScopes;
+
+  bool _logScopesAttached = false;
+
+  ProviderContainer? _logScopeContainer;
+
+  void syncLogScopes(bool visible) {
+    if (visible == _logScopesAttached) return;
+    _logScopesAttached = visible;
+    final container = _logScopeContainer ??= ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final providers = [
+      for (final scope in logScopes) logDataVisibilityProvider(scope),
+    ];
+    Future.microtask(() {
+      for (final provider in providers) {
+        final LogDataVisibilityNotifier notifier;
+        try {
+          notifier = container.read(provider.notifier);
+        } on StateError {
+          return;
+        }
+        if (visible) {
+          notifier.attach();
+        } else {
+          notifier.detach();
+        }
+      }
+    });
+  }
+
+  void detachLogScopes() => syncLogScopes(false);
+}
+
 Future<T> _viaDatabase<T>(
   Ref ref,
   Future<T> Function(Database db) build,
@@ -45,13 +142,13 @@ Map<String, String> providerDisplayNames(DatasetSettings settings) => {
 };
 
 final dnsCacheProvider = FutureProvider<List<DnsCacheRecord>>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.cacheStats));
   return _viaDatabase(
     ref,
     (db) => DnsCacheRepository(db).entries(),
     const <DnsCacheRecord>[],
   );
-});
+}, isAutoDispose: true);
 
 class RaceRankingBoard {
   const RaceRankingBoard({required this.summary, required this.entries});

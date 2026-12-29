@@ -150,6 +150,10 @@ OR message LIKE ?)",
                 plan = plan.arg(Value::from(before));
                 plan.sql.push_str(" AND timestamp <= ?");
             }
+            if let Some(since) = since_arg(request) {
+                plan = plan.arg(Value::from(since));
+                plan.sql.push_str(" AND timestamp >= ?");
+            }
             plan.sql.push_str(&format!(
                 " ORDER BY timestamp DESC, id DESC LIMIT {}",
                 limit_of(request, 200)
@@ -235,6 +239,10 @@ OR matchedRule LIKE ?)",
             if let Some(before) = before_arg(request) {
                 plan = plan.arg(Value::from(before));
                 plan.sql.push_str(" AND timestamp <= ?");
+            }
+            if let Some(since) = since_arg(request) {
+                plan = plan.arg(Value::from(since));
+                plan.sql.push_str(" AND timestamp >= ?");
             }
             plan.sql.push_str(&format!(
                 " ORDER BY timestamp DESC, id DESC LIMIT {}",
@@ -554,6 +562,41 @@ mod tests {
             .ends_with("AND timestamp <= ? ORDER BY timestamp DESC, id DESC LIMIT 50"));
         assert_eq!(plan.args.len(), 4);
         assert_eq!(plan.args[3], json!(42));
+    }
+
+    #[test]
+    fn recent_plans_accept_a_since_window() {
+        let dns = plan_of(json!({
+            "name": "dns.query.recent",
+            "limit": 50,
+            "query": "ads",
+            "before": 200,
+            "since": 100,
+        }));
+        assert!(dns.sql.ends_with(
+            "AND timestamp <= ? AND timestamp >= ? ORDER BY timestamp DESC, id DESC LIMIT 50"
+        ));
+        assert_eq!(
+            dns.args,
+            vec![
+                json!("%ads%"),
+                json!("%ads%"),
+                json!("%ads%"),
+                json!(200),
+                json!(100),
+            ]
+        );
+
+        let http = plan_of(json!({
+            "name": "http.query.recent",
+            "limit": 50,
+            "status": "blocked",
+            "since": 100,
+        }));
+        assert!(http
+            .sql
+            .ends_with("AND timestamp >= ? ORDER BY timestamp DESC, id DESC LIMIT 50"));
+        assert_eq!(http.args, vec![json!(100)]);
     }
 
     #[test]

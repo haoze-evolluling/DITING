@@ -38,7 +38,9 @@ class TrafficPage extends ConsumerStatefulWidget {
 }
 
 class _TrafficPageState extends ConsumerState<TrafficPage>
-    with PageVisibilityMixin<TrafficPage> {
+    with
+        PageVisibilityMixin<TrafficPage>,
+        LogScopeVisibilityMixin<TrafficPage> {
   static const _refreshInterval = Duration(seconds: 30);
 
   Timer? _refresh;
@@ -52,7 +54,14 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
   }
 
   @override
+  List<LogDataScope> get logScopes => const [
+    LogDataScope.trafficView,
+    LogDataScope.trafficSnapshot,
+  ];
+
+  @override
   void onPageVisibilityChanged(bool visible) {
+    syncLogScopes(visible);
     _refresh?.cancel();
     _dayWatch?.cancel();
     _refresh = null;
@@ -77,6 +86,7 @@ class _TrafficPageState extends ConsumerState<TrafficPage>
 
   @override
   void dispose() {
+    detachLogScopes();
     _refresh?.cancel();
     _dayWatch?.cancel();
     super.dispose();

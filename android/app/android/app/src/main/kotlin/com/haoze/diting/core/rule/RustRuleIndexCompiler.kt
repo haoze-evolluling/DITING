@@ -1,10 +1,14 @@
 package com.haoze.diting.core.rule
 
-import java.io.ByteArrayOutputStream
+import java.io.BufferedOutputStream
 import java.io.DataOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.RandomAccessFile
 
 internal class RustRuleIndexCompiler private constructor() {
     external fun compile(packed: ByteArray, dedupeHierarchy: Boolean): ByteArray?
+    external fun compileFile(packedPath: String, outputPath: String, dedupeHierarchy: Boolean): Boolean
 
     companion object {
         private val instance: RustRuleIndexCompiler by lazy {
@@ -20,41 +24,43 @@ internal class RustRuleIndexCompiler private constructor() {
             }
         }
 
-        fun compileDocument(
+        fun compileDocumentToFile(
             dedupeHierarchy: Boolean,
+            packedFile: File,
+            outputFile: File,
             forEachRule: ((EnabledRule) -> Unit) -> Unit,
-        ): ByteArray {
-            val image = instance.compile(pack(forEachRule), dedupeHierarchy)
-            checkNotNull(image) { "native rule index writer returned no image" }
-            check(image.isNotEmpty()) { "native rule index writer returned an empty image" }
-            return image
-        }
-
-        private fun pack(forEachRule: ((EnabledRule) -> Unit) -> Unit): ByteArray {
-            val buffer = ByteArrayOutputStream(1 shl 20)
-            val out = DataOutputStream(buffer)
-            out.writeInt(0)
+        ): Boolean {
+            packedFile.parentFile?.mkdirs()
+            outputFile.parentFile?.mkdirs()
             var count = 0
-            forEachRule { rule ->
-                writeString(out, rule.pattern)
-                writeString(out, rule.source)
-                var flags = 0
-                if (rule.isWildcard) flags = flags or 1
-                if (rule.appInverted) flags = flags or 2
-                if (rule.isRegex) flags = flags or 4
-                out.writeByte(flags)
-                writeOptionalString(out, rule.appScope)
-                writeOptionalString(out, rule.denyallow)
-                writeOptionalString(out, rule.dnsType)
-                count++
+            DataOutputStream(
+                BufferedOutputStream(FileOutputStream(packedFile), 1 shl 16),
+            ).use { out ->
+                out.writeInt(0)
+                forEachRule { rule ->
+                    writeString(out, rule.pattern)
+                    writeString(out, rule.source)
+                    var flags = 0
+                    if (rule.isWildcard) flags = flags or 1
+                    if (rule.appInverted) flags = flags or 2
+                    if (rule.isRegex) flags = flags or 4
+                    out.writeByte(flags)
+                    writeOptionalString(out, rule.appScope)
+                    writeOptionalString(out, rule.denyallow)
+                    writeOptionalString(out, rule.dnsType)
+                    count++
+                }
+                out.flush()
             }
-            out.flush()
-            val bytes = buffer.toByteArray()
-            bytes[0] = (count ushr 24).toByte()
-            bytes[1] = (count ushr 16).toByte()
-            bytes[2] = (count ushr 8).toByte()
-            bytes[3] = count.toByte()
-            return bytes
+            RandomAccessFile(packedFile, "rw").use { file ->
+                file.seek(0)
+                file.writeInt(count)
+            }
+            return instance.compileFile(
+                packedFile.absolutePath,
+                outputFile.absolutePath,
+                dedupeHierarchy,
+            )
         }
 
         private fun writeString(out: DataOutputStream, value: String) {

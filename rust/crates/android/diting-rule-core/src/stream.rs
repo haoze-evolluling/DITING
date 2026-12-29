@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::HashSet;
 use std::ptr;
 use std::sync::{Mutex, OnceLock, PoisonError};
@@ -8,13 +9,13 @@ use crate::document::parse_categorized_line;
 use crate::ffi::{encode, into_buffer};
 use crate::hierarchy::{is_plain_domain_rule, PlainAncestors};
 use crate::keys::{
-    allow_key_of, block_key_of, cosmetic_key, ip_key, removeparam_key, rewrite_key_of,
+    allow_key_of, block_key_of, cosmetic_key, ip_key, removeparam_key, rewrite_key_of, rule_key,
     scriptlet_key, url_key,
 };
 use crate::models::CategorizedRules;
 
-pub struct StreamParse {
-    text: String,
+pub struct StreamParse<'a> {
+    text: Cow<'a, str>,
     cursor: usize,
     chunk_lines: usize,
     badfilter_keys: HashSet<String>,
@@ -22,8 +23,9 @@ pub struct StreamParse {
     done: bool,
 }
 
-impl StreamParse {
-    pub fn new(text: String, chunk_lines: usize) -> Self {
+impl<'a> StreamParse<'a> {
+    pub fn new(text: impl Into<Cow<'a, str>>, chunk_lines: usize) -> Self {
+        let text = text.into();
         let (badfilter_keys, plain_ancestors) = scan_plain_blocks(&text);
         Self {
             text,
@@ -76,7 +78,7 @@ impl StreamParse {
             lines_in_chunk += 1;
             total_lines += 1;
 
-            let classified = parse_categorized_line(&self.text[start..end]);
+            let classified = parse_categorized_line(&self.text.as_ref()[start..end]);
             invalid_count += classified.invalid_count;
             unsupported_count += classified.unsupported_count;
             ignored_count += classified.ignored_count;
@@ -227,32 +229,33 @@ impl StreamParse {
 
 fn scan_plain_blocks(text: &str) -> (HashSet<String>, PlainAncestors) {
     let mut keys = HashSet::new();
-    let mut plain_rules: Vec<(bool, String, String)> = Vec::new();
+    let mut plain_rules: Vec<(bool, String)> = Vec::new();
     for line in text.split('\n') {
         let classified = parse_categorized_line(line);
         keys.extend(classified.badfilter_keys);
         for rule in &classified.block_rules {
             if is_plain_domain_rule(rule) {
-                plain_rules.push((rule.important, rule.pattern.clone(), block_key_of(rule)));
+                plain_rules.push((rule.important, rule.pattern.clone()));
             }
         }
     }
     let mut ancestors = PlainAncestors::default();
-    for (important, pattern, key) in plain_rules {
+    for (important, pattern) in plain_rules {
+        let key = rule_key("block", &pattern, important, None, false, None, false, None);
         if !keys.contains(&key) {
-            ancestors.insert_pattern(important, &pattern);
+            ancestors.insert_owned_pattern(important, pattern);
         }
     }
     (keys, ancestors)
 }
 
-static STREAMS: OnceLock<HandleRegistry<Mutex<StreamParse>>> = OnceLock::new();
+static STREAMS: OnceLock<HandleRegistry<Mutex<StreamParse<'static>>>> = OnceLock::new();
 
-fn stream_registry() -> &'static HandleRegistry<Mutex<StreamParse>> {
+fn stream_registry() -> &'static HandleRegistry<Mutex<StreamParse<'static>>> {
     STREAMS.get_or_init(HandleRegistry::new)
 }
 
-fn with_stream<R>(handle: u64, run: impl FnOnce(&mut StreamParse) -> R) -> Option<R> {
+fn with_stream<R>(handle: u64, run: impl FnOnce(&mut StreamParse<'static>) -> R) -> Option<R> {
     let stream = stream_registry().get(handle)?;
     let mut stream = stream.lock().unwrap_or_else(PoisonError::into_inner);
     Some(run(&mut stream))

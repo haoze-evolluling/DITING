@@ -68,10 +68,42 @@ class RustLogQueryCore {
       _core.call(request);
 }
 
+const _offThreadEntryThreshold = 256;
+
+int _entryCount(Object? value, int limit) {
+  if (value is List) {
+    var count = value.length;
+    if (count >= limit) return count;
+    for (final item in value) {
+      if (item is Map || item is List) {
+        count += _entryCount(item, limit - count);
+        if (count >= limit) return count;
+      }
+    }
+    return count;
+  }
+  if (value is Map) {
+    var count = value.length;
+    if (count >= limit) return count;
+    for (final item in value.values) {
+      if (item is Map || item is List) {
+        count += _entryCount(item, limit - count);
+        if (count >= limit) return count;
+      }
+    }
+    return count;
+  }
+  return 0;
+}
+
 Future<Map<String, Object?>> deriveOffThread(
   String name,
   Map<String, Object?> request,
 ) async {
+  if (_entryCount(request, _offThreadEntryThreshold) <
+      _offThreadEntryThreshold) {
+    return RustLogQueryCore.instance.derive(name, request);
+  }
   try {
     return await Isolate.run(
       () => RustLogQueryCore.instance.derive(name, request),

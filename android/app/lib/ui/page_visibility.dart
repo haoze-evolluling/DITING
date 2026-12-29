@@ -19,6 +19,8 @@ bool isPageVisible(BuildContext context) {
 mixin PageVisibilityMixin<T extends StatefulWidget> on State<T> {
   bool _visible = false;
 
+  bool get pageVisible => _visible;
+
   @protected
   void onPageVisibilityChanged(bool visible);
 

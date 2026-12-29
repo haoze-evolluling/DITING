@@ -104,8 +104,9 @@ class RaceStatsSnapshot {
 }
 
 final raceStatsProvider = FutureProvider<RaceStatsSnapshot>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.raceStats));
   final range = ref.watch(raceStatsRangeProvider);
+  final names = providerDisplayNames(ref.watch(legacySettingsProvider).dataset);
   final db = await ref.watch(activeLogDatabaseProvider.future);
   if (db == null) return const RaceStatsSnapshot.empty();
   final since = range.startOf(DateTime.now())?.millisecondsSinceEpoch;
@@ -122,8 +123,6 @@ final raceStatsProvider = FutureProvider<RaceStatsSnapshot>((ref) async {
   } on DatabaseException catch (error) {
     if (!error.toString().contains('no such column')) rethrow;
   }
-
-  final names = providerDisplayNames(ref.watch(legacySettingsProvider).dataset);
 
   final answer = RustLogQueryCore.instance.derive('race.stats', {
     'summary': summary.toKernel(),
@@ -168,4 +167,4 @@ final raceStatsProvider = FutureProvider<RaceStatsSnapshot>((ref) async {
         ),
     ],
   );
-});
+}, isAutoDispose: true);

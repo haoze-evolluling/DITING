@@ -302,6 +302,7 @@ CREATE TABLE `app_traffic_hourly` (`date` TEXT NOT NULL, `hour` INTEGER NOT NULL
 
   static const _httpRequestLogIndexes = <String>[
     'CREATE INDEX `index_http_request_log_timestamp` ON `http_request_log` (`timestamp`)',
+    'CREATE INDEX `index_http_request_log_packageName` ON `http_request_log` (`packageName`)',
     'CREATE INDEX `index_http_request_log_authority` ON `http_request_log` (`authority`)',
     'CREATE INDEX `index_http_request_log_outcome_timestamp` ON `http_request_log` (`outcome`, `timestamp`)',
     'CREATE INDEX `index_http_request_log_block_subscription_timestamp` ON `http_request_log` (`blockSubscriptionId`, `timestamp`)',

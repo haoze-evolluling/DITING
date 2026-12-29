@@ -48,7 +48,7 @@ class HitRankingSnapshot {
 }
 
 final hitRankingProvider = FutureProvider<HitRankingSnapshot>((ref) async {
-  ref.watch(dnsLogRevisionProvider);
+  ref.watch(logDataRevisionProvider(LogDataScope.hitRanking));
   final range = ref.watch(hitRankingRangeProvider);
   final db = await ref.watch(activeLogDatabaseProvider.future);
   if (db == null) return const HitRankingSnapshot.empty();
@@ -89,4 +89,4 @@ final hitRankingProvider = FutureProvider<HitRankingSnapshot>((ref) async {
     reasons: reasons,
     totalBlocked: total,
   );
-});
+}, isAutoDispose: true);

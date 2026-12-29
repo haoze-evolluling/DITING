@@ -19,12 +19,25 @@ class LogsCachePage extends ConsumerStatefulWidget {
 }
 
 class _LogsCachePageState extends ConsumerState<LogsCachePage>
-    with PageVisibilityMixin<LogsCachePage>, LogPollingMixin<LogsCachePage> {
+    with
+        PageVisibilityMixin<LogsCachePage>,
+        LogPollingMixin<LogsCachePage>,
+        LogScopeVisibilityMixin<LogsCachePage> {
   final _search = TextEditingController();
   var _query = '';
 
   @override
+  List<LogDataScope> get logScopes => const [LogDataScope.cacheStats];
+
+  @override
+  void onPageVisibilityChanged(bool visible) {
+    super.onPageVisibilityChanged(visible);
+    syncLogScopes(visible);
+  }
+
+  @override
   void dispose() {
+    detachLogScopes();
     _search.dispose();
     super.dispose();
   }

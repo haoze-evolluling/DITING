@@ -7,7 +7,22 @@ class _TrafficAllPage extends ConsumerStatefulWidget {
   ConsumerState<_TrafficAllPage> createState() => _TrafficAllPageState();
 }
 
-class _TrafficAllPageState extends ConsumerState<_TrafficAllPage> {
+class _TrafficAllPageState extends ConsumerState<_TrafficAllPage>
+    with
+        PageVisibilityMixin<_TrafficAllPage>,
+        LogScopeVisibilityMixin<_TrafficAllPage> {
+  @override
+  List<LogDataScope> get logScopes => const [LogDataScope.trafficView];
+
+  @override
+  void onPageVisibilityChanged(bool visible) => syncLogScopes(visible);
+
+  @override
+  void dispose() {
+    detachLogScopes();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
