@@ -32,16 +32,42 @@ class RuleImportClient {
     Uint8List documentBytes,
   ) => _import(request, documentBytes: documentBytes);
 
+  Future<Map<String, Object?>> importDocumentLines(
+    Map<String, Object?> request,
+    List<String> lines,
+  ) => _import(request, lines: lines);
+
   Future<Map<String, Object?>> _import(
     Map<String, Object?> request, {
     String? document,
     Uint8List? documentBytes,
+    List<String>? lines,
   }) async {
     final transfer = await _newTransfer();
     final documentFile = File(transfer.documentPath);
     final resultFile = File(transfer.resultPath);
     try {
-      if (documentBytes != null) {
+      if (lines != null) {
+        final sink = documentFile.openWrite();
+        try {
+          final buffer = StringBuffer();
+          var pending = 0;
+          for (final line in lines) {
+            buffer.write(line);
+            buffer.write('\n');
+            pending += line.length + 1;
+            if (pending >= _largeDocumentChars) {
+              sink.write(buffer.toString());
+              buffer.clear();
+              pending = 0;
+            }
+          }
+          if (buffer.isNotEmpty) sink.write(buffer.toString());
+          await sink.flush();
+        } finally {
+          await sink.close();
+        }
+      } else if (documentBytes != null) {
         await documentFile.writeAsBytes(documentBytes, flush: true);
       } else {
         final text = document ?? '';

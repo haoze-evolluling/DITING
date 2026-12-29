@@ -1,7 +1,9 @@
+use std::io::Write;
+
 use serde_json::{json, Map, Value};
 
 use crate::groups::{ordered_keys, skip_entry, Group, ORDER};
-use crate::value::{as_object, get, integer};
+use crate::value::{get, integer};
 
 mod values;
 
@@ -9,6 +11,34 @@ pub const FORMAT: &str = "diting-backup";
 pub const VERSION: i64 = 3;
 
 pub fn run(input: &Value) -> Value {
+    if get(input, "outputPath").is_some() {
+        return run_to_file(input);
+    }
+    let (document, included, counts, skipped) = build_document(input);
+    json!({
+        "content": serialize(&document),
+        "included": included,
+        "counts": Value::Object(counts),
+        "skipped": skipped,
+    })
+}
+
+pub fn run_to_file(input: &Value) -> Value {
+    let Some(path) = get(input, "outputPath").and_then(Value::as_str) else {
+        return json!({ "error": "missingOutputPath" });
+    };
+    let (document, included, counts, skipped) = build_document(input);
+    if let Err(error) = write_document(&document, path) {
+        return json!({ "error": "writeFailed", "detail": error });
+    }
+    json!({
+        "included": included,
+        "counts": Value::Object(counts),
+        "skipped": skipped,
+    })
+}
+
+fn build_document(input: &Value) -> (Value, Vec<Value>, Map<String, Value>, Vec<Value>) {
     let now = integer(input, "nowMs").unwrap_or(0);
     let requested: Vec<String> = get(input, "groups")
         .and_then(Value::as_array)
@@ -19,7 +49,7 @@ pub fn run(input: &Value) -> Value {
                 .collect()
         })
         .unwrap_or_default();
-    let fields = get(input, "fields").cloned().unwrap_or(Value::Null);
+    let fields = get(input, "fields").unwrap_or(&Value::Null);
     let wanted = ordered_keys(&requested);
 
     let mut data = Map::new();
@@ -31,8 +61,8 @@ pub fn run(input: &Value) -> Value {
         if !wanted.contains(&group) {
             continue;
         }
-        let source = get(&fields, group.key()).cloned().unwrap_or(Value::Null);
-        match values::build(group, &source) {
+        let source = get(fields, group.key()).unwrap_or(&Value::Null);
+        match values::build(group, source) {
             Ok(value) => {
                 counts.insert(String::from(group.key()), json!(count_of(&value)));
                 data.insert(String::from(group.key()), value);
@@ -42,21 +72,22 @@ pub fn run(input: &Value) -> Value {
         }
     }
 
-    let selection: Vec<&Value> = included.iter().collect();
     let document = json!({
         "format": FORMAT,
         "version": VERSION,
         "exportedAt": now,
         "data": Value::Object(data),
-        "selection": selection,
+        "selection": included.clone(),
     });
+    (document, included, counts, skipped)
+}
 
-    json!({
-        "content": serialize(&document),
-        "included": included,
-        "counts": Value::Object(counts),
-        "skipped": skipped,
-    })
+fn write_document(document: &Value, path: &str) -> Result<(), String> {
+    let file = std::fs::File::create(path).map_err(|error| error.to_string())?;
+    let mut writer = std::io::BufWriter::new(file);
+    serde_json::to_writer_pretty(&mut writer, document).map_err(|error| error.to_string())?;
+    writer.write_all(b"\n").map_err(|error| error.to_string())?;
+    writer.flush().map_err(|error| error.to_string())
 }
 
 pub fn serialize(document: &Value) -> String {
@@ -75,30 +106,40 @@ fn count_of(value: &Value) -> u64 {
 }
 
 pub fn check_envelope(text: &str) -> Result<Map<String, Value>, Envelope> {
+    check_envelope_with_message(text).map_err(|(envelope, _)| envelope)
+}
+
+pub fn check_envelope_with_message(
+    text: &str,
+) -> Result<Map<String, Value>, (Envelope, Option<String>)> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
-        return Err(Envelope::Empty);
+        return Err((Envelope::Empty, None));
     }
-    let parsed: Value = serde_json::from_str(trimmed).map_err(|_| Envelope::NotJson)?;
-    let record = as_object(&parsed).ok_or(Envelope::RootNotObject)?.clone();
+    let parsed: Value = serde_json::from_str(trimmed)
+        .map_err(|error| (Envelope::NotJson, Some(error.to_string())))?;
+    let record = match parsed {
+        Value::Object(record) => record,
+        _ => return Err((Envelope::RootNotObject, None)),
+    };
     if record.get("format").and_then(Value::as_str) != Some(FORMAT) {
-        return Err(Envelope::NotBackup);
+        return Err((Envelope::NotBackup, None));
     }
     match record.get("version") {
-        None => Err(Envelope::NoVersion),
+        None => Err((Envelope::NoVersion, None)),
         Some(Value::Number(number)) => {
             let version = number.as_i64().unwrap_or(VERSION);
             if version > VERSION {
-                Err(Envelope::TooNew(version))
+                Err((Envelope::TooNew(version), None))
             } else if version < 1 {
-                Err(Envelope::NotBackup)
+                Err((Envelope::NotBackup, None))
             } else if !matches!(record.get("data"), Some(Value::Object(_))) {
-                Err(Envelope::NoData)
+                Err((Envelope::NoData, None))
             } else {
                 Ok(record)
             }
         }
-        Some(_) => Err(Envelope::NotBackup),
+        Some(_) => Err((Envelope::NotBackup, None)),
     }
 }
 
@@ -189,5 +230,47 @@ mod tests {
         assert_eq!(document["exportedAt"], json!(7));
         assert_eq!(document["data"], json!({}));
         assert_eq!(document["selection"], json!([]));
+    }
+
+    #[test]
+    fn a_file_export_matches_the_inline_content() {
+        let path =
+            std::env::temp_dir().join(format!("diting-backup-export-{}.json", std::process::id()));
+        let path_text = path.to_string_lossy().to_string();
+        let inline = run(&json!({"nowMs": 7, "groups": [], "fields": {}}));
+        let written = run(&json!({
+            "nowMs": 7,
+            "groups": [],
+            "fields": {},
+            "outputPath": path_text,
+        }));
+        assert!(written.get("content").is_none());
+        assert_eq!(written["included"], inline["included"]);
+        assert_eq!(written["counts"], inline["counts"]);
+        assert_eq!(written["skipped"], inline["skipped"]);
+        let on_disk = std::fs::read_to_string(&path).expect("written document");
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(on_disk, inline["content"].as_str().unwrap());
+    }
+
+    #[test]
+    fn a_file_export_reports_missing_or_unwritable_paths() {
+        let missing = run(&json!({
+            "nowMs": 7,
+            "groups": [],
+            "fields": {},
+            "outputPath": null,
+        }));
+        assert_eq!(missing["error"], json!("missingOutputPath"));
+        let directory = std::env::temp_dir().join("diting-backup-missing-dir-for-test");
+        let path = directory.join("out.json");
+        let failed = run(&json!({
+            "nowMs": 7,
+            "groups": [],
+            "fields": {},
+            "outputPath": path.to_string_lossy(),
+        }));
+        assert_eq!(failed["error"], json!("writeFailed"));
+        assert!(failed["detail"].is_string());
     }
 }

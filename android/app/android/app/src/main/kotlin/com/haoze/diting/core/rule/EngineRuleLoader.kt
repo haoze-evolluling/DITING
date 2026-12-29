@@ -5,8 +5,12 @@ import com.haoze.diting.engine.TunnelEngine
 
 object EngineRuleLoader {
     fun apply(context: Context, engine: TunnelEngine, dataset: RuleDataset, tag: String) {
-        val snapshot = RuleSnapshotStore.buildSnapshot(context, dataset)
-        val snapshotError = engine.applyRuleSnapshot(snapshot)
+        val snapshot = RuleSnapshotStore.buildSnapshotFile(context, dataset)
+        val snapshotError = try {
+            engine.applyRuleSnapshotFile(snapshot.absolutePath)
+        } finally {
+            runCatching { snapshot.delete() }
+        }
         check(snapshotError.isBlank()) { "$tag: applyRuleSnapshot failed: $snapshotError" }
         val rewriteRules = RuleSnapshotStore.buildRewriteRulesJson(context, dataset)
         if (rewriteRules.isNotBlank()) {

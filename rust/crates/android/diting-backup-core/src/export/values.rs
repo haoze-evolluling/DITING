@@ -3,7 +3,9 @@ use std::collections::BTreeMap;
 use serde_json::{json, Map, Value};
 
 use crate::groups::Group;
-use crate::value::{array, as_object, boolean, get, integer, round_opacity, sorted_strings, text};
+use crate::value::{
+    array, as_object, boolean, get, integer, round_opacity, slice, sorted_strings, text,
+};
 
 type Catalog = BTreeMap<String, (String, String)>;
 
@@ -18,17 +20,17 @@ pub(super) fn build(group: Group, source: &Value) -> Result<Value, &'static str>
         Group::RewriteDomain | Group::RewriteCname => rewrite(group, source),
         Group::AddressRules => address_rules(source),
         Group::Excluded => Value::Array(sorted_strings(
-            &get(source, "packages").cloned().unwrap_or(Value::Null),
+            get(source, "packages").unwrap_or(&Value::Null),
         )),
         Group::Blocked => json!({
             "enabled": boolean(source, "enabled").unwrap_or(false),
-            "packages": sorted_strings(&get(source, "packages").cloned().unwrap_or(Value::Null)),
+            "packages": sorted_strings(get(source, "packages").unwrap_or(&Value::Null)),
         }),
         Group::Allowlist => allowlist(source),
         Group::HttpInspection => json!({
             "enabled": boolean(source, "enabled").unwrap_or(false),
             "http3Enabled": boolean(source, "http3Enabled").unwrap_or(false),
-            "packages": sorted_strings(&get(source, "packages").cloned().unwrap_or(Value::Null)),
+            "packages": sorted_strings(get(source, "packages").unwrap_or(&Value::Null)),
         }),
         Group::Appearance => appearance(source),
         Group::System => system(source),
@@ -82,7 +84,7 @@ fn provider_ref(catalog: &Catalog, id: &str) -> Value {
 }
 
 fn provider_refs(catalog: &Catalog, source: &Value, key: &str) -> Vec<Value> {
-    array(source, key)
+    slice(source, key)
         .iter()
         .filter_map(Value::as_str)
         .map(|id| provider_ref(catalog, id))
@@ -105,7 +107,7 @@ fn selection(source: &Value) -> Value {
         "latencyTestProviderRefs": provider_refs(&catalog, source, "latencyTestProviderIds"),
         "homeProviderVisibility": {
             "visibleProtocols":
-                sorted_strings(&get(source, "homeVisibleProtocols").cloned().unwrap_or(Value::Null)),
+                sorted_strings(get(source, "homeVisibleProtocols").unwrap_or(&Value::Null)),
             "hiddenProviderRefs": provider_refs(&catalog, source, "homeHiddenProviderIds"),
             "visibleProviderRefs": provider_refs(&catalog, source, "homeVisibleProviderIds"),
         },
@@ -170,29 +172,29 @@ pub fn normalize_source(value: Option<&Value>) -> &'static str {
 }
 
 fn subscriptions(source: &Value) -> Value {
-    let groups = array(source, "groups");
-    let items: Vec<Value> = array(source, "items")
-        .into_iter()
+    let groups = slice(source, "groups");
+    let items: Vec<Value> = slice(source, "items")
+        .iter()
         .map(|row| {
             json!({
-                "url": text(&row, "url"),
-                "name": text(&row, "name"),
-                "kind": normalize_kind(get(&row, "kind")),
+                "url": text(row, "url"),
+                "name": text(row, "name"),
+                "kind": normalize_kind(get(row, "kind")),
                 "scope": "dns",
-                "sourceType": normalize_source(get(&row, "sourceType")),
-                "enabled": flag(&row, "enabled", true),
-                "groupName": group_name_of(&groups, integer(&row, "groupId")),
-                "mirrorTemplate": text(&row, "mirrorTemplate"),
-                "mirrorFallback": flag(&row, "mirrorFallback", true),
+                "sourceType": normalize_source(get(row, "sourceType")),
+                "enabled": flag(row, "enabled", true),
+                "groupName": group_name_of(groups, integer(row, "groupId")),
+                "mirrorTemplate": text(row, "mirrorTemplate"),
+                "mirrorFallback": flag(row, "mirrorFallback", true),
             })
         })
         .collect();
-    let templates: Vec<Value> = array(source, "mirrorTemplates")
-        .into_iter()
+    let templates: Vec<Value> = slice(source, "mirrorTemplates")
+        .iter()
         .map(|row| {
             json!({
-                "name": text(&row, "name"),
-                "template": text(&row, "template"),
+                "name": text(row, "name"),
+                "template": text(row, "template"),
             })
         })
         .collect();
@@ -202,16 +204,16 @@ fn subscriptions(source: &Value) -> Value {
 fn domain_rules(source: &Value) -> Value {
     let mut exported = Vec::new();
     for (key, kind) in [("block", "block"), ("allow", "allow")] {
-        for row in array(source, key) {
+        for row in slice(source, key) {
             exported.push(json!({
-                "pattern": text(&row, "pattern"),
+                "pattern": text(row, "pattern"),
                 "kind": kind,
-                "enabled": flag(&row, "enabled", true),
-                "important": flag(&row, "important", false),
-                "appScope": text(&row, "appScope"),
-                "appInverted": flag(&row, "appInverted", false),
-                "rawLine": text(&row, "rawLine"),
-                "group": text(&row, "groupName"),
+                "enabled": flag(row, "enabled", true),
+                "important": flag(row, "important", false),
+                "appScope": text(row, "appScope"),
+                "appInverted": flag(row, "appInverted", false),
+                "rawLine": text(row, "rawLine"),
+                "group": text(row, "groupName"),
             }));
         }
     }
@@ -220,8 +222,8 @@ fn domain_rules(source: &Value) -> Value {
 
 fn rewrite(group: Group, source: &Value) -> Value {
     let target_types = group.target_types();
-    let rows: Vec<Value> = array(source, "rows")
-        .into_iter()
+    let rows: Vec<Value> = slice(source, "rows")
+        .iter()
         .filter(|row| {
             text(row, "targetType")
                 .map(|kind| target_types.contains(&kind.as_str()))
@@ -229,11 +231,11 @@ fn rewrite(group: Group, source: &Value) -> Value {
         })
         .map(|row| {
             json!({
-                "pattern": text(&row, "pattern"),
-                "targetType": text(&row, "targetType"),
-                "targetValue": text(&row, "targetValue"),
-                "rawLine": text(&row, "rawLine"),
-                "enabled": flag(&row, "enabled", true),
+                "pattern": text(row, "pattern"),
+                "targetType": text(row, "targetType"),
+                "targetValue": text(row, "targetValue"),
+                "rawLine": text(row, "rawLine"),
+                "enabled": flag(row, "enabled", true),
             })
         })
         .collect();
@@ -242,14 +244,14 @@ fn rewrite(group: Group, source: &Value) -> Value {
 
 fn address_rules(source: &Value) -> Value {
     Value::Array(
-        array(source, "rows")
-            .into_iter()
+        slice(source, "rows")
+            .iter()
             .map(|row| {
                 json!({
-                    "pattern": text(&row, "pattern"),
-                    "kind": text(&row, "kind"),
-                    "rawLine": text(&row, "rawLine"),
-                    "enabled": flag(&row, "enabled", true),
+                    "pattern": text(row, "pattern"),
+                    "kind": text(row, "kind"),
+                    "rawLine": text(row, "rawLine"),
+                    "enabled": flag(row, "enabled", true),
                 })
             })
             .collect(),
@@ -300,18 +302,16 @@ fn appearance(source: &Value) -> Value {
 }
 
 fn system(source: &Value) -> Value {
-    let dynamic = get(source, "dynamicBlockResponse")
-        .cloned()
-        .unwrap_or(Value::Null);
-    let dynamic_flag = flag(&dynamic, "enabled", false);
+    let dynamic = get(source, "dynamicBlockResponse").unwrap_or(&Value::Null);
+    let dynamic_flag = flag(dynamic, "enabled", false);
     json!({
         "bypassLan": boolean(source, "bypassLan").unwrap_or(false),
         "ipv6Mode": text(source, "ipv6Mode"),
         "routeAddress": sorted_strings(
-            &get(source, "routeAddress").cloned().unwrap_or(Value::Null),
+            get(source, "routeAddress").unwrap_or(&Value::Null),
         ),
         "routeExcludeAddress": sorted_strings(
-            &get(source, "routeExcludeAddress").cloned().unwrap_or(Value::Null),
+            get(source, "routeExcludeAddress").unwrap_or(&Value::Null),
         ),
         "logRetentionDays": integer(source, "logRetentionDays"),
         "autoCleanupPolicies": text(source, "autoCleanupPolicies"),
@@ -333,9 +333,9 @@ fn system(source: &Value) -> Value {
         "allowEditDefaultWhitelist": boolean(source, "allowEditDefaultWhitelist").unwrap_or(false),
         "dynamicBlockResponse": {
             "enabled": dynamic_flag,
-            "requestThreshold": integer(&dynamic, "requestThreshold"),
-            "windowSeconds": integer(&dynamic, "windowSeconds"),
-            "nxDomainDurationSeconds": integer(&dynamic, "nxDomainDurationSeconds"),
+            "requestThreshold": integer(dynamic, "requestThreshold"),
+            "windowSeconds": integer(dynamic, "windowSeconds"),
+            "nxDomainDurationSeconds": integer(dynamic, "nxDomainDurationSeconds"),
         },
         "appTrafficStatsEnabled": boolean(source, "appTrafficStatsEnabled").unwrap_or(true),
         "trafficStatsRetentionDays": integer(source, "trafficStatsRetentionDays").unwrap_or(30),

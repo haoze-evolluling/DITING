@@ -49,6 +49,10 @@ pub fn array(value: &Value, key: &str) -> Vec<Value> {
     list(value, key).cloned().unwrap_or_default()
 }
 
+pub fn slice<'a>(value: &'a Value, key: &str) -> &'a [Value] {
+    list(value, key).map(Vec::as_slice).unwrap_or(&[])
+}
+
 pub fn sorted_strings(value: &Value) -> Vec<Value> {
     string_set(value).into_keys().map(Value::String).collect()
 }

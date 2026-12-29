@@ -1,11 +1,12 @@
 library;
 
+import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/db/dns_query_repository.dart';
 import 'package:diting_android/data/db/http_request_repository.dart';
 import 'package:diting_android/data/export/request_log_export_options.dart';
+import 'package:diting_android/data/rust/rust_log_query_core.dart';
 import 'package:diting_android/state/observability_providers.dart'
     show ObservedRequest;
-import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:sqflite/sqflite.dart';
 
 class RequestLogExportSource {
@@ -25,6 +26,12 @@ class RequestLogExportResult {
 
 typedef RequestLogCsvSink = Future<void> Function(String chunk);
 
+typedef _LoadedRows = ({
+  Iterable<ObservedRequest> rows,
+  int count,
+  bool truncated,
+});
+
 class RequestLogCsvExporter {
   const RequestLogCsvExporter();
 
@@ -42,7 +49,123 @@ class RequestLogCsvExporter {
     final until = options.untilMs(at);
     final limit = options.maxRows.clamp(1, requestLogExportMaxRows);
     final status = options.status;
+    final includeDns =
+        options.source != RequestSource.https && source.dnsDb != null;
+    final includeHttps =
+        options.source != RequestSource.dns && source.httpDb != null;
 
+    final _LoadedRows loaded;
+    if (!includeDns && !includeHttps) {
+      loaded = (rows: const <ObservedRequest>[], count: 0, truncated: false);
+    } else if (_sharesDatabase(source, includeDns, includeHttps)) {
+      loaded = await _combinedRows(
+        includeDns ? source.dnsDb! : source.httpDb!,
+        options: options,
+        status: status,
+        since: since,
+        until: until,
+        limit: limit,
+        includeDns: includeDns,
+        includeHttps: includeHttps,
+      );
+    } else {
+      loaded = await _legacyRows(
+        source,
+        options: options,
+        status: status,
+        since: since,
+        until: until,
+        limit: limit,
+      );
+    }
+
+    final columns = [
+      for (final column in RequestLogColumn.values)
+        if (options.columns.contains(column)) column,
+    ];
+
+    final buffer = StringBuffer();
+    var pending = 0;
+
+    Future<void> emit(String text) async {
+      buffer.write(text);
+      pending += text.length;
+      if (pending >= _flushChars) {
+        await sink(buffer.toString());
+        buffer.clear();
+        pending = 0;
+      }
+    }
+
+    buffer.write('\uFEFF');
+    pending = 3;
+    await emit(
+      _line([for (final column in columns) column.header(currentL10n)]),
+    );
+    var count = 0;
+    for (final request in loaded.rows) {
+      await emit(
+        _line([
+          for (final column in columns) _valueOf(column, request, appLabels),
+        ]),
+      );
+      count++;
+    }
+    if (buffer.isNotEmpty) await sink(buffer.toString());
+
+    return RequestLogExportResult(count: count, truncated: loaded.truncated);
+  }
+
+  static bool _sharesDatabase(
+    RequestLogExportSource source,
+    bool includeDns,
+    bool includeHttps,
+  ) {
+    if (includeDns && includeHttps) {
+      return identical(source.dnsDb, source.httpDb);
+    }
+    return true;
+  }
+
+  Future<_LoadedRows> _combinedRows(
+    Database db, {
+    required RequestLogExportOptions options,
+    required RequestStatus status,
+    required int? since,
+    required int? until,
+    required int limit,
+    required bool includeDns,
+    required bool includeHttps,
+  }) async {
+    final plan = RustLogQueryCore.instance.plan('requests.export', {
+      'limit': limit + 1,
+      'status': status.token,
+      'since': ?since,
+      'until': ?until,
+      if (options.packages.isNotEmpty) 'packages': options.packages.toList(),
+      'includeDns': includeDns,
+      'includeHttps': includeHttps,
+    });
+    var raw = await db.rawQuery(plan.sql, plan.args);
+    final parsed = RustLogQueryCore.instance.rows('export.row', raw);
+    raw = const [];
+    final truncated = parsed.length > limit;
+    final items = truncated ? parsed.sublist(0, limit) : parsed;
+    return (
+      rows: items.map(ObservedRequest.fromParsed),
+      count: items.length,
+      truncated: truncated,
+    );
+  }
+
+  Future<_LoadedRows> _legacyRows(
+    RequestLogExportSource source, {
+    required RequestLogExportOptions options,
+    required RequestStatus status,
+    required int? since,
+    required int? until,
+    required int limit,
+  }) async {
     final dnsFuture =
         options.source == RequestSource.https || source.dnsDb == null
         ? Future.value(const <DnsLogRow>[])
@@ -76,40 +199,7 @@ class RequestLogCsvExporter {
         });
     final truncated = merged.length > limit;
     final rows = truncated ? merged.sublist(0, limit) : merged;
-
-    final columns = [
-      for (final column in RequestLogColumn.values)
-        if (options.columns.contains(column)) column,
-    ];
-
-    final buffer = StringBuffer();
-    var pending = 0;
-
-    Future<void> emit(String text) async {
-      buffer.write(text);
-      pending += text.length;
-      if (pending >= _flushChars) {
-        await sink(buffer.toString());
-        buffer.clear();
-        pending = 0;
-      }
-    }
-
-    buffer.write('\uFEFF');
-    pending = 3;
-    await emit(
-      _line([for (final column in columns) column.header(currentL10n)]),
-    );
-    for (final request in rows) {
-      await emit(
-        _line([
-          for (final column in columns) _valueOf(column, request, appLabels),
-        ]),
-      );
-    }
-    if (buffer.isNotEmpty) await sink(buffer.toString());
-
-    return RequestLogExportResult(count: rows.length, truncated: truncated);
+    return (rows: rows, count: rows.length, truncated: truncated);
   }
 
   static String _line(List<String> fields) =>

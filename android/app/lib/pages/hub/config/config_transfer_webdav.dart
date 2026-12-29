@@ -163,23 +163,33 @@ class _ConfigTransferWebdavPageState
 
   Future<void> _upload() => _run(() async {
     final actions = ref.read(backupActionsProvider);
-    final export = await actions.export(BackupGroup.values.toSet());
-    if (!mounted) return;
-    if (export.isEmpty) {
-      showAppSnack(context, context.l10n.webdavNoConfig);
+    final exported = await actions.exportFile(BackupGroup.values.toSet());
+    if (!mounted) {
+      await exported.dispose();
       return;
     }
-    final result = await ref.read(davProvider.notifier).upload(export.content);
-    if (!mounted) return;
-    showAppSnack(
-      context,
-      result.succeeded
-          ? context.l10n.webdavUploadedCount(
-              export.included.length,
-              export.totalItems,
-            )
-          : (result.error ?? context.l10n.webdavUploadFailed),
-    );
+    try {
+      final export = exported.result;
+      if (export.isEmpty) {
+        showAppSnack(context, context.l10n.webdavNoConfig);
+        return;
+      }
+      final result = await ref
+          .read(davProvider.notifier)
+          .uploadFile(exported.file);
+      if (!mounted) return;
+      showAppSnack(
+        context,
+        result.succeeded
+            ? context.l10n.webdavUploadedCount(
+                export.included.length,
+                export.totalItems,
+              )
+            : (result.error ?? context.l10n.webdavUploadFailed),
+      );
+    } finally {
+      await exported.dispose();
+    }
   });
 
   Future<void> _download() => _run(() async {

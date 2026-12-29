@@ -8,6 +8,7 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/backup/backup_models.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/data/backup/rust_backup_core.dart';
+import 'package:diting_android/data/db/rule_repository.dart';
 import 'package:diting_android/data/db/subscription_models.dart';
 import 'package:diting_android/data/db/subscription_repository.dart';
 import 'package:diting_android/data/native/auto_cleanup_bridge.dart';
@@ -117,6 +118,37 @@ class BackupImporter {
     BackupImportTarget target, {
     String? sourceName,
     bool requireComplete = false,
+  }) => _import(
+    content,
+    target,
+    sourceName: sourceName,
+    requireComplete: requireComplete,
+  );
+
+  Future<BackupImportResult> importDatabaseOnly(
+    String content,
+    BackupImportTarget target, {
+    String? sourceName,
+  }) => _import(
+    content,
+    target,
+    sourceName: sourceName,
+    requireComplete: true,
+    onlyGroups: const {
+      'subscriptions',
+      'domainRules',
+      'rewriteDomain',
+      'rewriteCname',
+      'addressRules',
+    },
+  );
+
+  Future<BackupImportResult> _import(
+    String content,
+    BackupImportTarget target, {
+    String? sourceName,
+    bool requireComplete = false,
+    Set<String>? onlyGroups,
   }) async {
     final now = DateTime.now();
     final answer = RustBackupCore.instance.importDocument({
@@ -124,6 +156,7 @@ class BackupImporter {
       'nowMs': now.millisecondsSinceEpoch,
       'hasDatabase': target.database != null,
       'current': await _current(target),
+      if (onlyGroups != null) 'onlyGroups': onlyGroups.toList(),
     });
 
     final fatal = answer['fatal'];
@@ -184,7 +217,11 @@ class BackupImporter {
     final record = fatal is Map ? fatal : const {};
     return switch ('${record['kind']}') {
       'empty' => currentL10n.backupErrEmpty,
-      'notJson' => currentL10n.backupErrInvalidJson(_jsonError(content)),
+      'notJson' => currentL10n.backupErrInvalidJson(
+        record['message'] is String
+            ? record['message'] as String
+            : _jsonError(content),
+      ),
       'rootNotObject' => currentL10n.backupErrRootNotObject,
       'notBackup' => currentL10n.backupErrNotDiting,
       'noVersion' => currentL10n.backupErrNoVersion,

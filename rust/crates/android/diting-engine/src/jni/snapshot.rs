@@ -1,4 +1,4 @@
-use jni::objects::{JByteArray, JObject};
+use jni::objects::{JByteArray, JObject, JString};
 use jni::sys::jlong;
 use jni::{Env, EnvUnowned};
 
@@ -66,6 +66,39 @@ pub extern "system" fn Java_com_haoze_diting_engine_Engine_nativeApplyRuleSnapsh
                 return Ok(answer(
                     env,
                     Some("applyRuleSnapshot: payload could not be read".to_string()),
+                ))
+            }
+        };
+        let answer_text = with_engine(env, handle, Some("engine released".to_string()), |engine| {
+            Some(engine.apply_rule_snapshot(&payload))
+        });
+        Ok(answer(env, answer_text))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_haoze_diting_engine_Engine_nativeApplyRuleSnapshotFile<'local>(
+    mut env: EnvUnowned<'local>,
+    _class: JObject<'local>,
+    handle: jlong,
+    path: JString<'local>,
+) -> JObject<'local> {
+    resolve(&mut env, |env| {
+        let path = match path.try_to_string(env) {
+            Ok(path) => path,
+            Err(_) => {
+                return Ok(answer(
+                    env,
+                    Some("applyRuleSnapshot: payload path could not be read".to_string()),
+                ))
+            }
+        };
+        let payload = match std::fs::read_to_string(&path) {
+            Ok(text) => text,
+            Err(_) => {
+                return Ok(answer(
+                    env,
+                    Some("applyRuleSnapshot: payload file could not be read".to_string()),
                 ))
             }
         };

@@ -47,6 +47,8 @@ interface TunnelEngine {
 
     fun applyRuleSnapshot(payload: ByteArray): String
 
+    fun applyRuleSnapshotFile(path: String): String
+
     fun setRewriteRules(json: String)
 
     fun setRequestRules(json: String)

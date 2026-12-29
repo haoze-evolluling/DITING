@@ -43,6 +43,7 @@ fn a_fatal_envelope_reports_no_outcomes() {
     let plan = run_import("hello", json!({}), false);
     assert_eq!(plan["fatal"]["kind"], json!("notJson"));
     assert_eq!(plan["outcomes"], json!(null));
+    assert!(plan["fatal"]["message"].is_string());
 
     let plan = run_import(
         "{\"format\":\"diting-backup\",\"version\":99,\"data\":{}}",
@@ -51,6 +52,31 @@ fn a_fatal_envelope_reports_no_outcomes() {
     );
     assert_eq!(plan["fatal"]["kind"], json!("tooNew"));
     assert_eq!(plan["fatal"]["detail"], json!(99));
+}
+
+#[test]
+fn only_groups_restricts_the_import_plan() {
+    let content = document(
+        &["excluded", "domainRules"],
+        json!({
+            "excluded": {"packages": ["com.a"]},
+            "domainRules": {
+                "block": [{"pattern": "a.test", "rawLine": "a.test"}],
+                "allow": [],
+            },
+        }),
+    );
+    let plan = import::run(&json!({
+        "content": content,
+        "nowMs": 2000,
+        "hasDatabase": true,
+        "current": {},
+        "onlyGroups": ["domainRules"],
+    }));
+    let outcomes = plan["outcomes"].as_array().unwrap();
+    assert_eq!(outcomes.len(), 1);
+    assert_eq!(outcomes[0]["group"], json!("domainRules"));
+    assert_eq!(outcomes[0]["added"], json!(1));
 }
 
 #[test]

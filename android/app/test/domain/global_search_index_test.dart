@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const entries = [
+  final entries = [
     GlobalSearchEntry(
       title: 'DNS 缓存',
       subtitle: '缓存设置',
@@ -51,7 +51,7 @@ void main() {
   });
 
   test('title matches rank ahead of keyword matches', () {
-    const ranked = [
+    final ranked = [
       GlobalSearchEntry(
         title: '其他页面',
         route: '/other',

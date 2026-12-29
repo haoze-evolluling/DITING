@@ -25,15 +25,14 @@ class GlobalSearchPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
+            DebouncedSearchField(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              child: SearchField(
-                autofocus: true,
-                hintText: context.l10n.searchHint,
-                glyph: TablerIcons.search,
-                onChanged: (value) =>
-                    ref.read(globalSearchQueryProvider.notifier).set(value),
-              ),
+              duration: const Duration(milliseconds: 180),
+              autofocus: true,
+              hintText: context.l10n.searchHint,
+              glyph: TablerIcons.search,
+              onChanged: (value) =>
+                  ref.read(globalSearchQueryProvider.notifier).set(value),
             ),
             Expanded(child: _results(context, query, results)),
           ],

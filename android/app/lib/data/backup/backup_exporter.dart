@@ -1,6 +1,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:diting_android/app/l10n/l10n.dart';
 
@@ -64,22 +65,107 @@ class BackupExportResult {
 
 typedef BackupChunkSink = Future<void> Function(String chunk);
 
+class BackupFileExport {
+  BackupFileExport({
+    required this.file,
+    required this.directory,
+    required this.result,
+  });
+
+  final File file;
+  final Directory directory;
+  final BackupExportResult result;
+
+  Future<void> dispose() async {
+    try {
+      if (await directory.exists()) {
+        await directory.delete(recursive: true);
+      }
+    } catch (_) {}
+  }
+}
+
 class BackupExporter {
   const BackupExporter();
-
-  static const _chunkCodeUnits = 64 * 1024;
 
   Future<BackupExportResult> export(
     BackupExportSource source, {
     Set<BackupGroup>? groups,
   }) async {
-    final buffer = StringBuffer();
-    final result = await exportTo(
-      (chunk) async => buffer.write(chunk),
-      source,
-      groups: groups,
-    );
-    return result.withContent(buffer.toString());
+    final fileExport = await exportFile(source, groups: groups);
+    try {
+      final content = await fileExport.file.readAsString();
+      return fileExport.result.withContent(content);
+    } finally {
+      await fileExport.dispose();
+    }
+  }
+
+  Future<BackupFileExport> exportFile(
+    BackupExportSource source, {
+    Set<BackupGroup>? groups,
+  }) async {
+    final selected = groups ?? BackupGroup.values.toSet();
+    final fields = await _snapshot(source, selected);
+    final now = DateTime.now();
+    final directory = await Directory.systemTemp.createTemp('diting-backup-');
+    final file = File('${directory.path}${Platform.pathSeparator}backup.json');
+    try {
+      final answer = RustBackupCore.instance.exportDocument({
+        'nowMs': now.millisecondsSinceEpoch,
+        'groups': [
+          for (final group in BackupGroup.values)
+            if (selected.contains(group)) group.key,
+        ],
+        'fields': fields,
+        'outputPath': file.path,
+      });
+      final error = answer['error'];
+      if (error != null) {
+        final detail = answer['detail'];
+        throw StateError(
+          'backup export failed: $error${detail == null ? '' : ' ($detail)'}',
+        );
+      }
+      final content = answer['content'];
+      if (content is String) {
+        await file.writeAsString(content, flush: true);
+      }
+
+      final included = <BackupGroup>[
+        for (final key in answer['included'] as List? ?? const [])
+          ?BackupGroup.fromKey('$key'),
+      ];
+      final rawCounts = answer['counts'] as Map? ?? const {};
+      final counts = <BackupGroup, int>{
+        for (final group in included) group: rawCounts[group.key] as int? ?? 0,
+      };
+      final skipped = <String>[
+        for (final entry in answer['skipped'] as List? ?? const [])
+          _skipMessage(entry),
+      ];
+      for (final message in skipped) {
+        source.onSkip?.call(message);
+      }
+
+      return BackupFileExport(
+        file: file,
+        directory: directory,
+        result: BackupExportResult(
+          content: '',
+          fileName:
+              '${BackupFormat.fileNamePrefix}-${BackupFormat.stampOf(now)}.json',
+          included: included,
+          counts: counts,
+          skipped: skipped,
+        ),
+      );
+    } catch (_) {
+      try {
+        await directory.delete(recursive: true);
+      } catch (_) {}
+      rethrow;
+    }
   }
 
   Future<BackupExportResult> exportTo(
@@ -87,73 +173,16 @@ class BackupExporter {
     BackupExportSource source, {
     Set<BackupGroup>? groups,
   }) async {
-    final selected = groups ?? BackupGroup.values.toSet();
-    final fields = await _snapshot(source, selected);
-    final now = DateTime.now();
-    final answer = RustBackupCore.instance.exportDocument({
-      'nowMs': now.millisecondsSinceEpoch,
-      'groups': [
-        for (final group in BackupGroup.values)
-          if (selected.contains(group)) group.key,
-      ],
-      'fields': fields,
-    });
-
-    final content = answer['content'] as String? ?? '';
-    for (final chunk in _chunks(content)) {
-      await sink(chunk);
-    }
-
-    final included = <BackupGroup>[
-      for (final key in answer['included'] as List? ?? const [])
-        ?BackupGroup.fromKey('$key'),
-    ];
-    final rawCounts = answer['counts'] as Map? ?? const {};
-    final counts = <BackupGroup, int>{
-      for (final group in included) group: rawCounts[group.key] as int? ?? 0,
-    };
-    final skipped = <String>[
-      for (final entry in answer['skipped'] as List? ?? const [])
-        _skipMessage(entry),
-    ];
-    for (final message in skipped) {
-      source.onSkip?.call(message);
-    }
-
-    return BackupExportResult(
-      content: '',
-      fileName:
-          '${BackupFormat.fileNamePrefix}-${BackupFormat.stampOf(now)}.json',
-      included: included,
-      counts: counts,
-      skipped: skipped,
-    );
-  }
-
-  static Iterable<String> _chunks(String content) sync* {
-    if (content.length <= _chunkCodeUnits) {
-      yield content;
-      return;
-    }
-    var start = 0;
-    while (start < content.length) {
-      var end = start + _chunkCodeUnits < content.length
-          ? start + _chunkCodeUnits
-          : content.length;
-      if (end < content.length) {
-        final last = content.codeUnitAt(end - 1);
-        final next = content.codeUnitAt(end);
-        if (last >= 0xD800 &&
-            last <= 0xDBFF &&
-            next >= 0xDC00 &&
-            next <= 0xDFFF) {
-          // Each sink encodes its chunk separately. Keep surrogate pairs in
-          // one chunk so UTF-8 conversion preserves the original character.
-          end--;
-        }
+    final fileExport = await exportFile(source, groups: groups);
+    try {
+      await for (final chunk in fileExport.file.openRead().transform(
+        utf8.decoder,
+      )) {
+        if (chunk.isNotEmpty) await sink(chunk);
       }
-      yield content.substring(start, end);
-      start = end;
+      return fileExport.result;
+    } finally {
+      await fileExport.dispose();
     }
   }
 

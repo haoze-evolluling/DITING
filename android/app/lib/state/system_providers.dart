@@ -3,6 +3,7 @@ library;
 import 'package:diting_android/app/l10n/l10n.dart';
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:diting_android/data/backup/dav_client.dart';
 import 'package:diting_android/data/errors/error_presenter.dart';
@@ -121,6 +122,22 @@ class DavNotifier extends Notifier<DavState> {
       credentials,
       name: remoteFileName,
       content: content,
+    );
+    state = result.succeeded
+        ? state.copyWith(
+            status: DavStatus.connected,
+            message: currentL10n.webdavUploaded,
+          )
+        : state.copyWith(status: DavStatus.failed, message: result.error);
+    return result;
+  }
+
+  Future<DavProbeResult> uploadFile(File file) async {
+    state = state.copyWith(status: DavStatus.connecting, clearMessage: true);
+    final result = await _client.putFile(
+      credentials,
+      name: remoteFileName,
+      file: file,
     );
     state = result.succeeded
         ? state.copyWith(

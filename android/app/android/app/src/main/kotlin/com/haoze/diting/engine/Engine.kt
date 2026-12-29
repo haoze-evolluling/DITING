@@ -52,6 +52,9 @@ class Engine : TunnelEngine, AutoCloseable {
     override fun applyRuleSnapshot(payload: ByteArray): String =
         nativeApplyRuleSnapshotBytes(handle, payload)
 
+    override fun applyRuleSnapshotFile(path: String): String =
+        nativeApplyRuleSnapshotFile(handle, path)
+
     override fun setRewriteRules(json: String) {
         nativeSetRewriteRules(handle, json)
     }
@@ -240,6 +243,8 @@ class Engine : TunnelEngine, AutoCloseable {
     private external fun nativeApplyDnsConfig(handle: Long, json: String): String?
 
     private external fun nativeApplyRuleSnapshotBytes(handle: Long, payload: ByteArray): String
+
+    private external fun nativeApplyRuleSnapshotFile(handle: Long, path: String): String
 
     private external fun nativeSetRewriteRules(handle: Long, json: String)
 

@@ -1,6 +1,7 @@
 package com.haoze.diting.core.rule
 
 import android.content.Context
+import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import com.haoze.diting.log.AppDatabase
 import java.util.Collections
@@ -98,153 +99,147 @@ class RuleSnapshotDao private constructor(private val db: SQLiteDatabase) {
         }
     }
 
-    fun enabledCustomRules(kind: RuleKind): List<EnabledRule> =
-        queryRules(
+    fun forEachCustomRule(kind: RuleKind, action: (EnabledRule) -> Unit) {
+        db.rawQuery(
             RULE_COLUMNS + "${kind.ruleTable} r " +
                 "JOIN ${kind.sourceTable} s ON s.ruleId = r.id " +
                 "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'sub_*' AND s.source NOT GLOB 'staging_sub_*'" +
-                GROUP_BY_RULE
-        )
+                GROUP_BY_RULE,
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) action(readEnabledRule(cursor))
+        }
+    }
 
-    fun enabledSpecialSubscriptionRules(kind: RuleKind): List<EnabledRule> =
-        queryRules(
+    fun forEachSpecialSubscriptionRule(kind: RuleKind, action: (EnabledRule) -> Unit) {
+        db.rawQuery(
             RULE_COLUMNS + "${kind.ruleTable} r " +
                 "JOIN ${kind.sourceTable} s ON s.ruleId = r.id " +
                 "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source GLOB 'sub_*' " +
                 "AND (r.isWildcard = 1 OR r.pattern LIKE '%*%' OR r.appScope IS NOT NULL OR r.appInverted = 1 OR r.isRegex = 1 OR r.denyallow IS NOT NULL OR r.dnsType IS NOT NULL)" +
-                GROUP_BY_RULE
-        )
-
-    private fun queryRules(sql: String): List<EnabledRule> = db.rawQuery(sql, null).use { cursor ->
-        val result = ArrayList<EnabledRule>()
-        while (cursor.moveToNext()) {
-            result += EnabledRule(
-                pattern = cursor.getString(0),
-                source = cursor.getString(1),
-                important = cursor.getInt(2) != 0,
-                appScope = cursor.getString(3),
-                appInverted = cursor.getInt(4) != 0,
-                isWildcard = cursor.getInt(5) != 0,
-                denyallow = cursor.getString(6),
-                isRegex = cursor.getInt(7) != 0,
-                dnsType = cursor.getString(8),
-            )
+                GROUP_BY_RULE,
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) action(readEnabledRule(cursor))
         }
-        result
     }
 
-    fun cosmeticRules(): List<CosmeticRecord> {
-        if (!AppDatabase.hasTable(db, "cosmetic_rule")) return emptyList()
-        return queryCosmeticRules()
-    }
+    private fun readEnabledRule(cursor: Cursor) = EnabledRule(
+        pattern = cursor.getString(0),
+        source = cursor.getString(1),
+        important = cursor.getInt(2) != 0,
+        appScope = cursor.getString(3),
+        appInverted = cursor.getInt(4) != 0,
+        isWildcard = cursor.getInt(5) != 0,
+        denyallow = cursor.getString(6),
+        isRegex = cursor.getInt(7) != 0,
+        dnsType = cursor.getString(8),
+    )
 
-    private fun queryCosmeticRules(): List<CosmeticRecord> = db.rawQuery(
-        "SELECT r.domain, r.selector, r.isException FROM cosmetic_rule r " +
-            "JOIN cosmetic_rule_source s ON s.ruleId = r.id " +
-            "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
-            "GROUP BY r.domain, r.selector, r.isException ORDER BY r.id",
-        null,
-    ).use { cursor ->
-        val result = ArrayList<CosmeticRecord>()
-        while (cursor.moveToNext()) {
-            val domain = cursor.getString(0)?.trim().orEmpty()
-            val selector = cursor.getString(1)?.trim().orEmpty()
-            if (selector.isNotEmpty()) {
-                result += CosmeticRecord(domain, selector, cursor.getInt(2) != 0)
+    fun forEachCosmeticRule(action: (CosmeticRecord) -> Unit) {
+        if (!AppDatabase.hasTable(db, "cosmetic_rule")) return
+        db.rawQuery(
+            "SELECT r.domain, r.selector, r.isException FROM cosmetic_rule r " +
+                "JOIN cosmetic_rule_source s ON s.ruleId = r.id " +
+                "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
+                "GROUP BY r.domain, r.selector, r.isException ORDER BY r.id",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val domain = cursor.getString(0)?.trim().orEmpty()
+                val selector = cursor.getString(1)?.trim().orEmpty()
+                if (selector.isNotEmpty()) {
+                    action(CosmeticRecord(domain, selector, cursor.getInt(2) != 0))
+                }
             }
         }
-        result
     }
 
-    fun scriptletRules(): List<ScriptletRecord> {
-        if (!AppDatabase.hasTable(db, "scriptlet_rule")) return emptyList()
-        return queryScriptletRules()
-    }
-
-    private fun queryScriptletRules(): List<ScriptletRecord> = db.rawQuery(
-        "SELECT r.domain, r.name, r.argsJson, r.isException FROM scriptlet_rule r " +
-            "JOIN scriptlet_rule_source s ON s.ruleId = r.id " +
-            "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
-            "GROUP BY r.domain, r.name, r.argsJson, r.isException ORDER BY r.id",
-        null,
-    ).use { cursor ->
-        val result = ArrayList<ScriptletRecord>()
-        while (cursor.moveToNext()) {
-            val name = cursor.getString(1)?.trim().orEmpty()
-            if (name.isEmpty() && cursor.getInt(3) == 0) continue
-            result += ScriptletRecord(
-                domain = cursor.getString(0)?.trim().orEmpty(),
-                name = name,
-                argsJson = cursor.getString(2)?.trim().orEmpty().ifEmpty { "[]" },
-                isException = cursor.getInt(3) != 0,
-            )
-        }
-        result
-    }
-
-    fun removeParamRules(): List<RemoveParamRecord> {
-        if (!AppDatabase.hasTable(db, "remove_param_rule")) return emptyList()
-        return queryRemoveParamRules()
-    }
-
-    private fun queryRemoveParamRules(): List<RemoveParamRecord> = db.rawQuery(
-        "SELECT r.pattern, r.param FROM remove_param_rule r " +
-            "JOIN remove_param_rule_source s ON s.ruleId = r.id " +
-            "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
-            "GROUP BY r.pattern, r.param ORDER BY r.id",
-        null,
-    ).use { cursor ->
-        val result = ArrayList<RemoveParamRecord>()
-        while (cursor.moveToNext()) {
-            val pattern = cursor.getString(0)?.trim().orEmpty()
-            if (pattern.isNotEmpty()) {
-                result += RemoveParamRecord(
-                    pattern = pattern,
-                    param = cursor.getString(1)?.trim().orEmpty(),
+    fun forEachScriptletRule(action: (ScriptletRecord) -> Unit) {
+        if (!AppDatabase.hasTable(db, "scriptlet_rule")) return
+        db.rawQuery(
+            "SELECT r.domain, r.name, r.argsJson, r.isException FROM scriptlet_rule r " +
+                "JOIN scriptlet_rule_source s ON s.ruleId = r.id " +
+                "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
+                "GROUP BY r.domain, r.name, r.argsJson, r.isException ORDER BY r.id",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val name = cursor.getString(1)?.trim().orEmpty()
+                val isException = cursor.getInt(3) != 0
+                if (name.isEmpty() && !isException) continue
+                action(
+                    ScriptletRecord(
+                        domain = cursor.getString(0)?.trim().orEmpty(),
+                        name = name,
+                        argsJson = cursor.getString(2)?.trim().orEmpty().ifEmpty { "[]" },
+                        isException = isException,
+                    ),
                 )
             }
         }
-        result
     }
 
-    fun ipRules(): List<IpRecord> {
-        if (!AppDatabase.hasTable(db, "ip_rule")) return emptyList()
-        return queryIpRules()
-    }
-
-    private fun queryIpRules(): List<IpRecord> = db.rawQuery(
-        "SELECT r.cidr, r.isAllow FROM ip_rule r " +
-            "JOIN ip_rule_source s ON s.ruleId = r.id " +
-            "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
-            "GROUP BY r.cidr, r.isAllow ORDER BY r.id",
-        null,
-    ).use { cursor ->
-        val result = ArrayList<IpRecord>()
-        while (cursor.moveToNext()) {
-            val cidr = cursor.getString(0)?.trim().orEmpty()
-            if (cidr.isNotEmpty()) {
-                result += IpRecord(cidr, cursor.getInt(1) != 0)
+    fun forEachRemoveParamRule(action: (RemoveParamRecord) -> Unit) {
+        if (!AppDatabase.hasTable(db, "remove_param_rule")) return
+        db.rawQuery(
+            "SELECT r.pattern, r.param FROM remove_param_rule r " +
+                "JOIN remove_param_rule_source s ON s.ruleId = r.id " +
+                "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
+                "GROUP BY r.pattern, r.param ORDER BY r.id",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val pattern = cursor.getString(0)?.trim().orEmpty()
+                if (pattern.isNotEmpty()) {
+                    action(
+                        RemoveParamRecord(
+                            pattern = pattern,
+                            param = cursor.getString(1)?.trim().orEmpty(),
+                        ),
+                    )
+                }
             }
         }
-        result
     }
 
-    fun urlRules(): List<Pair<String, String>> = db.rawQuery(
-        "SELECT r.pattern, r.kind FROM go_url_rule r " +
-            "JOIN go_url_rule_source s ON s.ruleId = r.id " +
-            "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
-            "GROUP BY r.pattern, r.kind ORDER BY r.id",
-        null,
-    ).use { cursor ->
-        val result = LinkedHashMap<String, Pair<String, String>>()
-        while (cursor.moveToNext()) {
-            val pattern = cursor.getString(0)?.trim().orEmpty()
-            val kind = cursor.getString(1)?.trim().orEmpty()
-            if (pattern.isNotEmpty() && kind.isNotEmpty()) {
-                result.putIfAbsent("$kind\u0000$pattern", pattern to kind)
+    fun forEachIpRule(action: (IpRecord) -> Unit) {
+        if (!AppDatabase.hasTable(db, "ip_rule")) return
+        db.rawQuery(
+            "SELECT r.cidr, r.isAllow FROM ip_rule r " +
+                "JOIN ip_rule_source s ON s.ruleId = r.id " +
+                "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
+                "GROUP BY r.cidr, r.isAllow ORDER BY r.id",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val cidr = cursor.getString(0)?.trim().orEmpty()
+                if (cidr.isNotEmpty()) {
+                    action(IpRecord(cidr, cursor.getInt(1) != 0))
+                }
             }
         }
-        result.values.toList()
+    }
+
+    fun forEachUrlRule(action: (String, String) -> Unit) {
+        db.rawQuery(
+            "SELECT r.pattern, r.kind FROM go_url_rule r " +
+                "JOIN go_url_rule_source s ON s.ruleId = r.id " +
+                "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source NOT GLOB 'staging_sub_*' " +
+                "GROUP BY r.pattern, r.kind ORDER BY r.id",
+            null,
+        ).use { cursor ->
+            val seen = HashSet<String>()
+            while (cursor.moveToNext()) {
+                val pattern = cursor.getString(0)?.trim().orEmpty()
+                val kind = cursor.getString(1)?.trim().orEmpty()
+                if (pattern.isNotEmpty() && kind.isNotEmpty() &&
+                    seen.add("$kind\u0000$pattern")
+                ) {
+                    action(pattern, kind)
+                }
+            }
+        }
     }
 
     fun rewriteRules(): List<Pair<String, String>> = db.rawQuery(

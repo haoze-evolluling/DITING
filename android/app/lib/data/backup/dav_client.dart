@@ -152,6 +152,51 @@ class DavClient {
     }
   }
 
+  Future<DavProbeResult> putFile(
+    DavCredentials rawCredentials, {
+    required String name,
+    required File file,
+  }) async {
+    final credentials = rawCredentials.normalized();
+    try {
+      final length = await file.length();
+      return await _withClient((client) async {
+        final request = await _openRequest(
+          client,
+          'PUT',
+          credentials.fileUrl(name),
+          credentials,
+        );
+        request.headers.contentType = ContentType(
+          'application',
+          'json',
+          charset: 'utf-8',
+        );
+        request.headers.contentLength = length;
+        await request.addStream(file.openRead());
+        final response = await request.close().timeout(timeout);
+        await response.drain<void>().timeout(timeout);
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          return const DavProbeResult.ok(created: false);
+        }
+        return DavProbeResult.failed(
+          _statusMessage(response.statusCode),
+          statusCode: response.statusCode,
+        );
+      });
+    } on SocketException catch (error) {
+      return DavProbeResult.failed(
+        presentAppError(error, domain: 'NW', source: 'webdav_upload'),
+      );
+    } on HandshakeException {
+      return DavProbeResult.failed(currentL10n.davUploadTls);
+    } catch (error) {
+      return DavProbeResult.failed(
+        presentAppError(error, domain: 'NW', source: 'webdav_upload'),
+      );
+    }
+  }
+
   Future<String?> getText(
     DavCredentials rawCredentials, {
     required String name,

@@ -113,6 +113,60 @@ fn table_of(request: &Value) -> &'static str {
     }
 }
 
+fn request_export_branch(is_http: bool, request: &Value) -> Plan {
+    let table = if is_http {
+        "http_request_log"
+    } else {
+        "dns_log"
+    };
+    let columns = if is_http {
+        "id, timestamp, NULL AS queryName, NULL AS queryType, NULL AS result, \
+NULL AS cached, NULL AS message, packageName, blockSubscriptionId, authority, protocol, \
+outcome, matchedRule, 'https-' || id AS sortKey"
+    } else {
+        "id, timestamp, queryName, queryType, result, cached, message, packageName, \
+blockSubscriptionId, NULL AS authority, NULL AS protocol, NULL AS outcome, \
+NULL AS matchedRule, 'dns-' || id AS sortKey"
+    };
+    let origin = if is_http { "https" } else { "dns" };
+    let mut plan = Plan::new(format!(
+        "SELECT '{origin}' AS origin, {columns} FROM {table} WHERE 1=1"
+    ));
+    let packages: Vec<&str> = payload::list(request, "packages")
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|package| !package.is_empty())
+        .collect();
+    if !packages.is_empty() {
+        let placeholders = std::iter::repeat_n("?", packages.len())
+            .collect::<Vec<_>>()
+            .join(", ");
+        plan.sql
+            .push_str(&format!(" AND packageName IN ({placeholders})"));
+        for package in packages {
+            plan = plan.arg(Value::String(package.to_owned()));
+        }
+    }
+    let status = payload::text_or_empty(request, "status");
+    let clause = if is_http {
+        http_status_clause(&status)
+    } else {
+        dns_status_clause(&status)
+    };
+    if let Some(clause) = clause {
+        plan.sql.push_str(clause);
+    }
+    if let Some(since) = since_arg(request) {
+        plan = plan.arg(Value::from(since));
+        plan.sql.push_str(" AND timestamp >= ?");
+    }
+    if let Some(until) = until_arg(request) {
+        plan = plan.arg(Value::from(until));
+        plan.sql.push_str(" AND timestamp <= ?");
+    }
+    plan
+}
+
 pub fn plan(request: &Value) -> Option<Value> {
     let query = request.get("name")?.as_str()?;
     let answer = match query {
@@ -295,6 +349,32 @@ OR matchedRule LIKE ?)",
                 limit_of(request, 1000)
             ));
             plan.answer()
+        }
+        "requests.export" => {
+            let include_dns = payload::flag_or(request, "includeDns", true);
+            let include_https = payload::flag_or(request, "includeHttps", true);
+            let mut branches = Vec::new();
+            if include_dns {
+                branches.push(request_export_branch(false, request));
+            }
+            if include_https {
+                branches.push(request_export_branch(true, request));
+            }
+            if branches.is_empty() {
+                return Some(json!({ "sql": "SELECT NULL WHERE 0", "args": [] }));
+            }
+            let mut sql = String::from("SELECT * FROM (");
+            let mut args: Vec<Value> = Vec::new();
+            for (index, branch) in branches.into_iter().enumerate() {
+                if index > 0 {
+                    sql.push_str(" UNION ALL ");
+                }
+                sql.push_str(&branch.sql);
+                args.extend(branch.args);
+            }
+            sql.push_str(") ORDER BY timestamp DESC, sortKey DESC LIMIT ?");
+            args.push(Value::from(limit_of(request, 1000)));
+            json!({ "sql": sql, "args": args })
         }
         "http.daily" => Plan::new(
             "SELECT outcome, COUNT(*) AS count FROM http_request_log \
@@ -687,6 +767,71 @@ ORDER BY timestamp DESC, id DESC LIMIT 500"
             .starts_with("SELECT * FROM http_request_log WHERE 1=1 AND timestamp >= ?"));
         assert!(!plan.sql.contains("packageName IN"));
         assert_eq!(plan.args, vec![json!(5)]);
+    }
+
+    #[test]
+    fn requests_export_merges_both_tables_with_filters_and_tail_limit() {
+        let plan = plan_of(json!({
+            "name": "requests.export",
+            "limit": 500,
+            "status": "blocked",
+            "packages": ["com.a", "com.b"],
+            "since": 100,
+            "until": 200,
+        }));
+        assert!(plan
+            .sql
+            .starts_with("SELECT * FROM (SELECT 'dns' AS origin, "));
+        assert!(plan.sql.contains(" UNION ALL SELECT 'https' AS origin, "));
+        assert!(plan.sql.contains("'dns-' || id AS sortKey"));
+        assert!(plan.sql.contains("'https-' || id AS sortKey"));
+        assert!(plan
+            .sql
+            .ends_with(") ORDER BY timestamp DESC, sortKey DESC LIMIT ?"));
+        assert_eq!(
+            plan.args,
+            vec![
+                json!("com.a"),
+                json!("com.b"),
+                json!(100),
+                json!(200),
+                json!("com.a"),
+                json!("com.b"),
+                json!(100),
+                json!(200),
+                json!(500),
+            ]
+        );
+    }
+
+    #[test]
+    fn requests_export_honours_source_flags() {
+        let dns_only = plan_of(json!({
+            "name": "requests.export",
+            "includeHttps": false,
+            "limit": 10,
+        }));
+        assert!(dns_only.sql.contains("FROM dns_log"));
+        assert!(!dns_only.sql.contains("http_request_log"));
+        assert!(!dns_only.sql.contains("UNION ALL"));
+        assert_eq!(dns_only.args, vec![json!(10)]);
+
+        let https_only = plan_of(json!({
+            "name": "requests.export",
+            "includeDns": false,
+            "limit": 10,
+        }));
+        assert!(https_only.sql.contains("FROM http_request_log"));
+        assert!(!https_only.sql.contains("dns_log"));
+        assert_eq!(https_only.args, vec![json!(10)]);
+
+        let none = plan_of(json!({
+            "name": "requests.export",
+            "includeDns": false,
+            "includeHttps": false,
+        }));
+        assert_eq!(none.sql, "SELECT NULL WHERE 0");
+        assert!(none.args.is_empty());
     }
 
     #[test]

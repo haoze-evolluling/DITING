@@ -90,6 +90,24 @@ pub extern "system" fn Java_com_haoze_diting_core_rule_RuleSnapshotNative_build<
 }
 
 #[no_mangle]
+pub extern "system" fn Java_com_haoze_diting_core_rule_RuleSnapshotNative_buildFile<'local>(
+    mut env: EnvUnowned<'local>,
+    _this: JObject<'local>,
+    packed_path: JString<'local>,
+    output_path: JString<'local>,
+) -> jboolean {
+    resolve(&mut env, |env| {
+        let packed = packed_path.try_to_string(env)?;
+        let output = output_path.try_to_string(env)?;
+        let written = std::fs::read(&packed)
+            .ok()
+            .and_then(|payload| crate::snapshot::payload::decode(&payload))
+            .is_some_and(|input| crate::snapshot::write_to_file(&input, &output).is_ok());
+        Ok(written)
+    })
+}
+
+#[no_mangle]
 pub extern "system" fn Java_com_haoze_diting_core_rule_RuleIndexNative_paths<'local>(
     mut env: EnvUnowned<'local>,
     _this: JObject<'local>,

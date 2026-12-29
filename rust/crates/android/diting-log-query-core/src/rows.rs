@@ -74,6 +74,45 @@ fn http_row(map: &Map<String, Value>) -> Value {
     })
 }
 
+fn export_row(map: &Map<String, Value>) -> Value {
+    if util::s(map, "origin") == "https" {
+        let outcome = util::s(map, "outcome");
+        return json!({
+            "key": format!("https-{}", util::i(map, "id")),
+            "timestamp": util::i(map, "timestamp"),
+            "source": "https",
+            "status": classify::http_request_status(&outcome),
+            "title": util::s(map, "authority"),
+            "protocol": util::s(map, "protocol"),
+            "packageName": util::s(map, "packageName"),
+            "matchedRule": payload::nullable_text(map.get("matchedRule")),
+            "blockSubscriptionId": payload::integer_in(map, "blockSubscriptionId"),
+        });
+    }
+    let query_name = util::s(map, "queryName");
+    let result = util::s(map, "result");
+    let message = payload::text_in(map, "message");
+    let query_type = util::i(map, "queryType");
+    let cached = is_one(map, "cached");
+    let connection = classify::dns_is_connection(query_type, &query_name, message.as_deref());
+    let blocked = classify::dns_is_blocked(&result, message.as_deref());
+    let rewritten = classify::dns_is_rewritten(&result, message.as_deref());
+    let fields = classify::dns_message_fields(message.as_deref());
+    json!({
+        "key": format!("dns-{}", util::i(map, "id")),
+        "timestamp": util::i(map, "timestamp"),
+        "source": "dns",
+        "status": classify::dns_request_status(&result, connection, blocked, rewritten),
+        "title": query_name,
+        "packageName": payload::nullable_text(map.get("packageName")),
+        "matchedRule": fields.blocked_by,
+        "message": message,
+        "cached": cached,
+        "elapsedMs": fields.elapsed_ms,
+        "blockSubscriptionId": payload::integer_in(map, "blockSubscriptionId"),
+    })
+}
+
 fn race_row(map: &Map<String, Value>) -> Value {
     json!({
         "timestamp": util::i(map, "timestamp"),
@@ -237,6 +276,7 @@ pub fn rows(request: &Value) -> Option<Value> {
             "dns.record" => dns_record(map),
             "dns.row" => dns_row(map),
             "http.row" => http_row(map),
+            "export.row" => export_row(map),
             "race.row" => race_row(map),
             "race.ranking" => race_ranking(map),
             "race.summary" => race_summary(map),
@@ -335,6 +375,52 @@ mod tests {
         );
         assert_eq!(race["success"], json!(true));
         assert_eq!(race["winnerElapsedMs"], json!(5));
+    }
+
+    #[test]
+    fn export_rows_flatten_dns_and_https_requests() {
+        let dns = parse_one(
+            "export.row",
+            json!({
+                "origin": "dns",
+                "id": 7,
+                "timestamp": 500,
+                "queryName": "ads.example",
+                "queryType": 1,
+                "result": "BLOCKED",
+                "cached": 1,
+                "message": "blocked_by=adblock, elapsed=12ms",
+                "packageName": "com.a",
+                "blockSubscriptionId": 3,
+            }),
+        );
+        assert_eq!(dns["key"], json!("dns-7"));
+        assert_eq!(dns["source"], json!("dns"));
+        assert_eq!(dns["status"], json!("blocked"));
+        assert_eq!(dns["title"], json!("ads.example"));
+        assert_eq!(dns["matchedRule"], json!("adblock"));
+        assert_eq!(dns["elapsedMs"], json!(12));
+        assert_eq!(dns["cached"], json!(true));
+        assert_eq!(dns["blockSubscriptionId"], json!(3));
+
+        let https = parse_one(
+            "export.row",
+            json!({
+                "origin": "https",
+                "id": 9,
+                "timestamp": 600,
+                "packageName": "com.b",
+                "authority": "api.example",
+                "protocol": "h2",
+                "outcome": "allowed",
+            }),
+        );
+        assert_eq!(https["key"], json!("https-9"));
+        assert_eq!(https["source"], json!("https"));
+        assert_eq!(https["status"], json!("passed"));
+        assert_eq!(https["title"], json!("api.example"));
+        assert_eq!(https["protocol"], json!("h2"));
+        assert_eq!(https["matchedRule"], Value::Null);
     }
 
     #[test]

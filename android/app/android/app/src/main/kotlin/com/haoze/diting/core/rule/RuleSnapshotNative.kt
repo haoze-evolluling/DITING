@@ -3,6 +3,8 @@ package com.haoze.diting.core.rule
 internal class RuleSnapshotNative private constructor() {
     external fun build(packed: ByteArray): ByteArray?
 
+    external fun buildFile(packedPath: String, outputPath: String): Boolean
+
     companion object {
         private val instance: RuleSnapshotNative by lazy {
             try {
@@ -23,5 +25,8 @@ internal class RuleSnapshotNative private constructor() {
             check(document.isNotEmpty()) { "native rule snapshot builder returned an empty document" }
             return document
         }
+
+        fun buildSnapshotFile(packedPath: String, outputPath: String): Boolean =
+            instance.buildFile(packedPath, outputPath)
     }
 }

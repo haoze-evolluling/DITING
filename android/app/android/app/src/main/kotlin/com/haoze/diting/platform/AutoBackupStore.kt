@@ -159,7 +159,7 @@ internal class AutoBackupStore(
             )
         }
         mapOf<String, Any?>(
-            "content" to file.readText(Charsets.UTF_8),
+            "content" to file.inputStream().bufferedReader(Charsets.UTF_8).use { it.readText() },
             "error" to null,
         )
     }.getOrElse { error ->

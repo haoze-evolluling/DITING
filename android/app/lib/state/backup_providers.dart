@@ -65,6 +65,19 @@ class BackupActions {
         );
   }
 
+  Future<BackupFileExport> exportFile(Set<BackupGroup> groups) async {
+    final db = await _ref.read(subscriptionDatabaseProvider.future);
+    return _ref
+        .read(backupExporterProvider)
+        .exportFile(
+          BackupExportSource(
+            settings: _ref.read(legacySettingsProvider),
+            database: db,
+          ),
+          groups: groups,
+        );
+  }
+
   Future<BackupExportOutcome> exportToDocument(Set<BackupGroup> groups) async {
     final bridge = _ref.read(platformBridgeProvider);
     final begun = await bridge.beginExportDocument(

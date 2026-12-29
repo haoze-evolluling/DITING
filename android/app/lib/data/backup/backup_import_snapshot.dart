@@ -169,21 +169,48 @@ extension _BackupImportSnapshot on BackupImporter {
     String table,
   ) async {
     if (db == null) return const [];
-    return db.query(table, columns: ['pattern', 'important', 'appScope']);
+    final placeholders = List.filled(
+      RuleRepository.userSources.length,
+      '?',
+    ).join(',');
+    return db.rawQuery(
+      'SELECT r.pattern AS pattern, r.important AS important, '
+      'r.appScope AS appScope FROM $table r WHERE EXISTS ('
+      'SELECT 1 FROM ${table}_source s WHERE s.ruleId = r.id '
+      'AND s.source IN ($placeholders)) GROUP BY r.id ORDER BY r.id',
+      RuleRepository.userSources,
+    );
   }
 
   Future<List<Map<String, Object?>>> _rewriteRows(Database? db) async {
     if (db == null) return const [];
-    return db.query(
-      'rewrite_rule',
-      columns: ['id', 'pattern', 'targetType', 'targetValue'],
+    final placeholders = List.filled(
+      RuleRepository.userSources.length,
+      '?',
+    ).join(',');
+    return db.rawQuery(
+      'SELECT r.id AS id, r.pattern AS pattern, r.targetType AS targetType, '
+      'r.targetValue AS targetValue FROM rewrite_rule r WHERE EXISTS ('
+      'SELECT 1 FROM rewrite_rule_source s WHERE s.ruleId = r.id '
+      'AND s.source IN ($placeholders)) GROUP BY r.id ORDER BY r.id',
+      RuleRepository.userSources,
     );
   }
 
   Future<Map<String, Object?>> _addressRules(Database? db) async {
     if (db == null) return const {'rows': <Map<String, Object?>>[]};
+    final placeholders = List.filled(
+      RuleRepository.userSources.length,
+      '?',
+    ).join(',');
     return {
-      'rows': await db.query('go_url_rule', columns: ['pattern', 'kind']),
+      'rows': await db.rawQuery(
+        'SELECT r.pattern AS pattern, r.kind AS kind FROM go_url_rule r '
+        'WHERE EXISTS (SELECT 1 FROM go_url_rule_source s '
+        'WHERE s.ruleId = r.id AND s.source IN ($placeholders)) '
+        'GROUP BY r.id ORDER BY r.id',
+        RuleRepository.userSources,
+      ),
     };
   }
 }

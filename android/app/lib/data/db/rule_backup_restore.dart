@@ -1,7 +1,5 @@
 library;
 
-import 'dart:convert';
-
 import 'package:diting_android/data/backup/backup_importer.dart';
 import 'package:diting_android/data/db/rule_database_recovery.dart';
 import 'package:diting_android/data/db/storage_contract.dart';
@@ -55,17 +53,14 @@ class RuleBackupRestorer {
       try {
         final read = await _readBackup(entry.name);
         if (!read.isOk) continue;
-        final content = _databaseOnly(read.content!);
-        if (content == null) continue;
-        final result = await importer.import(
-          content,
+        final result = await importer.importDatabaseOnly(
+          read.content!,
           BackupImportTarget(
             store: store,
             database: db,
             dnsContainer: prefsContainer,
           ),
           sourceName: entry.name,
-          requireComplete: true,
         );
         if (result.failed || result.failedGroups.isNotEmpty) continue;
         try {
@@ -96,29 +91,5 @@ class RuleBackupRestorer {
       status: 'rebuilt',
       detail: 'no_valid_backup',
     );
-  }
-
-  static String? _databaseOnly(String content) {
-    final root = jsonDecode(content);
-    if (root is! Map || root['format'] != 'diting-backup') return null;
-    final data = root['data'];
-    if (data is! Map) return null;
-    const groups = {
-      'subscriptions',
-      'domainRules',
-      'rewriteDomain',
-      'rewriteCname',
-      'addressRules',
-    };
-    final filtered = <String, Object?>{
-      for (final key in groups)
-        if (data.containsKey(key)) key: data[key],
-    };
-    if (filtered.isEmpty) return null;
-    return jsonEncode({
-      ...root,
-      'data': filtered,
-      'selection': filtered.keys.toList(),
-    });
   }
 }

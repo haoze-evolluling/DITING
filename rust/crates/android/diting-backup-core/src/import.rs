@@ -1,8 +1,8 @@
 use serde_json::{json, Map, Value};
 
-use crate::export::{check_envelope, present_groups};
+use crate::export::{check_envelope_with_message, present_groups};
 use crate::groups::Group;
-use crate::value::{as_object, get, integer};
+use crate::value::{get, integer};
 
 mod lists;
 mod prefs;
@@ -70,12 +70,25 @@ pub fn run(input: &Value) -> Value {
     let has_database = get(input, "hasDatabase")
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    let current = get(input, "current").cloned().unwrap_or(Value::Null);
+    let current = get(input, "current").unwrap_or(&Value::Null);
+    let only_groups: Option<Vec<String>> =
+        get(input, "onlyGroups")
+            .and_then(Value::as_array)
+            .map(|keys| {
+                keys.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect()
+            });
 
-    let record = match check_envelope(content) {
+    let mut record = match check_envelope_with_message(content) {
         Ok(record) => record,
-        Err(envelope) => {
-            return json!({"fatal": {"kind": envelope.kind(), "detail": envelope.detail()}});
+        Err((envelope, message)) => {
+            let mut fatal = json!({"kind": envelope.kind(), "detail": envelope.detail()});
+            if let Some(message) = message {
+                fatal["message"] = Value::String(message);
+            }
+            return json!({"fatal": fatal});
         }
     };
 
@@ -83,20 +96,24 @@ pub fn run(input: &Value) -> Value {
         Some(Value::Number(number)) => Value::from(number.as_i64().unwrap_or_default()),
         _ => Value::Null,
     };
-    let data = record
-        .get("data")
-        .and_then(as_object)
-        .cloned()
-        .unwrap_or_default();
+    let data = match record.remove("data") {
+        Some(Value::Object(map)) => map,
+        _ => Map::new(),
+    };
 
     let mut plan = Plan::default();
     let mut outcomes = Vec::new();
     let mut subscription_count = 0;
 
     for group in present_groups(&data) {
-        let value = data.get(group.key()).cloned().unwrap_or(Value::Null);
-        let snapshot = get(&current, group.key()).cloned().unwrap_or(Value::Null);
-        match apply(group, &value, &snapshot, now, has_database, &mut plan) {
+        if let Some(only) = &only_groups {
+            if !only.iter().any(|key| key == group.key()) {
+                continue;
+            }
+        }
+        let value = data.get(group.key()).unwrap_or(&Value::Null);
+        let snapshot = get(current, group.key()).unwrap_or(&Value::Null);
+        match apply(group, value, snapshot, now, has_database, &mut plan) {
             Ok(outcome) => {
                 if group == Group::Subscriptions {
                     subscription_count = outcome.added;

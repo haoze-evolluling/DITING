@@ -36,6 +36,21 @@ pub struct SnapshotInput {
 }
 
 pub fn build(input: &SnapshotInput) -> String {
+    with_document(input, |document| {
+        serde_json::to_string(document).expect("a snapshot document is always serializable")
+    })
+}
+
+pub fn write_to_file(input: &SnapshotInput, path: &str) -> Result<(), String> {
+    let file = std::fs::File::create(path).map_err(|error| error.to_string())?;
+    let mut writer = std::io::BufWriter::new(file);
+    with_document(input, |document| {
+        serde_json::to_writer(&mut writer, document).map_err(|error| error.to_string())?;
+        std::io::Write::flush(&mut writer).map_err(|error| error.to_string())
+    })
+}
+
+fn with_document<R>(input: &SnapshotInput, run: impl FnOnce(&SnapshotJson<'_>) -> R) -> R {
     let block = load(&input.block, true).block_export();
     let allow = load(&input.allow, false).allow_export();
     let app_rules = app_rules_json(&block, &allow, &input.app_allowlist);
@@ -71,7 +86,7 @@ pub fn build(input: &SnapshotInput) -> String {
         special_block: special_json(&block.special, true),
         special_allow: special_json(&allow.special, false),
     };
-    serde_json::to_string(&document).expect("a snapshot document is always serializable")
+    run(&document)
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

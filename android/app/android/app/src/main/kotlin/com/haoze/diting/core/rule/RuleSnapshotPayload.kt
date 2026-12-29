@@ -1,86 +1,118 @@
 package com.haoze.diting.core.rule
 
-import java.io.ByteArrayOutputStream
+import java.io.Closeable
+import java.io.File
+import java.io.OutputStream
+import java.io.RandomAccessFile
 
-internal class RuleSnapshotInput(
-    val filterEnabled: Boolean,
-    val blockIndexUsable: Boolean,
-    val importantBlockUsable: Boolean,
-    val allowIndexUsable: Boolean,
-    val importantAllowUsable: Boolean,
-    val triePaths: List<String?>,
-    val appAllowlist: Map<String, Set<String>>,
-    val blockCustom: List<EnabledRule>,
-    val blockSubscription: List<EnabledRule>,
-    val allowCustom: List<EnabledRule>,
-    val allowSubscription: List<EnabledRule>,
-)
+internal class RuleSnapshotPayloadWriter(private val out: OutputStream) : Closeable {
+    private var position = 0L
+    private var countOffset = -1L
+    private var count = 0
+    private val patches = ArrayList<LongArray>()
 
-internal object RuleSnapshotPayload {
-    private const val LAYOUT: Int = 1
-    private const val NULL_TEXT: Int = -1
-
-    fun encode(input: RuleSnapshotInput): ByteArray {
-        val out = ByteArrayOutputStream(1 shl 16)
-        out.write(LAYOUT)
+    fun writeStart(
+        filterEnabled: Boolean,
+        blockIndexUsable: Boolean,
+        importantBlockUsable: Boolean,
+        allowIndexUsable: Boolean,
+        importantAllowUsable: Boolean,
+        triePaths: List<String?>,
+        appAllowlist: Map<String, Set<String>>,
+    ) {
+        writeByte(LAYOUT)
         var flags = 0
-        if (input.blockIndexUsable) flags = flags or 1
-        if (input.importantBlockUsable) flags = flags or 2
-        if (input.allowIndexUsable) flags = flags or 4
-        if (input.importantAllowUsable) flags = flags or 8
-        if (input.filterEnabled) flags = flags or 16
-        out.write(flags)
-        for (path in input.triePaths) writeOptionalText(out, path)
-        writeInt(out, input.appAllowlist.size)
-        for ((packageName, domains) in input.appAllowlist) {
-            writeText(out, packageName)
-            writeInt(out, domains.size)
-            for (domain in domains) writeText(out, domain)
+        if (blockIndexUsable) flags = flags or 1
+        if (importantBlockUsable) flags = flags or 2
+        if (allowIndexUsable) flags = flags or 4
+        if (importantAllowUsable) flags = flags or 8
+        if (filterEnabled) flags = flags or 16
+        writeByte(flags)
+        for (path in triePaths) writeOptionalText(path)
+        writeInt(appAllowlist.size)
+        for ((packageName, domains) in appAllowlist) {
+            writeText(packageName)
+            writeInt(domains.size)
+            for (domain in domains) writeText(domain)
         }
-        writeRows(out, input.blockCustom)
-        writeRows(out, input.blockSubscription)
-        writeRows(out, input.allowCustom)
-        writeRows(out, input.allowSubscription)
-        return out.toByteArray()
     }
 
-    private fun writeRows(out: ByteArrayOutputStream, rows: List<EnabledRule>) {
-        writeInt(out, rows.size)
-        for (row in rows) writeRow(out, row)
+    fun beginRows() {
+        countOffset = position
+        count = 0
+        writeInt(0)
     }
 
-    private fun writeRow(out: ByteArrayOutputStream, row: EnabledRule) {
-        writeText(out, row.pattern)
-        writeText(out, row.source)
+    fun writeRow(row: EnabledRule) {
+        writeText(row.pattern)
+        writeText(row.source)
         var flags = 0
         if (row.important) flags = flags or 1
         if (row.appInverted) flags = flags or 2
         if (row.isWildcard) flags = flags or 4
         if (row.isRegex) flags = flags or 8
-        out.write(flags)
-        writeOptionalText(out, row.appScope)
-        writeOptionalText(out, row.denyallow)
-        writeOptionalText(out, row.dnsType)
+        writeByte(flags)
+        writeOptionalText(row.appScope)
+        writeOptionalText(row.denyallow)
+        writeOptionalText(row.dnsType)
+        count++
     }
 
-    private fun writeText(out: ByteArrayOutputStream, value: String) {
-        val bytes = value.toByteArray(Charsets.UTF_8)
-        writeInt(out, bytes.size)
-        out.write(bytes)
+    fun endRows() {
+        patches.add(longArrayOf(countOffset, count.toLong()))
+        countOffset = -1L
+        count = 0
     }
 
-    private fun writeOptionalText(out: ByteArrayOutputStream, value: String?) {
-        if (value == null) {
-            writeInt(out, NULL_TEXT)
-        } else {
-            writeText(out, value)
+    fun patchCounts(file: File) {
+        if (patches.isEmpty()) return
+        RandomAccessFile(file, "rw").use { raf ->
+            for (patch in patches) {
+                raf.seek(patch[0])
+                val value = patch[1].toInt()
+                raf.write(
+                    byteArrayOf(
+                        (value and 0xFF).toByte(),
+                        ((value ushr 8) and 0xFF).toByte(),
+                        ((value ushr 16) and 0xFF).toByte(),
+                        ((value ushr 24) and 0xFF).toByte(),
+                    ),
+                )
+            }
         }
     }
 
-    private fun writeInt(out: ByteArrayOutputStream, value: Int) {
+    override fun close() {
+        out.flush()
+        out.close()
+    }
+
+    private fun writeByte(value: Int) {
+        out.write(value and 0xFF)
+        position++
+    }
+
+    private fun writeInt(value: Int) {
         out.write(value and 0xFF)
         out.write((value ushr 8) and 0xFF)
         out.write((value ushr 16) and 0xFF)
         out.write((value ushr 24) and 0xFF)
+        position += 4
+    }
+
+    private fun writeText(value: String) {
+        val bytes = value.toByteArray(Charsets.UTF_8)
+        writeInt(bytes.size)
+        out.write(bytes)
+        position += bytes.size
+    }
+
+    private fun writeOptionalText(value: String?) {
+        if (value == null) writeInt(NULL_TEXT) else writeText(value)
+    }
+
+    companion object {
+        private const val LAYOUT = 1
+        private const val NULL_TEXT = -1
     }
 }

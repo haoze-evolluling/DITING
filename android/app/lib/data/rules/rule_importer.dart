@@ -131,6 +131,16 @@ class RuleImporter {
   final Database _db;
   final int chunkSize;
 
+  Future<Map<String, Object?>> _planOffThread(
+    Map<String, Object?> request,
+  ) async {
+    try {
+      return await Isolate.run(() => RustRuleStoreCore.instance.plan(request));
+    } catch (_) {
+      return RustRuleStoreCore.instance.plan(request);
+    }
+  }
+
   Future<RuleImportSummary> import(
     CategorizedRules parsed, {
     required String source,
@@ -166,7 +176,7 @@ class RuleImporter {
     };
 
     await ScrollActivityGate.whenIdleAsync();
-    final plan = RustRuleStoreCore.instance.plan({
+    final plan = await _planOffThread({
       'op': 'import',
       'source': source,
       'kind': subscriptionRuleKind,
@@ -234,9 +244,30 @@ class RuleImporter {
     maxVersionRules: maxVersionRules,
   );
 
+  Future<RuleDocumentImport> importDocumentLines(
+    List<String> lines, {
+    required String source,
+    required String staging,
+    required bool enabled,
+    required int subscriptionId,
+    required String? knownHash,
+    required int now,
+    int maxVersionRules = 60000,
+  }) => _importDocument(
+    lines: lines,
+    source: source,
+    staging: staging,
+    enabled: enabled,
+    subscriptionId: subscriptionId,
+    knownHash: knownHash,
+    now: now,
+    maxVersionRules: maxVersionRules,
+  );
+
   Future<RuleDocumentImport> _importDocument({
     String? document,
     Uint8List? documentBytes,
+    List<String>? lines,
     required String source,
     required String staging,
     required bool enabled,
@@ -259,7 +290,12 @@ class RuleImporter {
       'maxVersionRules': maxVersionRules,
     };
     final answer = Platform.isAndroid
-        ? documentBytes != null
+        ? lines != null
+              ? await RuleImportClient.instance.importDocumentLines(
+                  request,
+                  lines,
+                )
+              : documentBytes != null
               ? await RuleImportClient.instance.importDocumentBytes(
                   request,
                   documentBytes,
@@ -269,7 +305,9 @@ class RuleImporter {
                   document ?? '',
                 )
         : await Isolate.run(() {
-            final text = document ?? utf8.decode(documentBytes ?? Uint8List(0));
+            final text = lines != null
+                ? lines.join('\n')
+                : document ?? utf8.decode(documentBytes ?? Uint8List(0));
             return RustRuleImportCore.instance.run(
               Map<String, Object?>.of(request)..['text'] = text,
             );
@@ -329,10 +367,7 @@ class RuleImporter {
   }
 
   Future<void> removeRulesBySource(String source) async {
-    final plan = RustRuleStoreCore.instance.plan({
-      'op': 'removeSource',
-      'source': source,
-    });
+    final plan = await _planOffThread({'op': 'removeSource', 'source': source});
     await _db.transaction((txn) async {
       for (final step in plan['steps'] as List? ?? const []) {
         if (step is! Map) continue;
@@ -345,7 +380,7 @@ class RuleImporter {
   }
 
   Future<void> setSourceEnabled(String source, bool enabled) async {
-    final plan = RustRuleStoreCore.instance.plan({
+    final plan = await _planOffThread({
       'op': 'setSourceEnabled',
       'source': source,
       'enabled': enabled,
@@ -363,7 +398,7 @@ class RuleImporter {
     String source, {
     required bool enabled,
   }) async {
-    final plan = RustRuleStoreCore.instance.plan({
+    final plan = await _planOffThread({
       'op': 'commitSource',
       'staging': staging,
       'source': source,

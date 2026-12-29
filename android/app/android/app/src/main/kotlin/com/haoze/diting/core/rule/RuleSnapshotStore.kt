@@ -4,7 +4,9 @@ import android.content.Context
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileOutputStream
 
 object RuleSnapshotStore {
     private const val TAG = "RuleSnapshotStore"
@@ -17,26 +19,34 @@ object RuleSnapshotStore {
     private const val APP_ALLOWLIST_PREFS = "dns_vpn_prefs"
     private const val KEY_APP_ALLOWLIST_RULES = "app_allowlist_rules_json"
 
-    fun buildSnapshot(context: Context, dataset: RuleDataset): ByteArray {
+    fun buildSnapshotFile(context: Context, dataset: RuleDataset): File {
         val started = System.nanoTime()
         val prefs = context.getSharedPreferences(dataset.prefsName(), Context.MODE_PRIVATE)
         val filterEnabled = prefs.getBoolean(KEY_DOMAIN_RULES_ENABLED, true)
         val appAllowlist = readAppAllowlist(context)
 
         val indexDirectory = RuleIndexLayout.rootDirectory(context.filesDir, dataset)
-
-        return withDao(context, dataset) { dao ->
-            val fingerprint = dao.ruleFingerprint()
-            val triesFresh = isStampCurrent(indexDirectory, fingerprint)
-            val block = loadIndexes(dao, indexDirectory, triesFresh, RuleSnapshotDao.RuleKind.BLOCK)
-            val allow = loadIndexes(dao, indexDirectory, triesFresh, RuleSnapshotDao.RuleKind.ALLOW)
-            val plan = RuleIndexNative.plan(block, allow)
-            if (plan.settled && dao.ruleFingerprint() == fingerprint) {
-                writeStamp(indexDirectory, fingerprint)
-            }
-            val document = RuleSnapshotNative.buildSnapshotBytes(
-                RuleSnapshotPayload.encode(
-                    RuleSnapshotInput(
+        val cacheDirectory = context.cacheDir
+        if (!cacheDirectory.exists()) cacheDirectory.mkdirs()
+        val payloadFile = File.createTempFile("rule-snapshot-payload-", ".bin", cacheDirectory)
+        var documentFile: File? = null
+        try {
+            val output = File.createTempFile("rule-snapshot-", ".json", cacheDirectory)
+            documentFile = output
+            val (triesFresh, compiled) = withDao(context, dataset) { dao ->
+                val fingerprint = dao.ruleFingerprint()
+                val triesFresh = isStampCurrent(indexDirectory, fingerprint)
+                val block = loadIndexes(dao, indexDirectory, triesFresh, RuleSnapshotDao.RuleKind.BLOCK)
+                val allow = loadIndexes(dao, indexDirectory, triesFresh, RuleSnapshotDao.RuleKind.ALLOW)
+                val plan = RuleIndexNative.plan(block, allow)
+                if (plan.settled && dao.ruleFingerprint() == fingerprint) {
+                    writeStamp(indexDirectory, fingerprint)
+                }
+                val payload = RuleSnapshotPayloadWriter(
+                    BufferedOutputStream(FileOutputStream(payloadFile)),
+                )
+                try {
+                    payload.writeStart(
                         filterEnabled = filterEnabled,
                         blockIndexUsable = plan.block.normalUsable,
                         importantBlockUsable = plan.block.importantUsable,
@@ -44,34 +54,110 @@ object RuleSnapshotStore {
                         importantAllowUsable = plan.allow.importantUsable,
                         triePaths = triePaths(indexDirectory),
                         appAllowlist = appAllowlist,
-                        blockCustom = dao.enabledCustomRules(RuleSnapshotDao.RuleKind.BLOCK),
-                        blockSubscription = subscriptionRows(
-                            dao,
-                            RuleSnapshotDao.RuleKind.BLOCK,
-                            plan.block.specialRowsOnly,
-                        ),
-                        allowCustom = dao.enabledCustomRules(RuleSnapshotDao.RuleKind.ALLOW),
-                        allowSubscription = subscriptionRows(
-                            dao,
-                            RuleSnapshotDao.RuleKind.ALLOW,
-                            plan.allow.specialRowsOnly,
-                        ),
-                    ),
-                ),
+                    )
+                    writeRules(
+                        payload,
+                        dao,
+                        RuleSnapshotDao.RuleKind.BLOCK,
+                        plan.block.specialRowsOnly,
+                        subscription = false,
+                    )
+                    writeRules(
+                        payload,
+                        dao,
+                        RuleSnapshotDao.RuleKind.BLOCK,
+                        plan.block.specialRowsOnly,
+                        subscription = true,
+                    )
+                    writeRules(
+                        payload,
+                        dao,
+                        RuleSnapshotDao.RuleKind.ALLOW,
+                        plan.allow.specialRowsOnly,
+                        subscription = false,
+                    )
+                    writeRules(
+                        payload,
+                        dao,
+                        RuleSnapshotDao.RuleKind.ALLOW,
+                        plan.allow.specialRowsOnly,
+                        subscription = true,
+                    )
+                } finally {
+                    payload.close()
+                }
+                payload.patchCounts(payloadFile)
+                triesFresh to plan.compiled
+            } ?: throw IllegalStateException(
+                "rule database ${dataset.rulesDatabase()} unavailable",
             )
+            val built = RuleSnapshotNative.buildSnapshotFile(
+                payloadFile.absolutePath,
+                output.absolutePath,
+            )
+            check(built) { "native rule snapshot builder returned no document" }
             Log.i(
                 TAG,
-                "[${dataset.name}] snapshot ${document.size}B in ${(System.nanoTime() - started) / 1_000_000}ms " +
-                    "tries=${if (triesFresh) "fresh" else "stale"} compiled=${plan.compiled}",
+                "[${dataset.name}] snapshot ${output.length()}B in ${(System.nanoTime() - started) / 1_000_000}ms " +
+                    "tries=${if (triesFresh) "fresh" else "stale"} compiled=$compiled",
             )
-            document
-        } ?: throw IllegalStateException(
-            "rule database ${dataset.rulesDatabase()} unavailable",
-        )
+            return output
+        } catch (error: Throwable) {
+            documentFile?.let { runCatching { it.delete() } }
+            throw error
+        } finally {
+            runCatching { payloadFile.delete() }
+        }
     }
 
-    fun buildSnapshotJson(context: Context, dataset: RuleDataset): String =
-        buildSnapshot(context, dataset).toString(Charsets.UTF_8)
+    fun buildSnapshot(context: Context, dataset: RuleDataset): ByteArray {
+        val file = buildSnapshotFile(context, dataset)
+        return try {
+            file.readBytes()
+        } finally {
+            runCatching { file.delete() }
+        }
+    }
+
+    fun buildSnapshotJson(context: Context, dataset: RuleDataset): String {
+        val file = buildSnapshotFile(context, dataset)
+        return try {
+            file.readText(Charsets.UTF_8)
+        } finally {
+            runCatching { file.delete() }
+        }
+    }
+
+    private fun writeRules(
+        writer: RuleSnapshotPayloadWriter,
+        dao: RuleSnapshotDao,
+        kind: RuleSnapshotDao.RuleKind,
+        specialRowsOnly: Boolean,
+        subscription: Boolean,
+    ) {
+        writer.beginRows()
+        if (subscription) {
+            if (specialRowsOnly) {
+                dao.forEachSpecialSubscriptionRule(kind) { writer.writeRow(it) }
+            } else {
+                when (kind) {
+                    RuleSnapshotDao.RuleKind.BLOCK -> {
+                        dao.forEachSubscriptionRulePage(kind, important = false) {
+                            writer.writeRow(it)
+                        }
+                        dao.forEachSubscriptionRulePage(kind, important = true) {
+                            writer.writeRow(it)
+                        }
+                    }
+                    RuleSnapshotDao.RuleKind.ALLOW ->
+                        dao.forEachSubscriptionRulePage(kind) { writer.writeRow(it) }
+                }
+            }
+        } else {
+            dao.forEachCustomRule(kind) { writer.writeRow(it) }
+        }
+        writer.endRows()
+    }
 
     fun buildRewriteRulesJson(context: Context, dataset: RuleDataset): String =
         withDao(context, dataset) { dao ->
@@ -92,82 +178,156 @@ object RuleSnapshotStore {
 
     fun buildCosmeticRulesJson(context: Context, dataset: RuleDataset): String =
         withDao(context, dataset) { dao ->
-            val globalHide = JSONArray()
-            val globalException = JSONArray()
-            val domains = JSONObject()
-            for (rule in dao.cosmeticRules()) {
+            val globalHide = ArrayList<String>()
+            val globalException = ArrayList<String>()
+            val domains = LinkedHashMap<String, CosmeticDomainEntry>()
+            dao.forEachCosmeticRule { rule ->
                 if (rule.domain.isEmpty()) {
-                    (if (rule.isException) globalException else globalHide).put(rule.selector)
-                    continue
+                    (if (rule.isException) globalException else globalHide).add(rule.selector)
+                } else {
+                    val entry = domains.getOrPut(rule.domain) { CosmeticDomainEntry() }
+                    (if (rule.isException) entry.exception else entry.hide).add(rule.selector)
                 }
-                val entry = domains.optJSONObject(rule.domain) ?: JSONObject().also {
-                    domains.put(rule.domain, it)
-                }
-                val key = if (rule.isException) "exception" else "hide"
-                val list = entry.optJSONArray(key) ?: JSONArray().also { entry.put(key, it) }
-                list.put(rule.selector)
             }
-            if (globalHide.length() == 0 && globalException.length() == 0 &&
-                domains.length() == 0
-            ) {
+            if (globalHide.isEmpty() && globalException.isEmpty() && domains.isEmpty()) {
                 ""
             } else {
-                JSONObject()
-                    .put("globalHide", globalHide)
-                    .put("globalException", globalException)
-                    .put("domains", domains)
-                    .toString()
+                val out = StringBuilder()
+                out.append("{\"globalHide\":")
+                RuleSnapshotJson.appendStringArray(out, globalHide)
+                out.append(",\"globalException\":")
+                RuleSnapshotJson.appendStringArray(out, globalException)
+                out.append(",\"domains\":{")
+                var firstDomain = true
+                for ((domain, entry) in domains) {
+                    if (!firstDomain) out.append(',')
+                    firstDomain = false
+                    RuleSnapshotJson.appendString(out, domain)
+                    out.append(":{")
+                    var firstField = true
+                    if (entry.hide.isNotEmpty()) {
+                        out.append("\"hide\":")
+                        RuleSnapshotJson.appendStringArray(out, entry.hide)
+                        firstField = false
+                    }
+                    if (entry.exception.isNotEmpty()) {
+                        if (!firstField) out.append(',')
+                        out.append("\"exception\":")
+                        RuleSnapshotJson.appendStringArray(out, entry.exception)
+                    }
+                    out.append('}')
+                }
+                out.append("}}")
+                out.toString()
             }
         } ?: ""
+
+    private class CosmeticDomainEntry {
+        val hide = ArrayList<String>()
+        val exception = ArrayList<String>()
+    }
 
     fun buildScriptletRulesJson(context: Context, dataset: RuleDataset): String =
         withDao(context, dataset) { dao ->
-            val grouped = LinkedHashMap<String, JSONObject>()
-            for (rule in dao.scriptletRules()) {
+            val grouped = LinkedHashMap<String, ScriptletGroup>()
+            dao.forEachScriptletRule { rule ->
                 val key = "${rule.isException}\u0000${rule.name}\u0000${rule.argsJson}"
                 val entry = grouped.getOrPut(key) {
-                    JSONObject()
-                        .put("name", rule.name)
-                        .put("args", parseArgs(rule.argsJson))
-                        .put("isException", rule.isException)
-                        .put("domains", JSONArray())
+                    ScriptletGroup(rule.name, rule.argsJson, rule.isException)
                 }
-                entry.getJSONArray("domains").put(rule.domain)
+                entry.domains.add(rule.domain)
             }
-            if (grouped.isEmpty()) "" else JSONArray(grouped.values.toList()).toString()
+            if (grouped.isEmpty()) {
+                ""
+            } else {
+                val out = StringBuilder()
+                out.append('[')
+                var first = true
+                for (group in grouped.values) {
+                    if (!first) out.append(',')
+                    first = false
+                    out.append("{\"name\":")
+                    RuleSnapshotJson.appendString(out, group.name)
+                    out.append(",\"args\":")
+                    out.append(parseArgsJson(group.argsJson))
+                    out.append(",\"isException\":")
+                    RuleSnapshotJson.appendBoolean(out, group.isException)
+                    out.append(",\"domains\":")
+                    RuleSnapshotJson.appendStringArray(out, group.domains)
+                    out.append('}')
+                }
+                out.append(']')
+                out.toString()
+            }
         } ?: ""
 
-    private fun parseArgs(argsJson: String): JSONArray = runCatching {
-        JSONArray(argsJson)
-    }.getOrDefault(JSONArray())
+    private class ScriptletGroup(
+        val name: String,
+        val argsJson: String,
+        val isException: Boolean,
+    ) {
+        val domains = ArrayList<String>()
+    }
+
+    private fun parseArgsJson(argsJson: String): String = runCatching {
+        JSONArray(argsJson).toString()
+    }.getOrDefault("[]")
 
     fun buildRemoveParamRulesJson(context: Context, dataset: RuleDataset): String =
         withDao(context, dataset) { dao ->
-            val rules = JSONArray()
-            for (rule in dao.removeParamRules()) {
-                rules.put(JSONObject().put("pattern", rule.pattern).put("param", rule.param))
+            val out = StringBuilder()
+            var count = 0
+            dao.forEachRemoveParamRule { rule ->
+                if (count == 0) out.append('[') else out.append(',')
+                out.append("{\"pattern\":")
+                RuleSnapshotJson.appendString(out, rule.pattern)
+                out.append(",\"param\":")
+                RuleSnapshotJson.appendString(out, rule.param)
+                out.append('}')
+                count++
             }
-            if (rules.length() == 0) "" else rules.toString()
+            if (count == 0) "" else {
+                out.append(']')
+                out.toString()
+            }
         } ?: ""
 
     fun buildIpRulesJson(context: Context, dataset: RuleDataset): String =
         withDao(context, dataset) { dao ->
-            val rules = JSONArray()
-            for (rule in dao.ipRules()) {
-                rules.put(
-                    JSONObject().put("cidr", rule.cidr).put("isAllow", rule.isAllow),
-                )
+            val out = StringBuilder()
+            var count = 0
+            dao.forEachIpRule { rule ->
+                if (count == 0) out.append('[') else out.append(',')
+                out.append("{\"cidr\":")
+                RuleSnapshotJson.appendString(out, rule.cidr)
+                out.append(",\"isAllow\":")
+                RuleSnapshotJson.appendBoolean(out, rule.isAllow)
+                out.append('}')
+                count++
             }
-            if (rules.length() == 0) "" else rules.toString()
+            if (count == 0) "" else {
+                out.append(']')
+                out.toString()
+            }
         } ?: ""
 
     fun buildRequestRulesJson(context: Context, dataset: RuleDataset): String =
         withDao(context, dataset) { dao ->
-            val rules = JSONArray()
-            for ((pattern, kind) in dao.urlRules()) {
-                rules.put(JSONObject().put("pattern", pattern).put("kind", kind))
+            val out = StringBuilder()
+            var count = 0
+            dao.forEachUrlRule { pattern, kind ->
+                if (count == 0) out.append('[') else out.append(',')
+                out.append("{\"pattern\":")
+                RuleSnapshotJson.appendString(out, pattern)
+                out.append(",\"kind\":")
+                RuleSnapshotJson.appendString(out, kind)
+                out.append('}')
+                count++
             }
-            if (rules.length() == 0) "" else rules.toString()
+            if (count == 0) "" else {
+                out.append(']')
+                out.toString()
+            }
         } ?: ""
 
     fun refreshIndexes(context: Context, dataset: RuleDataset) {
@@ -227,25 +387,6 @@ object RuleSnapshotStore {
             }
         }
         return RuleIndexHalf(normal, important)
-    }
-
-    private fun subscriptionRows(
-        dao: RuleSnapshotDao,
-        kind: RuleSnapshotDao.RuleKind,
-        specialRowsOnly: Boolean,
-    ): List<EnabledRule> {
-        if (specialRowsOnly) {
-            return dao.enabledSpecialSubscriptionRules(kind)
-        }
-        val rows = ArrayList<EnabledRule>()
-        when (kind) {
-            RuleSnapshotDao.RuleKind.BLOCK -> {
-                dao.forEachSubscriptionRulePage(kind, important = false) { rows += it }
-                dao.forEachSubscriptionRulePage(kind, important = true) { rows += it }
-            }
-            RuleSnapshotDao.RuleKind.ALLOW -> dao.forEachSubscriptionRulePage(kind) { rows += it }
-        }
-        return rows
     }
 
     private fun ensureIndex(

@@ -14,14 +14,17 @@ part 'global_search_settings.dart';
 part 'global_search_settings_ui.dart';
 
 class GlobalSearchEntry {
-  const GlobalSearchEntry({
+  GlobalSearchEntry({
     required this.title,
     required this.route,
     required this.group,
     this.subtitle = '',
     this.glyphName = 'search',
     this.keywords = const [],
-  });
+  }) : titleLower = title.toLowerCase(),
+       subtitleLower = subtitle.toLowerCase(),
+       keywordsLower = [for (final keyword in keywords) keyword.toLowerCase()],
+       groupLower = group.toLowerCase();
 
   final String title;
   final String subtitle;
@@ -29,6 +32,10 @@ class GlobalSearchEntry {
   final String group;
   final String glyphName;
   final List<String> keywords;
+  final String titleLower;
+  final String subtitleLower;
+  final List<String> keywordsLower;
+  final String groupLower;
 
   bool matches(String lowercaseQuery) => matchScore(lowercaseQuery) >= 0;
 
@@ -48,19 +55,16 @@ class GlobalSearchEntry {
   }
 
   int _tokenScore(String token) {
-    final titleLower = title.toLowerCase();
     if (titleLower == token) return 0;
     if (titleLower.startsWith(token)) return 1;
     if (titleLower.contains(token)) return 2;
-    final subtitleLower = subtitle.toLowerCase();
     if (subtitleLower == token) return 3;
     if (subtitleLower.contains(token)) return 4;
-    for (final keyword in keywords) {
-      final keywordLower = keyword.toLowerCase();
+    for (final keywordLower in keywordsLower) {
       if (keywordLower == token) return 5;
       if (keywordLower.contains(token)) return 6;
     }
-    if (group.toLowerCase().contains(token)) return 7;
+    if (groupLower.contains(token)) return 7;
     return -1;
   }
 }

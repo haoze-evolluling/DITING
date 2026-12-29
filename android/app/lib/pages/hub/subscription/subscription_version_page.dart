@@ -5,7 +5,6 @@ import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/db/rule_dataset_providers.dart';
 import 'package:diting_android/data/db/rule_version_repository.dart';
 import 'package:diting_android/data/rules/rule_importer.dart';
-import 'package:diting_android/data/rules/rule_parser.dart';
 import 'package:diting_android/data/rules/rust_rule_version_core.dart';
 import 'package:diting_android/state/subscription_providers.dart';
 import 'package:diting_android/widgets/app_snack.dart';
@@ -227,38 +226,39 @@ class _SubscriptionVersionPageState
       }
       final source = subscriptionSourceTag(entry.id);
       final staging = subscriptionStagingTag(entry.id);
-      final stream = streamParseCategorized(full.rules.join('\n'));
-      await importer.removeRulesBySource(staging);
-      try {
-        for (var chunk = stream.next(); chunk != null; chunk = stream.next()) {
-          if (chunk.isEmpty) continue;
-          await importer.import(chunk, source: staging, enabled: entry.enabled);
-        }
-        await importer.commitStaging(staging, source, enabled: entry.enabled);
-      } catch (_) {
-        try {
-          await importer.removeRulesBySource(staging);
-        } catch (_) {}
-        rethrow;
-      } finally {
-        stream.dispose();
-      }
-      await repository?.recordVersion(
-        groupId: source,
-        hash: full.hash,
-        ruleCount: full.ruleCount,
-        rules: full.rules,
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final imported = await importer.importDocumentLines(
+        full.rules,
+        source: source,
+        staging: staging,
+        enabled: entry.enabled,
+        subscriptionId: entry.id,
+        knownHash: null,
+        now: now,
       );
+      if (imported.deleted) {
+        throw StateError(l10n.ruleVersionsUnavailable);
+      }
+      if (!imported.versionSkipped) {
+        await repository?.recordVersion(
+          groupId: source,
+          hash: imported.hash,
+          ruleCount: full.ruleCount,
+          rules: imported.versionRules.isEmpty
+              ? full.rules
+              : imported.versionRules,
+        );
+      }
       final subscriptions = await ref.read(
         subscriptionRepositoryProvider.future,
       );
       await subscriptions?.markImported(
         entry.id,
         ruleCount: full.ruleCount,
-        lastUpdated: DateTime.now().millisecondsSinceEpoch,
+        lastUpdated: now,
         etag: null,
         lastModified: null,
-        ruleSetHash: full.hash,
+        ruleSetHash: imported.hash,
       );
       scheduleRuleIndexRefresh(ref.read(activeDataSetProvider).ruleIndex);
       ref.read(subscriptionRevisionProvider.notifier).bump();
