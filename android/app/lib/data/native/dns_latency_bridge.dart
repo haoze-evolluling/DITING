@@ -2,6 +2,7 @@ library;
 
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/errors/native_error.dart';
+import 'package:diting_android/data/native/probe_messages.dart';
 import 'package:flutter/services.dart';
 
 const dnsLatencyChannelName = 'com.haoze.diting/dns_latency';
@@ -94,6 +95,8 @@ class DnsLatencySample {
     final success = map['success'] == true;
     final successCount =
         (map['successCount'] as num?)?.toInt() ?? (success ? 1 : 0);
+    final messageCode = map['messageCode'] as String?;
+    final rawMessage = map['message'] as String?;
     return DnsLatencySample(
       providerId: map['providerId'] as String? ?? '',
       providerName: map['providerName'] as String? ?? '',
@@ -102,7 +105,10 @@ class DnsLatencySample {
           DnsLatencyProtocol.dns,
       elapsedMs: (map['elapsedMs'] as num?)?.toInt() ?? 0,
       success: success,
-      message: map['message'] as String?,
+      message: messageCode == null
+          ? rawMessage
+          : dnsLatencyErrorText(messageCode, probeArgsOf(map['messageArgs'])) ??
+                rawMessage,
       attempts: attempts < 1 ? 1 : attempts,
       successCount: successCount,
       samplesMs: [

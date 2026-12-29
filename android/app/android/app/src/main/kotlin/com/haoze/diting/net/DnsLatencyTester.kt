@@ -37,6 +37,8 @@ object DnsLatencyTester {
         val elapsedMs: Long,
         val success: Boolean,
         val message: String?,
+        val messageCode: String?,
+        val messageArgs: Map<String, Any?>,
         val attempts: Int,
         val successCount: Int,
         val elapsedSamplesMs: List<Long>,
@@ -48,6 +50,8 @@ object DnsLatencyTester {
             "elapsedMs" to elapsedMs,
             "success" to success,
             "message" to message,
+            "messageCode" to messageCode,
+            "messageArgs" to messageArgs,
             "attempts" to attempts,
             "successCount" to successCount,
             "elapsedSamplesMs" to elapsedSamplesMs,
@@ -63,13 +67,16 @@ object DnsLatencyTester {
         val single = (1..safeAttempts).map { probeOnce(spec, domain) }
         val successful = single.filter { it.success }
         if (successful.isEmpty()) {
+            val last = single.lastOrNull()
             return Sample(
                 providerId = spec.id,
                 providerName = spec.name,
                 protocol = spec.protocol,
                 elapsedMs = 0L,
                 success = false,
-                message = single.lastOrNull()?.message ?: "无响应",
+                message = null,
+                messageCode = last?.messageCode ?: "noResponse",
+                messageArgs = last?.messageArgs ?: emptyMap(),
                 attempts = safeAttempts,
                 successCount = 0,
                 elapsedSamplesMs = emptyList(),
@@ -77,13 +84,16 @@ object DnsLatencyTester {
         }
         val samples = successful.map { it.elapsedMs }
         val stats = ProbeNative.latencyStats(samples.map { it.toDouble() })
+        val failed = single.firstOrNull { !it.success }
         return Sample(
             providerId = spec.id,
             providerName = spec.name,
             protocol = spec.protocol,
             elapsedMs = stats.roundedAverageMs,
             success = true,
-            message = single.firstOrNull { !it.success }?.message,
+            message = null,
+            messageCode = failed?.messageCode,
+            messageArgs = failed?.messageArgs ?: emptyMap(),
             attempts = safeAttempts,
             successCount = successful.size,
             elapsedSamplesMs = samples,
@@ -101,13 +111,16 @@ object DnsLatencyTester {
             }
             finish(spec, started, isSuccess(response))
         } catch (e: Exception) {
+            val (code, args) = failureOf(e)
             Sample(
                 providerId = spec.id,
                 providerName = spec.name,
                 protocol = spec.protocol,
                 elapsedMs = (System.currentTimeMillis() - started).coerceAtLeast(1L),
                 success = false,
-                message = e.message ?: e.javaClass.simpleName,
+                message = null,
+                messageCode = code,
+                messageArgs = args,
                 attempts = 1,
                 successCount = 0,
                 elapsedSamplesMs = emptyList(),
@@ -123,11 +136,28 @@ object DnsLatencyTester {
             protocol = spec.protocol,
             elapsedMs = elapsed,
             success = success,
-            message = if (success) null else "响应异常",
+            message = null,
+            messageCode = if (success) null else "invalidResponse",
+            messageArgs = emptyMap(),
             attempts = 1,
             successCount = if (success) 1 else 0,
             elapsedSamplesMs = if (success) listOf(elapsed) else emptyList(),
         )
+    }
+
+    internal fun failureOf(error: Throwable): Pair<String, Map<String, Any?>> = when (error) {
+        is java.net.SocketTimeoutException -> "timeout" to emptyMap()
+        is java.net.UnknownHostException -> "resolveFailed" to emptyMap()
+        is javax.net.ssl.SSLException -> "tlsFailed" to emptyMap()
+        is java.io.IOException -> "ioFailed" to emptyMap()
+        else -> {
+            val httpCode = HTTP_CODE.matchEntire(error.message.orEmpty())
+                ?.groupValues
+                ?.get(1)
+                ?.toIntOrNull()
+            if (httpCode != null) "httpError" to mapOf("code" to httpCode)
+            else "failed" to emptyMap()
+        }
     }
 
     private fun queryPlain(spec: Spec, query: ByteArray): ByteArray {
@@ -179,4 +209,5 @@ object DnsLatencyTester {
         ProbeNative.dnsResponseSucceeded(response)
 
     private const val DNS_MEDIA_TYPE = "application/dns-message"
+    private val HTTP_CODE = Regex("HTTP (\\d{3})")
 }

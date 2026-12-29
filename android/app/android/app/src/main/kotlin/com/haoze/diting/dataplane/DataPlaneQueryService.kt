@@ -29,7 +29,15 @@ class DataPlaneQueryService : Service() {
             val reply = message.replyTo
             worker.execute { runCatching { handle(data) }.fold(
                 onSuccess = { send(reply, true, it, null) },
-                onFailure = { send(reply, false, null, it.message ?: it.javaClass.simpleName) },
+                onFailure = {
+                    send(
+                        reply,
+                        false,
+                        null,
+                        it.message ?: it.javaClass.simpleName,
+                        "dataPlaneQueryFailed",
+                    )
+                },
             ) }
             true
         },
@@ -75,14 +83,13 @@ class DataPlaneQueryService : Service() {
         val host = args.optString("domain")
         val ipv4 = args.optBoolean("ipv4", true)
         val engine = EngineAccess.current(applicationContext)
-            ?: return "{\"error\":\"隧道未运行，无法经内核解析（可用系统解析）\"}"
+            ?: return "{\"errorCode\":\"tunnelInactive\"}"
         return engine.resolveDomain(host, ipv4)
-            ?: "{\"error\":\"隧道解析未返回结果\"}"
     }
 
     private fun applyDnsConfig(mode: DataPlaneState.Mode, args: JSONObject): String? {
         val config = args.optString("dnsConfig")
-        if (config.isBlank()) return "缺少 DNS 配置"
+        if (config.isBlank()) return "missingDnsConfig"
         val context = applicationContext
         return when (mode) {
             DataPlaneState.Mode.NORMAL -> applyProfile(context, VpnModeProfile.NORMAL, config)
@@ -96,7 +103,7 @@ class DataPlaneQueryService : Service() {
         profile: VpnModeProfile,
         config: String,
     ): String? {
-        val engine = profile.runtime.engine ?: return "服务未运行"
+        val engine = profile.runtime.engine ?: return "serviceNotRunning"
         engine.applyDNSConfig(config)
         profile.startConfig.rememberConfig(context, config)
         VpnServiceApi.refreshNotification(context, profile)
@@ -108,7 +115,7 @@ class DataPlaneQueryService : Service() {
             DataPlaneState.Mode.NORMAL -> VpnModeProfile.NORMAL.runtime.engine
             DataPlaneState.Mode.EXPRESS -> VpnModeProfile.EXPRESS.runtime.engine
             DataPlaneState.Mode.SERVER -> ServerDnsService.engineForDiagnostics()
-        } ?: return "数据面未运行"
+        } ?: return "dataPlaneNotRunning"
         if (args.has("pausedUntil") || args.has("allowlistOnly")) {
             engine.setBlockPause(args.optLong("pausedUntil", 0L))
             engine.setAllowlistOnly(args.optBoolean("allowlistOnly", false))
@@ -126,13 +133,13 @@ class DataPlaneQueryService : Service() {
                 VpnServiceApi.refreshNotification(applicationContext, VpnModeProfile.EXPRESS)
             else -> false
         }
-        return if (refreshed) null else "通知未刷新"
+        return if (refreshed) null else "notificationNotRefreshed"
     }
 
     private fun clearCache(mode: DataPlaneState.Mode): String? = when {
-        mode != DataPlaneState.Mode.SERVER -> "该模式不支持清空缓存"
+        mode != DataPlaneState.Mode.SERVER -> "clearCacheUnsupported"
         ServerDnsService.clearCache() -> null
-        else -> "缓存未清空"
+        else -> "cacheNotCleared"
     }
 
     // The HTTPS inspection engine only exists in this process, so this op is
@@ -145,11 +152,18 @@ class DataPlaneQueryService : Service() {
 
     private fun mitmEngine(): Engine? = EngineAccess.current(applicationContext) as? Engine
 
-    private fun send(reply: Messenger?, ok: Boolean, result: String?, error: String?) {
+    private fun send(
+        reply: Messenger?,
+        ok: Boolean,
+        result: String?,
+        error: String?,
+        errorCode: String? = null,
+    ) {
         val payload = Bundle().apply {
             putBoolean(KEY_OK, ok)
             if (result != null) putString(KEY_RESULT, result)
             if (error != null) putString(KEY_ERROR, error)
+            if (errorCode != null) putString(KEY_ERROR_CODE, errorCode)
         }
         runCatching {
             reply?.send(Message.obtain(null, MSG_RESULT).apply { data = payload })
@@ -167,6 +181,7 @@ class DataPlaneQueryService : Service() {
         const val KEY_OK = "ok"
         const val KEY_RESULT = "result"
         const val KEY_ERROR = "error"
+        const val KEY_ERROR_CODE = "errorCode"
 
         const val OP_FLOWS = "flows"
         const val OP_DNS_LOOKUP = "dnsLookup"
@@ -180,6 +195,6 @@ class DataPlaneQueryService : Service() {
             "{\"baseSeq\":0,\"nextSeq\":0,\"total\":0,\"truncated\":false,\"sessions\":[]}"
 
         const val INACTIVE_HOST_LIST =
-            "{\"accepted\":0,\"errors\":[],\"error\":\"隧道未运行\"}"
+            "{\"accepted\":0,\"errors\":[],\"errorCode\":\"tunnelNotRunning\"}"
     }
 }

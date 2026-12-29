@@ -12,17 +12,17 @@ internal object TraceProbe {
 
     fun trace(target: String, maxHops: Int): Map<String, Any?> {
         val host = NetHost.sanitize(target)
-        if (host.isEmpty()) return failed("", "请输入追踪目标")
+        if (host.isEmpty()) return failed("", "emptyTarget")
         val limit = maxHops.coerceIn(MIN_HOPS, MAX_HOPS)
 
         val address = runCatching { InetAddress.getByName(host) }.getOrNull()
-            ?: return failed(host, "无法解析目标地址")
+            ?: return failed(host, "resolveFailed")
         val resolved = address.hostAddress
         val hops = mutableListOf<Map<String, Any?>>()
 
         for (ttl in 1..limit) {
             val probe = execProbe(address, ttl)
-                ?: return result(host, resolved, hops, false, "无法执行系统 Ping，无法进行路由追踪")
+                ?: return result(host, resolved, hops, false, "pingUnavailable")
 
             when (val step = ProbeNative.traceHop(resolved ?: "", probe.text)) {
                 ProbeHop.Unsupported -> return result(
@@ -30,7 +30,7 @@ internal object TraceProbe {
                     resolved,
                     hops,
                     false,
-                    "系统 Ping 不支持 TTL 探测，无法进行路由追踪",
+                    "ttlUnsupported",
                 )
                 is ProbeHop.Reached -> {
                     hops.add(
@@ -41,7 +41,14 @@ internal object TraceProbe {
                             reachedTarget = true,
                         ),
                     )
-                    return result(host, resolved, hops, true, "到达目标，共 ${hops.size} 跳")
+                    return result(
+                        host,
+                        resolved,
+                        hops,
+                        true,
+                        "reached",
+                        mapOf("hops" to hops.size),
+                    )
                 }
                 is ProbeHop.Answered -> {
                     hops.add(
@@ -53,16 +60,30 @@ internal object TraceProbe {
                         ),
                     )
                     if (step.unreachable) {
-                        return result(host, resolved, hops, false, "目标在第 $ttl 跳不可达")
+                        return result(
+                            host,
+                            resolved,
+                            hops,
+                            false,
+                            "unreachableAtHop",
+                            mapOf("hop" to ttl),
+                        )
                     }
                 }
                 ProbeHop.NetUnreachable -> {
-                    return result(host, resolved, hops, false, "网络不可达，无法发送探测")
+                    return result(host, resolved, hops, false, "networkUnreachable")
                 }
                 ProbeHop.NoMatch -> hops.add(hop(ttl, null, null, false))
             }
         }
-        return result(host, resolved, hops, false, "经 $limit 跳仍未到达目标")
+        return result(
+            host,
+            resolved,
+            hops,
+            false,
+            "maxHopsExceeded",
+            mapOf("limit" to limit),
+        )
     }
 
     private class ProbeOutput(val text: String, val firstResponseMs: Double?)
@@ -124,21 +145,24 @@ internal object TraceProbe {
         "reachedTarget" to reachedTarget,
     )
 
-    private fun failed(target: String, message: String): Map<String, Any?> =
-        result(target, null, emptyList(), false, message)
+    private fun failed(target: String, code: String): Map<String, Any?> =
+        result(target, null, emptyList(), false, code)
 
     private fun result(
         target: String,
         resolved: String?,
         hops: List<Map<String, Any?>>,
         success: Boolean,
-        message: String,
+        messageCode: String,
+        messageArgs: Map<String, Any?> = emptyMap(),
     ): Map<String, Any?> = mapOf(
         "target" to target,
         "resolvedAddress" to resolved,
         "hops" to hops,
         "success" to success,
-        "message" to message,
+        "message" to null,
+        "messageCode" to messageCode,
+        "messageArgs" to messageArgs,
         "cancelled" to false,
     )
 

@@ -1,5 +1,6 @@
 library;
 
+import 'package:diting_android/data/native/probe_messages.dart';
 import 'package:flutter/services.dart';
 
 const diagnosticsChannelName = 'com.haoze.diting/diagnostics';
@@ -19,12 +20,18 @@ class PingReply {
 
   bool get ok => elapsedMs != null;
 
-  static PingReply fromMap(Map<Object?, Object?> map) => PingReply(
-    sequence: (map['sequence'] as num?)?.toInt() ?? 0,
-    elapsedMs: (map['elapsedMs'] as num?)?.toDouble(),
-    ttl: (map['ttl'] as num?)?.toInt(),
-    error: map['error'] as String?,
-  );
+  static PingReply fromMap(Map<Object?, Object?> map) {
+    final code = map['errorCode'] as String?;
+    final rawError = map['error'] as String?;
+    return PingReply(
+      sequence: (map['sequence'] as num?)?.toInt() ?? 0,
+      elapsedMs: (map['elapsedMs'] as num?)?.toDouble(),
+      ttl: (map['ttl'] as num?)?.toInt(),
+      error: code == null
+          ? rawError
+          : pingProbeMessageText(code, const {}) ?? rawError,
+    );
+  }
 }
 
 class PingSummary {
@@ -63,6 +70,8 @@ class PingSummary {
 
   static PingSummary fromMap(Map<Object?, Object?> map) {
     final rawReplies = map['replies'];
+    final messageCode = map['messageCode'] as String?;
+    final rawMessage = map['message'] as String?;
     return PingSummary(
       target: map['target'] as String? ?? '',
       resolvedAddress: map['resolvedAddress'] as String?,
@@ -81,7 +90,13 @@ class PingSummary {
               PingReply.fromMap(Map<Object?, Object?>.from(item)),
       ],
       success: map['success'] == true,
-      message: map['message'] as String?,
+      message: messageCode == null
+          ? rawMessage
+          : pingProbeMessageText(
+                  messageCode,
+                  probeArgsOf(map['messageArgs']),
+                ) ??
+                rawMessage,
       measuredWithFallback: map['measuredWithFallback'] == true,
     );
   }
@@ -129,6 +144,8 @@ class TraceResult {
 
   static TraceResult fromMap(Map<Object?, Object?> map) {
     final rawHops = map['hops'];
+    final messageCode = map['messageCode'] as String?;
+    final rawMessage = map['message'] as String?;
     return TraceResult(
       target: map['target'] as String? ?? '',
       resolvedAddress: map['resolvedAddress'] as String?,
@@ -138,7 +155,13 @@ class TraceResult {
             if (item is Map) TraceHop.fromMap(Map<Object?, Object?>.from(item)),
       ],
       success: map['success'] == true,
-      message: map['message'] as String?,
+      message: messageCode == null
+          ? rawMessage
+          : traceProbeMessageText(
+                  messageCode,
+                  probeArgsOf(map['messageArgs']),
+                ) ??
+                rawMessage,
       cancelled: map['cancelled'] == true,
     );
   }
@@ -181,6 +204,8 @@ class DnsLookupResult {
 
   static DnsLookupResult fromMap(Map<Object?, Object?> map) {
     final rawAnswers = map['answers'];
+    final errorCode = map['errorCode'] as String?;
+    final rawError = map['error'] as String?;
     return DnsLookupResult(
       domain: map['domain'] as String? ?? '',
       source: map['source'] as String? ?? 'error',
@@ -191,7 +216,10 @@ class DnsLookupResult {
               DnsAnswer.fromMap(Map<Object?, Object?>.from(item)),
       ],
       elapsedMs: (map['elapsedMs'] as num?)?.toDouble() ?? 0,
-      error: map['error'] as String?,
+      error: errorCode == null
+          ? rawError
+          : dnsProbeErrorText(errorCode, probeArgsOf(map['errorArgs'])) ??
+                rawError,
     );
   }
 }

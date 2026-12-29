@@ -5,6 +5,7 @@ import 'package:diting_android/state/automation_providers.dart';
 import 'package:diting_android/widgets/chip_row.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/confirm_dialog.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -133,6 +134,12 @@ class _AutomationEditPageState extends ConsumerState<AutomationEditPage> {
   }
 
   Future<void> _delete() async {
+    final confirmed = await showDestructiveConfirm(
+      context,
+      title: context.l10n.automationDeleteTitle,
+      message: Text(context.l10n.automationDeleteMessage),
+    );
+    if (!confirmed || !mounted) return;
     await ref.read(automationControllerProvider).deleteRule(widget.ruleId);
     if (mounted) context.pop();
   }
@@ -143,18 +150,19 @@ class _AutomationEditPageState extends ConsumerState<AutomationEditPage> {
       title: _isNew
           ? context.l10n.automationNewTitle
           : context.l10n.automationEditTitle,
-      actions: [
+      iconActions: [
         if (!_isNew)
-          IconButton(
+          IconButtonData(
+            glyph: TablerIcons.trash,
             tooltip: context.l10n.automationDelete,
             onPressed: _delete,
-            icon: const Icon(TablerIcons.minus),
           ),
-        TextButton(
-          onPressed: _loaded ? _save : null,
-          child: Text(context.l10n.automationSave),
-        ),
       ],
+      confirmationAction: IconButtonData(
+        glyph: TablerIcons.check,
+        tooltip: context.l10n.automationSave,
+        onPressed: _loaded ? _save : null,
+      ),
       body: PageBody(
         children: [
           _paddedCard(

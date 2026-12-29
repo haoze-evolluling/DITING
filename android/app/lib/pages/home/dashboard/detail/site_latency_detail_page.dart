@@ -80,16 +80,16 @@ class _SiteLatencyDetailPageState extends ConsumerState<SiteLatencyDetailPage> {
     }
     return DashboardDetailScaffold(
       title: context.l10n.siteLatencyDetailTitle,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.gauge,
           tooltip: context.l10n.siteLatencyTestAll,
           onPressed: _anyProbing ? null : () => _probe(null),
-          icon: const Icon(TablerIcons.gauge),
         ),
-        IconButton(
+        IconButtonData(
+          glyph: TablerIcons.layout_grid_add,
           tooltip: context.l10n.siteLatencyCustomSites,
           onPressed: () => context.push(HomeDetailPaths.latencySites),
-          icon: const Icon(TablerIcons.layout_grid_add),
         ),
       ],
       children: [

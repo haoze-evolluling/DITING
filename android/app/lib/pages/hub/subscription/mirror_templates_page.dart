@@ -75,14 +75,7 @@ class MirrorTemplatesPage extends ConsumerWidget {
                           ),
                           IconButton(
                             tooltip: context.l10n.commonDelete,
-                            onPressed: () async {
-                              await ref
-                                  .read(mirrorTemplateActionsProvider)
-                                  .remove(row.id);
-                              ref
-                                  .read(globalMirrorProvider.notifier)
-                                  .templateRemoved(row.template);
-                            },
+                            onPressed: () => _remove(context, ref, row),
                             icon: const Icon(TablerIcons.trash, size: 20),
                           ),
                         ],
@@ -94,6 +87,21 @@ class MirrorTemplatesPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref,
+    MirrorTemplateRecord row,
+  ) async {
+    final confirmed = await showDestructiveConfirm(
+      context,
+      title: context.l10n.mirrorTplDeleteTitle,
+      message: Text(context.l10n.mirrorTplDeleteMessage(row.name)),
+    );
+    if (!confirmed || !context.mounted) return;
+    await ref.read(mirrorTemplateActionsProvider).remove(row.id);
+    ref.read(globalMirrorProvider.notifier).templateRemoved(row.template);
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {

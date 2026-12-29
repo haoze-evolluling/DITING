@@ -32,27 +32,30 @@ class DnsLatencyBridge(context: Context) :
     private fun probe(call: MethodCall, result: MethodChannel.Result) {
         val rawProviders = call.argument<List<Map<String, Any?>>>("providers")
         if (rawProviders.isNullOrEmpty()) {
-            ChannelResults.error(result, "invalid_args", "providers 不能为空")
+            ChannelResults.error(result, "invalid_args", "providers must not be empty")
             return
         }
         val domain = call.argument<String>("domain").orEmpty().ifBlank { "www.google.com" }
         val attempts = call.argument<Int>("attempts") ?: 3
         val specs = rawProviders.mapNotNull(::toSpec)
         if (specs.isEmpty()) {
-            ChannelResults.error(result, "invalid_args", "providers 里没有合法条目")
+            ChannelResults.error(result, "invalid_args", "no valid provider entries")
             return
         }
         workers.execute {
             val samples = specs.map { spec ->
                 runCatching { DnsLatencyTester.probeAverage(spec, domain, attempts) }
                     .getOrElse { error ->
+                        val (code, args) = DnsLatencyTester.failureOf(error)
                         DnsLatencyTester.Sample(
                             providerId = spec.id,
                             providerName = spec.name,
                             protocol = spec.protocol,
                             elapsedMs = 0L,
                             success = false,
-                            message = error.message ?: error.javaClass.simpleName,
+                            message = null,
+                            messageCode = code,
+                            messageArgs = args,
                             attempts = attempts.coerceAtLeast(1),
                             successCount = 0,
                             elapsedSamplesMs = emptyList(),

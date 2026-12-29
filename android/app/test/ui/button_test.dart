@@ -81,6 +81,52 @@ void main() {
     expect(filled.onPressed, isNull);
   });
 
+  testWidgets('TonalButton 危险变体可点击并保留禁用态', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TonalButton(
+              variant: TonalButtonVariant.destructive,
+              glyph: TablerIcons.trash,
+              label: '删除',
+              onPressed: () => taps++,
+            ),
+            const TonalButton(
+              variant: TonalButtonVariant.destructive,
+              label: '禁用',
+              onPressed: null,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final buttons = find.byType(TonalButton);
+    expect(buttons, findsNWidgets(2));
+    final enabled = tester.widget<FilledButton>(
+      find.descendant(
+        of: buttons.first,
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      ),
+    );
+    expect(enabled.onPressed, isNotNull);
+    await tester.tap(buttons.first);
+    await tester.pumpAndSettle();
+    expect(taps, 1);
+
+    final disabled = tester.widget<FilledButton>(
+      find.descendant(
+        of: buttons.last,
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      ),
+    );
+    expect(disabled.onPressed, isNull);
+  });
+
   testWidgets('DashboardEditList 添加卡片按钮使用设计系统描边按钮', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;

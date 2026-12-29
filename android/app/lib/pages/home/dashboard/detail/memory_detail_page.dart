@@ -75,11 +75,11 @@ class _MemoryDetailPageState extends ConsumerState<MemoryDetailPage>
         available ? dashboardBinaryBytes(value) : '—';
     return DashboardDetailScaffold(
       title: context.l10n.memoryDetailTitle,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.refresh,
           tooltip: context.l10n.memoryResample,
           onPressed: _memory == null ? null : () => _memory!.tick(),
-          icon: const Icon(TablerIcons.refresh),
         ),
       ],
       children: [

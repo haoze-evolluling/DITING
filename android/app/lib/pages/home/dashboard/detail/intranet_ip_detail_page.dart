@@ -34,11 +34,11 @@ class IntranetIpDetailPage extends ConsumerWidget {
     final vpnActive = info?.vpnActive == true;
     return DashboardDetailScaffold(
       title: context.l10n.intranetDetailTitle,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.refresh,
           tooltip: context.l10n.intranetRefresh,
           onPressed: () => ref.invalidate(networkInfoProvider),
-          icon: const Icon(TablerIcons.refresh),
         ),
       ],
       children: [

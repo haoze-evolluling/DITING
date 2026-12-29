@@ -28,7 +28,7 @@ enum TonalButtonSize {
   final double icon;
 }
 
-enum TonalButtonVariant { filled, outlined }
+enum TonalButtonVariant { filled, outlined, destructive }
 
 class TonalButtonGroup extends StatefulWidget {
   const TonalButtonGroup({
@@ -117,6 +117,9 @@ class TonalButton extends StatelessWidget {
     this.variant = TonalButtonVariant.filled,
     this.glyph,
     this.icon,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.disabledForegroundColor,
     required this.label,
     required this.onPressed,
   }) : assert(glyph == null || icon == null);
@@ -125,6 +128,9 @@ class TonalButton extends StatelessWidget {
   final TonalButtonVariant variant;
   final IconData? glyph;
   final Widget? icon;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final Color? disabledForegroundColor;
   final String label;
   final VoidCallback? onPressed;
 
@@ -134,19 +140,29 @@ class TonalButton extends StatelessWidget {
     final icon = this.icon ?? (glyph == null ? null : Icon(glyph));
     final label = Text(this.label);
     final outlined = variant == TonalButtonVariant.outlined;
+    final destructive = variant == TonalButtonVariant.destructive;
+    final background =
+        backgroundColor ??
+        (destructive
+            ? context.colorScheme.error.withValues(alpha: 0.12)
+            : null);
     return ElasticPress(
       enabled: onPressed != null,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: outlined
               ? Colors.transparent
-              : context.raisedSurfaceLevel.colorOf(context.colorScheme),
+              : background ??
+                    context.raisedSurfaceLevel.colorOf(context.colorScheme),
           shape: AppShape.standard,
         ),
         child: TonalButtonTheme(
           grouped: true,
           size: size,
           variant: variant,
+          backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
+          disabledForegroundColor: disabledForegroundColor,
           child: icon == null
               ? FilledButton(onPressed: onPressed, child: label)
               : FilledButton.icon(
@@ -167,6 +183,9 @@ class TonalButtonTheme extends StatelessWidget {
     this.glass = false,
     this.size = TonalButtonSize.bar,
     this.variant = TonalButtonVariant.filled,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.disabledForegroundColor,
     required this.child,
   });
 
@@ -174,6 +193,9 @@ class TonalButtonTheme extends StatelessWidget {
   final bool glass;
   final TonalButtonSize size;
   final TonalButtonVariant variant;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final Color? disabledForegroundColor;
   final Widget child;
 
   static bool glassOf(BuildContext context) =>
@@ -184,13 +206,27 @@ class TonalButtonTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
     final outlined = variant == TonalButtonVariant.outlined;
+    final destructive = variant == TonalButtonVariant.destructive;
+    final customBackground =
+        backgroundColor ??
+        (destructive ? colorScheme.error.withValues(alpha: 0.12) : null);
     final goo = !grouped && GooSurface.of(context);
     final paned = glass && !grouped && !goo;
     final fill = outlined || grouped || paned || goo
         ? Colors.transparent
-        : context.raisedSurfaceLevel.colorOf(colorScheme);
-    final foreground = outlined ? colorScheme.primary : colorScheme.onSurface;
-    final disabledForeground = colorScheme.onSurface.withValues(alpha: 0.38);
+        : customBackground ?? context.raisedSurfaceLevel.colorOf(colorScheme);
+    final foreground =
+        foregroundColor ??
+        (destructive
+            ? colorScheme.error
+            : outlined
+            ? colorScheme.primary
+            : colorScheme.onSurface);
+    final disabledForeground =
+        disabledForegroundColor ??
+        (foregroundColor != null || destructive
+            ? foreground.withValues(alpha: 0.38)
+            : colorScheme.onSurface.withValues(alpha: 0.38));
     ButtonStyle? paneOf(bool Function(Set<WidgetState> states) tinted) {
       if (!paned) {
         return null;
@@ -300,22 +336,24 @@ class TonalButtonTheme extends StatelessWidget {
                   ? Colors.transparent
                   : grouped
                   ? fill
-                  : null,
+                  : customBackground,
               foregroundColor: outlined
                   ? foreground
                   : grouped
                   ? foreground
                   : paned
                   ? colorScheme.onPrimary
-                  : null,
+                  : foregroundColor,
               disabledBackgroundColor: outlined
                   ? Colors.transparent
                   : grouped
                   ? fill
-                  : null,
+                  : customBackground,
               disabledForegroundColor: outlined
                   ? disabledForeground
                   : grouped
+                  ? disabledForeground
+                  : foregroundColor != null || destructive
                   ? disabledForeground
                   : null,
               minimumSize: Size.square(size.button),

@@ -9664,4 +9664,248 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get netProfileCoreUnavailable => '网络档案内核不可用';
+
+  @override
+  String get automationDeleteTitle => '删除规则';
+
+  @override
+  String get automationDeleteMessage => '确定删除这条自动化规则吗？删除后不可撤销。';
+
+  @override
+  String get profilesDeleteTitle => '删除配置档案';
+
+  @override
+  String profilesDeleteMessage(String name) {
+    return '确定删除「$name」吗？删除后不可撤销。';
+  }
+
+  @override
+  String get mirrorTplDeleteTitle => '删除镜像站模板';
+
+  @override
+  String mirrorTplDeleteMessage(String name) {
+    return '确定删除「$name」吗？删除后不可撤销。';
+  }
+
+  @override
+  String get toolDnsErrEmptyDomain => '请输入要查询的域名';
+
+  @override
+  String get toolDnsErrInvalidServer => '自定义 DNS 服务器须为有效 IP 地址';
+
+  @override
+  String toolDnsErrServerQueryFailed(String server) {
+    return '向 $server 查询失败';
+  }
+
+  @override
+  String toolDnsErrNoRecords(String server, String type) {
+    return '$server 未返回 $type 记录';
+  }
+
+  @override
+  String get toolDnsErrTunnelInactive => '隧道未运行，无法经内核解析（可用系统解析）';
+
+  @override
+  String get toolDnsErrTunnelNoResult => '隧道解析未返回结果';
+
+  @override
+  String get toolDnsErrInvalidTunnelResult => '隧道解析结果无效';
+
+  @override
+  String get toolDnsErrResolverNotReady => '隧道解析器未就绪（DNS 尚未生效）';
+
+  @override
+  String get toolDnsErrNoAddressRecords => '解析未返回地址记录';
+
+  @override
+  String get toolDnsErrNxdomain => '域名不存在（NXDOMAIN）';
+
+  @override
+  String get toolDnsErrServfail => '上游解析失败（SERVFAIL）';
+
+  @override
+  String toolDnsErrNoResult(String reason) {
+    return '解析无结果：$reason';
+  }
+
+  @override
+  String toolDnsErrEngine(String reason) {
+    return '解析失败：$reason';
+  }
+
+  @override
+  String get toolDnsErrSystemResolveFailed => '系统解析失败，请检查网络或域名';
+
+  @override
+  String get toolDnsErrSystemNoRecords => '系统解析未返回对应记录';
+
+  @override
+  String get toolDnsErrInvalidResponse => '响应不完整，不是有效的 DNS 应答';
+
+  @override
+  String get toolDnsErrTruncatedResponse => '应答被截断（TC=1），请改用支持 TCP 的查询工具';
+
+  @override
+  String get toolDnsErrFormerr => '查询格式错误（FORMERR）';
+
+  @override
+  String get toolDnsErrServfailServer => '服务器内部失败（SERVFAIL）';
+
+  @override
+  String get toolDnsErrNxdomainServer => '域名不存在（NXDOMAIN）';
+
+  @override
+  String get toolDnsErrNotimp => '服务器不支持该查询（NOTIMP）';
+
+  @override
+  String get toolDnsErrRefused => '服务器拒绝该查询（REFUSED）';
+
+  @override
+  String toolDnsErrRcode(String code) {
+    return '查询失败（RCODE=$code）';
+  }
+
+  @override
+  String get toolDnsErrUnknown => '解析失败';
+
+  @override
+  String get toolPingErrEmptyTarget => '请输入 Ping 目标';
+
+  @override
+  String get toolPingErrResolveFailed => '无法解析目标地址';
+
+  @override
+  String get toolPingErrNoReply => '未收到任何回复';
+
+  @override
+  String get toolPingErrFallbackMeasured =>
+      '系统 ICMP 受限，已用 TCP/Reachable 回退测量时延';
+
+  @override
+  String get toolPingErrTimeoutOrUnreachable => '目标超时或网络不可达';
+
+  @override
+  String get toolPingReplyTimeout => '超时或无响应';
+
+  @override
+  String get toolPingErrUnknown => '探测失败';
+
+  @override
+  String get toolTraceErrEmptyTarget => '请输入追踪目标';
+
+  @override
+  String get toolTraceErrResolveFailed => '无法解析目标地址';
+
+  @override
+  String get toolTraceErrPingUnavailable => '无法执行系统 Ping，无法进行路由追踪';
+
+  @override
+  String get toolTraceErrTtlUnsupported => '系统 Ping 不支持 TTL 探测，无法进行路由追踪';
+
+  @override
+  String toolTraceMsgReached(String hops) {
+    return '到达目标，共 $hops 跳';
+  }
+
+  @override
+  String toolTraceErrUnreachableAtHop(String hop) {
+    return '目标在第 $hop 跳不可达';
+  }
+
+  @override
+  String get toolTraceErrNetworkUnreachable => '网络不可达，无法发送探测';
+
+  @override
+  String toolTraceErrMaxHops(String limit) {
+    return '经 $limit 跳仍未到达目标';
+  }
+
+  @override
+  String get toolTraceErrUnknown => '追踪失败';
+
+  @override
+  String get dnsLatencyErrNoResponse => '无响应';
+
+  @override
+  String get dnsLatencyErrInvalidResponse => '响应异常';
+
+  @override
+  String get dnsLatencyErrTimeout => '请求超时';
+
+  @override
+  String get dnsLatencyErrResolveFailed => '无法解析服务器地址';
+
+  @override
+  String get dnsLatencyErrTlsFailed => 'TLS 握手失败';
+
+  @override
+  String dnsLatencyErrHttp(String code) {
+    return 'HTTP $code';
+  }
+
+  @override
+  String get dnsLatencyErrIoFailed => '网络连接失败';
+
+  @override
+  String get dnsLatencyErrFailed => '探测失败';
+
+  @override
+  String get dnsLatencyErrUnknown => '探测失败';
+
+  @override
+  String get dataPlaneErrUnavailable => '数据面不可用';
+
+  @override
+  String get dataPlaneErrMainThread => '数据面查询不能阻塞主线程';
+
+  @override
+  String get dataPlaneErrInactive => '数据面未运行';
+
+  @override
+  String get dataPlaneErrNotBound => '无法连接数据面进程';
+
+  @override
+  String get dataPlaneErrTimeout => '数据面响应超时';
+
+  @override
+  String get dataPlaneErrNoBinder => '数据面查询服务未返回 Binder';
+
+  @override
+  String get dataPlaneErrDisconnected => '数据面进程已断开';
+
+  @override
+  String get dataPlaneErrDied => '数据面进程已退出';
+
+  @override
+  String get dataPlaneErrNullBinding => '数据面查询服务不可用';
+
+  @override
+  String get dataPlaneErrMissingDnsConfig => '缺少 DNS 配置';
+
+  @override
+  String get dataPlaneErrServiceNotRunning => '服务未运行';
+
+  @override
+  String get dataPlaneErrNotificationNotRefreshed => '通知未刷新';
+
+  @override
+  String get dataPlaneErrClearCacheUnsupported => '该模式不支持清空缓存';
+
+  @override
+  String get dataPlaneErrCacheNotCleared => '缓存未清空';
+
+  @override
+  String get dataPlaneErrTunnelNotRunning => '隧道未运行';
+
+  @override
+  String get dataPlaneErrUnknown => '数据面操作失败';
+
+  @override
+  String get netProfileDeleteTitle => '删除网络档案';
+
+  @override
+  String netProfileDeleteMessage(String name) {
+    return '确定删除「$name」吗？删除后不可撤销。';
+  }
 }

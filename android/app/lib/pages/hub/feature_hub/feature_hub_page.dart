@@ -22,11 +22,11 @@ class FeatureHubPage extends ConsumerWidget {
     final showLongPressHint = ref.watch(logLongPressHintProvider);
     return CommonScaffold(
       title: context.l10n.bottomBarFeatureHub,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.search,
           tooltip: context.l10n.searchTitle,
           onPressed: () => context.push('/search'),
-          icon: const Icon(TablerIcons.search),
         ),
       ],
       body: CustomScrollView(

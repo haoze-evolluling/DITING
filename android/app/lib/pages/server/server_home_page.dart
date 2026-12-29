@@ -98,11 +98,11 @@ class _ServerHomePageState extends ConsumerState<ServerHomePage>
     final value = snapshot.value;
     return CommonScaffold(
       title: context.l10n.homeTitleServer,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.arrows_exchange,
           tooltip: context.l10n.homeSwitchWorkMode,
           onPressed: () => context.push(Routes.modeSelect),
-          icon: const Icon(TablerIcons.arrows_exchange),
         ),
       ],
       body: PageBody(

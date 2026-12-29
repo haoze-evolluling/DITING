@@ -137,18 +137,13 @@ class _DynamicColorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    return FilledButton(
+    return TonalButton(
+      size: TonalButtonSize.compact,
+      label: label,
       onPressed: null,
-      style: FilledButton.styleFrom(
-        minimumSize: const Size(0, 32),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        shape: AppShape.standard,
-        visualDensity: VisualDensity.compact,
-        disabledBackgroundColor: colorScheme.onSurface.withValues(alpha: 0.12),
-        disabledForegroundColor: colorScheme.onSurfaceVariant,
-        textStyle: AppTextRole.supportingText.of(context),
-      ),
-      child: Text(label),
+      backgroundColor: colorScheme.onSurface.withValues(alpha: 0.12),
+      foregroundColor: colorScheme.onSurfaceVariant,
+      disabledForegroundColor: colorScheme.onSurfaceVariant,
     );
   }
 }
@@ -411,15 +406,14 @@ class _AddColorDialogState extends State<_AddColorDialog> {
           ValueListenableBuilder(
             valueListenable: _color,
             builder: (context, color, _) {
-              return FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: color,
-                  foregroundColor: color.computeLuminance() > 0.5
-                      ? Colors.black
-                      : Colors.white,
-                ),
+              return TonalButton(
+                size: TonalButtonSize.section,
+                label: themeColorHex(color.toARGB32()),
+                backgroundColor: color,
+                foregroundColor: color.computeLuminance() > 0.5
+                    ? Colors.black
+                    : Colors.white,
                 onPressed: _editHex,
-                child: Text(themeColorHex(color.toARGB32())),
               );
             },
           ),

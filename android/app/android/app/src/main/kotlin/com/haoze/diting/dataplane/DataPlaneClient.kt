@@ -15,10 +15,10 @@ object DataPlaneClient {
     private const val DEFAULT_TIMEOUT_MS = 5_000L
 
     private val BIND_ERRORS = ServiceBindErrors(
-        noBinder = "数据面查询服务未返回 Binder",
-        disconnected = "数据面进程已断开",
-        died = "数据面进程已退出",
-        nullBinding = "数据面查询服务不可用",
+        noBinder = "Data plane query service returned no binder",
+        disconnected = "Data plane process disconnected",
+        died = "Data plane process exited",
+        nullBinding = "Data plane query service unavailable",
     )
 
     /**
@@ -30,10 +30,12 @@ object DataPlaneClient {
         val ok: Boolean,
         val text: String?,
         val error: String?,
+        val errorCode: String? = null,
         val inactive: Boolean = false,
     ) {
         fun textOrNull(): String? = if (ok) text else null
-        fun errorOrNull(): String? = if (ok) null else (error ?: "数据面不可用")
+        fun errorOrNull(): String? = if (ok) null else (error ?: "Data plane unavailable")
+        fun errorCodeOrNull(): String? = if (ok) null else (errorCode ?: "dataPlaneUnavailable")
     }
 
     fun activeMode(context: Context): DataPlaneState.Mode = when (DataPlaneControl.workMode(context)) {
@@ -52,10 +54,21 @@ object DataPlaneClient {
         val app = context.applicationContext
         if (Looper.myLooper() == Looper.getMainLooper()) {
             Log.w(TAG, "query '$op' refused on the main thread")
-            return Outcome(false, null, "数据面查询不能阻塞主线程")
+            return Outcome(
+                false,
+                null,
+                "Data plane query cannot block the main thread",
+                errorCode = "dataPlaneMainThread",
+            )
         }
         if (!DataPlaneState.isRunning(app, mode)) {
-            return Outcome(false, null, "数据面未运行", inactive = true)
+            return Outcome(
+                false,
+                null,
+                "Data plane is not running",
+                errorCode = "dataPlaneInactive",
+                inactive = true,
+            )
         }
         val payload = Bundle().apply {
             putString(DataPlaneQueryService.KEY_OP, op)
@@ -73,14 +86,26 @@ object DataPlaneClient {
                 onError = ::errorBundle,
             )
         ) {
-            ServiceReply.NotBound -> Outcome(false, null, "无法连接数据面进程", inactive = true)
-            ServiceReply.Timeout -> Outcome(false, null, "数据面响应超时")
+            ServiceReply.NotBound -> Outcome(
+                false,
+                null,
+                "Could not connect to the data plane process",
+                errorCode = "dataPlaneNotBound",
+                inactive = true,
+            )
+            ServiceReply.Timeout -> Outcome(
+                false,
+                null,
+                "Data plane response timed out",
+                errorCode = "dataPlaneTimeout",
+            )
             is ServiceReply.Data -> {
                 val data = reply.bundle
                 Outcome(
                     ok = data.getBoolean(DataPlaneQueryService.KEY_OK, false),
                     text = data.getString(DataPlaneQueryService.KEY_RESULT),
                     error = data.getString(DataPlaneQueryService.KEY_ERROR),
+                    errorCode = data.getString(DataPlaneQueryService.KEY_ERROR_CODE),
                 )
             }
         }
@@ -90,5 +115,14 @@ object DataPlaneClient {
         Bundle().apply {
             putBoolean(DataPlaneQueryService.KEY_OK, false)
             putString(DataPlaneQueryService.KEY_ERROR, message)
+            putString(DataPlaneQueryService.KEY_ERROR_CODE, bindErrorCode(message))
         }
+
+    private fun bindErrorCode(message: String): String = when (message) {
+        BIND_ERRORS.noBinder -> "dataPlaneBindNoBinder"
+        BIND_ERRORS.disconnected -> "dataPlaneBindDisconnected"
+        BIND_ERRORS.died -> "dataPlaneBindDied"
+        BIND_ERRORS.nullBinding -> "dataPlaneBindNull"
+        else -> "dataPlaneUnavailable"
+    }
 }

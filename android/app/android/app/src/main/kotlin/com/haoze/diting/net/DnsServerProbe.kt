@@ -19,11 +19,13 @@ internal object DnsServerProbe {
             is ProbeDnsReply.Ok -> reply.answers.map {
                 Record(if (it.ipv4) "A" else "AAAA", it.value, it.ttl)
             }
-            ProbeDnsReply.Invalid -> throw IllegalStateException("响应不完整，不是有效的 DNS 应答")
-            ProbeDnsReply.Truncated ->
-                throw IllegalStateException("应答被截断（TC=1），请改用支持 TCP 的查询工具")
-            is ProbeDnsReply.Rcode -> throw IllegalStateException(rcodeMessage(reply.code))
-            ProbeDnsReply.Incomplete -> throw IllegalStateException()
+            ProbeDnsReply.Invalid -> throw ProbeError("invalidResponse")
+            ProbeDnsReply.Truncated -> throw ProbeError("truncatedResponse")
+            is ProbeDnsReply.Rcode -> throw rcodeError(reply.code)
+            ProbeDnsReply.Incomplete -> throw ProbeError(
+                "serverQueryFailed",
+                mapOf("server" to server),
+            )
         }
 
         return Result(records = records, elapsedMs = elapsedMs, server = server)
@@ -35,12 +37,12 @@ internal object DnsServerProbe {
         val server: String,
     )
 
-    private fun rcodeMessage(rcode: Int): String = when (rcode) {
-        1 -> "查询格式错误（FORMERR）"
-        2 -> "服务器内部失败（SERVFAIL）"
-        3 -> "域名不存在（NXDOMAIN）"
-        4 -> "服务器不支持该查询（NOTIMP）"
-        5 -> "服务器拒绝该查询（REFUSED）"
-        else -> "查询失败（RCODE=$rcode）"
+    private fun rcodeError(rcode: Int): ProbeError = when (rcode) {
+        1 -> ProbeError("rcodeFormerr")
+        2 -> ProbeError("rcodeServfail")
+        3 -> ProbeError("rcodeNxdomain")
+        4 -> ProbeError("rcodeNotimp")
+        5 -> ProbeError("rcodeRefused")
+        else -> ProbeError("rcodeOther", mapOf("code" to rcode))
     }
 }

@@ -5964,6 +5964,152 @@ abstract class AppL10n {
   String troubleshootBusyTimeout(int ms);
 
   String get netProfileCoreUnavailable;
+
+  String get automationDeleteTitle;
+
+  String get automationDeleteMessage;
+
+  String get profilesDeleteTitle;
+
+  String profilesDeleteMessage(String name);
+
+  String get mirrorTplDeleteTitle;
+
+  String mirrorTplDeleteMessage(String name);
+
+  String get toolDnsErrEmptyDomain;
+
+  String get toolDnsErrInvalidServer;
+
+  String toolDnsErrServerQueryFailed(String server);
+
+  String toolDnsErrNoRecords(String server, String type);
+
+  String get toolDnsErrTunnelInactive;
+
+  String get toolDnsErrTunnelNoResult;
+
+  String get toolDnsErrInvalidTunnelResult;
+
+  String get toolDnsErrResolverNotReady;
+
+  String get toolDnsErrNoAddressRecords;
+
+  String get toolDnsErrNxdomain;
+
+  String get toolDnsErrServfail;
+
+  String toolDnsErrNoResult(String reason);
+
+  String toolDnsErrEngine(String reason);
+
+  String get toolDnsErrSystemResolveFailed;
+
+  String get toolDnsErrSystemNoRecords;
+
+  String get toolDnsErrInvalidResponse;
+
+  String get toolDnsErrTruncatedResponse;
+
+  String get toolDnsErrFormerr;
+
+  String get toolDnsErrServfailServer;
+
+  String get toolDnsErrNxdomainServer;
+
+  String get toolDnsErrNotimp;
+
+  String get toolDnsErrRefused;
+
+  String toolDnsErrRcode(String code);
+
+  String get toolDnsErrUnknown;
+
+  String get toolPingErrEmptyTarget;
+
+  String get toolPingErrResolveFailed;
+
+  String get toolPingErrNoReply;
+
+  String get toolPingErrFallbackMeasured;
+
+  String get toolPingErrTimeoutOrUnreachable;
+
+  String get toolPingReplyTimeout;
+
+  String get toolPingErrUnknown;
+
+  String get toolTraceErrEmptyTarget;
+
+  String get toolTraceErrResolveFailed;
+
+  String get toolTraceErrPingUnavailable;
+
+  String get toolTraceErrTtlUnsupported;
+
+  String toolTraceMsgReached(String hops);
+
+  String toolTraceErrUnreachableAtHop(String hop);
+
+  String get toolTraceErrNetworkUnreachable;
+
+  String toolTraceErrMaxHops(String limit);
+
+  String get toolTraceErrUnknown;
+
+  String get dnsLatencyErrNoResponse;
+
+  String get dnsLatencyErrInvalidResponse;
+
+  String get dnsLatencyErrTimeout;
+
+  String get dnsLatencyErrResolveFailed;
+
+  String get dnsLatencyErrTlsFailed;
+
+  String dnsLatencyErrHttp(String code);
+
+  String get dnsLatencyErrIoFailed;
+
+  String get dnsLatencyErrFailed;
+
+  String get dnsLatencyErrUnknown;
+
+  String get dataPlaneErrUnavailable;
+
+  String get dataPlaneErrMainThread;
+
+  String get dataPlaneErrInactive;
+
+  String get dataPlaneErrNotBound;
+
+  String get dataPlaneErrTimeout;
+
+  String get dataPlaneErrNoBinder;
+
+  String get dataPlaneErrDisconnected;
+
+  String get dataPlaneErrDied;
+
+  String get dataPlaneErrNullBinding;
+
+  String get dataPlaneErrMissingDnsConfig;
+
+  String get dataPlaneErrServiceNotRunning;
+
+  String get dataPlaneErrNotificationNotRefreshed;
+
+  String get dataPlaneErrClearCacheUnsupported;
+
+  String get dataPlaneErrCacheNotCleared;
+
+  String get dataPlaneErrTunnelNotRunning;
+
+  String get dataPlaneErrUnknown;
+
+  String get netProfileDeleteTitle;
+
+  String netProfileDeleteMessage(String name);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

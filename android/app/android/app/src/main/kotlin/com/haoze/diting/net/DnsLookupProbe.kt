@@ -18,30 +18,37 @@ internal object DnsLookupProbe {
         ipv4: Boolean,
     ): Map<String, Any?> {
         val host = NetHost.sanitize(domain)
-        if (host.isEmpty()) return error("", "请输入要查询的域名")
+        if (host.isEmpty()) return error("", "emptyDomain")
         return if (viaTunnel) tunnelLookup(context, host, ipv4) else systemLookup(host, ipv4)
     }
 
     fun customServerLookup(domain: String, server: String, ipv4: Boolean): Map<String, Any?> {
         val host = NetHost.sanitize(domain)
-        if (host.isEmpty()) return error("", "请输入要查询的域名")
-        if (!isIpLiteral(server)) {
-            return error(host, "自定义 DNS 服务器须为有效 IP 地址")
-        }
+        if (host.isEmpty()) return error("", "emptyDomain")
+        if (!isIpLiteral(server)) return error(host, "invalidServer")
         val probe = runCatching { DnsServerProbe.lookup(host, server, ipv4) }
             .getOrElse { failure ->
-                return error(host, failure.message ?: "向 $server 查询失败")
+                val probeError = failure as? ProbeError
+                return if (probeError != null) {
+                    error(host, probeError.code, probeError.args)
+                } else {
+                    error(host, "serverQueryFailed", mapOf("server" to server))
+                }
             }
         if (probe.records.isEmpty()) {
             val type = if (ipv4) "A" else "AAAA"
-            return error(host, "$server 未返回 $type 记录", probe.elapsedMs)
+            return error(
+                host,
+                "noRecords",
+                mapOf("server" to server, "type" to type),
+                probe.elapsedMs,
+            )
         }
         return result(
             host,
             "upstream",
             probe.records.map { mapOf("type" to it.type, "value" to it.value, "ttl" to it.ttl) },
             probe.elapsedMs,
-            null,
         )
     }
 
@@ -59,15 +66,19 @@ internal object DnsLookupProbe {
         val raw = outcome.textOrNull()
             ?: return error(
                 host,
-                outcome.errorOrNull() ?: "隧道未运行，无法经内核解析（可用系统解析）",
-                elapsed,
+                if (outcome.inactive) "tunnelInactive" else outcome.errorCodeOrNull() ?: "dataPlaneUnavailable",
+                elapsedMs = elapsed,
             )
 
         val json = runCatching { JSONObject(raw) }.getOrNull()
-            ?: return error(host, "隧道解析结果无效", elapsed)
+            ?: return error(host, "invalidTunnelResult", elapsedMs = elapsed)
 
+        json.optString("errorCode").takeIf { it.isNotEmpty() }?.let { code ->
+            return error(host, code, elapsedMs = elapsed)
+        }
         json.optString("error").takeIf { it.isNotEmpty() }?.let { message ->
-            return error(host, translateEngineError(message), elapsed)
+            val (code, args) = translateEngineError(message)
+            return error(host, code, args, elapsed)
         }
 
         val source = json.optString("source")
@@ -75,8 +86,11 @@ internal object DnsLookupProbe {
         val reason = json.optString("reason").takeIf { it.isNotEmpty() }
 
         return when (source) {
-            "rewrite", "upstream", "blocked" -> result(host, source, answers, elapsed, null)
-            else -> error(host, noDataMessage(reason), elapsed)
+            "rewrite", "upstream", "blocked" -> result(host, source, answers, elapsed)
+            else -> {
+                val (code, args) = noDataError(reason)
+                error(host, code, args, elapsed)
+            }
         }
     }
 
@@ -85,8 +99,8 @@ internal object DnsLookupProbe {
         val addresses = runCatching { InetAddress.getAllByName(host) }.getOrNull()
             ?: return error(
                 host,
-                "系统解析失败，请检查网络或域名",
-                (System.nanoTime() - startedAt) / 1_000_000.0,
+                "systemResolveFailed",
+                elapsedMs = (System.nanoTime() - startedAt) / 1_000_000.0,
             )
         val elapsed = (System.nanoTime() - startedAt) / 1_000_000.0
         val answers = addresses.mapNotNull { address ->
@@ -96,8 +110,8 @@ internal object DnsLookupProbe {
                 else -> null
             }
         }
-        if (answers.isEmpty()) return error(host, "系统解析未返回对应记录", elapsed)
-        return result(host, "upstream", answers, elapsed, null)
+        if (answers.isEmpty()) return error(host, "systemNoRecords", elapsedMs = elapsed)
+        return result(host, "upstream", answers, elapsed)
     }
 
     private fun answersOf(ips: JSONArray?, ttls: JSONArray?, ipv4: Boolean): List<Map<String, Any?>> {
@@ -110,7 +124,6 @@ internal object DnsLookupProbe {
                 mapOf(
                     "type" to type,
                     "value" to value,
-                    
                     "ttl" to (ttls?.optInt(index, 0) ?: 0),
                 ),
             )
@@ -121,18 +134,18 @@ internal object DnsLookupProbe {
     private fun answer(type: String, value: String): Map<String, Any?> =
         mapOf("type" to type, "value" to value, "ttl" to 0)
 
-    private fun translateEngineError(raw: String): String = when (raw) {
-        "tunnel resolver not active" -> "隧道解析器未就绪（DNS 尚未生效）"
-        "empty domain" -> "请输入要查询的域名"
-        else -> raw
+    private fun translateEngineError(raw: String): Pair<String, Map<String, Any?>> = when (raw) {
+        "tunnel resolver not active" -> "resolverNotReady" to emptyMap()
+        "empty domain" -> "emptyDomain" to emptyMap()
+        else -> "engineError" to mapOf("reason" to raw)
     }
 
-    private fun noDataMessage(reason: String?): String = when {
-        reason == null -> "解析未返回地址记录"
-        reason.contains("NXDOMAIN", ignoreCase = true) -> "域名不存在（NXDOMAIN）"
-        reason.contains("SERVFAIL", ignoreCase = true) -> "上游解析失败（SERVFAIL）"
-        reason == "no answer records" -> "解析未返回地址记录"
-        else -> "解析无结果：$reason"
+    private fun noDataError(reason: String?): Pair<String, Map<String, Any?>> = when {
+        reason == null -> "noAddressRecords" to emptyMap()
+        reason.contains("NXDOMAIN", ignoreCase = true) -> "nxdomain" to emptyMap()
+        reason.contains("SERVFAIL", ignoreCase = true) -> "servfail" to emptyMap()
+        reason == "no answer records" -> "noAddressRecords" to emptyMap()
+        else -> "noResultWithReason" to mapOf("reason" to reason)
     }
 
     private fun result(
@@ -140,15 +153,22 @@ internal object DnsLookupProbe {
         source: String,
         answers: List<Map<String, Any?>>,
         elapsedMs: Double,
-        error: String?,
+        errorCode: String? = null,
+        errorArgs: Map<String, Any?> = emptyMap(),
     ): Map<String, Any?> = mapOf(
         "domain" to domain,
         "source" to source,
         "answers" to answers,
         "elapsedMs" to elapsedMs,
-        "error" to error,
+        "error" to null,
+        "errorCode" to errorCode,
+        "errorArgs" to errorArgs,
     )
 
-    private fun error(domain: String, message: String, elapsedMs: Double = 0.0) =
-        result(domain, "error", emptyList(), elapsedMs, message)
+    private fun error(
+        domain: String,
+        code: String,
+        args: Map<String, Any?> = emptyMap(),
+        elapsedMs: Double = 0.0,
+    ) = result(domain, "error", emptyList(), elapsedMs, code, args)
 }

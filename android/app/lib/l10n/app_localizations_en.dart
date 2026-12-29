@@ -10106,4 +10106,272 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get netProfileCoreUnavailable => 'Network profile engine unavailable';
+
+  @override
+  String get automationDeleteTitle => 'Delete rule';
+
+  @override
+  String get automationDeleteMessage =>
+      'Delete this automation rule? This cannot be undone.';
+
+  @override
+  String get profilesDeleteTitle => 'Delete profile';
+
+  @override
+  String profilesDeleteMessage(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String get mirrorTplDeleteTitle => 'Delete mirror template';
+
+  @override
+  String mirrorTplDeleteMessage(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String get toolDnsErrEmptyDomain => 'Enter a domain to look up';
+
+  @override
+  String get toolDnsErrInvalidServer =>
+      'The custom DNS server must be a valid IP address';
+
+  @override
+  String toolDnsErrServerQueryFailed(String server) {
+    return 'Query to $server failed';
+  }
+
+  @override
+  String toolDnsErrNoRecords(String server, String type) {
+    return '$server returned no $type records';
+  }
+
+  @override
+  String get toolDnsErrTunnelInactive =>
+      'The tunnel is not running; cannot resolve through the engine (system resolution is available)';
+
+  @override
+  String get toolDnsErrTunnelNoResult =>
+      'The tunnel resolver returned no result';
+
+  @override
+  String get toolDnsErrInvalidTunnelResult =>
+      'The tunnel resolver returned an invalid result';
+
+  @override
+  String get toolDnsErrResolverNotReady =>
+      'The tunnel resolver is not ready (DNS is not active yet)';
+
+  @override
+  String get toolDnsErrNoAddressRecords =>
+      'The lookup returned no address records';
+
+  @override
+  String get toolDnsErrNxdomain => 'Domain does not exist (NXDOMAIN)';
+
+  @override
+  String get toolDnsErrServfail => 'Upstream resolution failed (SERVFAIL)';
+
+  @override
+  String toolDnsErrNoResult(String reason) {
+    return 'No lookup result: $reason';
+  }
+
+  @override
+  String toolDnsErrEngine(String reason) {
+    return 'Lookup failed: $reason';
+  }
+
+  @override
+  String get toolDnsErrSystemResolveFailed =>
+      'System resolution failed; check the network or domain';
+
+  @override
+  String get toolDnsErrSystemNoRecords =>
+      'System resolution returned no matching records';
+
+  @override
+  String get toolDnsErrInvalidResponse =>
+      'The response is incomplete and not a valid DNS reply';
+
+  @override
+  String get toolDnsErrTruncatedResponse =>
+      'The reply was truncated (TC=1); use a TCP-capable lookup tool';
+
+  @override
+  String get toolDnsErrFormerr => 'Malformed query (FORMERR)';
+
+  @override
+  String get toolDnsErrServfailServer => 'Server failure (SERVFAIL)';
+
+  @override
+  String get toolDnsErrNxdomainServer => 'Domain does not exist (NXDOMAIN)';
+
+  @override
+  String get toolDnsErrNotimp =>
+      'The server does not support this query (NOTIMP)';
+
+  @override
+  String get toolDnsErrRefused => 'The server refused the query (REFUSED)';
+
+  @override
+  String toolDnsErrRcode(String code) {
+    return 'Query failed (RCODE=$code)';
+  }
+
+  @override
+  String get toolDnsErrUnknown => 'Lookup failed';
+
+  @override
+  String get toolPingErrEmptyTarget => 'Enter a ping target';
+
+  @override
+  String get toolPingErrResolveFailed => 'Could not resolve the target address';
+
+  @override
+  String get toolPingErrNoReply => 'No replies received';
+
+  @override
+  String get toolPingErrFallbackMeasured =>
+      'System ICMP is restricted; latency was measured with a TCP/Reachable fallback';
+
+  @override
+  String get toolPingErrTimeoutOrUnreachable =>
+      'Target timed out or the network is unreachable';
+
+  @override
+  String get toolPingReplyTimeout => 'Timed out or no response';
+
+  @override
+  String get toolPingErrUnknown => 'Probe failed';
+
+  @override
+  String get toolTraceErrEmptyTarget => 'Enter a trace target';
+
+  @override
+  String get toolTraceErrResolveFailed =>
+      'Could not resolve the target address';
+
+  @override
+  String get toolTraceErrPingUnavailable =>
+      'System ping could not run; traceroute is unavailable';
+
+  @override
+  String get toolTraceErrTtlUnsupported =>
+      'System ping does not support TTL probing; traceroute is unavailable';
+
+  @override
+  String toolTraceMsgReached(String hops) {
+    return 'Reached the target in $hops hops';
+  }
+
+  @override
+  String toolTraceErrUnreachableAtHop(String hop) {
+    return 'The target was unreachable at hop $hop';
+  }
+
+  @override
+  String get toolTraceErrNetworkUnreachable =>
+      'Network unreachable; could not send probes';
+
+  @override
+  String toolTraceErrMaxHops(String limit) {
+    return 'Did not reach the target after $limit hops';
+  }
+
+  @override
+  String get toolTraceErrUnknown => 'Trace failed';
+
+  @override
+  String get dnsLatencyErrNoResponse => 'No response';
+
+  @override
+  String get dnsLatencyErrInvalidResponse => 'Invalid response';
+
+  @override
+  String get dnsLatencyErrTimeout => 'Request timed out';
+
+  @override
+  String get dnsLatencyErrResolveFailed =>
+      'Could not resolve the server address';
+
+  @override
+  String get dnsLatencyErrTlsFailed => 'TLS handshake failed';
+
+  @override
+  String dnsLatencyErrHttp(String code) {
+    return 'HTTP $code';
+  }
+
+  @override
+  String get dnsLatencyErrIoFailed => 'Network connection failed';
+
+  @override
+  String get dnsLatencyErrFailed => 'Probe failed';
+
+  @override
+  String get dnsLatencyErrUnknown => 'Probe failed';
+
+  @override
+  String get dataPlaneErrUnavailable => 'Data plane unavailable';
+
+  @override
+  String get dataPlaneErrMainThread =>
+      'Data plane queries cannot block the main thread';
+
+  @override
+  String get dataPlaneErrInactive => 'Data plane is not running';
+
+  @override
+  String get dataPlaneErrNotBound =>
+      'Could not connect to the data plane process';
+
+  @override
+  String get dataPlaneErrTimeout => 'Data plane response timed out';
+
+  @override
+  String get dataPlaneErrNoBinder =>
+      'The data plane query service returned no binder';
+
+  @override
+  String get dataPlaneErrDisconnected => 'The data plane process disconnected';
+
+  @override
+  String get dataPlaneErrDied => 'The data plane process exited';
+
+  @override
+  String get dataPlaneErrNullBinding =>
+      'The data plane query service is unavailable';
+
+  @override
+  String get dataPlaneErrMissingDnsConfig => 'Missing DNS configuration';
+
+  @override
+  String get dataPlaneErrServiceNotRunning => 'Service is not running';
+
+  @override
+  String get dataPlaneErrNotificationNotRefreshed =>
+      'Notification was not refreshed';
+
+  @override
+  String get dataPlaneErrClearCacheUnsupported =>
+      'This mode does not support clearing the cache';
+
+  @override
+  String get dataPlaneErrCacheNotCleared => 'Cache was not cleared';
+
+  @override
+  String get dataPlaneErrTunnelNotRunning => 'The tunnel is not running';
+
+  @override
+  String get dataPlaneErrUnknown => 'Data plane operation failed';
+
+  @override
+  String get netProfileDeleteTitle => 'Delete network profile';
+
+  @override
+  String netProfileDeleteMessage(String name) {
+    return 'Delete \"$name\"? This cannot be undone.';
+  }
 }

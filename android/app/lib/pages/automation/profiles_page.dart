@@ -7,6 +7,7 @@ import 'package:diting_android/widgets/app_error.dart';
 import 'package:diting_android/widgets/notice.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/confirm_dialog.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,11 +22,11 @@ class ProfilesPage extends ConsumerWidget {
     final profiles = ref.watch(automationProfilesProvider);
     return CommonScaffold(
       title: context.l10n.profilesTitle,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.plus,
           tooltip: context.l10n.profilesAdd,
           onPressed: () => _create(context, ref),
-          icon: const Icon(TablerIcons.plus),
         ),
       ],
       body: PageBody(
@@ -65,10 +66,8 @@ class ProfilesPage extends ConsumerWidget {
                           ),
                           IconButton(
                             tooltip: context.l10n.profilesDelete,
-                            onPressed: () => ref
-                                .read(automationControllerProvider)
-                                .deleteProfile(profile.id),
-                            icon: const Icon(TablerIcons.minus),
+                            onPressed: () => _delete(context, ref, profile),
+                            icon: const Icon(TablerIcons.trash),
                           ),
                         ],
                       ),
@@ -115,6 +114,20 @@ class ProfilesPage extends ConsumerWidget {
             updatedAt: now,
           ),
         );
+  }
+
+  Future<void> _delete(
+    BuildContext context,
+    WidgetRef ref,
+    AutomationProfile profile,
+  ) async {
+    final confirmed = await showDestructiveConfirm(
+      context,
+      title: context.l10n.profilesDeleteTitle,
+      message: Text(context.l10n.profilesDeleteMessage(profile.name)),
+    );
+    if (!confirmed || !context.mounted) return;
+    await ref.read(automationControllerProvider).deleteProfile(profile.id);
   }
 
   Future<void> _apply(

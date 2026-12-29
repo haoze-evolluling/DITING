@@ -270,18 +270,14 @@ class _WallpaperGallerySheetState extends ConsumerState<WallpaperGallerySheet> {
                   ),
                   child: SizedBox(
                     width: double.infinity,
-                    child: FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: context.colorScheme.error.withValues(
-                          alpha: 0.12,
-                        ),
-                        foregroundColor: context.colorScheme.error,
-                      ),
+                    child: TonalButton(
+                      variant: TonalButtonVariant.destructive,
+                      size: TonalButtonSize.bar,
+                      glyph: TablerIcons.trash,
+                      label: l10n.backgroundGalleryDelete,
                       onPressed: selected.isEmpty
                           ? null
                           : () => _deleteSelected(selected),
-                      icon: const Icon(TablerIcons.trash, size: 18),
-                      label: Text(l10n.backgroundGalleryDelete),
                     ),
                   ),
                 ),

@@ -14,11 +14,13 @@ class DashboardDetailScaffold extends StatelessWidget {
     super.key,
     required this.title,
     this.actions = const [],
+    this.iconActions = const [],
     required this.children,
   });
 
   final String title;
   final List<Widget> actions;
+  final List<IconButtonData> iconActions;
   final List<Widget> children;
 
   @override
@@ -27,6 +29,7 @@ class DashboardDetailScaffold extends StatelessWidget {
       title: title,
       backAction: () => _back(context),
       actions: actions.isEmpty ? null : actions,
+      iconActions: iconActions,
       body: PageBody(
         padding: const EdgeInsets.only(top: 4),
         children: children,

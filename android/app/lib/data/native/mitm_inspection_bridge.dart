@@ -6,6 +6,7 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/errors/native_error.dart';
 import 'package:diting_android/data/native/ca_bridge.dart'
     show httpsInspectionChannelName;
+import 'package:diting_android/data/native/probe_messages.dart';
 import 'package:flutter/services.dart';
 
 class MitmHostListResult {
@@ -42,6 +43,19 @@ class MitmHostListResult {
       );
     }
     final rawErrors = map['errors'];
+    final rawError = map['error'];
+    final rawCode = map['errorCode'];
+    final error = switch (rawCode) {
+      final String code when code.trim().isNotEmpty =>
+        dataPlaneErrorText(code.trim()) ??
+            (rawError is String && rawError.trim().isNotEmpty
+                ? rawError.trim()
+                : currentL10n.dataPlaneErrUnknown),
+      _ =>
+        rawError is String && rawError.trim().isNotEmpty
+            ? rawError.trim()
+            : null,
+    };
     return MitmHostListResult(
       accepted: (map['accepted'] as num?)?.toInt() ?? 0,
       errors: [
@@ -49,10 +63,7 @@ class MitmHostListResult {
           for (final item in rawErrors)
             if (item is String && item.trim().isNotEmpty) item.trim(),
       ],
-      error: switch (map['error']) {
-        final String text when text.trim().isNotEmpty => text,
-        _ => null,
-      },
+      error: error,
     );
   }
 }

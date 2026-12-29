@@ -20,11 +20,11 @@ class SiteLatencySitesPage extends ConsumerWidget {
     final notifier = ref.read(dashboardSiteIdsProvider.notifier);
     return CommonScaffold(
       title: context.l10n.dashboardSitesTitle,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.restore,
           tooltip: context.l10n.dashboardRestoreDefaults,
           onPressed: () => notifier.reset(),
-          icon: const Icon(TablerIcons.restore),
         ),
       ],
       body: ListView(

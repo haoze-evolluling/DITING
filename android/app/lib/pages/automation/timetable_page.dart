@@ -20,11 +20,11 @@ class TimetablePage extends ConsumerWidget {
     final rules = ref.watch(automationRulesProvider);
     return CommonScaffold(
       title: context.l10n.timetableTitle,
-      actions: [
-        IconButton(
+      iconActions: [
+        IconButtonData(
+          glyph: TablerIcons.plus,
           tooltip: context.l10n.timetableAdd,
           onPressed: () => context.push(AutomationPaths.edit('new')),
-          icon: const Icon(TablerIcons.plus),
         ),
       ],
       body: PageBody(
