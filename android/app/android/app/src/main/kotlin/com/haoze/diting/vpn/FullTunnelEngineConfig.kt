@@ -33,7 +33,8 @@ internal object FullTunnelEngineConfig {
         httpsBypassRules: Set<String>,
         dnsOnly: Boolean,
         logTag: String,
-    ): EngineDataPlane {
+        plane: EngineDataPlane,
+    ) {
         if (!dnsOnly) {
             val proxyError = engine.configureOutboundProxy(
                 OutboundProxyScope.resolve(
@@ -54,7 +55,7 @@ internal object FullTunnelEngineConfig {
         engine.applyDNSConfig(args.dnsConfig)
         RequestStats.reset()
         val logDatabase = dataset.logsDatabase()
-        EngineLogCallbacks.attach(engine, context, logDatabase, logMode)
+        EngineLogCallbacks.attach(engine, context, logDatabase, logMode, plane.tableWriters)
         engine.setFilterDNS(true)
         if (!dnsOnly) {
             engine.setBlockIpv6(blockIpv6)
@@ -62,27 +63,20 @@ internal object FullTunnelEngineConfig {
         }
         BlockPauseLink.applyTo(context, engine)
 
-        val plane = EngineDataPlane(context, logMode, logDatabase)
-        try {
-            plane.attachResolvers(engine)
-            plane.attachBootstrap(engine)
-            plane.attachCacheMirror(engine)
-            if (!dnsOnly) {
-                plane.attachTraffic(engine)
-                plane.attachHttp(engine)
-                configurePerApp(
-                    context = context,
-                    engine = engine,
-                    args = args,
-                    httpsBypassRules = httpsBypassRules,
-                    logTag = logTag,
-                )
-            }
-        } catch (t: Throwable) {
-            runCatching { plane.close() }
-            throw t
+        plane.attachResolvers(engine)
+        plane.attachBootstrap(engine)
+        plane.attachCacheMirror(engine)
+        if (!dnsOnly) {
+            plane.attachTraffic(engine)
+            plane.attachHttp(engine)
+            configurePerApp(
+                context = context,
+                engine = engine,
+                args = args,
+                httpsBypassRules = httpsBypassRules,
+                logTag = logTag,
+            )
         }
-        return plane
     }
 
     private fun configurePerApp(

@@ -10,8 +10,13 @@ object BootstrapLogWriter {
         "(timestamp, ipId, ipName, ip, host, success, elapsedMs, fallbackUsed, message) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
-    fun writeBatch(context: Context, databaseName: String, packed: ByteArray) {
-        LogTableWriters.of(
+    fun writeBatch(
+        context: Context,
+        databaseName: String,
+        packed: ByteArray,
+        writers: LogTableWriters,
+    ) {
+        writers.of(
             context,
             databaseName,
             TABLE,

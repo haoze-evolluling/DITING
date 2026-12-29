@@ -12,8 +12,13 @@ object RaceLogWriter {
         "winnerProviderName, winnerElapsedMs, fallbackUsed, fallbackSuccess, message) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
-    fun writeBatch(context: Context, databaseName: String, packed: ByteArray) {
-        LogTableWriters.of(context, databaseName, TABLE, "diting-race-log", INSERT_SQL, ::bindRow)
+    fun writeBatch(
+        context: Context,
+        databaseName: String,
+        packed: ByteArray,
+        writers: LogTableWriters,
+    ) {
+        writers.of(context, databaseName, TABLE, "diting-race-log", INSERT_SQL, ::bindRow)
             .submitKernelBatch(packed) { queue, rows -> LogNative.raceRowsSubmit(queue, rows) }
     }
 

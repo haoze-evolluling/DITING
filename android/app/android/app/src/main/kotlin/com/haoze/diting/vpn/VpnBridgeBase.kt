@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.VpnService
 import androidx.core.content.ContextCompat
 import com.haoze.diting.dataplane.DataPlaneState
+import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.reason
 import com.haoze.diting.platform.singleThreadExecutor
 import io.flutter.plugin.common.BinaryMessenger
@@ -17,13 +18,17 @@ internal abstract class VpnBridgeBase(
     channelName: String,
     private val prepareRequestCode: Int,
     protected val profile: VpnModeProfile,
-) : MethodChannel.MethodCallHandler {
+) : MethodChannel.MethodCallHandler, DisposableBridge {
     private val channel = MethodChannel(messenger, channelName)
 
     private val workers = singleThreadExecutor("${profile.workMode}-vpn-bridge")
 
     init {
         channel.setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        workers.shutdown()
     }
 
     protected abstract fun applyDnsConfig(config: String): String?

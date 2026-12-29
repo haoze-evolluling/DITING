@@ -1,6 +1,7 @@
 package com.haoze.diting.dataplane
 
 import android.content.Context
+import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.singleThreadExecutor
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -8,7 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 
 class FlowViewBridge(context: Context, messenger: BinaryMessenger) :
-    MethodChannel.MethodCallHandler {
+    MethodChannel.MethodCallHandler, DisposableBridge {
     private val appContext: Context = context.applicationContext
     private val channel = MethodChannel(messenger, CHANNEL)
 
@@ -16,6 +17,10 @@ class FlowViewBridge(context: Context, messenger: BinaryMessenger) :
 
     init {
         channel.setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        workers.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

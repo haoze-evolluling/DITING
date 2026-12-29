@@ -8,7 +8,8 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-class NotificationBridge(private val context: Context) : MethodChannel.MethodCallHandler {
+class NotificationBridge(private val context: Context) :
+    MethodChannel.MethodCallHandler, DisposableBridge {
 
     companion object {
         const val CHANNEL = "com.haoze.diting/notification"
@@ -18,6 +19,10 @@ class NotificationBridge(private val context: Context) : MethodChannel.MethodCal
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        workers.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

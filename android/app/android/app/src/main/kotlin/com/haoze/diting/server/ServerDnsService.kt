@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
+import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
@@ -31,8 +32,15 @@ import java.util.concurrent.TimeUnit
 class ServerDnsService : Service() {
     private val worker = singleThreadExecutor("diting-server-engine")
 
+    @Volatile
     private var monitor: ScheduledExecutorService? = null
+
+    @Volatile
     private var monitorTask: ScheduledFuture<*>? = null
+
+    private val restartLock = Any()
+    private var restartTask: ScheduledFuture<*>? = null
+    private var restartInProgress = false
 
     @Volatile
     private var engine: Engine? = null
@@ -94,6 +102,7 @@ class ServerDnsService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 stopRequested = true
+                cancelRestart()
                 ServerProcessState.stopping()
                 publishState(notifyBar = true)
                 worker.execute { stopInternal(stopSelf = true) }
@@ -151,6 +160,11 @@ class ServerDnsService : Service() {
     override fun onDestroy() {
         stopRequested = true
         ServerPortRedirect.clear()
+        cancelRestart()
+        monitorTask?.cancel(false)
+        monitorTask = null
+        monitor?.shutdownNow()
+        monitor = null
         stopEngine()
         if (live === this) live = null
         worker.shutdown()
@@ -241,10 +255,15 @@ class ServerDnsService : Service() {
             .getString(KEY_LOG_MODE, DnsLogWriter.MODE_ALL)
             ?: DnsLogWriter.MODE_ALL
         val database = RuleDataset.SERVER.logsDatabase()
-        EngineLogCallbacks.attach(current, applicationContext, database, logMode)
-
         val plane = EngineDataPlane(applicationContext, logMode, database)
         dataPlane = plane
+        EngineLogCallbacks.attach(
+            current,
+            applicationContext,
+            database,
+            logMode,
+            plane.tableWriters,
+        )
         plane.attachResolvers(current)
         plane.attachBootstrap(current)
         plane.attachCacheMirror(current)
@@ -302,6 +321,7 @@ class ServerDnsService : Service() {
         refreshVpnExemption()
         refreshLocalIpv6Bypass()
         if (current.isRunning()) return
+        if (restartPending()) return
         val message = lastError ?: getString(R.string.server_engine_exited)
         if (!ServerPreference.autoRestart(this) ||
             restartAttempts >= MAX_AUTO_RESTARTS
@@ -329,46 +349,100 @@ class ServerDnsService : Service() {
             fail(message)
             return
         }
-        worker.execute {
-            runCatching { Thread.sleep(delay) }
-            if (stopRequested) return@execute
-            val previousEngine = engine
-            if (previousEngine?.isRunning() == true) return@execute
-            val previousPlane = dataPlane
-            dataPlane = null
-            runCatching { previousPlane?.close() }
-            runCatching { previousEngine?.stop() }
-            runCatching { previousEngine?.close() }
-            try {
-                val next = Engine()
-                engine = next
-                configureEngine(next, config)
-                next.startStandalone(ServerPortRedirect.INTERNAL_PORT, ServerPortRedirect.LOCAL_PORT)
-                val redirect = if (previousRoot) {
-                    applyPortRedirect()
-                } else {
-                    ServerPortRedirect.Result(lan = false, local = false)
-                }
-                localTakeoverActive = redirect.local
-                ipv6NatActive = redirect.ipv6Nat
-                ipv6CheckAt = 0L
-                localIpv6Bypass = localTakeoverActive && !ipv6NatActive &&
-                    LocalDnsIpv6.activeNetworkUsesIpv6Dns(this@ServerDnsService)
-                val rooted = redirect.lan
-                val port = if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT
-                ServerProcessState.ready(
-                    root = rooted,
-                    port = port,
-                    addresses = listOf("0.0.0.0:$port"),
-                    pid = Process.myPid().toLong(),
-                    localTakeover = localTakeoverActive,
-                    localIpv6Bypass = localIpv6Bypass,
+        val scheduler = monitor ?: return
+        synchronized(restartLock) {
+            if (restartInProgress || restartTask?.isDone == false) return
+            restartTask = runCatching {
+                scheduler.schedule(
+                    {
+                        val shouldRun = synchronized(restartLock) {
+                            restartTask = null
+                            if (stopRequested) {
+                                false
+                            } else {
+                                restartInProgress = true
+                                true
+                            }
+                        }
+                        if (!shouldRun) return@schedule
+                        val submitted = runCatching {
+                            worker.execute {
+                                try {
+                                    restartEngine(config, previousRoot)
+                                } finally {
+                                    synchronized(restartLock) { restartInProgress = false }
+                                }
+                            }
+                        }.isSuccess
+                        if (!submitted) {
+                            synchronized(restartLock) { restartInProgress = false }
+                        }
+                    },
+                    delay,
+                    TimeUnit.MILLISECONDS,
                 )
-                publishState(notifyBar = true)
-            } catch (t: Throwable) {
-                lastError = t.reason()
-                checkEngine()
+            }.getOrNull()
+        }
+    }
+
+    private fun restartPending(): Boolean = synchronized(restartLock) {
+        restartInProgress || restartTask?.isDone == false
+    }
+
+    private fun cancelRestart() {
+        synchronized(restartLock) {
+            restartTask?.cancel(false)
+            restartTask = null
+            restartInProgress = false
+        }
+    }
+
+    private fun restartEngine(config: String, previousRoot: Boolean) {
+        if (stopRequested) return
+        val previousEngine = engine
+        if (previousEngine?.isRunning() == true) return
+        val previousPlane = dataPlane
+        dataPlane = null
+        runCatching { previousPlane?.close() }
+        runCatching { previousEngine?.stop() }
+        runCatching { previousEngine?.close() }
+        if (stopRequested) return
+        try {
+            val next = Engine()
+            engine = next
+            configureEngine(next, config)
+            if (stopRequested) {
+                stopEngine()
+                return
             }
+            next.startStandalone(ServerPortRedirect.INTERNAL_PORT, ServerPortRedirect.LOCAL_PORT)
+            if (stopRequested) {
+                stopEngine()
+                return
+            }
+            val redirect = if (previousRoot) {
+                applyPortRedirect()
+            } else {
+                ServerPortRedirect.Result(lan = false, local = false)
+            }
+            localTakeoverActive = redirect.local
+            ipv6NatActive = redirect.ipv6Nat
+            ipv6CheckAt = 0L
+            localIpv6Bypass = localTakeoverActive && !ipv6NatActive &&
+                LocalDnsIpv6.activeNetworkUsesIpv6Dns(this@ServerDnsService)
+            val rooted = redirect.lan
+            val port = if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT
+            ServerProcessState.ready(
+                root = rooted,
+                port = port,
+                addresses = listOf("0.0.0.0:$port"),
+                pid = Process.myPid().toLong(),
+                localTakeover = localTakeoverActive,
+                localIpv6Bypass = localIpv6Bypass,
+            )
+            publishState(notifyBar = true)
+        } catch (t: Throwable) {
+            lastError = t.reason()
         }
     }
 
@@ -423,6 +497,7 @@ class ServerDnsService : Service() {
 
     private fun stopInternal(stopSelf: Boolean) {
         stopRequested = true
+        cancelRestart()
         monitorTask?.cancel(false)
         monitorTask = null
         ServerPortRedirect.clear()
@@ -442,16 +517,25 @@ class ServerDnsService : Service() {
     }
 
     private fun stopEngine() {
+        cancelRestart()
         monitorTask?.cancel(false)
         monitorTask = null
         val plane = dataPlane
         dataPlane = null
-        runCatching { plane?.close() }
         val current = engine
         engine = null
-        runCatching { current?.stop() }
-        runCatching { current?.close() }
         dnsConfig = null
+        if (plane == null && current == null) return
+        val release = Runnable {
+            runCatching { plane?.close() }
+            runCatching { current?.stop() }
+            runCatching { current?.close() }
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            Thread(release, "diting-server-teardown").start()
+        } else {
+            release.run()
+        }
     }
 
     private fun fail(message: String) {

@@ -29,8 +29,8 @@ class BackgroundBridge(private val activity: Activity) : MethodChannel.MethodCal
         private const val LEGACY_CACHE_DIR = "background"
         private const val WALLPAPER_DIR = "wallpaper"
 
-        private const val MAX_DIMENSION = 4096
-        private const val MAX_PIXELS = 12_000_000.0
+        private const val MAX_DIMENSION = 2560
+        private const val MAX_PIXELS = 4_000_000.0
         private const val JPEG_QUALITY = 92
 
         private const val LEGACY_MAX_DIMENSION = 2048
@@ -145,11 +145,17 @@ class BackgroundBridge(private val activity: Activity) : MethodChannel.MethodCal
         )
         val targetWidth = max(1, (width * scale).roundToInt())
         val targetHeight = max(1, (height * scale).roundToInt())
+        val opaque = bounds.outMimeType == "image/jpeg"
         val options = BitmapFactory.Options().apply {
             inSampleSize = if (scale >= 1.0) {
                 1
             } else {
                 sampleSize(width, height, targetWidth, targetHeight)
+            }
+            inPreferredConfig = if (opaque) {
+                Bitmap.Config.RGB_565
+            } else {
+                Bitmap.Config.ARGB_8888
             }
         }
         val decoded = runCatching {
@@ -158,28 +164,36 @@ class BackgroundBridge(private val activity: Activity) : MethodChannel.MethodCal
             }
         }.getOrNull() ?: return null
 
-        var scaled = if (decoded.width == targetWidth && decoded.height == targetHeight) {
-            decoded
-        } else {
-            Bitmap.createScaledBitmap(decoded, targetWidth, targetHeight, true).also {
-                if (it !== decoded) decoded.recycle()
-            }
-        }
-        val oriented = applyOrientation(uri, scaled)
-        if (oriented !== scaled) {
-            scaled.recycle()
-            scaled = oriented
-        }
-        val flattened = Bitmap.createBitmap(
-            scaled.width,
-            scaled.height,
-            Bitmap.Config.ARGB_8888,
+        val orientation = readOrientation(uri)
+        val swapped = orientation == ExifInterface.ORIENTATION_ROTATE_90 ||
+            orientation == ExifInterface.ORIENTATION_ROTATE_270 ||
+            orientation == ExifInterface.ORIENTATION_TRANSPOSE ||
+            orientation == ExifInterface.ORIENTATION_TRANSVERSE
+        val orientedWidth = if (swapped) decoded.height else decoded.width
+        val orientedHeight = if (swapped) decoded.width else decoded.height
+        val finalWidth = if (swapped) targetHeight else targetWidth
+        val finalHeight = if (swapped) targetWidth else targetHeight
+        val matrix = orientationMatrix(orientation, decoded.width, decoded.height)
+        matrix.postScale(
+            finalWidth.toFloat() / orientedWidth,
+            finalHeight.toFloat() / orientedHeight,
         )
-        Canvas(flattened).apply {
-            drawColor(Color.WHITE)
-            drawBitmap(scaled, 0f, 0f, Paint())
+        val flattened = Bitmap.createBitmap(finalWidth, finalHeight, Bitmap.Config.RGB_565)
+        try {
+            Canvas(flattened).apply {
+                drawColor(Color.WHITE)
+                drawBitmap(
+                    decoded,
+                    matrix,
+                    Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG),
+                )
+            }
+        } catch (t: Throwable) {
+            flattened.recycle()
+            throw t
+        } finally {
+            decoded.recycle()
         }
-        scaled.recycle()
 
         val dir = wallpaperDir()
         val target = File(dir, "wallpaper_${System.currentTimeMillis()}.jpg")
@@ -202,35 +216,49 @@ class BackgroundBridge(private val activity: Activity) : MethodChannel.MethodCal
         return target
     }
 
-    private fun applyOrientation(uri: Uri, bitmap: Bitmap): Bitmap {
-        val orientation = runCatching {
-            activity.contentResolver.openInputStream(uri)?.use {
-                ExifInterface(it).getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION,
-                    ExifInterface.ORIENTATION_NORMAL,
-                )
-            }
-        }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
+    private fun readOrientation(uri: Uri): Int = runCatching {
+        activity.contentResolver.openInputStream(uri)?.use {
+            ExifInterface(it).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL,
+            )
+        }
+    }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
+
+    private fun orientationMatrix(orientation: Int, width: Int, height: Int): Matrix {
         val matrix = Matrix()
         when (orientation) {
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
-            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.setScale(1f, -1f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> {
+                matrix.setScale(-1f, 1f)
+                matrix.postTranslate(width.toFloat(), 0f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_180 -> {
+                matrix.setRotate(180f)
+                matrix.postTranslate(width.toFloat(), height.toFloat())
+            }
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
+                matrix.setScale(1f, -1f)
+                matrix.postTranslate(0f, height.toFloat())
+            }
             ExifInterface.ORIENTATION_TRANSPOSE -> {
                 matrix.setRotate(90f)
                 matrix.postScale(-1f, 1f)
             }
-            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_90 -> {
+                matrix.setRotate(90f)
+                matrix.postTranslate(height.toFloat(), 0f)
+            }
             ExifInterface.ORIENTATION_TRANSVERSE -> {
                 matrix.setRotate(-90f)
                 matrix.postScale(-1f, 1f)
+                matrix.postTranslate(height.toFloat(), width.toFloat())
             }
-            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(-90f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> {
+                matrix.setRotate(-90f)
+                matrix.postTranslate(0f, width.toFloat())
+            }
         }
-        if (matrix.isIdentity) return bitmap
-        return runCatching {
-            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-        }.getOrDefault(bitmap)
+        return matrix
     }
 
     private fun sampleSize(
@@ -239,11 +267,9 @@ class BackgroundBridge(private val activity: Activity) : MethodChannel.MethodCal
         targetWidth: Int,
         targetHeight: Int,
     ): Int {
-        val minWidth = max(1, targetWidth / 2)
-        val minHeight = max(1, targetHeight / 2)
         var size = 1
-        while (width / (size * 2) >= minWidth &&
-            height / (size * 2) >= minHeight
+        while (width / (size * 2) >= targetWidth &&
+            height / (size * 2) >= targetHeight
         ) {
             size *= 2
         }

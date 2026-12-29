@@ -33,9 +33,17 @@ object RuntimeLogStore {
     private fun stateFile(context: Context): File = File(dir(context), STATE_FILE)
 
     fun newFile(context: Context): File {
-        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+        val directory = dir(context)
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss-SSS", java.util.Locale.US)
             .format(java.util.Date())
-        return File(dir(context), "runtime-$stamp.log")
+        var candidate = File(directory, "runtime-$stamp.log")
+        var suffix = 1
+        while (candidate.exists()) {
+            candidate = File(directory, "runtime-$stamp-$suffix.log")
+            suffix++
+        }
+        runCatching { candidate.createNewFile() }
+        return candidate
     }
 
     fun trim(context: Context): List<File> {

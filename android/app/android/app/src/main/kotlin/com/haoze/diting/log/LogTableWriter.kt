@@ -169,10 +169,10 @@ internal class LogTableWriter(
     }
 }
 
-internal object LogTableWriters {
+class LogTableWriters {
     private val writers = ConcurrentHashMap<String, LogTableWriter>()
 
-    fun of(
+    internal fun of(
         context: Context,
         databaseName: String,
         table: String,
@@ -183,7 +183,7 @@ internal object LogTableWriters {
         LogTableWriter(context, databaseName, table, threadName, insertSql, bind)
     }
 
-    fun closeAll() {
+    internal fun closeAll() {
         val snapshot = writers.values.toList()
         writers.clear()
         snapshot.forEach { runCatching { it.close() } }

@@ -16,6 +16,7 @@ class EngineDataPlane(
     private val databaseName: String,
 ) {
     private val uidCache = UidPackageCache(context)
+    internal val tableWriters = LogTableWriters()
 
     private val traffic: TrafficIngest by lazy {
         TrafficIngest(context, databaseName)
@@ -87,9 +88,25 @@ class EngineDataPlane(
         runCatching { engine?.setBootstrapLogCallback(null) }
         runCatching { engine?.setTrafficCallback(null) }
         runCatching { engine?.setHttpLogCallback(null) }
-        if (trafficAttached) runCatching { traffic.close() }
-        if (httpAttached) runCatching { http.close() }
-        runCatching { LogTableWriters.closeAll() }
+        closeWriters()
+        runCatching { tableWriters.closeAll() }
+    }
+
+    private fun closeWriters() {
+        val trafficWriter = if (trafficAttached) traffic else null
+        val httpWriter = if (httpAttached) http else null
+        if (trafficWriter != null && httpWriter != null) {
+            val thread = Thread(
+                { runCatching { trafficWriter.close() } },
+                "diting-traffic-close",
+            )
+            thread.start()
+            runCatching { httpWriter.close() }
+            runCatching { thread.join() }
+        } else {
+            if (trafficWriter != null) runCatching { trafficWriter.close() }
+            if (httpWriter != null) runCatching { httpWriter.close() }
+        }
     }
 
 
@@ -104,19 +121,25 @@ class EngineDataPlane(
     private fun packageForUid(uid: Long): String = uidCache.packageForUid(uid.toInt())
 
     private fun onBootstrapBatch(rows: ByteArray) {
-        BootstrapLogWriter.writeBatch(context, databaseName, rows)
+        BootstrapLogWriter.writeBatch(context, databaseName, rows, tableWriters)
     }
 }
 
 object EngineLogCallbacks {
-    fun attach(engine: Engine, context: Context, databaseName: String, logMode: String) {
+    fun attach(
+        engine: Engine,
+        context: Context,
+        databaseName: String,
+        logMode: String,
+        writers: LogTableWriters,
+    ) {
         engine.setBatchLogCallback(object : BatchLogCallback {
             override fun onDNSQueryBatch(rows: ByteArray) =
-                DnsLogWriter.writeBatch(context, databaseName, logMode, rows)
+                DnsLogWriter.writeBatch(context, databaseName, logMode, rows, writers)
         })
         engine.setRaceLogCallback(object : RaceLogCallback {
             override fun onRaceEvents(rows: ByteArray) =
-                RaceLogWriter.writeBatch(context, databaseName, rows)
+                RaceLogWriter.writeBatch(context, databaseName, rows, writers)
         })
     }
 }

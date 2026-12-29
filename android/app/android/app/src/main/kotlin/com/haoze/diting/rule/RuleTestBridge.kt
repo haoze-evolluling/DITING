@@ -5,6 +5,7 @@ import android.content.Context
 import com.haoze.diting.core.rule.RuleDataset
 import com.haoze.diting.core.rule.RuleSnapshotStore
 import com.haoze.diting.engine.RuleTestNative
+import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.singleThreadExecutor
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -15,12 +16,16 @@ import org.json.JSONObject
 class RuleTestBridge(
     private val context: Context,
     messenger: BinaryMessenger,
-) : MethodChannel.MethodCallHandler {
+) : MethodChannel.MethodCallHandler, DisposableBridge {
     private val channel = MethodChannel(messenger, CHANNEL)
     private val executor: ExecutorService = singleThreadExecutor("diting-rule-test")
 
     init {
         channel.setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        executor.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

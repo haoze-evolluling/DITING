@@ -5,6 +5,7 @@ import com.haoze.diting.dataplane.DataPlaneClient
 import com.haoze.diting.dataplane.DataPlaneQueryService
 import com.haoze.diting.dataplane.DataPlaneState
 import com.haoze.diting.platform.ChannelResults
+import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.mainThreadHandler
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
@@ -16,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class ServerBridge(
     private val context: Context,
     private val messenger: BinaryMessenger,
-) : MethodChannel.MethodCallHandler {
+) : MethodChannel.MethodCallHandler, DisposableBridge {
     private val threadId = AtomicInteger(1)
     private val io = Executors.newFixedThreadPool(2) { runnable ->
         Thread(runnable, "diting-server-bridge-${threadId.getAndIncrement()}").apply {
@@ -24,10 +25,19 @@ class ServerBridge(
         }
     }
     private val mainHandler = mainThreadHandler()
+    private var statusHandler: StatusStreamHandler? = null
 
     fun register() {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
-        EventChannel(messenger, STATUS_CHANNEL).setStreamHandler(StatusStreamHandler())
+        val handler = StatusStreamHandler()
+        statusHandler = handler
+        EventChannel(messenger, STATUS_CHANNEL).setStreamHandler(handler)
+    }
+
+    override fun dispose() {
+        statusHandler?.onCancel(null)
+        statusHandler = null
+        io.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

@@ -18,6 +18,7 @@ import com.haoze.diting.platform.AutoBackupBridge
 import com.haoze.diting.platform.BackgroundBridge
 import com.haoze.diting.platform.CrashGuard
 import com.haoze.diting.platform.DbHealthBridge
+import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.LauncherIconBridge
 import com.haoze.diting.platform.LegacyPrefsBridge
 import com.haoze.diting.platform.NotificationBridge
@@ -49,6 +50,7 @@ class MainActivity : FlutterActivity() {
     private var backgroundBridge: BackgroundBridge? = null
     private var permissionsBridge: PermissionsBridge? = null
     private var deepLinkBridge: DeepLinkBridge? = null
+    private val disposableBridges = mutableListOf<DisposableBridge>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashGuard.recordLaunchAsync(applicationContext)
@@ -57,17 +59,18 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        disposeBridges()
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         LegacyPrefsBridge(applicationContext).register(messenger)
-        vpnBridge = VpnBridge(this, messenger)
-        expressVpnBridge = ExpressVpnBridge(this, messenger)
-        ServerBridge(applicationContext, messenger).register()
-        RuleIndexBridge(applicationContext, messenger)
-        RuleTestBridge(applicationContext, messenger)
-        RuleImportBridge(applicationContext).register(messenger)
+        vpnBridge = track(VpnBridge(this, messenger))
+        expressVpnBridge = track(ExpressVpnBridge(this, messenger))
+        track(ServerBridge(applicationContext, messenger)).register()
+        track(RuleIndexBridge(applicationContext, messenger))
+        track(RuleTestBridge(applicationContext, messenger))
+        track(RuleImportBridge(applicationContext)).register(messenger)
         BlockPauseBridge(applicationContext, messenger)
-        AutomationBridge(applicationContext, messenger)
-        FlowViewBridge(applicationContext, messenger)
+        track(AutomationBridge(applicationContext, messenger))
+        track(FlowViewBridge(applicationContext, messenger))
         NetworkProfileBridge(applicationContext, messenger)
 
         AppsBridge(applicationContext).register(messenger)
@@ -87,11 +90,26 @@ class MainActivity : FlutterActivity() {
         RecognitionAvatarBridge(applicationContext).register(messenger)
         RuntimeLogBridge(applicationContext).register(messenger)
         RuntimeLogBridge.restore(applicationContext)
-        AutoCleanupBridge(applicationContext).register(messenger)
+        track(AutoCleanupBridge(applicationContext)).register(messenger)
         TroubleshootingLogBridge(applicationContext).register(messenger)
-        AutoBackupBridge(applicationContext).register(messenger)
-        NotificationBridge(applicationContext).register(messenger)
+        track(AutoBackupBridge(applicationContext)).register(messenger)
+        track(NotificationBridge(applicationContext)).register(messenger)
         DbHealthBridge(applicationContext).register(messenger)
+    }
+
+    private fun <T : DisposableBridge> track(bridge: T): T {
+        disposableBridges += bridge
+        return bridge
+    }
+
+    private fun disposeBridges() {
+        disposableBridges.forEach { runCatching { it.dispose() } }
+        disposableBridges.clear()
+    }
+
+    override fun onDestroy() {
+        disposeBridges()
+        super.onDestroy()
     }
 
     override fun onStart() {

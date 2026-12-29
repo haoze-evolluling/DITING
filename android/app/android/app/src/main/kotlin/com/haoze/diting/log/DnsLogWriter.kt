@@ -15,9 +15,15 @@ object DnsLogWriter {
         "clientIp, clientName, protocol, upstreamProvider, rcode, cacheHit, durationMs, ttl) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
-    fun writeBatch(context: Context, databaseName: String, mode: String, packed: ByteArray) {
+    fun writeBatch(
+        context: Context,
+        databaseName: String,
+        mode: String,
+        packed: ByteArray,
+        writers: LogTableWriters,
+    ) {
         if (packed.size <= Int.SIZE_BYTES) return
-        LogTableWriters.of(context, databaseName, TABLE, "diting-dns-log", INSERT_SQL, ::bindRow)
+        writers.of(context, databaseName, TABLE, "diting-dns-log", INSERT_SQL, ::bindRow)
             .submitDnsBatch(RequestStats.kernel, mode, packed)
     }
 

@@ -77,28 +77,30 @@ class RuntimeLogService : Service() {
 
     private fun captureLoop(token: Long, pid: Int) {
         val plan = LogNative.capturePlan(pid, Process.myUid(), detailed)
+        var consecutiveFailures = 0
         while (capturing && generation.get() == token) {
-            val file = RuntimeLogStore.newFile(this)
-            RuntimeLogStore.trim(this)
             var process: java.lang.Process? = null
             var writer: PrintWriter? = null
             var watchdog: Thread? = null
             var session = 0L
+            var linesRead = 0
             try {
-                writer = PrintWriter(file.bufferedWriter(), true)
                 process = launchLogcat(plan.attempts)
                 logcat = process
+                val file = RuntimeLogStore.newFile(this)
+                writer = PrintWriter(file.bufferedWriter(), true)
+                RuntimeLogStore.trim(this)
                 watchdog = startWatchdog(token, pid, process, plan.watchIntervalMs)
                 session = LogNative.captureSessionNew()
                 val reader = BufferedReader(InputStreamReader(process.inputStream))
                 while (capturing && generation.get() == token) {
                     val line = reader.readLine() ?: break
                     writer.println(line)
+                    linesRead++
                     if (LogNative.captureLine(session, line).rotate) break
                 }
             } catch (t: Throwable) {
                 Log.w(TAG, "logcat capture stopped", t)
-                runCatching { Thread.sleep(1000) }
             } finally {
                 runCatching { watchdog?.interrupt() }
                 if (logcat === process) logcat = null
@@ -108,6 +110,23 @@ class RuntimeLogService : Service() {
             }
             if (targetGone) {
                 stopCapture()
+                return
+            }
+            if (!capturing || generation.get() != token) return
+            if (linesRead > 0) {
+                consecutiveFailures = 0
+            } else {
+                consecutiveFailures++
+            }
+            val delay = if (linesRead > 0) {
+                RESTART_DELAY_MS
+            } else {
+                (RESTART_BASE_DELAY_MS shl (consecutiveFailures - 1).coerceAtMost(5))
+                    .coerceAtMost(RESTART_MAX_DELAY_MS)
+            }
+            try {
+                Thread.sleep(delay)
+            } catch (_: InterruptedException) {
                 return
             }
         }
@@ -241,6 +260,9 @@ class RuntimeLogService : Service() {
         private const val ACTION_STOP = "com.haoze.diting.action.STOP_RUNTIME_LOG"
         private const val EXTRA_TARGET_PID = "target_pid"
         private const val EXTRA_DETAILED = "detailed"
+        private const val RESTART_DELAY_MS = 500L
+        private const val RESTART_BASE_DELAY_MS = 500L
+        private const val RESTART_MAX_DELAY_MS = 10_000L
 
         fun start(context: Context, targetPid: Int, detailed: Boolean = false) {
             RuntimeLogStore.markCapturing(context, true)

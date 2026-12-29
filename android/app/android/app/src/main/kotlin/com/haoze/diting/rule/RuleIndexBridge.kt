@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import com.haoze.diting.core.rule.RuleDataset
+import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.ServiceBindErrors
 import com.haoze.diting.platform.ServiceReply
 import com.haoze.diting.platform.mainThreadHandler
@@ -16,7 +17,7 @@ import io.flutter.plugin.common.MethodChannel
 class RuleIndexBridge(
     private val context: Context,
     messenger: BinaryMessenger,
-) : MethodChannel.MethodCallHandler {
+) : MethodChannel.MethodCallHandler, DisposableBridge {
     private val channel = MethodChannel(messenger, CHANNEL)
     private val executor = singleThreadExecutor("diting-rule-index")
     private val mainHandler = mainThreadHandler()
@@ -24,6 +25,10 @@ class RuleIndexBridge(
 
     init {
         channel.setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        executor.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

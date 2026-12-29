@@ -16,7 +16,8 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.UUID
 
-class RuleImportBridge(private val context: Context) : MethodChannel.MethodCallHandler {
+class RuleImportBridge(private val context: Context) :
+    MethodChannel.MethodCallHandler, DisposableBridge {
     companion object {
         const val CHANNEL = "com.haoze.diting/rule_import"
 
@@ -33,6 +34,11 @@ class RuleImportBridge(private val context: Context) : MethodChannel.MethodCallH
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        pending?.cancel()
+        worker.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -195,6 +201,14 @@ class RuleImportBridge(private val context: Context) : MethodChannel.MethodCallH
             unbind(this)
             if (pending === this) pending = null
             ChannelResults.error(result, code, message)
+        }
+
+        fun cancel() {
+            if (finished) return
+            finished = true
+            main.removeCallbacks(timeout)
+            unbind(this)
+            if (pending === this) pending = null
         }
     }
 }

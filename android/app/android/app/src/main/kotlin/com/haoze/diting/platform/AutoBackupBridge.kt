@@ -5,7 +5,8 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-class AutoBackupBridge(private val context: Context) : MethodChannel.MethodCallHandler {
+class AutoBackupBridge(private val context: Context) :
+    MethodChannel.MethodCallHandler, DisposableBridge {
 
     companion object {
         const val CHANNEL = "com.haoze.diting/auto_backup"
@@ -17,6 +18,10 @@ class AutoBackupBridge(private val context: Context) : MethodChannel.MethodCallH
 
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
+    }
+
+    override fun dispose() {
+        workers.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {

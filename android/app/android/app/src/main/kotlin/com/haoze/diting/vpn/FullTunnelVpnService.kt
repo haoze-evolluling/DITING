@@ -195,7 +195,9 @@ internal abstract class FullTunnelVpnService : VpnService() {
             val httpsBypassRules = getSharedPreferences(VpnRuntime.NORMAL_PREFS, MODE_PRIVATE)
                 .getStringSet(KEY_HTTPS_BYPASS_RULES, null)
                 .orEmpty()
-            dataPlane = FullTunnelEngineConfig.configure(
+            val plane = EngineDataPlane(this, logMode, profile.dataset.logsDatabase())
+            dataPlane = plane
+            FullTunnelEngineConfig.configure(
                 context = this,
                 dataset = profile.dataset,
                 engine = rustEngine,
@@ -206,6 +208,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
                 httpsBypassRules = httpsBypassRules,
                 dnsOnly = profile.dnsOnly,
                 logTag = profile.logTag,
+                plane = plane,
             )
         } catch (t: Throwable) {
             Log.e(profile.logTag, "Unable to configure the engine", t)
@@ -403,30 +406,46 @@ internal abstract class FullTunnelVpnService : VpnService() {
         engine.setPreferIpv6(plan.preferIpv6)
     }
 
+    private class TunnelResources(
+        val engine: Engine?,
+        val plane: EngineDataPlane?,
+        val tun: ParcelFileDescriptor?,
+        val networkMonitor: UnderlyingNetworkMonitor?,
+    )
+
     @Synchronized
-    private fun stopTunnel() {
-        reclaimer.cancel()
+    private fun detachTunnel(): TunnelResources {
         stopping = true
         sessionStartedElapsed = 0L
-        val generation = tunnelGeneration
-        val current = engine
-        val plane = dataPlane
-        val currentTun = tun
+        val resources = TunnelResources(
+            engine = engine,
+            plane = dataPlane,
+            tun = tun,
+            networkMonitor = networkMonitor,
+        )
         engine = null
         runtime.engine = null
         dataPlane = null
         tun = null
+        networkMonitor = null
         startArgs = null
         appliedIpv6 = null
         appliedClat = false
         runtime.isRunning = false
         runtime.startedAt = 0L
+        return resources
+    }
+
+    @Synchronized
+    private fun stopTunnel() {
+        reclaimer.cancel()
+        val generation = tunnelGeneration
+        val resources = detachTunnel()
         runtime.publish(this)
-        networkMonitor?.stop()
-        networkMonitor = null
+        resources.networkMonitor?.stop()
         Thread({
-            releaseTunnel(current, plane)
-            runCatching { currentTun?.close() }
+            releaseTunnel(resources.engine, resources.plane)
+            runCatching { resources.tun?.close() }
             mainHandler.post {
                 if (generation != tunnelGeneration) return@post
                 releaseResources()
@@ -438,22 +457,29 @@ internal abstract class FullTunnelVpnService : VpnService() {
     }
 
     @Synchronized
-    private fun teardown(publish: Boolean = true) {
-        stopping = true
-        sessionStartedElapsed = 0L
-        val current = engine
-        val plane = dataPlane
-        engine = null
-        runtime.engine = null
-        dataPlane = null
-        startArgs = null
-        appliedIpv6 = null
-        appliedClat = false
-        releaseTunnel(current, plane)
-        releaseResources()
-        runtime.isRunning = false
-        runtime.startedAt = 0L
+    private fun teardown(
+        publish: Boolean = true,
+        async: Boolean = true,
+        onReleased: (() -> Unit)? = null,
+    ) {
+        val resources = detachTunnel()
         if (publish) runtime.publish(this)
+        releaseQuick(resources)
+        if (!async) {
+            releaseTunnel(resources.engine, resources.plane)
+            runCatching { resources.tun?.close() }
+            onReleased?.invoke()
+            return
+        }
+        if (resources.engine == null && resources.plane == null && resources.tun == null) {
+            onReleased?.invoke()
+            return
+        }
+        Thread({
+            releaseTunnel(resources.engine, resources.plane)
+            runCatching { resources.tun?.close() }
+            onReleased?.invoke()
+        }, profile.teardownThreadName).start()
     }
 
     private fun releaseTunnel(engine: Engine?, plane: EngineDataPlane?) {
@@ -464,6 +490,14 @@ internal abstract class FullTunnelVpnService : VpnService() {
         runCatching { plane?.close() }
         runCatching { engine?.close() }
             .onFailure { Log.w(profile.logTag, "engine.close failed", it) }
+    }
+
+    private fun releaseQuick(resources: TunnelResources) {
+        resources.networkMonitor?.stop()
+        worker = null
+        speedTicker.stop()
+        TrafficRateMonitor.reset()
+        AutoCleanupServiceLoop.stop()
     }
 
     private fun releaseResources() {
@@ -500,7 +534,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         val args = startArgs ?: return
         RuntimeEventLog.info(profile.eventDomain, "tunnel.auto_restart")
         val sessionStartedAt = runtime.startedAt
-        teardown(publish = false)
+        teardown(publish = false, async = false)
         try {
             startTunnel(args, sessionStartedAt)
         } catch (t: Throwable) {
@@ -513,9 +547,12 @@ internal abstract class FullTunnelVpnService : VpnService() {
         RuntimeEventLog.warn(profile.eventDomain, "revoked")
         if (reclaimer.shouldFollow()) {
             Log.w(profile.logTag, "VPN revoked; waiting for the slot to free up")
-            teardown()
-            QuickSettingsTileUpdater.requestTileUpdate(this)
-            reclaimer.begin()
+            teardown(onReleased = {
+                mainHandler.post {
+                    QuickSettingsTileUpdater.requestTileUpdate(this)
+                    reclaimer.begin()
+                }
+            })
             return
         }
         Log.w(profile.logTag, "VPN permission revoked")
