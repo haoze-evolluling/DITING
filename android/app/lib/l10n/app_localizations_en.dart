@@ -9972,4 +9972,10 @@ class AppL10nEn extends AppL10n {
   @override
   String get agentParamsTemplatePrivacyPrompt =>
       'You are a digital privacy and data protection compliance auditor. Focus on whether the domain involves unauthorized user behavior telemetry, device fingerprinting, or advertising attribution.';
+
+  @override
+  String get ipQualityDetailConnectFailed => 'Unable to connect';
+
+  @override
+  String get ipQualityDetailInvalidJson => 'Response is not valid JSON';
 }

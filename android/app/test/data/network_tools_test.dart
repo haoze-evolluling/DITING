@@ -282,8 +282,8 @@ void _ipQuality() {
       stubAll();
       final outcome = await checker().detect() as IpQualitySuccess;
       final report = outcome.report;
-      expect(report.ipType, '机房');
-      expect(report.level, '风险');
+      expect(report.ipType, 'hosting');
+      expect(report.level, 'risky');
       expect(report.asn, 'AS15169');
       expect(report.organization, 'Google');
       expect(report.hitCount, 3);
@@ -294,9 +294,17 @@ void _ipQuality() {
       statuses['/ip-api'] = 429;
       final report = (await checker().detect() as IpQualitySuccess).report;
       final ipApi = report.sources.firstWhere((s) => s.name == 'ip-api.com');
-      expect(ipApi.status, '限流');
+      expect(ipApi.status, 'rateLimited');
       expect(report.hitCount, 2);
-      expect(report.level, '风险');
+      expect(report.level, 'risky');
+    });
+
+    test('非法 JSON 返回稳定错误码而不是中文文案', () async {
+      stubAll(ipApi: '<html>');
+      final report = (await checker().detect() as IpQualitySuccess).report;
+      final ipApi = report.sources.firstWhere((s) => s.name == 'ip-api.com');
+      expect(ipApi.status, 'failed');
+      expect(ipApi.detail, 'invalidJson');
     });
 
     test('全部源失败时明确报错，而不是编一份「优秀」', () async {
@@ -314,7 +322,7 @@ void _ipQuality() {
       stubAll(ipInfo: '{"error":{"message":"rate limited"}}');
       final report = (await checker().detect() as IpQualitySuccess).report;
       final info = report.sources.firstWhere((s) => s.name == 'ipinfo.io');
-      expect(info.status, '限流');
+      expect(info.status, 'rateLimited');
     });
   });
 
@@ -332,18 +340,18 @@ void _ipQuality() {
     }
 
     test('云厂商关键词判为机房', () async {
-      expect(await typeFor('Amazon.com Inc.'), '机房');
-      expect(await typeFor('Cloudflare Inc'), '机房');
-      expect(await typeFor('DigitalOcean LLC'), '机房');
+      expect(await typeFor('Amazon.com Inc.'), 'hosting');
+      expect(await typeFor('Cloudflare Inc'), 'hosting');
+      expect(await typeFor('DigitalOcean LLC'), 'hosting');
     });
 
     test('移动运营商判为移动', () async {
-      expect(await typeFor('China Mobile'), '移动');
-      expect(await typeFor('T-Mobile USA'), '移动');
+      expect(await typeFor('China Mobile'), 'mobile');
+      expect(await typeFor('T-Mobile USA'), 'mobile');
     });
 
     test('未知组织兜底为商业，不默认成住宅', () async {
-      expect(await typeFor('Some Random ISP'), '商业');
+      expect(await typeFor('Some Random ISP'), 'business');
     });
   });
 }

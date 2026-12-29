@@ -56,11 +56,11 @@ fn row(
 }
 
 fn failure(detail: Option<&str>) -> Value {
-    row("失败", None, None, None, detail)
+    row("failed", None, None, None, detail)
 }
 
 fn invalid_json() -> Value {
-    failure(Some("响应不是合法 JSON"))
+    failure(Some("invalidJson"))
 }
 
 fn classify(text: &str) -> &'static str {
@@ -104,15 +104,15 @@ fn classify(text: &str) -> &'static str {
     ];
     for keyword in MOBILE {
         if lower.contains(keyword) {
-            return "移动";
+            return "mobile";
         }
     }
     for keyword in DATACENTER {
         if lower.contains(keyword) {
-            return "机房";
+            return "hosting";
         }
     }
-    "商业"
+    "business"
 }
 
 fn asn_of(text: &str) -> String {
@@ -172,7 +172,7 @@ fn ip_api(body: &str) -> Value {
     let isp = text_like(object.get("isp"));
     let org = text_like(object.get("org"));
     row(
-        "命中",
+        "hit",
         Some(classify(&format!("{as_text} {isp} {org}"))),
         Some(&first_present(&object, &["isp", "org"])),
         Some(&asn_of(&as_text)),
@@ -202,7 +202,7 @@ fn ip_who_is(body: &str) -> Value {
         format!("AS{asn_text}")
     };
     row(
-        "命中",
+        "hit",
         Some(classify(&format!("{isp} {org} {domain}"))),
         Some(&organization),
         Some(&asn),
@@ -222,7 +222,7 @@ fn ip_info(body: &str) -> Value {
                 .map(|map| text_like(map.get("message")))
                 .unwrap_or_default();
             return row(
-                "限流",
+                "rateLimited",
                 None,
                 None,
                 None,
@@ -232,7 +232,7 @@ fn ip_info(body: &str) -> Value {
     }
     let org = text_like(object.get("org"));
     row(
-        "命中",
+        "hit",
         Some(classify(&org)),
         Some(&org_name_of(&org)),
         Some(&asn_of(&org)),
@@ -242,7 +242,7 @@ fn ip_info(body: &str) -> Value {
 
 pub fn source_result(source: Source, http_status: i64, body: &str) -> Value {
     if http_status == 429 {
-        return row("限流", None, None, None, None);
+        return row("rateLimited", None, None, None, None);
     }
     if http_status != 200 {
         return failure(Some(&format!("HTTP {http_status}")));
@@ -272,8 +272,8 @@ mod tests {
             200,
             r#"{"status":"success","as":"AS15169 Google LLC","isp":"Google"}"#,
         );
-        assert_eq!(field(&row, "status"), "命中");
-        assert_eq!(field(&row, "ipType"), "机房");
+        assert_eq!(field(&row, "status"), "hit");
+        assert_eq!(field(&row, "ipType"), "hosting");
         assert_eq!(field(&row, "organization"), "Google");
         assert_eq!(field(&row, "asn"), "AS15169");
     }
@@ -281,11 +281,11 @@ mod tests {
     #[test]
     fn ip_api_failure_keeps_an_empty_message_as_detail() {
         let row = source_result(Source::IpApi, 200, r#"{"status":"fail"}"#);
-        assert_eq!(field(&row, "status"), "失败");
+        assert_eq!(field(&row, "status"), "failed");
         assert_eq!(field(&row, "detail"), "");
 
         let row = source_result(Source::IpApi, 200, "[]");
-        assert_eq!(field(&row, "status"), "失败");
+        assert_eq!(field(&row, "status"), "failed");
         assert!(row["detail"].is_null());
     }
 
@@ -296,17 +296,17 @@ mod tests {
             200,
             r#"{"success":true,"connection":{"asn":15169,"isp":"Google LLC","domain":"google.com"}}"#,
         );
-        assert_eq!(field(&row, "status"), "命中");
+        assert_eq!(field(&row, "status"), "hit");
         assert_eq!(field(&row, "organization"), "Google LLC");
         assert_eq!(field(&row, "asn"), "AS15169");
-        assert_eq!(field(&row, "ipType"), "机房");
+        assert_eq!(field(&row, "ipType"), "hosting");
 
         let row = source_result(
             Source::IpWhoIs,
             200,
             r#"{"success":false,"message":"bad ip"}"#,
         );
-        assert_eq!(field(&row, "status"), "失败");
+        assert_eq!(field(&row, "status"), "failed");
         assert_eq!(field(&row, "detail"), "bad ip");
     }
 
@@ -317,11 +317,11 @@ mod tests {
             200,
             r#"{"error":{"message":"rate limited"}}"#,
         );
-        assert_eq!(field(&row, "status"), "限流");
+        assert_eq!(field(&row, "status"), "rateLimited");
         assert_eq!(field(&row, "detail"), "rate limited");
 
         let row = source_result(Source::IpInfo, 429, "irrelevant");
-        assert_eq!(field(&row, "status"), "限流");
+        assert_eq!(field(&row, "status"), "rateLimited");
         assert!(row["detail"].is_null());
     }
 
@@ -335,19 +335,19 @@ mod tests {
     #[test]
     fn http_status_and_invalid_json_are_decided_here() {
         let row = source_result(Source::IpApi, 500, "oops");
-        assert_eq!(field(&row, "status"), "失败");
+        assert_eq!(field(&row, "status"), "failed");
         assert_eq!(field(&row, "detail"), "HTTP 500");
 
         let row = source_result(Source::IpApi, 200, "<html>");
-        assert_eq!(field(&row, "detail"), "响应不是合法 JSON");
+        assert_eq!(field(&row, "detail"), "invalidJson");
     }
 
     #[test]
     fn classifier_prefers_mobile_then_datacenter_then_business() {
-        assert_eq!(classify("T-Mobile USA"), "移动");
-        assert_eq!(classify("Amazon.com Inc."), "机房");
-        assert_eq!(classify("Some Random ISP"), "商业");
-        assert_eq!(classify("Some University"), "商业");
+        assert_eq!(classify("T-Mobile USA"), "mobile");
+        assert_eq!(classify("Amazon.com Inc."), "hosting");
+        assert_eq!(classify("Some Random ISP"), "business");
+        assert_eq!(classify("Some University"), "business");
     }
 
     #[test]

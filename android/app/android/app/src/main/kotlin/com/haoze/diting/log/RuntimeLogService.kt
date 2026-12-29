@@ -208,10 +208,10 @@ class RuntimeLogService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("正在抓取运行日志")
-            .setContentText("仅记录谛听自身的运行日志，关闭后立即停止")
+            .setContentTitle(getString(R.string.runtime_log_notification_title))
+            .setContentText(getString(R.string.runtime_log_notification_body))
             .setContentIntent(openIntent)
-            .addAction(0, "停止", stopIntent)
+            .addAction(0, getString(R.string.runtime_log_notification_stop), stopIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -225,10 +225,10 @@ class RuntimeLogService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "运行日志抓取",
+                getString(R.string.runtime_log_channel_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "手动开启的运行日志抓取期间显示，关闭后自动消失"
+                description = getString(R.string.runtime_log_channel_description)
                 setShowBadge(false)
             },
         )

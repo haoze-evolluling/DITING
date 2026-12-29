@@ -8,6 +8,8 @@ import 'package:diting_android/data/mock/mock_data.dart';
 part 'global_search_data_pages.dart';
 part 'global_search_pages.dart';
 part 'global_search_route_keywords.dart';
+part 'global_search_route_keywords_en.dart';
+part 'global_search_route_keywords_en_app.dart';
 part 'global_search_settings.dart';
 part 'global_search_settings_ui.dart';
 
@@ -338,17 +340,21 @@ List<GlobalSearchEntry> buildGlobalSearchIndex(
     final extra = seenRoutes.add(entry.route)
         ? _routeKeywords[entry.route]
         : null;
+    final english =
+        _routeKeywordsEnHub[entry.route] ?? _routeKeywordsEnApp[entry.route];
+    if (extra == null && english == null) {
+      result.add(entry);
+      continue;
+    }
     result.add(
-      extra == null
-          ? entry
-          : GlobalSearchEntry(
-              title: entry.title,
-              subtitle: entry.subtitle,
-              route: entry.route,
-              group: entry.group,
-              glyphName: entry.glyphName,
-              keywords: [...entry.keywords, ...extra],
-            ),
+      GlobalSearchEntry(
+        title: entry.title,
+        subtitle: entry.subtitle,
+        route: entry.route,
+        group: entry.group,
+        glyphName: entry.glyphName,
+        keywords: [...entry.keywords, ...?extra, ...?english],
+      ),
     );
   }
   return result;

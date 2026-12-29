@@ -79,11 +79,10 @@ class _AppListErrorStateState extends ConsumerState<AppListErrorState>
         label: context.l10n.appListUnavailable,
         description: widget.error,
         illustration: NullStatusIllustration.apps,
-        action: TextButton(
+        action: TonalButton(
+          label: context.l10n.commonGrantPermission,
+          icon: _requesting ? const CommonCircleLoading(size: 16) : null,
           onPressed: _requesting ? null : _requestPermission,
-          child: _requesting
-              ? const CommonCircleLoading(size: 16)
-              : Text(context.l10n.commonGrantPermission),
         ),
       ),
     );

@@ -203,9 +203,9 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
             ? context.l10n.obsNoRecordsBody
             : context.l10n.obsCurrentFilter(filterLabel),
         illustration: NullStatusIllustration.requests,
-        action: FilledButton(
+        action: TonalButton(
+          label: context.l10n.obsResetFilter,
           onPressed: _resetFilters,
-          child: Text(context.l10n.obsResetFilter),
         ),
       ),
       child: NotificationListener<ScrollNotification>(

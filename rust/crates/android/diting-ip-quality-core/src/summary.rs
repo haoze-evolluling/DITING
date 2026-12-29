@@ -8,9 +8,9 @@ fn text<'a>(source: &'a Value, key: &str) -> &'a str {
 
 fn severity(ip_type: &str) -> i32 {
     match ip_type {
-        "机房" => 3,
-        "商业" => 2,
-        "移动" => 1,
+        "hosting" => 3,
+        "business" => 2,
+        "mobile" => 1,
         _ => 0,
     }
 }
@@ -18,7 +18,7 @@ fn severity(ip_type: &str) -> i32 {
 pub fn summarize(ip: &str, sources: &[Value]) -> Value {
     let mut counts: HashMap<&str, i32> = HashMap::new();
     for source in sources {
-        if text(source, "status") != "命中" {
+        if text(source, "status") != "hit" {
             continue;
         }
         let ip_type = text(source, "ipType");
@@ -28,7 +28,7 @@ pub fn summarize(ip: &str, sources: &[Value]) -> Value {
         *counts.entry(ip_type).or_insert(0) += 1;
     }
 
-    let mut ip_type = "商业";
+    let mut ip_type = "business";
     let mut best = (-1, -1);
     for (candidate, count) in &counts {
         let key = (*count, severity(candidate));
@@ -39,19 +39,19 @@ pub fn summarize(ip: &str, sources: &[Value]) -> Value {
     }
 
     let level = match ip_type {
-        "机房" => "风险",
-        "移动" => "优秀",
-        _ => "一般",
+        "hosting" => "risky",
+        "mobile" => "good",
+        _ => "normal",
     };
     let organization = sources
         .iter()
-        .filter(|source| text(source, "status") == "命中")
+        .filter(|source| text(source, "status") == "hit")
         .map(|source| text(source, "organization"))
         .find(|value| !value.is_empty())
         .unwrap_or("");
     let asn = sources
         .iter()
-        .filter(|source| text(source, "status") == "命中")
+        .filter(|source| text(source, "status") == "hit")
         .map(|source| text(source, "asn"))
         .find(|value| !value.is_empty())
         .unwrap_or("");
@@ -83,13 +83,13 @@ mod tests {
         let report = summarize(
             "1.2.3.4",
             &[
-                row("命中", "机房", "", "AS1"),
-                row("命中", "机房", "Google", ""),
-                row("命中", "移动", "", ""),
+                row("hit", "hosting", "", "AS1"),
+                row("hit", "hosting", "Google", ""),
+                row("hit", "mobile", "", ""),
             ],
         );
-        assert_eq!(report["ipType"], "机房");
-        assert_eq!(report["level"], "风险");
+        assert_eq!(report["ipType"], "hosting");
+        assert_eq!(report["level"], "risky");
         assert_eq!(report["organization"], "Google");
         assert_eq!(report["asn"], "AS1");
     }
@@ -98,10 +98,10 @@ mod tests {
     fn ties_break_toward_the_more_severe_type() {
         let report = summarize(
             "1.2.3.4",
-            &[row("命中", "移动", "", ""), row("命中", "商业", "", "")],
+            &[row("hit", "mobile", "", ""), row("hit", "business", "", "")],
         );
-        assert_eq!(report["ipType"], "商业");
-        assert_eq!(report["level"], "一般");
+        assert_eq!(report["ipType"], "business");
+        assert_eq!(report["level"], "normal");
     }
 
     #[test]
@@ -109,19 +109,19 @@ mod tests {
         let report = summarize(
             "1.2.3.4",
             &[
-                row("失败", "移动", "ignored", "AS9"),
-                row("命中", "", "", ""),
+                row("failed", "mobile", "ignored", "AS9"),
+                row("hit", "", "", ""),
             ],
         );
-        assert_eq!(report["ipType"], "商业");
-        assert_eq!(report["level"], "一般");
+        assert_eq!(report["ipType"], "business");
+        assert_eq!(report["level"], "normal");
         assert_eq!(report["organization"], "");
         assert_eq!(report["asn"], "");
     }
 
     #[test]
     fn mobile_is_excellent() {
-        let report = summarize("1.2.3.4", &[row("命中", "移动", "", "")]);
-        assert_eq!(report["level"], "优秀");
+        let report = summarize("1.2.3.4", &[row("hit", "mobile", "", "")]);
+        assert_eq!(report["level"], "good");
     }
 }

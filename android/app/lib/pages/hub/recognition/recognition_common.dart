@@ -225,13 +225,11 @@ class _RecognitionListPageState extends ConsumerState<RecognitionListPage> {
                 illustration: state.error == null
                     ? NullStatusIllustration.data
                     : NullStatusIllustration.error,
-                action: TextButton(
+                action: TonalButton(
+                  label: state.error == null
+                      ? context.l10n.recognitionLoad
+                      : context.l10n.recognitionRetry,
                   onPressed: _refresh,
-                  child: Text(
-                    state.error == null
-                        ? context.l10n.recognitionLoad
-                        : context.l10n.recognitionRetry,
-                  ),
                 ),
               ),
             )
@@ -242,9 +240,9 @@ class _RecognitionListPageState extends ConsumerState<RecognitionListPage> {
                 label: context.l10n.recognitionNoMembers,
                 description: context.l10n.recognitionNoMembersBody,
                 illustration: NullStatusIllustration.data,
-                action: TextButton(
+                action: TonalButton(
+                  label: context.l10n.recognitionRefreshShort,
                   onPressed: _refresh,
-                  child: Text(context.l10n.recognitionRefreshShort),
                 ),
               ),
             )

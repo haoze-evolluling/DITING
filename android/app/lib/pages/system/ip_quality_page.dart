@@ -61,26 +61,35 @@ enum IpQualitySourceStatus {
 }
 
 IpQualitySourceStatus _statusOf(String raw) => switch (raw) {
-  '命中' => IpQualitySourceStatus.ok,
-  '无类型' => IpQualitySourceStatus.noType,
-  '超时' => IpQualitySourceStatus.timeout,
-  '限流' => IpQualitySourceStatus.rateLimited,
-  'IP 不一致' => IpQualitySourceStatus.ipMismatch,
+  'hit' => IpQualitySourceStatus.ok,
+  'noType' => IpQualitySourceStatus.noType,
+  'timeout' => IpQualitySourceStatus.timeout,
+  'rateLimited' => IpQualitySourceStatus.rateLimited,
+  'ipMismatch' => IpQualitySourceStatus.ipMismatch,
   _ => IpQualitySourceStatus.failed,
 };
 
 IpType _typeOf(String raw) => switch (raw) {
-  '住宅' => IpType.residential,
-  '移动' => IpType.mobile,
-  '商业' => IpType.business,
+  'residential' => IpType.residential,
+  'mobile' => IpType.mobile,
+  'business' => IpType.business,
   _ => IpType.hosting,
 };
 
 IpQualityLevel _levelOf(String raw) => switch (raw) {
-  '优秀' => IpQualityLevel.good,
-  '一般' => IpQualityLevel.normal,
+  'good' => IpQualityLevel.good,
+  'normal' => IpQualityLevel.normal,
   _ => IpQualityLevel.risky,
 };
+
+String? _detailOf(BuildContext context, String? raw) {
+  if (raw == null || raw.isEmpty) return null;
+  return switch (raw) {
+    'connectFailed' => context.l10n.ipQualityDetailConnectFailed,
+    'invalidJson' => context.l10n.ipQualityDetailInvalidJson,
+    _ => raw,
+  };
+}
 
 class IpQualityPage extends ConsumerStatefulWidget {
   const IpQualityPage({super.key});
@@ -369,7 +378,7 @@ class _SourceRow extends StatelessWidget {
     final color = used ? colorScheme.success : colorScheme.error;
     final ipType = source.ipType;
     final latency = source.latencyMs;
-    final detail = source.detail;
+    final detail = _detailOf(context, source.detail);
     return ListItem(
       leading: Icon(
         used ? TablerIcons.circle_check : TablerIcons.alert_triangle,
@@ -400,7 +409,7 @@ class _SourceRow extends StatelessWidget {
                   .of(context)
                   .copyWith(fontFeatures: appTabularFigures),
             ),
-          if (detail != null && detail.isNotEmpty)
+          if (detail != null)
             Text(detail, style: AppTextRole.supportingText.of(context)),
         ],
       ),

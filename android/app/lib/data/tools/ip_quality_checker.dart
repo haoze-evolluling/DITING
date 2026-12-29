@@ -34,7 +34,7 @@ class IpSourceResult {
 
   final String? asn;
 
-  bool get isHit => status == '命中';
+  bool get isHit => status == 'hit';
 }
 
 class IpQualityReport {
@@ -196,7 +196,7 @@ class IpQualityChecker {
       );
       return IpSourceResult(
         name: name,
-        status: row['status'] as String? ?? '失败',
+        status: row['status'] as String? ?? 'failed',
         ipType: row['ipType'] as String?,
         latencyMs: watch.elapsedMilliseconds,
         detail: row['detail'] as String?,
@@ -204,17 +204,25 @@ class IpQualityChecker {
         asn: row['asn'] as String?,
       );
     } on TimeoutException {
-      return IpSourceResult(name: name, status: '超时');
+      return IpSourceResult(name: name, status: 'timeout');
     } on SocketException {
-      return IpSourceResult(name: name, status: '超时', detail: '无法连接');
+      return IpSourceResult(
+        name: name,
+        status: 'timeout',
+        detail: 'connectFailed',
+      );
     } on FormatException {
-      return IpSourceResult(name: name, status: '失败', detail: '响应不是合法 JSON');
+      return IpSourceResult(
+        name: name,
+        status: 'failed',
+        detail: 'invalidJson',
+      );
     } on StateError {
       rethrow;
     } on Object catch (error) {
       return IpSourceResult(
         name: name,
-        status: '失败',
+        status: 'failed',
         detail: presentAppError(error, domain: 'NW', source: 'ip_quality'),
       );
     }
@@ -232,8 +240,8 @@ class IpQualityChecker {
     ]);
     return IpQualityReport(
       ip: ip,
-      ipType: summary['ipType'] as String? ?? '商业',
-      level: summary['level'] as String? ?? '一般',
+      ipType: summary['ipType'] as String? ?? 'business',
+      level: summary['level'] as String? ?? 'normal',
       organization: summary['organization'] as String? ?? '',
       asn: summary['asn'] as String? ?? '',
       sources: sources,

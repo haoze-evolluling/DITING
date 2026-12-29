@@ -101,9 +101,9 @@ class _EmptyBoard extends ConsumerWidget {
         illustration: NullStatusIllustration.data,
         label: context.l10n.dashboardEmptyLabel,
         description: context.l10n.dashboardEmptyDescription,
-        action: FilledButton.tonal(
+        action: TonalButton(
+          label: context.l10n.dashboardEnterEditMode,
           onPressed: () => ref.read(dashboardEditingProvider.notifier).enter(),
-          child: Text(context.l10n.dashboardEnterEditMode),
         ),
       ),
     );

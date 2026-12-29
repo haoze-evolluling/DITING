@@ -218,10 +218,10 @@ class _ThemeBackgroundPageState extends ConsumerState<ThemeBackgroundPage> {
                 illustration: NullStatusIllustration.data,
                 label: l10n.backgroundEmpty,
                 description: l10n.backgroundEmptyDescription,
-                action: FilledButton.tonalIcon(
+                action: TonalButton(
+                  label: l10n.backgroundAddImage,
+                  glyph: TablerIcons.photo_plus,
                   onPressed: () => _add(context),
-                  icon: const Icon(TablerIcons.photo_plus, size: 18),
-                  label: Text(l10n.backgroundAddImage),
                 ),
               ),
             )

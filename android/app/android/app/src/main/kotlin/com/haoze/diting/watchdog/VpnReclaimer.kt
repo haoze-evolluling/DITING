@@ -8,7 +8,7 @@ import com.haoze.diting.platform.mainThreadHandler
 class VpnReclaimer(
     private val service: VpnService,
     private val workMode: String,
-    private val modeTitle: String,
+    private val modeTitleRes: Int,
     private val channelId: String,
     private val notificationId: Int,
     private val stopIntent: () -> Intent,
@@ -104,7 +104,7 @@ class VpnReclaimer(
             context = service,
             channelId = channelId,
             notificationId = notificationId,
-            modeTitle = modeTitle,
+            modeTitle = service.getString(modeTitleRes),
             stopIntent = stopIntent(),
             phase = phase,
         )

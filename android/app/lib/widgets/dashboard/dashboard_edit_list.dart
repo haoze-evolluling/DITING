@@ -26,7 +26,6 @@ class DashboardEditList<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = context.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: dashboardCardGap,
@@ -76,12 +75,15 @@ class DashboardEditList<T> extends StatelessWidget {
               );
             },
           ),
-        OutlinedButton.icon(
-          onPressed: onAdd,
-          icon: Icon(TablerIcons.plus, size: 18, color: colorScheme.primary),
-          label: Text(context.l10n.dashboardAddCard),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: TonalButton(
+            variant: TonalButtonVariant.outlined,
+            size: TonalButtonSize.bar,
+            glyph: TablerIcons.plus,
+            label: context.l10n.dashboardAddCard,
+            onPressed: onAdd,
           ),
         ),
       ],

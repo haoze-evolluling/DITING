@@ -5888,6 +5888,10 @@ abstract class AppL10n {
   String get agentParamsTemplateTechnicalPrompt;
 
   String get agentParamsTemplatePrivacyPrompt;
+
+  String get ipQualityDetailConnectFailed;
+
+  String get ipQualityDetailInvalidJson;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

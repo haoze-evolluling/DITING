@@ -29,4 +29,21 @@
     <string name="widget_value_unknown">—</string>
     <string name="widget_toggle_desc">Turn protection on or off</string>
     <string name="widget_description">Protection status and today\'s blocked count in small, medium and large sizes, with a one-tap toggle</string>
+    <string name="vpn_channel_name_normal">VPN service</string>
+    <string name="vpn_channel_description_normal">Keep the VPN tunnel running</string>
+    <string name="vpn_channel_name_express">Simple mode</string>
+    <string name="vpn_channel_description_express">Only DNS queries are handled; other traffic connects directly</string>
+    <string name="vpn_mode_title_normal">Normal mode</string>
+    <string name="vpn_mode_title_express">Simple mode</string>
+    <string name="vpn_notification_running">Running</string>
+    <string name="vpn_notification_stop">Stop</string>
+    <string name="vpn_notification_pause">Pause 1 hour</string>
+    <string name="vpn_watch_checking">VPN connection lost; checking tunnel status</string>
+    <string name="vpn_watch_occupied">VPN tunnel is in use by another app; reconnecting automatically once released</string>
+    <string name="vpn_watch_needs_consent">VPN tunnel is free; tap to reconnect</string>
+    <string name="runtime_log_channel_name">Runtime log capture</string>
+    <string name="runtime_log_channel_description">Shown while runtime log capture is active; disappears when stopped</string>
+    <string name="runtime_log_notification_title">Capturing runtime logs</string>
+    <string name="runtime_log_notification_body">Only Diting\'s own runtime logs are recorded; stops immediately when closed</string>
+    <string name="runtime_log_notification_stop">Stop</string>
 </resources>

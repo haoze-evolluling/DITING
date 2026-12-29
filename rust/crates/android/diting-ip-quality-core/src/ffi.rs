@@ -110,14 +110,14 @@ mod tests {
             "body": r#"{"status":"success","as":"AS15169 Google LLC","isp":"Google"}"#,
         }))
         .unwrap();
-        assert_eq!(source["status"], "命中");
+        assert_eq!(source["status"], "hit");
         let report = handle_operation(&json!({
             "op": "summarize",
             "ip": "1.2.3.4",
             "sources": [source],
         }))
         .unwrap();
-        assert_eq!(report["ipType"], "机房");
+        assert_eq!(report["ipType"], "hosting");
         assert!(handle_operation(&json!({
             "op": "sourceResult",
             "source": "nope",

@@ -124,9 +124,9 @@ class _RuleTestPageState extends ConsumerState<RuleTestPage> {
                       onChanged: (value) => setState(() => _qtype = value),
                     ),
                     const Spacer(),
-                    FilledButton(
+                    TonalButton(
+                      label: context.l10n.ruleTestRun,
                       onPressed: _loading ? null : _run,
-                      child: Text(context.l10n.ruleTestRun),
                     ),
                   ],
                 ),

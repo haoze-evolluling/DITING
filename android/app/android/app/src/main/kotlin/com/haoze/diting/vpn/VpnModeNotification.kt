@@ -46,24 +46,24 @@ internal object VpnModeNotification {
         val status = NotificationSettings.runningText(
             context,
             profile.notificationMode,
-            "运行中",
+            context.getString(R.string.vpn_notification_running),
         )
         val detail = NotificationStatsLine.compose(context, withSpeed = profile.showSpeedLine)
         val body = if (detail == null) status else "$status\n$detail"
         val builder = NotificationCompat.Builder(context, profile.channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("$label · ${profile.modeTitle}")
+            .setContentTitle("$label · ${context.getString(profile.modeTitleRes)}")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(openIntent)
-            .addAction(0, "停止", stopIntent)
+            .addAction(0, context.getString(R.string.vpn_notification_stop), stopIntent)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(NotificationSettings.persistent(context))
         if (profile.pauseAction) {
-            builder.addAction(0, "暂停1小时", pauseIntent)
+            builder.addAction(0, context.getString(R.string.vpn_notification_pause), pauseIntent)
         }
         return builder.build()
     }

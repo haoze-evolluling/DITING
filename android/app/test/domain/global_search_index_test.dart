@@ -166,4 +166,47 @@ void main() {
       isNot(contains('/home/status')),
     );
   });
+
+  test('english synonyms match routes in both locales', () {
+    for (final locale in const [Locale('zh'), Locale('en')]) {
+      final l10n = lookupAppL10n(locale);
+      final entries = buildGlobalSearchIndex(l10n);
+      expect(
+        filterGlobalSearch(entries, 'font size').map((entry) => entry.route),
+        contains('/font-size'),
+      );
+      expect(
+        filterGlobalSearch(entries, 'wallpaper').map((entry) => entry.route),
+        contains('/theme/background'),
+      );
+      expect(
+        filterGlobalSearch(entries, 'transparency').map((entry) => entry.route),
+        contains('/theme/home-opacity'),
+      );
+      expect(
+        filterGlobalSearch(
+          entries,
+          'battery optimization',
+        ).map((entry) => entry.route),
+        contains('/settings/background'),
+      );
+      expect(
+        filterGlobalSearch(entries, 'dns provider').map((entry) => entry.route),
+        contains('/hub/providers'),
+      );
+    }
+  });
+
+  test('chinese keywords still match in the english locale', () {
+    final l10n = lookupAppL10n(const Locale('en'));
+    final entries = buildGlobalSearchIndex(l10n);
+    expect(
+      filterGlobalSearch(entries, '域名白名单').map((entry) => entry.route),
+      contains('/rules/allow'),
+    );
+    expect(
+      filterGlobalSearch(entries, '开机自启动').map((entry) => entry.route),
+      contains('/settings/background'),
+    );
+  });
 }

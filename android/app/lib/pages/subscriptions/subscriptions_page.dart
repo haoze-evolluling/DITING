@@ -268,9 +268,9 @@ class _SubscriptionsPageState extends ConsumerState<SubscriptionsPage> {
                   label: context.l10n.subsEmptyLabel,
                   description: context.l10n.subsEmptyDescription,
                   illustration: NullStatusIllustration.rules,
-                  action: FilledButton(
+                  action: TonalButton(
+                    label: context.l10n.subsAdd,
                     onPressed: () => context.push(SubscriptionFormPaths.add),
-                    child: Text(context.l10n.subsAdd),
                   ),
                 ),
               ),

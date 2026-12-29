@@ -9542,4 +9542,10 @@ class AppL10nZh extends AppL10n {
   @override
   String get agentParamsTemplatePrivacyPrompt =>
       '你是一名数字隐私与数据保护合规审计师。重点分析该域名是否涉及未经授权的用户行为遥测、设备指纹追踪或广告归因统计。';
+
+  @override
+  String get ipQualityDetailConnectFailed => '无法连接';
+
+  @override
+  String get ipQualityDetailInvalidJson => '响应不是合法 JSON';
 }

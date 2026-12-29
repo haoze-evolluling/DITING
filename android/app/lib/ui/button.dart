@@ -28,6 +28,8 @@ enum TonalButtonSize {
   final double icon;
 }
 
+enum TonalButtonVariant { filled, outlined }
+
 class TonalButtonGroup extends StatefulWidget {
   const TonalButtonGroup({
     super.key,
@@ -112,6 +114,7 @@ class TonalButton extends StatelessWidget {
   const TonalButton({
     super.key,
     this.size = TonalButtonSize.section,
+    this.variant = TonalButtonVariant.filled,
     this.glyph,
     this.icon,
     required this.label,
@@ -119,6 +122,7 @@ class TonalButton extends StatelessWidget {
   }) : assert(glyph == null || icon == null);
 
   final TonalButtonSize size;
+  final TonalButtonVariant variant;
   final IconData? glyph;
   final Widget? icon;
   final String label;
@@ -129,16 +133,20 @@ class TonalButton extends StatelessWidget {
     final glyph = this.glyph;
     final icon = this.icon ?? (glyph == null ? null : Icon(glyph));
     final label = Text(this.label);
+    final outlined = variant == TonalButtonVariant.outlined;
     return ElasticPress(
       enabled: onPressed != null,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: context.raisedSurfaceLevel.colorOf(context.colorScheme),
+          color: outlined
+              ? Colors.transparent
+              : context.raisedSurfaceLevel.colorOf(context.colorScheme),
           shape: AppShape.standard,
         ),
         child: TonalButtonTheme(
           grouped: true,
           size: size,
+          variant: variant,
           child: icon == null
               ? FilledButton(onPressed: onPressed, child: label)
               : FilledButton.icon(
@@ -158,12 +166,14 @@ class TonalButtonTheme extends StatelessWidget {
     this.grouped = false,
     this.glass = false,
     this.size = TonalButtonSize.bar,
+    this.variant = TonalButtonVariant.filled,
     required this.child,
   });
 
   final bool grouped;
   final bool glass;
   final TonalButtonSize size;
+  final TonalButtonVariant variant;
   final Widget child;
 
   static bool glassOf(BuildContext context) =>
@@ -173,13 +183,14 @@ class TonalButtonTheme extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final outlined = variant == TonalButtonVariant.outlined;
     final goo = !grouped && GooSurface.of(context);
     final paned = glass && !grouped && !goo;
-    final fill = grouped || paned || goo
+    final fill = outlined || grouped || paned || goo
         ? Colors.transparent
         : context.raisedSurfaceLevel.colorOf(colorScheme);
-    final foreground = colorScheme.onSurface;
-    final disabledForeground = foreground.withValues(alpha: 0.38);
+    final foreground = outlined ? colorScheme.primary : colorScheme.onSurface;
+    final disabledForeground = colorScheme.onSurface.withValues(alpha: 0.38);
     ButtonStyle? paneOf(bool Function(Set<WidgetState> states) tinted) {
       if (!paned) {
         return null;
@@ -245,11 +256,20 @@ class TonalButtonTheme extends StatelessWidget {
     final filledFeedback = feedback(
       filledPane,
       standsOff: !grouped,
-      ring: focusRingStyle(
-        colorScheme,
-        fill: paned || !grouped ? colorScheme.primary : null,
-        standsOff: !grouped,
-      ),
+      ring: outlined
+          ? ButtonStyle(
+              side: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.focused)) {
+                  return focusRingSide(colorScheme, standsOff: paned);
+                }
+                return BorderSide(color: colorScheme.outlineVariant);
+              }),
+            )
+          : focusRingStyle(
+              colorScheme,
+              fill: paned || !grouped ? colorScheme.primary : null,
+              standsOff: !grouped,
+            ),
     );
     final themed = IconButtonTheme(
       data: IconButtonThemeData(
@@ -276,14 +296,28 @@ class TonalButtonTheme extends StatelessWidget {
         data: FilledButtonThemeData(
           style: filledFeedback.merge(
             FilledButton.styleFrom(
-              backgroundColor: grouped ? fill : null,
-              foregroundColor: grouped
+              backgroundColor: outlined
+                  ? Colors.transparent
+                  : grouped
+                  ? fill
+                  : null,
+              foregroundColor: outlined
+                  ? foreground
+                  : grouped
                   ? foreground
                   : paned
                   ? colorScheme.onPrimary
                   : null,
-              disabledBackgroundColor: grouped ? fill : null,
-              disabledForegroundColor: grouped ? disabledForeground : null,
+              disabledBackgroundColor: outlined
+                  ? Colors.transparent
+                  : grouped
+                  ? fill
+                  : null,
+              disabledForegroundColor: outlined
+                  ? disabledForeground
+                  : grouped
+                  ? disabledForeground
+                  : null,
               minimumSize: Size.square(size.button),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               shape: AppShape.standard,

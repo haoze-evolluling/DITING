@@ -55,9 +55,9 @@ class ObsFailure extends StatelessWidget {
                   .of(context)
                   .copyWith(color: colorScheme.onSurfaceVariant),
             ),
-            FilledButton(
+            TonalButton(
+              label: context.l10n.obsRetry,
               onPressed: onRetry,
-              child: Text(context.l10n.obsRetry),
             ),
           ],
         ),

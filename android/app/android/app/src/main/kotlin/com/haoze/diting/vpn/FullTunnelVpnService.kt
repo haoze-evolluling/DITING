@@ -71,7 +71,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         VpnReclaimer(
             service = this,
             workMode = profile.workMode,
-            modeTitle = profile.modeTitle,
+            modeTitleRes = profile.modeTitleRes,
             channelId = profile.channelId,
             notificationId = profile.notificationId,
             stopIntent = { VpnServiceApi.stopIntent(this, profile) },
@@ -90,8 +90,8 @@ internal abstract class FullTunnelVpnService : VpnService() {
         VpnServiceForeground.createChannel(
             this,
             profile.channelId,
-            profile.channelName,
-            profile.channelDescription,
+            getString(profile.channelNameRes),
+            getString(profile.channelDescriptionRes),
         )
     }
 

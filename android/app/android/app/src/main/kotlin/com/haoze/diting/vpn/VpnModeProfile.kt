@@ -1,5 +1,6 @@
 package com.haoze.diting.vpn
 
+import com.haoze.diting.R
 import com.haoze.diting.core.rule.RuleDataset
 import com.haoze.diting.express.ExpressVpnService
 import com.haoze.diting.normal.DitingVpnService
@@ -12,10 +13,10 @@ internal class VpnModeProfile(
     val serviceClass: Class<out FullTunnelVpnService>,
     val runtime: VpnRuntime,
     val channelId: String,
-    val channelName: String,
-    val channelDescription: String,
+    val channelNameRes: Int,
+    val channelDescriptionRes: Int,
     val notificationId: Int,
-    val modeTitle: String,
+    val modeTitleRes: Int,
     val notificationMode: NotificationMode,
     val startAction: String,
     val stopAction: String,
@@ -41,10 +42,10 @@ internal class VpnModeProfile(
             serviceClass = DitingVpnService::class.java,
             runtime = VpnRuntime.NORMAL,
             channelId = "diting_vpn",
-            channelName = "VPN 服务",
-            channelDescription = "保持 VPN 隧道运行",
+            channelNameRes = R.string.vpn_channel_name_normal,
+            channelDescriptionRes = R.string.vpn_channel_description_normal,
             notificationId = 1001,
-            modeTitle = "普通模式",
+            modeTitleRes = R.string.vpn_mode_title_normal,
             notificationMode = NotificationMode.NORMAL,
             startAction = "com.haoze.diting.START_VPN",
             stopAction = "com.haoze.diting.STOP_VPN",
@@ -65,10 +66,10 @@ internal class VpnModeProfile(
             serviceClass = ExpressVpnService::class.java,
             runtime = VpnRuntime.EXPRESS,
             channelId = "channel_express",
-            channelName = "简洁模式",
-            channelDescription = "仅接管 DNS 查询，其余流量直连",
+            channelNameRes = R.string.vpn_channel_name_express,
+            channelDescriptionRes = R.string.vpn_channel_description_express,
             notificationId = 2003,
-            modeTitle = "简洁模式",
+            modeTitleRes = R.string.vpn_mode_title_express,
             notificationMode = NotificationMode.EXPRESS,
             startAction = "com.haoze.diting.express.START_VPN",
             stopAction = "com.haoze.diting.express.STOP_VPN",

@@ -388,9 +388,9 @@ class _RulesPageState extends ConsumerState<RulesPage>
                   illustration: NullStatusIllustration.rules,
                   action: searching
                       ? null
-                      : FilledButton(
+                      : TonalButton(
+                          label: l10n.ruleAddForKind(kindTitle),
                           onPressed: _addRule,
-                          child: Text(l10n.ruleAddForKind(kindTitle)),
                         ),
                 ),
               ),

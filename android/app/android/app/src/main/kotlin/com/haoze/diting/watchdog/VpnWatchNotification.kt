@@ -40,9 +40,9 @@ object VpnWatchNotification {
         )
         val label = context.applicationInfo.loadLabel(context.packageManager).toString()
         val body = when (phase) {
-            Phase.CHECKING -> "VPN 连接已中断，正在检测通道状态"
-            Phase.OCCUPIED -> "VPN 通道被其他应用占用，释放后将自动重新连接"
-            Phase.NEEDS_CONSENT -> "VPN 通道已空闲，点击重新连接"
+            Phase.CHECKING -> context.getString(R.string.vpn_watch_checking)
+            Phase.OCCUPIED -> context.getString(R.string.vpn_watch_occupied)
+            Phase.NEEDS_CONSENT -> context.getString(R.string.vpn_watch_needs_consent)
         }
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
@@ -50,7 +50,7 @@ object VpnWatchNotification {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(openPending)
-            .addAction(0, "停止", stopPending)
+            .addAction(0, context.getString(R.string.vpn_notification_stop), stopPending)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
