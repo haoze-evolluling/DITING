@@ -21,16 +21,25 @@ class RecordingSettingsCard extends ConsumerStatefulWidget {
 }
 
 class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, PageVisibilityMixin<RecordingSettingsCard> {
   bool _busy = false;
+  bool _capturing = false;
+  bool _visible = false;
+  bool _foreground = true;
+  bool _started = false;
   Timer? _poll;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    _foreground =
+        lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _refreshStatus();
+      if (!mounted) return;
+      _started = true;
+      _refreshStatus();
     });
   }
 
@@ -42,8 +51,21 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
   }
 
   @override
+  void onPageVisibilityChanged(bool visible) {
+    _visible = visible;
+    _syncPolling();
+    if (visible && _started) {
+      _refreshStatus(force: true);
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (_foreground == foreground) return;
+    _foreground = foreground;
+    _syncPolling();
+    if (foreground) {
       _refreshStatus(force: true);
     }
   }
@@ -52,19 +74,21 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
     if (_busy && !force) return;
     final status = await ref.read(runtimeLogStatusProvider.notifier).refresh();
     if (!mounted) return;
-    _syncPolling(status.capturing);
+    _capturing = status.capturing;
+    _syncPolling();
   }
 
-  void _syncPolling(bool capturing) {
-    if (!capturing) {
+  void _syncPolling() {
+    if (_capturing && _visible && _foreground) {
+      _poll ??= Timer.periodic(const Duration(seconds: 2), (_) {
+        if (_visible && _foreground) {
+          _refreshStatus();
+        }
+      });
+    } else {
       _poll?.cancel();
       _poll = null;
-      return;
     }
-    _poll ??= Timer.periodic(
-      const Duration(seconds: 2),
-      (_) => _refreshStatus(),
-    );
   }
 
   Future<void> _onToggle(bool value) async {
@@ -73,7 +97,8 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
       await ref.read(runtimeLogStatusProvider.notifier).stop();
       if (!mounted) return;
       setState(() => _busy = false);
-      _syncPolling(false);
+      _capturing = false;
+      _syncPolling();
       showAppSnack(context, context.l10n.troubleshootStoppedToast);
       return;
     }
@@ -99,7 +124,8 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
     final started = await ref.read(runtimeLogStatusProvider.notifier).start();
     if (!mounted) return;
     setState(() => _busy = false);
-    _syncPolling(started);
+    _capturing = started;
+    _syncPolling();
     showAppSnack(
       context,
       started
@@ -133,7 +159,10 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
       next,
     ) {
       final status = next.value;
-      if (status != null) _syncPolling(status.capturing);
+      if (status != null) {
+        _capturing = status.capturing;
+        _syncPolling();
+      }
     });
     final status = ref.watch(runtimeLogStatusProvider).value;
     final capturing = status?.capturing ?? false;

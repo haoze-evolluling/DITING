@@ -29,7 +29,8 @@ class OutboundProxyPage extends ConsumerStatefulWidget {
   ConsumerState<OutboundProxyPage> createState() => _OutboundProxyPageState();
 }
 
-class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
+class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage>
+    with WidgetsBindingObserver, PageVisibilityMixin<OutboundProxyPage> {
   final _host = TextEditingController();
   final _port = TextEditingController();
   final _username = TextEditingController();
@@ -37,17 +38,23 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
 
   OutboundProxyConfig? _loaded;
   bool _saving = false;
+  bool _visible = false;
+  bool _foreground = true;
 
   Timer? _poll;
 
   @override
   void initState() {
     super.initState();
-    _poll = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    _foreground =
+        lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
     _host.dispose();
     _port.dispose();
@@ -56,12 +63,44 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
     super.dispose();
   }
 
+  @override
+  void onPageVisibilityChanged(bool visible) {
+    _visible = visible;
+    _syncPolling(ref.read(outboundProxyConfigProvider).value);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (_foreground == foreground) {
+      return;
+    }
+    _foreground = foreground;
+    _syncPolling(ref.read(outboundProxyConfigProvider).value);
+  }
+
+  void _syncPolling(OutboundProxyConfig? config) {
+    final connecting =
+        config != null && config.enabled && config.status == 'connecting';
+    if (connecting && _visible && _foreground) {
+      _poll ??= Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    } else {
+      _poll?.cancel();
+      _poll = null;
+    }
+  }
+
   void _tick() {
     if (!mounted) {
       return;
     }
     final config = ref.read(outboundProxyConfigProvider).value;
-    if (config == null || !config.enabled || config.status != 'connecting') {
+    if (!_visible ||
+        !_foreground ||
+        config == null ||
+        !config.enabled ||
+        config.status != 'connecting') {
+      _syncPolling(config);
       return;
     }
     _bump();
@@ -179,6 +218,7 @@ class _OutboundProxyPageState extends ConsumerState<OutboundProxyPage> {
     final l10n = context.l10n;
     final asyncConfig = ref.watch(outboundProxyConfigProvider);
     final config = asyncConfig.value;
+    _syncPolling(config);
     if (config == null) {
       return CommonScaffold(
         title: l10n.hubOutboundProxy,

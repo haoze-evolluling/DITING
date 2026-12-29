@@ -1,12 +1,11 @@
 library;
 
-import 'dart:async';
-
 import 'package:diting_android/pages/network/app_insights_view.dart';
 import 'package:diting_android/pages/network/flow_connections_view.dart';
 import 'package:diting_android/state/flow_providers.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
+import 'package:diting_android/widgets/active_polling.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,26 +21,39 @@ class ConnectionMonitorPage extends ConsumerStatefulWidget {
 }
 
 class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage>
-    with SingleTickerProviderStateMixin {
-  Timer? _timer;
+    with
+        SingleTickerProviderStateMixin,
+        WidgetsBindingObserver,
+        ActivePollingMixin<ConnectionMonitorPage> {
   late final _tabs = CommonTabController(length: 2, vsync: this);
 
   ConnectionMonitorTab get _tab => ConnectionMonitorTab.values[_tabs.index];
 
   @override
+  Duration get pollInterval => const Duration(seconds: 2);
+
+  @override
+  bool get pollOnStart => false;
+
+  @override
   void initState() {
     super.initState();
     _tabs.addListener(_syncTab);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _refresh(full: true);
-      _timer = Timer.periodic(const Duration(seconds: 2), (_) => _refresh());
-    });
+  }
+
+  @override
+  void didStartPolling() {
+    _refresh(full: true);
+  }
+
+  @override
+  Future<void> poll(PollGuard isCurrent) async {
+    if (!isCurrent()) return;
+    await ref.read(flowViewProvider.notifier).refresh();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _tabs
       ..removeListener(_syncTab)
       ..dispose();
@@ -90,9 +102,7 @@ class _ConnectionMonitorPageState extends ConsumerState<ConnectionMonitorPage>
             child: CommonTabBarView(
               controller: _tabs,
               children: [
-                _TabBody(
-                  children: [FlowConnectionsView(rows: rows)],
-                ),
+                _TabBody(children: [FlowConnectionsView(rows: rows)]),
                 _TabBody(
                   children: [
                     AppInsightsView(

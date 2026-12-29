@@ -23,10 +23,13 @@ class BlockPausePage extends ConsumerStatefulWidget {
   ConsumerState<BlockPausePage> createState() => _BlockPausePageState();
 }
 
-class _BlockPausePageState extends ConsumerState<BlockPausePage> {
+class _BlockPausePageState extends ConsumerState<BlockPausePage>
+    with WidgetsBindingObserver, PageVisibilityMixin<BlockPausePage> {
   BlockPauseState? _state;
   String? _error;
   bool _busy = false;
+  bool _visible = false;
+  bool _foreground = true;
   Timer? _ticker;
 
   int _selectedMinutes = _presetMinutes.first;
@@ -34,22 +37,51 @@ class _BlockPausePageState extends ConsumerState<BlockPausePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    _foreground =
+        lifecycleState == null || lifecycleState == AppLifecycleState.resumed;
     _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     super.dispose();
   }
 
+  @override
+  void onPageVisibilityChanged(bool visible) {
+    _visible = visible;
+    _syncTicker();
+    if (visible && mounted && _state != null) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (_foreground == foreground) return;
+    _foreground = foreground;
+    _syncTicker();
+    if (foreground && mounted && _state != null) {
+      setState(() {});
+    }
+  }
+
   void _syncTicker() {
-    if (_state?.paused ?? false) {
+    final paused = _state?.paused ?? false;
+    if (paused && _visible && _foreground) {
       _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
-        if (_state?.paused ?? false) {
-          setState(() {});
-        } else {
+        if (!_visible || !_foreground) {
+          _syncTicker();
+          return;
+        }
+        setState(() {});
+        if (!(_state?.paused ?? false)) {
           _syncTicker();
         }
       });
