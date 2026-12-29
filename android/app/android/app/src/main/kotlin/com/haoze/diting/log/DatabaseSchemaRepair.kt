@@ -23,6 +23,7 @@ internal object DatabaseSchemaRepair {
     private val logIndexes = listOf(
         "CREATE INDEX IF NOT EXISTS index_dns_cache_expiresAt ON dns_cache (expiresAt)",
         "CREATE INDEX IF NOT EXISTS index_dns_cache_lastHitAt ON dns_cache (lastHitAt)",
+        "CREATE INDEX IF NOT EXISTS index_dns_cache_lastHitAt_createdAt ON dns_cache (COALESCE(lastHitAt, createdAt))",
         "CREATE INDEX IF NOT EXISTS index_dns_cache_queryName ON dns_cache (queryName)",
         "CREATE INDEX IF NOT EXISTS index_dns_cache_queryType_expiresAt ON dns_cache (queryType, expiresAt)",
         "CREATE INDEX IF NOT EXISTS index_dns_log_timestamp ON dns_log (timestamp)",

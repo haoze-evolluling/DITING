@@ -8,6 +8,8 @@ typedef AutomationWriteHook = void Function();
 class AutomationRepository {
   AutomationRepository(this._db, {this.onChanged});
 
+  static const maxEventRows = 1000;
+
   final Database _db;
 
   final AutomationWriteHook? onChanged;
@@ -86,6 +88,12 @@ class AutomationRepository {
 
   Future<void> logEvent(AutomationEvent event) async {
     await _db.insert('automation_event', event.toRow());
+    await _db.rawDelete(
+      'DELETE FROM automation_event WHERE id IN ('
+      'SELECT id FROM automation_event ORDER BY ts DESC, id DESC '
+      'LIMIT -1 OFFSET ?)',
+      [maxEventRows],
+    );
     _changed();
   }
 }

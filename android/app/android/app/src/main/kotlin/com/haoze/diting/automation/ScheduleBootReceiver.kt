@@ -10,10 +10,17 @@ class ScheduleBootReceiver : BroadcastReceiver() {
         val action: String = intent.action ?: return
         if (action !in HANDLED_ACTIONS) return
         val appContext: Context = context.applicationContext
-        runCatching { ScheduleController.syncNext(appContext) }
-            .onFailure { Log.w(TAG, "开机/时间变化后重排定时失败", it) }
-        runCatching { ScheduleController.install(appContext) }
-            .onFailure { Log.w(TAG, "开机/时间变化后安装心跳任务失败", it) }
+        val pendingResult: PendingResult = goAsync()
+        Thread({
+            try {
+                runCatching { ScheduleController.syncNext(appContext) }
+                    .onFailure { Log.w(TAG, "开机/时间变化后重排定时失败", it) }
+                runCatching { ScheduleController.install(appContext) }
+                    .onFailure { Log.w(TAG, "开机/时间变化后安装心跳任务失败", it) }
+            } finally {
+                pendingResult.finish()
+            }
+        }, "diting-schedule-boot").apply { isDaemon = true }.start()
     }
 
     companion object {

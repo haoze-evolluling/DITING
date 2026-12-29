@@ -148,18 +148,19 @@ internal object AutoCleanupRunner {
         orderColumn: String,
         maxRows: Int,
     ): Int {
+        var remaining = countRows(db, table) - maxRows
+        if (remaining <= 0) return 0
         var total = 0
-        while (true) {
-            val count = countRows(db, table)
-            val excess = count - maxRows
-            if (excess <= 0) return total
-            val limit = minOf(BATCH_ROWS.toLong(), excess).toInt()
+        while (remaining > 0) {
+            val limit = minOf(BATCH_ROWS.toLong(), remaining).toInt()
             val where = "rowid IN (" +
                 "SELECT rowid FROM $table ORDER BY $orderColumn ASC, rowid ASC LIMIT $limit)"
             val deleted = runCatching { db.delete(table, where, null) }.getOrDefault(0)
-            total += deleted
             if (deleted <= 0) return total
+            total += deleted
+            remaining -= deleted
         }
+        return total
     }
 
     private fun countRows(db: SQLiteDatabase, table: String): Long = runCatching {

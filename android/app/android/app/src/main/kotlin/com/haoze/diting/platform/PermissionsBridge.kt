@@ -16,7 +16,8 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCallHandler {
+class PermissionsBridge(private val activity: Activity) :
+    MethodChannel.MethodCallHandler, DisposableBridge {
 
     companion object {
         const val CHANNEL = "com.haoze.diting/permissions"
@@ -29,6 +30,8 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
         private const val REQUEST_SETTINGS = 0x5804
     }
 
+    private val workers = singleThreadExecutor("diting-permissions")
+
     private var pending: MethodChannel.Result? = null
 
     private var pendingPermission: String? = null
@@ -37,9 +40,15 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
     }
 
+    override fun dispose() {
+        workers.shutdown()
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "states" -> result.success(states())
+            "states" -> workers.execute {
+                ChannelResults.ship(result, runCatching { states() }, "states_failed")
+            }
             "request" -> request(call.argument<String>("permission").orEmpty(), result)
             "openNotificationSettings" -> result.success(openNotificationSettings())
             "openAppSettings" -> result.success(openAppSettings())
@@ -54,6 +63,22 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
         "batteryOptimization" to isIgnoringBatteryOptimizations(),
         "overlay" to FloatingLogOverlay.canDrawOverlays(activity),
     )
+
+    private fun shipStates(
+        result: MethodChannel.Result,
+        extra: Map<String, Any> = emptyMap(),
+    ) {
+        workers.execute {
+            runCatching { states() }.fold(
+                onSuccess = { snapshot ->
+                    ChannelResults.success(result, snapshot + extra)
+                },
+                onFailure = { error ->
+                    ChannelResults.error(result, "states_failed", error)
+                },
+            )
+        }
+    }
 
     private fun isVpnGranted(): Boolean = runCatching {
         VpnService.prepare(activity) == null
@@ -104,7 +129,7 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
     private fun requestVpn(result: MethodChannel.Result) {
         val intent = runCatching { VpnService.prepare(activity) }.getOrNull()
         if (intent == null) {
-            result.success(states())
+            shipStates(result)
             return
         }
         pending = result
@@ -118,11 +143,11 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
     private fun requestNotification(result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             openNotificationSettings()
-            result.success(states())
+            shipStates(result)
             return
         }
         if (isNotificationGranted()) {
-            result.success(states())
+            shipStates(result)
             return
         }
         pending = result
@@ -140,7 +165,7 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
 
     private fun requestAppList(result: MethodChannel.Result) {
         if (isAppListGranted()) {
-            result.success(states())
+            shipStates(result)
             return
         }
         pending = result
@@ -152,13 +177,13 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
             )
         }.onFailure {
             pending = null
-            result.success(states())
+            shipStates(result)
         }
     }
 
     private fun requestBatteryOptimization(result: MethodChannel.Result) {
         if (isIgnoringBatteryOptimizations()) {
-            result.success(states())
+            shipStates(result)
             return
         }
         val intent = BatteryOptimizationProbe.requestIntent(activity)
@@ -166,13 +191,13 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
         runCatching { activity.startActivityForResult(intent, REQUEST_SETTINGS) }
             .onFailure {
                 pending = null
-                result.success(states())
+                shipStates(result)
             }
     }
 
     private fun requestOverlay(result: MethodChannel.Result) {
         if (FloatingLogOverlay.canDrawOverlays(activity)) {
-            result.success(states())
+            shipStates(result)
             return
         }
         val intent = Intent(
@@ -183,7 +208,7 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
         runCatching { activity.startActivityForResult(intent, REQUEST_SETTINGS) }
             .onFailure {
                 pending = null
-                result.success(states())
+                shipStates(result)
             }
     }
 
@@ -212,11 +237,11 @@ class PermissionsBridge(private val activity: Activity) : MethodChannel.MethodCa
         pendingPermission = null
         if (permission == "batteryOptimization") {
             BatteryOptimizationProbe.awaitSettled(activity) {
-                result.success(states() + mapOf("result" to resultCode))
+                shipStates(result, mapOf("result" to resultCode))
             }
             return
         }
-        result.success(states() + mapOf("result" to resultCode))
+        shipStates(result, mapOf("result" to resultCode))
     }
 
     private fun openNotificationSettings(): Boolean = runCatching {

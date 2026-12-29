@@ -82,7 +82,7 @@ class MainActivity : FlutterActivity() {
         platformBridge = PlatformBridge(this).also { it.register(messenger) }
         UpdateBridge(this).register(messenger)
         backgroundBridge = BackgroundBridge(this).also { it.register(messenger) }
-        permissionsBridge = PermissionsBridge(this).also { it.register(messenger) }
+        permissionsBridge = track(PermissionsBridge(this).also { it.register(messenger) })
         TileBridge(this).register(messenger)
         deepLinkBridge = DeepLinkBridge(this).also { it.register(messenger) }
         LauncherIconBridge(this).register(messenger)

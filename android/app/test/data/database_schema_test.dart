@@ -44,6 +44,7 @@ void main() {
     }
     expect(logs, contains('index_dns_log_clientIp_timestamp'));
     expect(logs, contains('index_dns_log_upstream_provider_timestamp'));
+    expect(logs, contains('index_dns_cache_lastHitAt_createdAt'));
     expect(logs, contains('app_traffic_hourly'));
     expect(logs, contains('index_app_traffic_hourly_date'));
   });

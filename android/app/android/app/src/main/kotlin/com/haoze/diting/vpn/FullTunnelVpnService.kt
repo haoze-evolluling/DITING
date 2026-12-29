@@ -235,7 +235,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         runtime.setPersistedRunning(this, true)
         speedTicker.start()
         runtime.publish(this, profile.startConfig.toMap(args))
-        AutoCleanupServiceLoop.start(this)
+        AutoCleanupServiceLoop.acquire(this, AutoCleanupServiceLoop.OWNER_VPN)
         worker = TunnelRunner.start(
             context = this,
             engine = rustEngine,
@@ -497,7 +497,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         worker = null
         speedTicker.stop()
         TrafficRateMonitor.reset()
-        AutoCleanupServiceLoop.stop()
+        AutoCleanupServiceLoop.release(AutoCleanupServiceLoop.OWNER_VPN)
     }
 
     private fun releaseResources() {
@@ -508,7 +508,7 @@ internal abstract class FullTunnelVpnService : VpnService() {
         worker = null
         speedTicker.stop()
         TrafficRateMonitor.reset()
-        AutoCleanupServiceLoop.stop()
+        AutoCleanupServiceLoop.release(AutoCleanupServiceLoop.OWNER_VPN)
     }
 
     @Synchronized

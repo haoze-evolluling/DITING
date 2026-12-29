@@ -67,6 +67,30 @@ class AutoCleanupRunnerTest {
         assertEquals(7L, minTimestamp("dns_log"))
     }
 
+    @Test
+    fun `row limit deletes large tables across batches`() {
+        db.beginTransaction()
+        try {
+            for (timestamp in 10 until 12_010) {
+                db.execSQL("INSERT INTO dns_log (timestamp) VALUES ($timestamp)")
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+
+        val removed = AutoCleanupRunner.trimToLimit(
+            db = db,
+            table = "dns_log",
+            orderColumn = "timestamp",
+            maxRows = 1_000,
+        )
+
+        assertEquals(11_010, removed)
+        assertEquals(1_000L, count("dns_log"))
+        assertEquals(11_010L, minTimestamp("dns_log"))
+    }
+
     private fun count(table: String): Long = db.rawQuery(
         "SELECT COUNT(*) FROM $table",
         null,

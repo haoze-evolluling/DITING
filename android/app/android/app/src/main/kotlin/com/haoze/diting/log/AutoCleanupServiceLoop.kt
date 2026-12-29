@@ -11,10 +11,15 @@ internal object AutoCleanupServiceLoop {
     private const val INITIAL_DELAY_MS = 30 * 1000L
     private const val INTERVAL_MS = 60 * 60 * 1000L
 
+    const val OWNER_VPN = "vpn"
+    const val OWNER_SERVER = "server"
+
+    private val owners = HashSet<String>()
     private var executor: ScheduledExecutorService? = null
 
     @Synchronized
-    fun start(context: Context) {
+    fun acquire(context: Context, owner: String) {
+        owners.add(owner)
         if (executor != null) return
         val appContext = context.applicationContext
         val scheduler = singleThreadScheduledExecutor("diting-auto-cleanup")
@@ -32,8 +37,13 @@ internal object AutoCleanupServiceLoop {
     }
 
     @Synchronized
-    fun stop() {
+    fun release(owner: String) {
+        if (!owners.remove(owner)) return
+        if (owners.isNotEmpty()) return
         executor?.shutdownNow()
         executor = null
     }
+
+    @Synchronized
+    internal fun isRunning(): Boolean = executor != null
 }

@@ -190,6 +190,8 @@ object AutomationEngine {
                 arrayOf(ruleId),
             )
         }.onFailure { Log.w(TAG, "写入自动化事件失败", it) }
+        runCatching { AutomationEvents.trim(db) }
+            .onFailure { Log.w(TAG, "清理自动化事件失败", it) }
     }
 }
 

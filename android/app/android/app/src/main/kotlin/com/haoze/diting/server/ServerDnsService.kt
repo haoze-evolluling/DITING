@@ -212,7 +212,7 @@ class ServerDnsService : Service() {
                 localIpv6Bypass = localIpv6Bypass,
             )
             publishState(notifyBar = false)
-            AutoCleanupServiceLoop.start(this)
+            AutoCleanupServiceLoop.acquire(this, AutoCleanupServiceLoop.OWNER_SERVER)
             startMonitor()
             publishState(notifyBar = true)
             Log.i(TAG, "server DNS listening on 0.0.0.0:${if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT}")
@@ -440,6 +440,7 @@ class ServerDnsService : Service() {
                 localTakeover = localTakeoverActive,
                 localIpv6Bypass = localIpv6Bypass,
             )
+            AutoCleanupServiceLoop.acquire(this, AutoCleanupServiceLoop.OWNER_SERVER)
             publishState(notifyBar = true)
         } catch (t: Throwable) {
             lastError = t.reason()
@@ -520,6 +521,7 @@ class ServerDnsService : Service() {
         cancelRestart()
         monitorTask?.cancel(false)
         monitorTask = null
+        AutoCleanupServiceLoop.release(AutoCleanupServiceLoop.OWNER_SERVER)
         val plane = dataPlane
         dataPlane = null
         val current = engine
