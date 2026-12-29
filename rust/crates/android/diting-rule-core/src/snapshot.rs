@@ -36,8 +36,12 @@ pub struct SnapshotInput {
 }
 
 pub fn build(input: &SnapshotInput) -> String {
+    String::from_utf8(build_bytes(input)).expect("a snapshot document is valid UTF-8")
+}
+
+pub fn build_bytes(input: &SnapshotInput) -> Vec<u8> {
     with_document(input, |document| {
-        serde_json::to_string(document).expect("a snapshot document is always serializable")
+        serde_json::to_vec(document).expect("a snapshot document is always serializable")
     })
 }
 
@@ -51,25 +55,25 @@ pub fn write_to_file(input: &SnapshotInput, path: &str) -> Result<(), String> {
 }
 
 fn with_document<R>(input: &SnapshotInput, run: impl FnOnce(&SnapshotJson<'_>) -> R) -> R {
-    let block = load(&input.block, true).block_export();
-    let allow = load(&input.allow, false).allow_export();
-    let app_rules = app_rules_json(&block, &allow, &input.app_allowlist);
+    let mut block = load(&input.block, true).block_export();
+    let mut allow = load(&input.allow, false).allow_export();
+    let app_rules = app_rules_json(&mut block, &mut allow, &input.app_allowlist);
     let document = SnapshotJson {
         filter_enabled: input.filter_enabled,
         block_trie_path: input.trie_paths[0].as_deref(),
         important_block_trie_path: input.trie_paths[1].as_deref(),
         allow_trie_path: input.trie_paths[2].as_deref(),
         important_allow_trie_path: input.trie_paths[3].as_deref(),
-        global_allow: allow.global_allow.clone(),
-        global_block: block.global_block.clone(),
-        global_important: block.global_important.clone(),
+        global_allow: std::mem::take(&mut allow.global_allow),
+        global_block: std::mem::take(&mut block.global_block),
+        global_important: std::mem::take(&mut block.global_important),
         app_rules,
         inverted_block: block
             .inverted
             .iter()
             .map(|rule| InvertedBlockJson {
-                pattern: &rule.pattern,
-                source: &rule.source,
+                pattern: rule.pattern,
+                source: rule.source,
                 important: rule.important,
                 excluded_apps: &rule.excluded,
             })
@@ -78,7 +82,7 @@ fn with_document<R>(input: &SnapshotInput, run: impl FnOnce(&SnapshotJson<'_>) -
             .inverted
             .iter()
             .map(|rule| InvertedAllowJson {
-                pattern: &rule.pattern,
+                pattern: rule.pattern,
                 excluded_apps: &rule.excluded,
             })
             .collect(),
@@ -90,19 +94,19 @@ fn with_document<R>(input: &SnapshotInput, run: impl FnOnce(&SnapshotJson<'_>) -
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct OrderedSet {
-    items: Vec<String>,
-    seen: HashSet<String>,
+struct OrderedSet<'a> {
+    items: Vec<&'a str>,
+    seen: HashSet<&'a str>,
 }
 
-impl OrderedSet {
-    fn insert(&mut self, value: &str) {
-        if self.seen.insert(value.to_string()) {
-            self.items.push(value.to_string());
+impl<'a> OrderedSet<'a> {
+    fn insert(&mut self, value: &'a str) {
+        if self.seen.insert(value) {
+            self.items.push(value);
         }
     }
 
-    fn extend(&mut self, values: &[String]) {
+    fn extend(&mut self, values: impl IntoIterator<Item = &'a str>) {
         for value in values {
             self.insert(value);
         }
@@ -114,22 +118,22 @@ impl OrderedSet {
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct Bucket {
-    exact: OrderedSet,
-    important_exact: OrderedSet,
-    wildcards: Vec<String>,
-    important_wildcards: Vec<String>,
+struct Bucket<'a> {
+    exact: OrderedSet<'a>,
+    important_exact: OrderedSet<'a>,
+    wildcards: Vec<&'a str>,
+    important_wildcards: Vec<&'a str>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct Buckets {
+struct Buckets<'a> {
     order: Vec<String>,
     index: HashMap<String, usize>,
-    entries: Vec<Bucket>,
+    entries: Vec<Bucket<'a>>,
 }
 
-impl Buckets {
-    fn entry(&mut self, package: &str) -> &mut Bucket {
+impl<'a> Buckets<'a> {
+    fn entry(&mut self, package: &str) -> &mut Bucket<'a> {
         let position = match self.index.get(package) {
             Some(&position) => position,
             None => {
@@ -143,7 +147,7 @@ impl Buckets {
         &mut self.entries[position]
     }
 
-    fn get(&self, package: &str) -> Option<&Bucket> {
+    fn get(&self, package: &str) -> Option<&Bucket<'a>> {
         self.index
             .get(package)
             .map(|&position| &self.entries[position])
@@ -151,35 +155,35 @@ impl Buckets {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Inverted {
-    pattern: String,
-    source: String,
+struct Inverted<'a> {
+    pattern: &'a str,
+    source: &'a str,
     important: bool,
     excluded: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Special {
-    pattern: String,
-    source: String,
+struct Special<'a> {
+    pattern: &'a str,
+    source: &'a str,
     important: bool,
-    app_scope: Option<String>,
+    app_scope: Option<&'a str>,
     app_inverted: bool,
     is_wildcard: bool,
-    denyallow: Option<String>,
+    denyallow: Option<&'a str>,
     is_regex: bool,
-    dns_type: Option<String>,
+    dns_type: Option<&'a str>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct Part {
-    exact: OrderedSet,
-    important_exact: OrderedSet,
-    wildcards: Vec<String>,
-    important_wildcards: Vec<String>,
-    app_buckets: Buckets,
-    inverted: Vec<Inverted>,
-    special: Vec<Special>,
+struct Part<'a> {
+    exact: OrderedSet<'a>,
+    important_exact: OrderedSet<'a>,
+    wildcards: Vec<&'a str>,
+    important_wildcards: Vec<&'a str>,
+    app_buckets: Buckets<'a>,
+    inverted: Vec<Inverted<'a>>,
+    special: Vec<Special<'a>>,
 }
 
 fn present(value: &Option<String>) -> bool {
@@ -195,46 +199,51 @@ fn app_scope_packages(scope: &str) -> Vec<String> {
 }
 
 fn excluded_apps(packages: &[String]) -> Vec<String> {
-    let mut set = OrderedSet::default();
-    set.extend(packages);
-    set.items
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for package in packages {
+        if seen.insert(package.as_str()) {
+            out.push(package.clone());
+        }
+    }
+    out
 }
 
-fn classify(rows: &[Row], plain_gate: Option<(bool, bool)>, is_block: bool) -> Part {
+fn classify<'a>(rows: &'a [Row], plain_gate: Option<(bool, bool)>, is_block: bool) -> Part<'a> {
     let mut part = Part::default();
     for row in rows {
         if row.is_regex || present(&row.denyallow) || present(&row.dns_type) {
             part.special.push(Special {
-                pattern: row.pattern.clone(),
-                source: row.source.clone(),
+                pattern: &row.pattern,
+                source: &row.source,
                 important: row.important,
-                app_scope: row.app_scope.clone(),
+                app_scope: row.app_scope.as_deref(),
                 app_inverted: row.app_inverted,
                 is_wildcard: row.is_wildcard || row.pattern.contains('*'),
-                denyallow: row.denyallow.clone(),
+                denyallow: row.denyallow.as_deref(),
                 is_regex: row.is_regex,
-                dns_type: row.dns_type.clone(),
+                dns_type: row.dns_type.as_deref(),
             });
             continue;
         }
         let wildcard = row.is_wildcard || row.pattern.contains('*');
         let has_scope = present(&row.app_scope);
-        let packages = app_scope_packages(row.app_scope.as_deref().unwrap_or(""));
-        if row.app_inverted && has_scope {
-            part.inverted.push(Inverted {
-                pattern: row.pattern.clone(),
-                source: row.source.clone(),
-                important: row.important,
-                excluded: excluded_apps(&packages),
-            });
-            continue;
-        }
         if has_scope {
+            let packages = app_scope_packages(row.app_scope.as_deref().unwrap_or(""));
+            if row.app_inverted {
+                part.inverted.push(Inverted {
+                    pattern: &row.pattern,
+                    source: &row.source,
+                    important: row.important,
+                    excluded: excluded_apps(&packages),
+                });
+                continue;
+            }
             for package in packages {
                 let bucket = part.app_buckets.entry(&package);
                 match (wildcard, row.important) {
-                    (true, true) => bucket.important_wildcards.push(row.pattern.clone()),
-                    (true, false) => bucket.wildcards.push(row.pattern.clone()),
+                    (true, true) => bucket.important_wildcards.push(&row.pattern),
+                    (true, false) => bucket.wildcards.push(&row.pattern),
                     (false, true) => bucket.important_exact.insert(&row.pattern),
                     (false, false) => bucket.exact.insert(&row.pattern),
                 }
@@ -244,8 +253,8 @@ fn classify(rows: &[Row], plain_gate: Option<(bool, bool)>, is_block: bool) -> P
         if wildcard {
             if is_block && plain_gate.is_some() {
                 part.special.push(Special {
-                    pattern: row.pattern.clone(),
-                    source: row.source.clone(),
+                    pattern: &row.pattern,
+                    source: &row.source,
                     important: row.important,
                     app_scope: None,
                     app_inverted: false,
@@ -255,9 +264,9 @@ fn classify(rows: &[Row], plain_gate: Option<(bool, bool)>, is_block: bool) -> P
                     dns_type: None,
                 });
             } else if row.important {
-                part.important_wildcards.push(row.pattern.clone());
+                part.important_wildcards.push(&row.pattern);
             } else {
-                part.wildcards.push(row.pattern.clone());
+                part.wildcards.push(&row.pattern);
             }
             continue;
         }
@@ -274,33 +283,37 @@ fn classify(rows: &[Row], plain_gate: Option<(bool, bool)>, is_block: bool) -> P
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct Loaded {
-    custom: Part,
-    subscription: Part,
+struct Loaded<'a> {
+    custom: Part<'a>,
+    subscription: Part<'a>,
 }
 
-impl Loaded {
-    fn block_export(&self) -> BlockExport {
+impl<'a> Loaded<'a> {
+    fn block_export(self) -> BlockExport<'a> {
+        let Loaded {
+            custom,
+            subscription,
+        } = self;
         let mut global_block = OrderedSet::default();
-        for part in [&self.custom, &self.subscription] {
-            global_block.extend(&part.exact.items);
-            global_block.extend(&part.wildcards);
+        for part in [&custom, &subscription] {
+            global_block.extend(part.exact.items.iter().copied());
+            global_block.extend(part.wildcards.iter().copied());
         }
         let mut global_important = OrderedSet::default();
-        for part in [&self.custom, &self.subscription] {
-            global_important.extend(&part.important_exact.items);
-            global_important.extend(&part.important_wildcards);
+        for part in [&custom, &subscription] {
+            global_important.extend(part.important_exact.items.iter().copied());
+            global_important.extend(part.important_wildcards.iter().copied());
         }
         let mut app_rules = Vec::new();
-        for package in package_order(&self.custom, &self.subscription) {
+        for package in package_order(&custom, &subscription) {
             let mut block = OrderedSet::default();
             let mut important = OrderedSet::default();
-            for part in [&self.custom, &self.subscription] {
+            for part in [&custom, &subscription] {
                 if let Some(bucket) = part.app_buckets.get(package) {
-                    block.extend(&bucket.exact.items);
-                    block.extend(&bucket.wildcards);
-                    important.extend(&bucket.important_exact.items);
-                    important.extend(&bucket.important_wildcards);
+                    block.extend(bucket.exact.items.iter().copied());
+                    block.extend(bucket.wildcards.iter().copied());
+                    important.extend(bucket.important_exact.items.iter().copied());
+                    important.extend(bucket.important_wildcards.iter().copied());
                 }
             }
             if !block.is_empty() || !important.is_empty() {
@@ -311,48 +324,60 @@ impl Loaded {
                 });
             }
         }
+        let mut inverted = custom.inverted;
+        inverted.extend(subscription.inverted);
+        let mut special = custom.special;
+        special.extend(subscription.special);
         BlockExport {
             global_block: global_block.items,
             global_important: global_important.items,
             app_rules,
-            inverted: concatenate(&self.custom.inverted, &self.subscription.inverted),
-            special: concatenate(&self.custom.special, &self.subscription.special),
+            inverted,
+            special,
         }
     }
 
-    fn allow_export(&self) -> AllowExport {
+    fn allow_export(self) -> AllowExport<'a> {
+        let Loaded {
+            custom,
+            subscription,
+        } = self;
         let mut global_allow = OrderedSet::default();
-        for part in [&self.custom, &self.subscription] {
-            global_allow.extend(&part.exact.items);
-            global_allow.extend(&part.wildcards);
-            global_allow.extend(&part.important_exact.items);
-            global_allow.extend(&part.important_wildcards);
+        for part in [&custom, &subscription] {
+            global_allow.extend(part.exact.items.iter().copied());
+            global_allow.extend(part.wildcards.iter().copied());
+            global_allow.extend(part.important_exact.items.iter().copied());
+            global_allow.extend(part.important_wildcards.iter().copied());
         }
         let mut app_rules = Vec::new();
-        for package in package_order(&self.custom, &self.subscription) {
+        for package in package_order(&custom, &subscription) {
             let mut all = OrderedSet::default();
-            for part in [&self.custom, &self.subscription] {
+            for part in [&custom, &subscription] {
                 if let Some(bucket) = part.app_buckets.get(package) {
-                    all.extend(&bucket.exact.items);
-                    all.extend(&bucket.important_exact.items);
-                    all.extend(&bucket.wildcards);
-                    all.extend(&bucket.important_wildcards);
+                    all.extend(bucket.exact.items.iter().copied());
+                    all.extend(bucket.important_exact.items.iter().copied());
+                    all.extend(bucket.wildcards.iter().copied());
+                    all.extend(bucket.important_wildcards.iter().copied());
                 }
             }
             if !all.is_empty() {
                 app_rules.push((package.to_string(), all.items));
             }
         }
+        let mut inverted = custom.inverted;
+        inverted.extend(subscription.inverted);
+        let mut special = custom.special;
+        special.extend(subscription.special);
         AllowExport {
             global_allow: global_allow.items,
             app_rules,
-            inverted: concatenate(&self.custom.inverted, &self.subscription.inverted),
-            special: concatenate(&self.custom.special, &self.subscription.special),
+            inverted,
+            special,
         }
     }
 }
 
-fn load(input: &LoadInput, is_block: bool) -> Loaded {
+fn load<'a>(input: &'a LoadInput, is_block: bool) -> Loaded<'a> {
     Loaded {
         custom: classify(&input.custom, None, is_block),
         subscription: classify(
@@ -363,7 +388,7 @@ fn load(input: &LoadInput, is_block: bool) -> Loaded {
     }
 }
 
-fn package_order<'a>(custom: &'a Part, subscription: &'a Part) -> Vec<&'a str> {
+fn package_order<'a, 'i>(custom: &'a Part<'i>, subscription: &'a Part<'i>) -> Vec<&'a str> {
     let mut order: Vec<&str> = Vec::new();
     let mut seen: HashSet<&str> = HashSet::new();
     for package in &custom.app_buckets.order {
@@ -379,32 +404,25 @@ fn package_order<'a>(custom: &'a Part, subscription: &'a Part) -> Vec<&'a str> {
     order
 }
 
-fn concatenate<T: Clone>(left: &[T], right: &[T]) -> Vec<T> {
-    let mut out = Vec::with_capacity(left.len() + right.len());
-    out.extend_from_slice(left);
-    out.extend_from_slice(right);
-    out
+struct BlockExport<'a> {
+    global_block: Vec<&'a str>,
+    global_important: Vec<&'a str>,
+    app_rules: Vec<ExportedAppBlock<'a>>,
+    inverted: Vec<Inverted<'a>>,
+    special: Vec<Special<'a>>,
 }
 
-struct BlockExport {
-    global_block: Vec<String>,
-    global_important: Vec<String>,
-    app_rules: Vec<ExportedAppBlock>,
-    inverted: Vec<Inverted>,
-    special: Vec<Special>,
+struct AllowExport<'a> {
+    global_allow: Vec<&'a str>,
+    app_rules: Vec<(String, Vec<&'a str>)>,
+    inverted: Vec<Inverted<'a>>,
+    special: Vec<Special<'a>>,
 }
 
-struct AllowExport {
-    global_allow: Vec<String>,
-    app_rules: Vec<(String, Vec<String>)>,
-    inverted: Vec<Inverted>,
-    special: Vec<Special>,
-}
-
-struct ExportedAppBlock {
+struct ExportedAppBlock<'a> {
     package: String,
-    block: Vec<String>,
-    important: Vec<String>,
+    block: Vec<&'a str>,
+    important: Vec<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -419,10 +437,10 @@ struct SnapshotJson<'a> {
     allow_trie_path: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     important_allow_trie_path: Option<&'a str>,
-    global_allow: Vec<String>,
-    global_block: Vec<String>,
-    global_important: Vec<String>,
-    app_rules: std::collections::BTreeMap<String, AppRulesJson>,
+    global_allow: Vec<&'a str>,
+    global_block: Vec<&'a str>,
+    global_important: Vec<&'a str>,
+    app_rules: std::collections::BTreeMap<String, AppRulesJson<'a>>,
     inverted_block: Vec<InvertedBlockJson<'a>>,
     inverted_allow: Vec<InvertedAllowJson<'a>>,
     disabled_rules: Vec<String>,
@@ -432,10 +450,10 @@ struct SnapshotJson<'a> {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct AppRulesJson {
-    allow: Vec<String>,
-    block: Vec<String>,
-    important: Vec<String>,
+struct AppRulesJson<'a> {
+    allow: Vec<&'a str>,
+    block: Vec<&'a str>,
+    important: Vec<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -472,32 +490,28 @@ struct SpecialJson<'a> {
     dns_type: Option<&'a str>,
 }
 
-fn special_json(special: &[Special], with_source: bool) -> Vec<SpecialJson<'_>> {
+fn special_json<'a>(special: &[Special<'a>], with_source: bool) -> Vec<SpecialJson<'a>> {
     special
         .iter()
         .map(|rule| SpecialJson {
-            pattern: &rule.pattern,
-            source: if with_source {
-                Some(rule.source.as_str())
-            } else {
-                None
-            },
+            pattern: rule.pattern,
+            source: if with_source { Some(rule.source) } else { None },
             important: rule.important,
-            app_scope: rule.app_scope.as_deref(),
+            app_scope: rule.app_scope,
             app_inverted: rule.app_inverted,
             is_wildcard: rule.is_wildcard,
-            denyallow: rule.denyallow.as_deref(),
+            denyallow: rule.denyallow,
             is_regex: rule.is_regex,
-            dns_type: rule.dns_type.as_deref(),
+            dns_type: rule.dns_type,
         })
         .collect()
 }
 
-fn app_rules_json(
-    block: &BlockExport,
-    allow: &AllowExport,
-    app_allowlist: &[(String, Vec<String>)],
-) -> std::collections::BTreeMap<String, AppRulesJson> {
+fn app_rules_json<'a>(
+    block: &mut BlockExport<'a>,
+    allow: &mut AllowExport<'a>,
+    app_allowlist: &'a [(String, Vec<String>)],
+) -> std::collections::BTreeMap<String, AppRulesJson<'a>> {
     let mut order: Vec<String> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
     for package in allow
@@ -514,26 +528,29 @@ fn app_rules_json(
     let mut app_rules = std::collections::BTreeMap::new();
     for package in order {
         let mut allows = OrderedSet::default();
-        if let Some((_, rules)) = allow.app_rules.iter().find(|(name, _)| *name == package) {
-            allows.extend(rules);
+        if let Some((_, rules)) = allow.app_rules.iter().find(|(name, _)| name == &package) {
+            allows.extend(rules.iter().copied());
         }
-        if let Some((_, domains)) = app_allowlist.iter().find(|(name, _)| *name == package) {
-            allows.extend(domains);
+        if let Some((_, domains)) = app_allowlist.iter().find(|(name, _)| name == &package) {
+            allows.extend(domains.iter().map(|domain| domain.as_str()));
         }
         let block_rules = block
             .app_rules
-            .iter()
+            .iter_mut()
             .find(|rules| rules.package == package);
+        let (block_rules, important) = match block_rules {
+            Some(rules) => (
+                std::mem::take(&mut rules.block),
+                std::mem::take(&mut rules.important),
+            ),
+            None => (Vec::new(), Vec::new()),
+        };
         app_rules.insert(
-            package,
+            package.to_string(),
             AppRulesJson {
                 allow: allows.items,
-                block: block_rules
-                    .map(|rules| rules.block.clone())
-                    .unwrap_or_default(),
-                important: block_rules
-                    .map(|rules| rules.important.clone())
-                    .unwrap_or_default(),
+                block: block_rules,
+                important,
             },
         );
     }

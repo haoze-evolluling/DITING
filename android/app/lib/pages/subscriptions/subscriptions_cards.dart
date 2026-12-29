@@ -7,6 +7,7 @@ class _UpdateProgressBar extends StatefulWidget {
     required this.text,
     required this.value,
     this.padding = EdgeInsets.zero,
+    this.opacity = 1,
   });
 
   final double progress;
@@ -14,6 +15,7 @@ class _UpdateProgressBar extends StatefulWidget {
   final String text;
   final String value;
   final EdgeInsetsGeometry padding;
+  final double opacity;
 
   @override
   State<_UpdateProgressBar> createState() => _UpdateProgressBarState();
@@ -65,7 +67,7 @@ class _UpdateProgressBarState extends State<_UpdateProgressBar>
         child: Align(
           alignment: Alignment.topCenter,
           heightFactor: Curves.easeOutCubic.transform(_reveal.value),
-          child: Opacity(opacity: _reveal.value, child: child),
+          child: Opacity(opacity: _reveal.value * widget.opacity, child: child),
         ),
       ),
       child: Padding(
@@ -93,10 +95,8 @@ class _UpdateProgressBarState extends State<_UpdateProgressBar>
               tween: Tween<double>(begin: 0, end: widget.progress),
               duration: stepDuration,
               curve: Curves.easeOutCubic,
-              builder: (context, value, _) => CommonLinearProgress(
-                value: value,
-                minHeight: 4,
-              ),
+              builder: (context, value, _) =>
+                  CommonLinearProgress(value: value, minHeight: 4),
             ),
           ],
         ),
@@ -126,9 +126,10 @@ class _SubscriptionUpdateBanner extends ConsumerWidget {
 }
 
 class _CardUpdateProgress extends ConsumerWidget {
-  const _CardUpdateProgress({required this.entryId});
+  const _CardUpdateProgress({required this.entryId, this.opacity = 1});
 
   final int entryId;
+  final double opacity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -149,6 +150,7 @@ class _CardUpdateProgress extends ConsumerWidget {
       text: context.l10n.subsUpdating,
       value: '$percent%',
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      opacity: opacity,
     );
   }
 }
@@ -182,178 +184,209 @@ class _SubscriptionCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final hasError = entry.isFailed;
     final mirror = entry.record.mirrorTemplate;
+    final dim = entry.enabled ? 1.0 : 0.6;
+    Color fade(Color color) =>
+        dim >= 1 ? color : color.withValues(alpha: color.a * dim);
+    final titleStyle = AppTextRole.rowTitle.of(context);
+    final supportingStyle = AppTextRole.supportingText.of(context);
+    final supportingColor = fade(
+      supportingStyle.color ?? colorScheme.onSurfaceVariant,
+    );
     return CommonCard(
       isError: hasError,
-      child: Opacity(
-        opacity: entry.enabled ? 1 : 0.6,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ListItem(
-              leading: Icon(
-                entry.isRemote
-                    ? TablerIcons.cloud_network
-                    : TablerIcons.file_import,
-                size: 20,
-                color: hasError ? colorScheme.error : colorScheme.primary,
-              ),
-              title: Text(
-                entry.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextRole.rowTitle.of(context),
-              ),
-              subtitle: Text(
-                '${entry.groupKey} · ${entry.sourceType.label(context.l10n)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextRole.supportingText.of(context),
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 2,
-                children: [
-                  if (isUpdating || entry.isImporting)
-                    const Padding(
-                      padding: EdgeInsets.only(right: 4),
-                      child: CommonCircleLoading(size: 16),
-                    ),
-                  CommonSwitch(value: entry.enabled, onChanged: onToggle),
-                  CommonPopupBox(
-                    targetBuilder: (open) => IconButton(
-                      tooltip: UiLocalizations.of(context).more,
-                      onPressed: open,
-                      icon: const Icon(TablerIcons.dots),
-                    ),
-                    popupBuilder: (_) => CommonPopupMenu(
-                      items: [
-                        CommonPopupMenuItem(
-                          label: entry.isRemote
-                              ? context.l10n.subsUpdateNow
-                              : context.l10n.subsReimport,
-                          glyph: TablerIcons.refresh,
-                          onPressed: busy ? null : onUpdate,
-                        ),
-                        CommonPopupMenuItem(
-                          label: context.l10n.subsEdit,
-                          glyph: TablerIcons.adjustments,
-                          onPressed: busy ? null : onConfigure,
-                        ),
-                        CommonPopupMenuItem(
-                          label: context.l10n.subsRename,
-                          glyph: TablerIcons.pencil,
-                          onPressed: onEdit,
-                        ),
-                        if (entry.isRemote)
-                          CommonPopupMenuItem(
-                            label: context.l10n.subsQrCode,
-                            glyph: TablerIcons.qrcode,
-                            onPressed: busy
-                                ? null
-                                : () => showSheet<void>(
-                                    context: context,
-                                    builder: (_) => _SubscriptionQrSheet(
-                                      name: entry.name,
-                                      url: entry.url,
-                                    ),
-                                  ),
-                          ),
-                        CommonPopupMenuItem(
-                          label: context.l10n.subsDeleteTitle,
-                          glyph: TablerIcons.trash,
-                          danger: true,
-                          onPressed: onDelete,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListItem(
+            leading: Icon(
+              entry.isRemote
+                  ? TablerIcons.cloud_network
+                  : TablerIcons.file_import,
+              size: 20,
+              color: fade(hasError ? colorScheme.error : colorScheme.primary),
+            ),
+            title: Text(
+              entry.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: titleStyle.copyWith(
+                color: fade(titleStyle.color ?? colorScheme.onSurface),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      MetaChip(label: _lineCountLabel(entry, context.l10n)),
-                      MetaChip(label: _updatedLabel(entry, context.l10n)),
-                      if (entry.health != SubscriptionHealth.ok)
-                        MetaChip(
-                          label: _healthLabel(context.l10n, entry.health),
+            subtitle: Text(
+              '${entry.groupKey} · ${entry.sourceType.label(context.l10n)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: supportingStyle.copyWith(color: supportingColor),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                if (isUpdating || entry.isImporting)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: CommonCircleLoading(
+                      size: 16,
+                      color: fade(colorScheme.primary),
+                    ),
+                  ),
+                CommonSwitch(
+                  value: entry.enabled,
+                  onChanged: onToggle,
+                  opacity: dim,
+                ),
+                CommonPopupBox(
+                  targetBuilder: (open) => IconButton(
+                    tooltip: UiLocalizations.of(context).more,
+                    onPressed: open,
+                    icon: Icon(
+                      TablerIcons.dots,
+                      color: fade(colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                  popupBuilder: (_) => CommonPopupMenu(
+                    items: [
+                      CommonPopupMenuItem(
+                        label: entry.isRemote
+                            ? context.l10n.subsUpdateNow
+                            : context.l10n.subsReimport,
+                        glyph: TablerIcons.refresh,
+                        onPressed: busy ? null : onUpdate,
+                      ),
+                      CommonPopupMenuItem(
+                        label: context.l10n.subsEdit,
+                        glyph: TablerIcons.adjustments,
+                        onPressed: busy ? null : onConfigure,
+                      ),
+                      CommonPopupMenuItem(
+                        label: context.l10n.subsRename,
+                        glyph: TablerIcons.pencil,
+                        onPressed: onEdit,
+                      ),
+                      if (entry.isRemote)
+                        CommonPopupMenuItem(
+                          label: context.l10n.subsQrCode,
+                          glyph: TablerIcons.qrcode,
+                          onPressed: busy
+                              ? null
+                              : () => showSheet<void>(
+                                  context: context,
+                                  builder: (_) => _SubscriptionQrSheet(
+                                    name: entry.name,
+                                    url: entry.url,
+                                  ),
+                                ),
                         ),
-                      if (entry.consecutiveFailureCount > 0)
-                        MetaChip(
-                          label: context.l10n.subsConsecutiveFailures(
-                            entry.consecutiveFailureCount,
-                          ),
-                        ),
-                      if (!entry.isRemote)
-                        MetaChip(label: context.l10n.subsLocalFileSubscription),
-                      if (mirror != null)
-                        MetaChip(
-                          label: entry.record.mirrorFallback
-                              ? context.l10n.subsMirrorFallbackShort
-                              : context.l10n.subsMirrorNoFallback,
-                        ),
+                      CommonPopupMenuItem(
+                        label: context.l10n.subsDeleteTitle,
+                        glyph: TablerIcons.trash,
+                        danger: true,
+                        onPressed: onDelete,
+                      ),
                     ],
                   ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    MetaChip(
+                      label: _lineCountLabel(entry, context.l10n),
+                      opacity: dim,
+                    ),
+                    MetaChip(
+                      label: _updatedLabel(entry, context.l10n),
+                      opacity: dim,
+                    ),
+                    if (entry.health != SubscriptionHealth.ok)
+                      MetaChip(
+                        label: _healthLabel(context.l10n, entry.health),
+                        opacity: dim,
+                      ),
+                    if (entry.consecutiveFailureCount > 0)
+                      MetaChip(
+                        label: context.l10n.subsConsecutiveFailures(
+                          entry.consecutiveFailureCount,
+                        ),
+                        opacity: dim,
+                      ),
+                    if (!entry.isRemote)
+                      MetaChip(
+                        label: context.l10n.subsLocalFileSubscription,
+                        opacity: dim,
+                      ),
+                    if (mirror != null)
+                      MetaChip(
+                        label: entry.record.mirrorFallback
+                            ? context.l10n.subsMirrorFallbackShort
+                            : context.l10n.subsMirrorNoFallback,
+                        opacity: dim,
+                      ),
+                  ],
+                ),
+                Text(
+                  entry.isRemote ? entry.url : _fileNameOf(entry.url),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: supportingStyle.copyWith(
+                    color: supportingColor,
+                    fontFeatures: appTabularFigures,
+                  ),
+                ),
+                if (mirror != null)
                   Text(
-                    entry.isRemote ? entry.url : _fileNameOf(entry.url),
+                    context.l10n.subsMirrorName(mirror),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextRole.supportingText
-                        .of(context)
-                        .copyWith(fontFeatures: appTabularFigures),
-                  ),
-                  if (mirror != null)
-                    Text(
-                      context.l10n.subsMirrorName(mirror),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextRole.supportingText
-                          .of(context)
-                          .copyWith(fontFeatures: appTabularFigures),
+                    style: supportingStyle.copyWith(
+                      color: supportingColor,
+                      fontFeatures: appTabularFigures,
                     ),
-                  if (hasError)
-                    Row(
-                      spacing: 6,
-                      children: [
-                        Icon(
-                          TablerIcons.alert_circle,
-                          size: 16,
-                          color: colorScheme.error,
-                        ),
-                        Expanded(
-                          child: Text(
-                            entry.importError ??
-                                context.l10n.subsLastUpdateFailed,
-                            style: AppTextRole.supportingText
-                                .of(context)
-                                .copyWith(color: colorScheme.error),
+                  ),
+                if (hasError)
+                  Row(
+                    spacing: 6,
+                    children: [
+                      Icon(
+                        TablerIcons.alert_circle,
+                        size: 16,
+                        color: fade(colorScheme.error),
+                      ),
+                      Expanded(
+                        child: Text(
+                          entry.importError ??
+                              context.l10n.subsLastUpdateFailed,
+                          style: supportingStyle.copyWith(
+                            color: fade(colorScheme.error),
                           ),
                         ),
-                      ],
-                    ),
-                  Text(
-                    context.l10n.subsRulesStored(
-                      _formatCount(entry.ruleCount),
-                      entry.isRemote
-                          ? context.l10n.subsActionRemote
-                          : context.l10n.subsActionLocal,
-                    ),
-                    style: AppTextRole.supportingText.of(context),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                Text(
+                  context.l10n.subsRulesStored(
+                    _formatCount(entry.ruleCount),
+                    entry.isRemote
+                        ? context.l10n.subsActionRemote
+                        : context.l10n.subsActionLocal,
+                  ),
+                  style: supportingStyle.copyWith(color: supportingColor),
+                ),
+              ],
             ),
-            _CardUpdateProgress(entryId: entry.id),
-          ],
-        ),
+          ),
+          _CardUpdateProgress(entryId: entry.id, opacity: dim),
+        ],
       ),
     );
   }

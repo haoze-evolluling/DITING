@@ -1276,6 +1276,14 @@
   "appearanceColor": "颜色",
   "appearanceColorFormatError": "颜色格式不正确",
   "appearanceColorExists": "该颜色已在色板中",
+  "appearanceColorLimit": "最多可保留 {count} 个主题色",
+  "@appearanceColorLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appearanceColorDeleteTitle": "删除颜色？",
   "appearanceColorDeleteMessage": "删除后该颜色会从色板中移除。",
   "dayNightInfoLabel": "模式",
@@ -4822,6 +4830,7 @@
   "troubleshootLogsViewContentBody": "进入下一层查看完整日志",
   "troubleshootLogsEmptyContent": "无法读取该日志内容",
   "troubleshootLogsTruncated": "内容过长，仅显示开头部分",
+  "troubleshootLogsCopyAll": "复制全部内容",
   "troubleshootEventsTitle": "运行事件",
   "troubleshootEventsRecentTitle": "最近运行事件",
   "troubleshootEventsRecentBody": "常开记录应用启动、服务与引擎的异常事件，可事后排查。",

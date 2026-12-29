@@ -2455,6 +2455,11 @@ class AppL10nZh extends AppL10n {
   String get appearanceColorExists => '该颜色已在色板中';
 
   @override
+  String appearanceColorLimit(int count) {
+    return '最多可保留 $count 个主题色';
+  }
+
+  @override
   String get appearanceColorDeleteTitle => '删除颜色？';
 
   @override
@@ -7901,6 +7906,9 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get troubleshootLogsTruncated => '内容过长，仅显示开头部分';
+
+  @override
+  String get troubleshootLogsCopyAll => '复制全部内容';
 
   @override
   String get troubleshootEventsTitle => '运行事件';

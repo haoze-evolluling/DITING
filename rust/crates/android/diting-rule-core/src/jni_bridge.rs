@@ -84,8 +84,8 @@ pub extern "system" fn Java_com_haoze_diting_core_rule_RuleSnapshotNative_build<
         let Some(input) = crate::snapshot::payload::decode(&payload) else {
             return Ok(JObject::null());
         };
-        let document = crate::snapshot::build(&input);
-        Ok(answer_bytes(env, document.as_bytes()))
+        let document = crate::snapshot::build_bytes(&input);
+        Ok(answer_bytes(env, &document))
     })
 }
 

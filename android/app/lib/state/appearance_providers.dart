@@ -90,7 +90,7 @@ class ThemeColorNotifier extends Notifier<ThemeColorState> {
   }
 
   bool add(int color) {
-    if (state.colors.contains(color)) {
+    if (state.colors.contains(color) || state.colors.length >= maxThemeColors) {
       return false;
     }
     final colors = List<int>.unmodifiable([...state.colors, color]);

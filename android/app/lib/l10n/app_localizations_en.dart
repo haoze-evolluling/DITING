@@ -2548,6 +2548,11 @@ class AppL10nEn extends AppL10n {
   String get appearanceColorExists => 'This color is already in the palette';
 
   @override
+  String appearanceColorLimit(int count) {
+    return 'Up to $count theme colors are supported';
+  }
+
+  @override
   String get appearanceColorDeleteTitle => 'Delete color?';
 
   @override
@@ -8265,6 +8270,9 @@ class AppL10nEn extends AppL10n {
   @override
   String get troubleshootLogsTruncated =>
       'Content is too long; showing the beginning only';
+
+  @override
+  String get troubleshootLogsCopyAll => 'Copy all content';
 
   @override
   String get troubleshootEventsTitle => 'Runtime events';

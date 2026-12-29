@@ -1574,6 +1574,8 @@ abstract class AppL10n {
 
   String get appearanceColorExists;
 
+  String appearanceColorLimit(int count);
+
   String get appearanceColorDeleteTitle;
 
   String get appearanceColorDeleteMessage;
@@ -4860,6 +4862,8 @@ abstract class AppL10n {
   String get troubleshootLogsEmptyContent;
 
   String get troubleshootLogsTruncated;
+
+  String get troubleshootLogsCopyAll;
 
   String get troubleshootEventsTitle;
 

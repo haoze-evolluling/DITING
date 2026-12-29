@@ -29,6 +29,14 @@ class ThemeColorPage extends ConsumerWidget {
     final dynamicAvailable = systemColor != null;
 
     Future<void> add() async {
+      if (state.colors.length >= maxThemeColors) {
+        showAppSnack(
+          context,
+          l10n.appearanceColorLimit(maxThemeColors),
+          duration: const Duration(milliseconds: 1800),
+        );
+        return;
+      }
       final color = await showFloatingDialog<int>(
         context: context,
         child: const _AddColorDialog(),
@@ -37,9 +45,12 @@ class ThemeColorPage extends ConsumerWidget {
         return;
       }
       if (!notifier.add(color)) {
+        final exists = ref.read(themeColorProvider).colors.contains(color);
         showAppSnack(
           context,
-          l10n.appearanceColorExists,
+          exists
+              ? l10n.appearanceColorExists
+              : l10n.appearanceColorLimit(maxThemeColors),
           duration: const Duration(milliseconds: 1800),
         );
       }

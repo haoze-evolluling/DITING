@@ -15,11 +15,13 @@ class CommonSwitch extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.semanticLabel,
+    this.opacity = 1,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final String? semanticLabel;
+  final double opacity;
 
   static const trackWidth = 52.0;
   static const trackHeight = 32.0;
@@ -188,41 +190,47 @@ class _CommonSwitchState extends State<CommonSwitch>
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final on = _toggle.value.clamp(0.0, 1.0);
     final lift = _press.value;
+    final dim = widget.opacity.clamp(0.0, 1.0).toDouble();
+    Color fade(Color color) =>
+        dim >= 1 ? color : color.withValues(alpha: color.a * dim);
     final track = Rect.fromCenter(
       center: size.center(Offset.zero),
       width: CommonSwitch.trackWidth,
       height: CommonSwitch.trackHeight,
     );
-    final trackColor = enabled
+    final baseTrack = enabled
         ? Color.lerp(
             colorScheme.surfaceContainerHighest,
             colorScheme.primary,
             on,
-          )
+          )!
         : Color.lerp(
             colorScheme.surfaceContainerHighest.withValues(alpha: 0.12),
             colorScheme.onSurface.withValues(alpha: 0.12),
             on,
-          );
-    final thumbColor = enabled
+          )!;
+    final baseThumb = enabled
         ? Color.lerp(colorScheme.outline, colorScheme.onPrimary, on)!
         : Color.lerp(
             colorScheme.onSurface.withValues(alpha: 0.38),
             colorScheme.surface,
             on,
           )!;
+    final trackColor = fade(baseTrack);
     final shadows = [
       if (lift > 0)
         BoxShadow(
-          color: colorScheme.shadow.withValues(alpha: 0.2 * lift),
+          color: fade(colorScheme.shadow.withValues(alpha: 0.2 * lift)),
           offset: const Offset(0, 2),
           blurRadius: 6,
         ),
     ];
     final lens = LiquidGlassScope.of(context) && lift > 0;
-    final thumbFill = lens
-        ? thumbColor.withValues(alpha: thumbColor.a * (1 - lift))
-        : Color.lerp(thumbColor, Colors.white, lift)!;
+    final thumbFill = fade(
+      lens
+          ? baseThumb.withValues(alpha: baseThumb.a * (1 - lift))
+          : Color.lerp(baseThumb, Colors.white, lift)!,
+    );
     final thumb = DecoratedBox(
       decoration: ShapeDecoration(
         color: thumbFill,
@@ -258,13 +266,21 @@ class _CommonSwitchState extends State<CommonSwitch>
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 shape: AppShape.standard.copyWith(
-                  side: focusRingSide(colorScheme, standsOff: true),
+                  side: _fadeSide(
+                    focusRingSide(colorScheme, standsOff: true),
+                    fade,
+                  ),
                 ),
               ),
             ),
           ),
       ],
     );
+  }
+
+  static BorderSide _fadeSide(BorderSide side, Color Function(Color) fade) {
+    final color = fade(side.color);
+    return identical(color, side.color) ? side : side.copyWith(color: color);
   }
 
   @override

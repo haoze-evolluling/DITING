@@ -195,15 +195,21 @@ double chipLabelWidth(BuildContext context, String label) =>
 
 class MetaChip extends StatelessWidget {
   final String label;
+  final double opacity;
 
-  const MetaChip({super.key, required this.label});
+  const MetaChip({super.key, required this.label, this.opacity = 1});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    final dim = opacity.clamp(0.0, 1.0).toDouble();
+    final background = context.raisedSurfaceLevel.colorOf(colorScheme);
+    final foreground = colorScheme.onSurfaceVariant;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        color: dim >= 1
+            ? background
+            : background.withValues(alpha: background.a * dim),
         shape: AppShape.standard,
       ),
       child: Padding(
@@ -214,7 +220,11 @@ class MetaChip extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppTextRole.badge
               .of(context)
-              .copyWith(color: colorScheme.onSurfaceVariant),
+              .copyWith(
+                color: dim >= 1
+                    ? foreground
+                    : foreground.withValues(alpha: foreground.a * dim),
+              ),
         ),
       ),
     );

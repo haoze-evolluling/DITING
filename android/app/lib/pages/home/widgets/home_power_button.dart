@@ -12,6 +12,7 @@ class HomePowerButton extends StatelessWidget {
     super.key,
     required this.state,
     required this.onPressed,
+    this.opacity = 1,
     this.runningLabel,
     this.stoppedLabel,
     this.busyLabel,
@@ -19,6 +20,7 @@ class HomePowerButton extends StatelessWidget {
 
   final PowerState state;
   final VoidCallback onPressed;
+  final double opacity;
   final String? runningLabel;
   final String? stoppedLabel;
   final String? busyLabel;
@@ -47,6 +49,7 @@ class HomePowerButton extends StatelessWidget {
           child: _PowerVisual(
             running: running,
             busy: busy,
+            opacity: opacity.clamp(0.0, 1.0).toDouble(),
             foreground: running ? colorScheme.onPrimary : colorScheme.primary,
             onPressed: busy ? null : onPressed,
           ),
@@ -60,12 +63,14 @@ class _PowerVisual extends StatefulWidget {
   const _PowerVisual({
     required this.running,
     required this.busy,
+    required this.opacity,
     required this.foreground,
     required this.onPressed,
   });
 
   final bool running;
   final bool busy;
+  final double opacity;
   final Color foreground;
   final VoidCallback? onPressed;
 
@@ -110,6 +115,11 @@ class _PowerVisualState extends State<_PowerVisual>
     final colorScheme = context.colorScheme;
     final primary = colorScheme.primary;
     final stoppedFill = colorScheme.surfaceContainerHigh;
+    final dim = widget.opacity;
+    Color fade(Color color) =>
+        dim >= 1 ? color : color.withValues(alpha: color.a * dim);
+    BoxShadow fadeShadow(BoxShadow shadow) =>
+        dim >= 1 ? shadow : shadow.copyWith(color: fade(shadow.color));
     final runningShadow = BoxShadow(
       color: primary.withValues(alpha: 0.32),
       blurRadius: 28,
@@ -131,21 +141,23 @@ class _PowerVisualState extends State<_PowerVisual>
             _Halo(
               shape: shape,
               size: _lerp(148, 172, amount),
-              color: primary.withValues(alpha: _lerp(0, 0.10, amount)),
+              color: fade(primary.withValues(alpha: _lerp(0, 0.10, amount))),
             ),
             _Halo(
               shape: shape,
               size: _lerp(124, 148, amount),
-              color: primary.withValues(alpha: _lerp(0.06, 0.16, amount)),
+              color: fade(primary.withValues(alpha: _lerp(0.06, 0.16, amount))),
             ),
             SizedBox.square(
               dimension: _lerp(92, 100, amount),
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   shape: shape,
-                  color: Color.lerp(stoppedFill, primary, amount),
+                  color: fade(Color.lerp(stoppedFill, primary, amount)!),
                   shadows: [
-                    BoxShadow.lerp(stoppedShadow, runningShadow, amount)!,
+                    fadeShadow(
+                      BoxShadow.lerp(stoppedShadow, runningShadow, amount)!,
+                    ),
                   ],
                 ),
                 child: Material(
@@ -164,13 +176,13 @@ class _PowerVisualState extends State<_PowerVisual>
         );
       },
       child: widget.busy
-          ? CommonCircleLoading(size: 42, color: widget.foreground)
+          ? CommonCircleLoading(size: 42, color: fade(widget.foreground))
           : Icon(
               widget.running
                   ? TablerIcons.bolt_filled
                   : TablerIcons.player_play_filled,
               size: 42,
-              color: widget.foreground,
+              color: fade(widget.foreground),
             ),
     );
   }

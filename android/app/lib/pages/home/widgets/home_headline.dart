@@ -19,24 +19,27 @@ List<Widget> buildHomeHeadline({
       ? sentence.running
       : sentence.stopped;
   final scale = DashboardDensityScope.scaleOf(context);
+  final buttonOpacity = (opacity[HomeLayer.powerButton] ?? 1)
+      .clamp(0.0, 1.0)
+      .toDouble();
+  final poemOpacity = (opacity[HomeLayer.poem] ?? 1).clamp(0.0, 1.0).toDouble();
+  final poemColor = context.colorScheme.onSurfaceVariant;
   return [
     SizedBox(height: 8 * scale),
-    Opacity(
-      opacity: opacity[HomeLayer.powerButton] ?? 1,
-      child: HomePowerButton(state: state, onPressed: onPressed),
-    ),
+    HomePowerButton(state: state, onPressed: onPressed, opacity: buttonOpacity),
     if (text.isNotEmpty)
-      Opacity(
-        opacity: opacity[HomeLayer.poem] ?? 1,
-        child: Padding(
-          padding: padding,
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: AppTextRole.body
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
-          ),
+      Padding(
+        padding: padding,
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTextRole.body
+              .of(context)
+              .copyWith(
+                color: poemOpacity >= 1
+                    ? poemColor
+                    : poemColor.withValues(alpha: poemColor.a * poemOpacity),
+              ),
         ),
       ),
     const SizedBox(height: 16),

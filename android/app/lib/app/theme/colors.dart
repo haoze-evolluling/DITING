@@ -17,6 +17,8 @@ const defaultThemeColors = <int>[
   0xFF795548,
 ];
 
+const maxThemeColors = 16;
+
 const legacyThemeColorSeeds = <String, int>{
   'purple': 0xFFAF52DE,
   'blue': 0xFF007AFF,
