@@ -43,15 +43,17 @@ class ServerBridge(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "start" -> start(call, result)
-            "stop" -> result.success(ServerDnsService.stop(context))
-            "status" -> result.success(ServerDnsService.status(context))
+            "stop" -> respondAsync(result) { ServerDnsService.stop(context) }
+            "status" -> respondAsync(result) { ServerDnsService.status(context) }
             "probe_root" -> probeRoot(result)
-            "launch_settings" -> result.success(launchSettings())
+            "launch_settings" -> respondAsync(result) { launchSettings() }
             "set_launch_settings" -> setLaunchSettings(call, result)
             "cache_launch_flags" -> cacheLaunchFlags(call, result)
             "apply_dns_config" -> applyDnsConfig(call, result)
             "cache_dns_config" -> cacheDnsConfig(call, result)
-            "reload_rules" -> result.success(ServerDnsService.reloadRules(context))
+            "reload_rules" -> respondAsync(result) {
+                ServerDnsService.reloadRules(context)
+            }
             "clear_cache" -> io.execute {
                 val outcome = DataPlaneClient.call(
                     context,
@@ -64,20 +66,26 @@ class ServerBridge(
         }
     }
 
+    private fun <T> respondAsync(result: MethodChannel.Result, block: () -> T) {
+        io.execute {
+            ChannelResults.ship(result, runCatching(block), "server_failed")
+        }
+    }
+
     private fun start(call: MethodCall, result: MethodChannel.Result) {
         val preferRoot = call.argument<Boolean>("preferRoot") ?: false
         val localTakeover = call.argument<Boolean>("localTakeover") ?: false
         val blockDot = call.argument<Boolean>("blockDot") ?: true
         val dnsConfig = call.argument<String>("dnsConfig")
-        result.success(
+        respondAsync(result) {
             ServerDnsService.start(
                 context = context,
                 preferRoot = preferRoot,
                 dnsConfig = dnsConfig,
                 localTakeover = localTakeover,
                 blockDot = blockDot,
-            ),
-        )
+            )
+        }
     }
 
     private fun applyDnsConfig(call: MethodCall, result: MethodChannel.Result) {
@@ -86,7 +94,7 @@ class ServerBridge(
             ChannelResults.error(result, "invalid_config", "缺少 DNS 配置")
             return
         }
-        result.success(ServerDnsService.applyConfig(context, dnsConfig))
+        respondAsync(result) { ServerDnsService.applyConfig(context, dnsConfig) }
     }
 
     private fun cacheDnsConfig(call: MethodCall, result: MethodChannel.Result) {
@@ -146,8 +154,13 @@ class ServerBridge(
 
         override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
             val emit: () -> Unit = {
-                val snapshot = DataPlaneState.detail(context, DataPlaneState.Mode.SERVER)
-                mainHandler.post { runCatching { events.success(snapshot) } }
+                io.execute {
+                    val snapshot = DataPlaneState.detail(
+                        context,
+                        DataPlaneState.Mode.SERVER,
+                    )
+                    mainHandler.post { runCatching { events.success(snapshot) } }
+                }
             }
             listener = emit
             DataPlaneState.addListener(context, emit)

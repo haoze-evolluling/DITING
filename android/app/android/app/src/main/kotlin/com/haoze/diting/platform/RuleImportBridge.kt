@@ -181,15 +181,15 @@ class RuleImportBridge(private val context: Context) :
                 return
             }
             worker.execute {
-                val text = runCatching { resultPath.readText(Charsets.UTF_8) }.getOrNull()
-                if (text == null) {
+                val exists = runCatching { resultPath.isFile }.getOrDefault(false)
+                if (!exists) {
                     ChannelResults.error(
                         result,
                         "importFailed",
                         IllegalStateException("rule import result missing"),
                     )
                 } else {
-                    ChannelResults.success(result, text)
+                    ChannelResults.success(result, resultPath.absolutePath)
                 }
             }
         }

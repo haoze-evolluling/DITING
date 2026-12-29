@@ -72,8 +72,8 @@ class RuleDatabaseRecovery {
     if (kind == null) return;
     try {
       final ok = Platform.isAndroid
-          ? (await DbHealthBridge().backup(database))['status'] == 'ok'
-          : await const DatabaseFileRecovery().backup(
+          ? (await DbHealthBridge().backupIfDue(database))['status'] == 'ok'
+          : await const DatabaseFileRecovery().backupIfDue(
               p.join(await getDatabasesPath(), database),
               kind,
             );

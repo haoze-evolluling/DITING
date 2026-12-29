@@ -37,6 +37,7 @@ object ServerPortRedirect {
     private var activeVpnUid = -1
 
     private val installLock = Any()
+    private val cleanup = singleThreadExecutor("diting-port-redirect-cleanup")
 
     @Volatile
     private var activeLocalRequest = false
@@ -64,7 +65,7 @@ object ServerPortRedirect {
         ) {
             return activeResult
         }
-        clear()
+        clear(wait = true)
         reconcile(context)
         if (localTakeover) ensureStateFile(context)
         val script = writeScript(context, port, appUid, vpnUid, localTakeover, blockDot)
@@ -100,7 +101,9 @@ object ServerPortRedirect {
 
     fun currentVpnUid(): Int = activeVpnUid
 
-    fun clear() {
+    fun clear() = clear(wait = false)
+
+    private fun clear(wait: Boolean) {
         val current = process ?: return
         process = null
         activePort = 0
@@ -109,10 +112,18 @@ object ServerPortRedirect {
         activeLocalRequest = false
         activeBlockDot = false
         activeResult = EMPTY
-        runCatching {
-            current.outputStream.close()
-            if (!current.waitFor(3, TimeUnit.SECONDS)) current.destroy()
-        }.onFailure { Log.w(TAG, "清理 53 端口重定向失败", it) }
+        runCatching { current.outputStream.close() }
+            .onFailure { Log.w(TAG, "关闭 53 端口重定向输入失败", it) }
+        val reap = {
+            runCatching {
+                if (!current.waitFor(3, TimeUnit.SECONDS)) current.destroy()
+            }.onFailure { Log.w(TAG, "清理 53 端口重定向失败", it) }
+        }
+        if (wait) {
+            reap()
+        } else {
+            cleanup.execute { reap() }
+        }
     }
 
     fun reconcile(context: Context) {

@@ -12,17 +12,23 @@ import com.haoze.diting.log.RuntimeEventLog
 import com.haoze.diting.overlay.FloatingLogOverlay
 import com.haoze.diting.platform.CrashGuard
 import com.haoze.diting.platform.ServerModeRetirement
+import com.haoze.diting.platform.singleThreadExecutor
 
 class DitingApplication : Application() {
+    private val startup = singleThreadExecutor("diting-startup")
+    private val dataPlaneObserver = singleThreadExecutor("diting-dataplane-observer")
+
     override fun onCreate() {
         super.onCreate()
         RuntimeEventLog.install(this)
-        RuntimeEventLog.info("app", "create")
         installUncaughtHandler()
+        startup.execute {
+            RuntimeEventLog.info("app", "create")
+            if (isMainProcess()) ServerModeRetirement.purge(this)
+        }
         if (!isMainProcess()) return
         FloatingLogOverlay.register(this)
         observeDataPlane()
-        ServerModeRetirement.purge(this)
         runCatching { AutomationNetworkObserver.start(this) }
             .onFailure { Log.w(TAG, "启动网络自动化监听失败", it) }
         Thread({
@@ -43,18 +49,18 @@ class DitingApplication : Application() {
 
     private fun observeDataPlane() {
         val sync = {
-            FloatingLogOverlay.setVpnRunning(
-                this,
-                DataPlaneState.isRunning(
+            dataPlaneObserver.execute {
+                val running = DataPlaneState.isRunning(
                     this,
                     DataPlaneState.Mode.NORMAL,
                     DataPlaneState.Mode.EXPRESS,
-                ),
-            )
-            runCatching { StateBroadcaster.broadcast(this) }
+                )
+                FloatingLogOverlay.setVpnRunning(this, running)
+                runCatching { StateBroadcaster.broadcast(this) }
+            }
         }
-        sync()
         DataPlaneState.addListener(this) { sync() }
+        sync()
     }
 
     private fun installUncaughtHandler() {

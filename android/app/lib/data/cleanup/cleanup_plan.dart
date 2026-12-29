@@ -131,6 +131,10 @@ class CleanupPlan {
   List<String> get subscriptionTables => _strings('subscriptions', 'tables');
   String get subscriptionVersionTable =>
       _string('subscriptions', 'versionTable');
+  String get orphanVersionTable =>
+      _childString('subscriptions', 'orphanVersions', 'table');
+  String get orphanVersionWhere =>
+      _childString('subscriptions', 'orphanVersions', 'where');
   List<CleanupRulePair> get subscriptionRulePairs =>
       _pairs('subscriptions', 'rulePairs');
   String get subscriptionSourceWhere => _string('subscriptions', 'sourceWhere');

@@ -16,6 +16,8 @@ class DatabaseFileRecovery {
 
   final RecoveryInstaller? install;
   static const _suffixes = ['', '-wal', '-shm', '-journal'];
+  static const snapshotInterval = Duration(hours: 24);
+  static const maxBackupBytes = 2 * 1024 * 1024 * 1024;
 
   Future<String> check(String path, DatabaseKind kind) async {
     final file = File(path);
@@ -98,6 +100,26 @@ class DatabaseFileRecovery {
     }
   }
 
+  Future<bool> backupIfDue(
+    String path,
+    DatabaseKind kind, {
+    DateTime? now,
+  }) async {
+    final file = File(path);
+    if (!await file.exists()) return false;
+    final directory = Directory(
+      p.join(file.parent.path, 'database-backups', kind.fileName),
+    );
+    final current = File(p.join(directory.path, 'current.sqlite'));
+    if (await current.exists()) {
+      final age = (now ?? DateTime.now()).difference(
+        await current.lastModified(),
+      );
+      if (!age.isNegative && age < snapshotInterval) return true;
+    }
+    return backup(path, kind);
+  }
+
   Future<bool> backup(String path, DatabaseKind kind) async {
     final file = File(path);
     if (!await file.exists() || await _inspect(file, kind) != null) {
@@ -131,10 +153,24 @@ class DatabaseFileRecovery {
       if (await _inspect(staging, kind) != null) return false;
       final current = File(p.join(directory.path, 'current.sqlite'));
       final previous = File(p.join(directory.path, 'previous.sqlite'));
+      var rotated = false;
       if (await current.exists() && await _inspect(current, kind) == null) {
-        await current.copy(previous.path);
+        if (await previous.exists()) await previous.delete();
+        await current.rename(previous.path);
+        rotated = true;
       }
-      await _replace(staging, current);
+      try {
+        await _replace(staging, current);
+      } on FileSystemException {
+        if (rotated && await previous.exists() && !await current.exists()) {
+          await previous.rename(current.path);
+        }
+        rethrow;
+      }
+      if (await current.exists() && await previous.exists()) {
+        final total = await current.length() + await previous.length();
+        if (total > maxBackupBytes) await previous.delete();
+      }
       return true;
     } on DatabaseException catch (error) {
       debugPrint('database snapshot failed: $error');

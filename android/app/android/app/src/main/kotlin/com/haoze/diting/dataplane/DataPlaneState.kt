@@ -10,6 +10,9 @@ import androidx.core.content.ContextCompat
 import com.haoze.diting.platform.ProcessLiveness
 import java.io.File
 import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
+import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -41,9 +44,22 @@ object DataPlaneState {
     private const val STATS_PERSIST_INTERVAL_MS = 5_000L
 
     private val writeLock = Any()
+    private val cacheLock = Any()
+    private val envelopeCache = HashMap<Mode, CachedEnvelope>()
     private val startConfigCache = HashMap<Mode, Map<String, Any?>>()
     private val lastKeySignature = HashMap<Mode, String>()
     private val lastStatsWriteAt = HashMap<Mode, Long>()
+
+    private data class FileStamp(
+        val key: Any?,
+        val size: Long,
+        val modifiedNanos: Long,
+    )
+
+    private data class CachedEnvelope(
+        val stamp: FileStamp,
+        val envelope: Map<String, Any?>,
+    )
 
     private val ACTIVE_KEYS = listOf(
         "running",
@@ -118,7 +134,7 @@ object DataPlaneState {
         val fresh = live && System.currentTimeMillis() - updatedAt <= RATE_MAX_AGE_MS
         @Suppress("UNCHECKED_CAST")
         val rates = envelope[KEY_DETAIL].asStringMap()["rates"] as? Map<String, Any?>
-        if (fresh && rates != null) return rates
+        if (fresh && rates != null) return LinkedHashMap(rates)
         return mapOf(
             "running" to live,
             "txBps" to 0L,
@@ -150,6 +166,7 @@ object DataPlaneState {
             startConfigCache.remove(mode)
             lastKeySignature.remove(mode)
             lastStatsWriteAt.remove(mode)
+            synchronized(cacheLock) { envelopeCache.remove(mode) }
         }
         app.sendBroadcast(Intent(ACTION_CHANGED).setPackage(app.packageName))
     }
@@ -211,13 +228,45 @@ object DataPlaneState {
     ).joinToString("|")
 
     private fun read(context: Context, mode: Mode): Map<String, Any?> {
+        synchronized(cacheLock) {
+            val cached = envelopeCache[mode]
+            val ownerPid = (cached?.envelope?.get(KEY_PID) as? Number)?.toInt()
+            if (cached != null && ownerPid == Process.myPid()) return cached.envelope
+        }
         val file = stateFile(context, mode)
-        if (!file.isFile) return emptyMap()
-        return runCatching {
+        val stamp = stampOf(file)
+        if (stamp == null) {
+            synchronized(cacheLock) { envelopeCache.remove(mode) }
+            return emptyMap()
+        }
+        synchronized(cacheLock) {
+            val cached = envelopeCache[mode]
+            if (cached != null && cached.stamp == stamp) return cached.envelope
+        }
+        val envelope = runCatching {
             JSONObject(file.readText(Charsets.UTF_8)).toMap()
         }.onFailure {
             Log.w(TAG, "read state failed for ${mode.wire}", it)
         }.getOrDefault(emptyMap())
+        if (envelope.isNotEmpty()) {
+            synchronized(cacheLock) { envelopeCache[mode] = CachedEnvelope(stamp, envelope) }
+        }
+        return envelope
+    }
+
+    private fun stampOf(file: File): FileStamp? = try {
+        val attributes = Files.readAttributes(file.toPath(), BasicFileAttributes::class.java)
+        if (!attributes.isRegularFile) {
+            null
+        } else {
+            FileStamp(
+                key = attributes.fileKey(),
+                size = attributes.size(),
+                modifiedNanos = attributes.lastModifiedTime().to(TimeUnit.NANOSECONDS),
+            )
+        }
+    } catch (_: Exception) {
+        null
     }
 
     private fun readStartConfig(context: Context, mode: Mode): Map<String, Any?>? {
@@ -248,6 +297,7 @@ object DataPlaneState {
                     return
                 }
             }
+            synchronized(cacheLock) { envelopeCache.remove(mode) }
         }.onFailure {
             Log.w(TAG, "write state failed for ${mode.wire}", it)
         }

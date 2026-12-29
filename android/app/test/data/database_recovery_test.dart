@@ -317,6 +317,72 @@ void main() {
     }
   });
 
+  test('定时快照在间隔内跳过，过期后刷新', () async {
+    final file = File(
+      p.join(directory.path, StorageContract.normalLogsDatabase),
+    );
+    final writer = await openDatabase(file.path, singleInstance: false);
+    await writer.rawQuery('PRAGMA journal_mode = WAL');
+    await writer.execute(
+      'CREATE TABLE dns_log (id INTEGER PRIMARY KEY, marker TEXT)',
+    );
+    await writer.execute(
+      'PRAGMA application_id = ${DatabaseKind.normalLogs.applicationId}',
+    );
+    await writer.insert('dns_log', {'id': 1, 'marker': 'initial'});
+    try {
+      expect(
+        await const DatabaseFileRecovery().backupIfDue(
+          file.path,
+          DatabaseKind.normalLogs,
+        ),
+        isTrue,
+      );
+      final current = File(
+        p.join(
+          directory.path,
+          'database-backups',
+          StorageContract.normalLogsDatabase,
+          'current.sqlite',
+        ),
+      );
+      final base = await current.lastModified();
+      await writer.update('dns_log', {'marker': 'newer'});
+      expect(
+        await const DatabaseFileRecovery().backupIfDue(
+          file.path,
+          DatabaseKind.normalLogs,
+          now: base.add(const Duration(seconds: 1)),
+        ),
+        isTrue,
+      );
+      final skipped = await openDatabase(
+        current.path,
+        readOnly: true,
+        singleInstance: false,
+      );
+      expect((await skipped.query('dns_log')).single['marker'], 'initial');
+      await skipped.close();
+      expect(
+        await const DatabaseFileRecovery().backupIfDue(
+          file.path,
+          DatabaseKind.normalLogs,
+          now: base.add(const Duration(hours: 24, seconds: 1)),
+        ),
+        isTrue,
+      );
+      final refreshed = await openDatabase(
+        current.path,
+        readOnly: true,
+        singleInstance: false,
+      );
+      expect((await refreshed.query('dns_log')).single['marker'], 'newer');
+      await refreshed.close();
+    } finally {
+      await writer.close();
+    }
+  });
+
   test('完整 schema 可在恢复后正常打开', () async {
     final db = await databaseFactory.openDatabase(inMemoryDatabasePath);
     for (final sql in DatabaseSchema.statementsFor(DatabaseKind.normalLogs)) {

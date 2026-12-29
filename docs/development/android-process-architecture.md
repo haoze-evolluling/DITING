@@ -52,9 +52,11 @@ filesDir/dataplane/state-<mode>.json
 - 状态变化（启动 / 停止 / 失败 / 进入 reclaim）发送包内广播
   `com.haoze.diting.dataplane.STATE_CHANGED`；**统计与速率的 1Hz 刷新只写文件、
   不发广播**，避免高频广播。
-- 每次读取都直接解析文件（1~2 KB），不做 mtime/size 缓存：同一秒内「长度相同、
-  内容不同」的两次写入会让缓存命中旧值；直接读取也保证跨进程总是拿到最新值，
-  不受 SharedPreferences 的进程内缓存影响。
+- 读取在进程内缓存解析结果，以文件标识（inode/fileKey）、长度和纳秒级 mtime
+  作为缓存键；写入始终使用「临时文件 + rename」，每次写入都会替换文件标识，
+  同一毫秒内长度相同的两次写入也不会命中旧值。写入方在写完后主动失效缓存。
+  高频读取不再重复解析 JSON，跨进程读取仍能拿到最新值，不受 SharedPreferences
+  的进程内缓存影响。
 
 **SharedPreferences 的红线**：SharedPreferences 在多进程下每个进程各有一份缓存，
 两个进程写同一个 key 会互相覆盖。因此运行数据全部按「单一写者」拆分：

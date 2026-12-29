@@ -1,6 +1,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:diting_android/data/rules/rule_models.dart';
 import 'package:diting_android/data/rules/rust_rule_version_core.dart';
@@ -72,11 +73,41 @@ String ruleSetHash(List<String> rules) =>
     ruleSetHashHex(ruleSetHashUpdate(ruleSetHashSeed(), rules));
 
 class RuleVersionRepository {
-  RuleVersionRepository(this._db);
+  RuleVersionRepository(
+    this._db, {
+    this.maxTotalBytes = defaultMaxTotalBytes,
+    this.maxTotalVersions = defaultMaxTotalVersions,
+  });
+
+  static const int defaultMaxTotalBytes = 64 * 1024 * 1024;
+  static const int defaultMaxTotalVersions = 200;
+  static const int _encodeOffThreadThreshold = 512;
 
   final Database _db;
+  final int maxTotalBytes;
+  final int maxTotalVersions;
+
+  bool _ensured = false;
+  Future<void>? _ensuring;
 
   Future<void> ensureTable() async {
+    if (_ensured) return;
+    final pending = _ensuring;
+    if (pending != null) {
+      await pending;
+      return;
+    }
+    final future = _createTable();
+    _ensuring = future;
+    try {
+      await future;
+      _ensured = true;
+    } finally {
+      _ensuring = null;
+    }
+  }
+
+  Future<void> _createTable() async {
     await _db.execute(
       'CREATE TABLE IF NOT EXISTS rule_version ('
       'id INTEGER PRIMARY KEY AUTOINCREMENT, '
@@ -181,35 +212,81 @@ class RuleVersionRepository {
       (version) =>
           version.hash == head.hash && version.createdAt == head.createdAt,
     );
-    if (!alreadyStored) {
-      await _db.insert('rule_version', {
-        'group_id': groupId,
-        'hash': head.hash,
-        'rule_count': head.ruleCount,
-        'created_at': head.createdAt,
-        'rules_json': jsonEncode(rules),
-      });
-    }
+    final encoded = alreadyStored ? null : await _encodeRules(rules);
     final kept = {for (final entry in next) '${entry.hash}@${entry.createdAt}'};
-    final all = await _db.query(
-      'rule_version',
-      columns: ['id', 'hash', 'created_at'],
-      where: 'group_id = ?',
-      whereArgs: [groupId],
-      orderBy: 'created_at DESC, id DESC',
+    await _db.transaction((txn) async {
+      if (!alreadyStored) {
+        await txn.insert('rule_version', {
+          'group_id': groupId,
+          'hash': head.hash,
+          'rule_count': head.ruleCount,
+          'created_at': head.createdAt,
+          'rules_json': encoded!,
+        });
+      }
+      final all = await txn.query(
+        'rule_version',
+        columns: ['id', 'hash', 'created_at'],
+        where: 'group_id = ?',
+        whereArgs: [groupId],
+        orderBy: 'created_at DESC, id DESC',
+      );
+      final removeIds = [
+        for (final row in all)
+          if (!kept.contains('${row['hash']}@${row['created_at']}'))
+            row['id'] as int,
+      ];
+      if (removeIds.isNotEmpty) {
+        final placeholders = List.filled(removeIds.length, '?').join(',');
+        await txn.delete(
+          'rule_version',
+          where: 'id IN ($placeholders)',
+          whereArgs: removeIds,
+        );
+      }
+      await _pruneGlobal(txn);
+    });
+  }
+
+  static Future<String> _encodeRules(List<String> rules) async {
+    if (rules.length < _encodeOffThreadThreshold) return jsonEncode(rules);
+    return Isolate.run(() => jsonEncode(rules));
+  }
+
+  Future<void> _pruneGlobal(DatabaseExecutor db) async {
+    final totals = await db.rawQuery(
+      'SELECT COUNT(*) AS c, '
+      'COALESCE(SUM(LENGTH(CAST(rules_json AS BLOB))), 0) AS b '
+      'FROM rule_version',
     );
-    final removeIds = [
-      for (final row in all)
-        if (!kept.contains('${row['hash']}@${row['created_at']}'))
-          row['id'] as int,
-    ];
-    if (removeIds.isEmpty) return;
-    final placeholders = List.filled(removeIds.length, '?').join(',');
-    await _db.delete(
+    var count = (totals.firstOrNull?['c'] as num?)?.toInt() ?? 0;
+    var bytes = (totals.firstOrNull?['b'] as num?)?.toInt() ?? 0;
+    if (count <= maxTotalVersions && bytes <= maxTotalBytes) return;
+    final rows = await db.query(
       'rule_version',
-      where: 'id IN ($placeholders)',
-      whereArgs: removeIds,
+      columns: ['id', 'LENGTH(CAST(rules_json AS BLOB)) AS bytes'],
+      orderBy: 'created_at ASC, id ASC',
     );
+    final removeIds = <int>[];
+    for (final row in rows) {
+      if (count <= 1) break;
+      if (count <= maxTotalVersions && bytes <= maxTotalBytes) break;
+      removeIds.add((row['id'] as num).toInt());
+      count--;
+      bytes -= (row['bytes'] as num?)?.toInt() ?? 0;
+    }
+    for (var index = 0; index < removeIds.length; index += 500) {
+      final end = index + 500 > removeIds.length
+          ? removeIds.length
+          : index + 500;
+      final chunk = removeIds.sublist(index, end);
+      final placeholders = List.filled(chunk.length, '?').join(',');
+      await db.delete(
+        'rule_version',
+        where: 'id IN ($placeholders)',
+        whereArgs: chunk,
+      );
+    }
   }
 
   StoredRuleVersion _fromRow(Map<String, Object?> row) => StoredRuleVersion(

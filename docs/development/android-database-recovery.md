@@ -19,7 +19,7 @@
 - `previous.sqlite`：更新 current 前再次校验成功的上一份快照。
 - `candidate.sqlite`：临时副本，不能作为恢复来源。
 
-快照过程持有进程内互斥锁及跨进程文件锁，复制主库和 WAL 到独立副本，在副本上完成检查点，再转为 rollback journal 模式。复制期间不打开活动库连接：读/写连接关闭时 SQLite 会尝试 checkpoint 并 unlink WAL，而另一个进程可能仍在写这个 WAL。Android 35 之前没有 deferred 事务接口，`BEGIN` 一律按 EXCLUSIVE 执行，因此改为在复制前后比较主库文件长度与 mtime，被并发 checkpoint 改写时重试，最多三次。源库与 WAL 都未变化的快照会记录一份 `source.stamp` 并跳过重复复制。验证完整性、应用标识和版本后才替换 current；不使用 Android 旧 SQLite 不支持的 `VACUUM INTO`，也不以“文件大小未变”判断内容未变。
+快照过程持有进程内互斥锁及跨进程文件锁，复制主库和 WAL 到独立副本，在副本上完成检查点，再转为 rollback journal 模式。复制期间不打开活动库连接：读/写连接关闭时 SQLite 会尝试 checkpoint 并 unlink WAL，而另一个进程可能仍在写这个 WAL。Android 35 之前没有 deferred 事务接口，`BEGIN` 一律按 EXCLUSIVE 执行，因此改为在复制前后比较主库文件长度与 mtime，被并发 checkpoint 改写时重试，最多三次。源库与 WAL 都未变化的快照会记录一份 `source.stamp` 并跳过重复复制。进程启动时的自动快照（`backupIfDue`）在最近 24 小时内已有快照时跳过，避免每次启动都全量复制；显式备份（`backup`）仍按源文件变化立即刷新。验证完整性、应用标识和版本后才替换 current：先把校验通过的 current 移动到 previous（不再复制），再把新快照移动到 current；current 与 previous 总大小超过 2GB 时删除 previous。不使用 Android 旧 SQLite 不支持的 `VACUUM INTO`，也不以“文件大小未变”判断内容未变。
 
 规则库快照在 JSON 兜底/预设初始化完成后创建；日志库与全局库在成功打开、修补后创建。备份失败不影响有效数据库的正常使用。快照只覆盖最近成功备份时的数据，并非逐事务实时备份。
 

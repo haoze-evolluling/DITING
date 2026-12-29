@@ -307,6 +307,31 @@ void _dataCleanup() {
       expect(await main.query('go_url_rule'), hasLength(1));
     });
 
+    test('删除域名订阅后同步清理孤儿版本历史', () async {
+      await main.insert('subscription', {
+        'url': 'https://domain.test',
+        'kind': 'domain',
+      });
+      await main.insert('subscription', {
+        'url': 'https://address.test',
+        'kind': 'address',
+      });
+      for (final group in ['sub_1', 'sub_2']) {
+        await main.insert('rule_version', {
+          'group_id': group,
+          'hash': 'h',
+          'rule_count': 1,
+          'created_at': 1,
+          'rules_json': '[]',
+        });
+      }
+
+      final result = await buildService().run(CleanupAction.domainRules);
+      expect(result.failed, isFalse);
+      final versions = await main.query('rule_version');
+      expect(versions.map((row) => row['group_id']), ['sub_2']);
+    });
+
     test('删除全部地址规则只清 CNAME 与 go_url_rule', () async {
       await main.insert('rewrite_rule', {
         'pattern': 'b.com',

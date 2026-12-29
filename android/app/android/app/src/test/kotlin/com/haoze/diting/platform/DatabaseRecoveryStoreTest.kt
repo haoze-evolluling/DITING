@@ -194,6 +194,30 @@ class DatabaseRecoveryStoreTest {
         }
     }
 
+    @Test fun dueBackupSkipsRecentSnapshotAndRefreshesAfterInterval() {
+        create().use { db ->
+            assertEquals("ok", DatabaseRecoveryStore.backupIfDue(context, database)["status"])
+            val current = File(temporary.root, "database-backups/$database/current.sqlite")
+            assertEquals("initial", value(current))
+            db.execSQL("UPDATE marker SET value = 'newer'")
+            val base = current.lastModified()
+            assertEquals(
+                "ok",
+                DatabaseRecoveryStore.backupIfDue(context, database, base + 1_000L)["status"],
+            )
+            assertEquals("initial", value(current))
+            assertEquals(
+                "ok",
+                DatabaseRecoveryStore.backupIfDue(
+                    context,
+                    database,
+                    base + 24L * 60 * 60 * 1000 + 1_000L,
+                )["status"],
+            )
+            assertEquals("newer", value(current))
+        }
+    }
+
     @Test fun unchangedSourceDoesNotCopyTheSnapshotAgain() {
         create().use {
             assertEquals("ok", DatabaseRecoveryStore.backup(context, database)["status"])

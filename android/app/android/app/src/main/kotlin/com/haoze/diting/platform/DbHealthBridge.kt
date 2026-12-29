@@ -32,16 +32,27 @@ class DbHealthBridge(private val context: Context) : MethodChannel.MethodCallHan
                     "db_health_failed",
                 )
             }
-            "backup" -> {
+            "backup", "backupIfDue" -> {
                 val database = call.argument<String>("database").orEmpty()
                 if (database.isBlank()) {
                     ChannelResults.error(result, "badRequest", "missing database")
                 } else {
+                    val dueOnly = call.method == "backupIfDue"
                     workers.execute {
                         ChannelResults.ship(
                             result,
                             runCatching {
-                                DatabaseRecoveryStore.backup(context.applicationContext, database)
+                                if (dueOnly) {
+                                    DatabaseRecoveryStore.backupIfDue(
+                                        context.applicationContext,
+                                        database,
+                                    )
+                                } else {
+                                    DatabaseRecoveryStore.backup(
+                                        context.applicationContext,
+                                        database,
+                                    )
+                                }
                             },
                             "backup_failed",
                         )

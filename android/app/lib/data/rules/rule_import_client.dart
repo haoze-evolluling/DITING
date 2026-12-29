@@ -20,7 +20,7 @@ class RuleImportClient {
   static const _channel = MethodChannel(_channelName);
 
   static const _largeDocumentChars = 1 << 16;
-  static const _largeResultChars = 1 << 16;
+  static const _largeResultBytes = 1 << 16;
 
   Future<Map<String, Object?>> importDocument(
     Map<String, Object?> request,
@@ -83,14 +83,11 @@ class RuleImportClient {
       final payload = Map<String, Object?>.of(request)
         ..['documentPath'] = transfer.documentPath
         ..['resultPath'] = transfer.resultPath;
-      final returned = await _channel.invokeMethod<String>('import', {
+      await _channel.invokeMethod<String>('import', {
         'request': jsonEncode(payload),
         'resultPath': transfer.resultPath,
       });
-      final text = returned ?? await resultFile.readAsString();
-      final decoded = text.length >= _largeResultChars
-          ? await Isolate.run(() => jsonDecode(text))
-          : jsonDecode(text);
+      final decoded = await _readResult(resultFile);
       if (decoded is! Map) {
         throw const RuleImportException(
           'native rule import returned a non-object result',
@@ -112,6 +109,18 @@ class RuleImportClient {
       await _delete(resultFile);
     }
   }
+
+  Future<Object?> _readResult(File resultFile) async {
+    final length = await resultFile.length();
+    if (length >= _largeResultBytes) {
+      final path = resultFile.path;
+      return Isolate.run(() => _decodeResultFile(path));
+    }
+    return jsonDecode(await resultFile.readAsString());
+  }
+
+  static Object? _decodeResultFile(String path) =>
+      jsonDecode(File(path).readAsStringSync());
 
   Future<_Transfer> _newTransfer() async {
     final raw = await _channel.invokeMapMethod<String, Object?>('newTransfer');

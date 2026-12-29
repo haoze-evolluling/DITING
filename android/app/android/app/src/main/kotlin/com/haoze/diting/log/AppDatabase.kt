@@ -92,7 +92,7 @@ internal object AppDatabase {
                 // widget/broadcast process never blocks on a large log database.
                 val appContext = context.applicationContext
                 snapshots.execute {
-                    runCatching { DatabaseRecoveryStore.backup(appContext, databaseName) }
+                    runCatching { DatabaseRecoveryStore.backupIfDue(appContext, databaseName) }
                 }
             }
         }.fold(

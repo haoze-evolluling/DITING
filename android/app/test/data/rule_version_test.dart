@@ -57,7 +57,10 @@ void main() {
       expect(history.first.rules, v2);
       expect(history.last.rules, v1);
 
-      final diff = RustRuleVersionCore.instance.diff(history.last.rules, history.first.rules);
+      final diff = RustRuleVersionCore.instance.diff(
+        history.last.rules,
+        history.first.rules,
+      );
       expect(diff.added, ['||d.com^']);
       expect(diff.removed, ['||c.com^']);
       expect(diff.addedCount, 1);
@@ -127,6 +130,58 @@ void main() {
       expect(full, isNotNull);
       expect(full!.rules, rules);
       expect(await repository.versionById(meta.first.id + 999), isNull);
+    });
+
+    test('大规则集在后台 isolate 编码后可完整回读', () async {
+      final rules = [for (var i = 0; i < 600; i++) '||r$i.example.com^'];
+      await repository.recordVersion(
+        groupId: 'sub_1',
+        hash: ruleSetHash(rules),
+        ruleCount: rules.length,
+        rules: rules,
+      );
+      final history = await repository.history('sub_1');
+      expect(history.single.rules, rules);
+    });
+
+    test('全局版本数量超限时裁剪最旧版本', () async {
+      final capped = RuleVersionRepository(db, maxTotalVersions: 2);
+      for (var i = 0; i < 3; i++) {
+        final rules = ['||v$i.com^'];
+        await capped.recordVersion(
+          groupId: 'sub_1',
+          hash: ruleSetHash(rules),
+          ruleCount: 1,
+          rules: rules,
+        );
+      }
+      final history = await capped.history('sub_1', limit: 50);
+      expect(history.map((item) => item.rules.single), [
+        '||v2.com^',
+        '||v1.com^',
+      ]);
+    });
+
+    test('全局版本字节超限时裁剪最旧版本', () async {
+      final capped = RuleVersionRepository(db, maxTotalBytes: 24);
+      final older = ['||older.example.com^'];
+      final newer = ['||newer.example.com^'];
+      await capped.recordVersion(
+        groupId: 'sub_1',
+        hash: ruleSetHash(older),
+        ruleCount: 1,
+        rules: older,
+      );
+      await capped.recordVersion(
+        groupId: 'sub_2',
+        hash: ruleSetHash(newer),
+        ruleCount: 1,
+        rules: newer,
+      );
+      expect(await capped.history('sub_1'), isEmpty);
+      final kept = await capped.history('sub_2');
+      expect(kept, hasLength(1));
+      expect(kept.single.rules, newer);
     });
 
     test('后台 isolate 对比结果与同步对比一致', () async {

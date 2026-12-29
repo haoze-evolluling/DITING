@@ -27,6 +27,8 @@ internal object DatabaseRecoveryStore {
     private const val BACKUP_DIR = "database-backups"
     private const val SOURCE_STAMP = "source.stamp"
     private const val MAX_SNAPSHOT_BYTES = 2L * 1024 * 1024 * 1024
+    private const val MAX_BACKUP_BYTES = 2L * 1024 * 1024 * 1024
+    private const val SNAPSHOT_INTERVAL_MS = 24L * 60 * 60 * 1000
     private const val SCHEMA_VERSION = 7
     private const val BUSY_TIMEOUT_MS = 5_000
     private const val SNAPSHOT_ATTEMPTS = 3
@@ -120,19 +122,52 @@ internal object DatabaseRecoveryStore {
     fun backup(context: Context, database: String): Map<String, Any> = try {
         withLock(context, database) {
             val file = context.getDatabasePath(database)
-            val id = requireNotNull(applicationId(database))
+            requireNotNull(applicationId(database))
             if (!file.isFile) return@withLock failed(database, "database validation failed")
             // Nothing touched the source since the last validated snapshot, so
             // skip both the full quick_check and the copy.
             if (snapshotIsCurrent(file)) return@withLock mapOf("status" to "ok")
-            if (inspect(file, id) !is Inspection.Valid) {
-                return@withLock failed(database, "database validation failed")
-            }
-            if (snapshotLocked(file, id)) mapOf("status" to "ok")
-            else failed(database, "snapshot copy or validation failed")
+            backupLocked(database, file)
         }
     } catch (error: Exception) {
         failed(database, "snapshot failed: ${error.message}")
+    }
+
+    // Startup hook: only refresh the snapshot when the previous one is older
+    // than the retention interval. A snapshot taken on every process start
+    // copies the whole database + WAL whenever the last run wrote anything.
+    fun backupIfDue(
+        context: Context,
+        database: String,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Map<String, Any> = try {
+        withLock(context, database) {
+            val file = context.getDatabasePath(database)
+            requireNotNull(applicationId(database))
+            if (!file.isFile) return@withLock failed(database, "database validation failed")
+            if (snapshotIsCurrent(file)) return@withLock mapOf("status" to "ok")
+            val directory = directory(file)
+            val current = File(directory, "current.sqlite")
+            val stamp = File(directory, SOURCE_STAMP)
+            if (current.isFile && stamp.isFile) {
+                val last = current.lastModified()
+                if (last > 0L && nowMs >= last && nowMs - last < SNAPSHOT_INTERVAL_MS) {
+                    return@withLock mapOf("status" to "ok")
+                }
+            }
+            backupLocked(database, file)
+        }
+    } catch (error: Exception) {
+        failed(database, "snapshot failed: ${error.message}")
+    }
+
+    private fun backupLocked(database: String, file: File): Map<String, Any> {
+        val id = requireNotNull(applicationId(database))
+        if (inspect(file, id) !is Inspection.Valid) {
+            return failed(database, "database validation failed")
+        }
+        return if (snapshotLocked(file, id)) mapOf("status" to "ok")
+        else failed(database, "snapshot copy or validation failed")
     }
 
     private fun snapshotLocked(file: File, expectedId: Int): Boolean {
@@ -179,9 +214,20 @@ internal object DatabaseRecoveryStore {
             if (inspect(staging, expectedId) !is Inspection.Valid) return false
             val current = File(directory, "current.sqlite")
             val previous = File(directory, "previous.sqlite")
-            if (current.isFile && inspect(current, expectedId) is Inspection.Valid) copy(current, previous)
-            replace(staging, current)
+            val rotated = current.isFile && inspect(current, expectedId) is Inspection.Valid
+            if (rotated) {
+                if (previous.exists() && !previous.delete()) throw IOException("cannot remove ${previous.path}")
+                replace(current, previous)
+            }
+            try {
+                replace(staging, current)
+            } catch (error: Exception) {
+                if (rotated) runCatching { replace(previous, current) }
+                throw error
+            }
             writeSourceStamp(directory, sourceDb, sourceWal)
+            val total = current.length() + (if (previous.isFile) previous.length() else 0L)
+            if (total > MAX_BACKUP_BYTES && previous.isFile) runCatching { previous.delete() }
             return true
         } catch (error: Exception) {
             Log.w(TAG, "snapshot failed for ${file.name}", error)

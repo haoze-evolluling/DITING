@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.VpnService
 import androidx.core.content.ContextCompat
 import com.haoze.diting.dataplane.DataPlaneState
+import com.haoze.diting.platform.ChannelResults
 import com.haoze.diting.platform.DisposableBridge
 import com.haoze.diting.platform.reason
 import com.haoze.diting.platform.singleThreadExecutor
@@ -41,12 +42,22 @@ internal abstract class VpnBridgeBase(
         when (call.method) {
             "prepare" -> result.success(prepare())
             "start" -> result.success(start(call))
-            "stop" -> {
+            "stop" -> workers.execute {
                 stop()
-                result.success(true)
+                ChannelResults.success(result, true)
             }
-            "status" -> result.success(DataPlaneState.detail(activity, profile.runtime.mode))
-            "trafficRates" -> result.success(DataPlaneState.rates(activity, profile.runtime.mode))
+            "status" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    DataPlaneState.detail(activity, profile.runtime.mode),
+                )
+            }
+            "trafficRates" -> workers.execute {
+                ChannelResults.success(
+                    result,
+                    DataPlaneState.rates(activity, profile.runtime.mode),
+                )
+            }
             "applyDnsConfig" -> {
                 val config = call.argument<String>("dnsConfig").orEmpty()
                 workers.execute { result.success(applyDnsConfig(config)) }

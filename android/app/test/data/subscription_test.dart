@@ -240,6 +240,39 @@ void _subscriptionRepository() {
 
       expect(await db.query('subscription_auto_update_item'), isEmpty);
     });
+
+    test('删除订阅同步清理对应版本历史且不影响其他订阅', () async {
+      await db.execute(
+        'CREATE TABLE rule_version ('
+        'id INTEGER PRIMARY KEY AUTOINCREMENT, '
+        'group_id TEXT NOT NULL, '
+        'hash TEXT NOT NULL, '
+        'rule_count INTEGER NOT NULL, '
+        'created_at INTEGER NOT NULL, '
+        'rules_json TEXT NOT NULL)',
+      );
+      final id = await insertSub();
+      await db.insert('rule_version', {
+        'group_id': 'sub_$id',
+        'hash': 'h1',
+        'rule_count': 1,
+        'created_at': 1,
+        'rules_json': '[]',
+      });
+      await db.insert('rule_version', {
+        'group_id': 'sub_${id + 1}',
+        'hash': 'h2',
+        'rule_count': 1,
+        'created_at': 2,
+        'rules_json': '[]',
+      });
+
+      await repository.deleteById(id);
+
+      final versions = await db.query('rule_version');
+      expect(versions, hasLength(1));
+      expect(versions.single['group_id'], 'sub_${id + 1}');
+    });
   });
 
   group('更新路径', () {

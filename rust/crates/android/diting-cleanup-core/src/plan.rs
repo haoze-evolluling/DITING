@@ -105,6 +105,10 @@ pub fn plan() -> Value {
                 "subscription_auto_update_item",
             ],
             "versionTable": "rule_version",
+            "orphanVersions": {
+                "table": "rule_version",
+                "where": "group_id NOT IN (SELECT 'sub_' || id FROM subscription)",
+            },
             "rulePairs": rule_pairs(),
             "sourceWhere": "source GLOB 'sub_*' OR source GLOB 'staging_sub_*'",
         },
@@ -269,6 +273,14 @@ mod tests {
         assert_eq!(plan["automationEvents"]["table"], "automation_event");
         assert_eq!(plan["ruleVersions"]["table"], "rule_version");
         assert_eq!(plan["subscriptions"]["versionTable"], "rule_version");
+        assert_eq!(
+            plan["subscriptions"]["orphanVersions"]["table"],
+            "rule_version"
+        );
+        assert_eq!(
+            plan["subscriptions"]["orphanVersions"]["where"],
+            "group_id NOT IN (SELECT 'sub_' || id FROM subscription)"
+        );
         assert_eq!(plan["mirrorTemplates"]["table"], "mirror_template");
         assert_eq!(
             plan["mirrorTemplates"]["subscriptionMirrorColumn"],

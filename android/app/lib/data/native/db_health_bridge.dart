@@ -86,9 +86,15 @@ class DbHealthBridge {
     }
   }
 
-  Future<Map<String, Object?>> backup(String database) async {
+  Future<Map<String, Object?>> backup(String database) =>
+      _backup('backup', database);
+
+  Future<Map<String, Object?>> backupIfDue(String database) =>
+      _backup('backupIfDue', database);
+
+  Future<Map<String, Object?>> _backup(String method, String database) async {
     try {
-      final raw = await _channel.invokeMethod<Object?>('backup', {
+      final raw = await _channel.invokeMethod<Object?>(method, {
         'database': database,
       });
       return raw is Map

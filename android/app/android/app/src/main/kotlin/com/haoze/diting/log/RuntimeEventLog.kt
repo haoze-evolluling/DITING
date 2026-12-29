@@ -34,6 +34,7 @@ object RuntimeEventLog {
     private var gate = 0L
     private var writer: FileWriter? = null
     private var writtenBytes = 0L
+    private var sizeInitialized = false
     private var minLevelTag = LEVEL_INFO
     private var installed = false
 
@@ -46,11 +47,9 @@ object RuntimeEventLog {
             if (installed) return
             appContext = context.applicationContext
             fileNames = null
+            writtenBytes = 0
+            sizeInitialized = false
             installed = true
-            runCatching {
-                val active = File(ensureDir(), activeName())
-                writtenBytes = active.length()
-            }.onFailure { Log.w(TAG, "runtime event log could not initialise", it) }
         }
     }
 
@@ -149,6 +148,7 @@ object RuntimeEventLog {
         runCatching { writer?.close() }
         writer = null
         writtenBytes = 0
+        sizeInitialized = true
         var removed = 0
         for (file in eventFiles(dir(context))) {
             if (runCatching { file.delete() }.getOrDefault(false)) removed++
@@ -187,11 +187,20 @@ object RuntimeEventLog {
     }
 
     private fun appendLocked(line: String) {
-        val current = writer ?: FileWriter(File(ensureDir(), activeName()), true).also { writer = it }
+        val current = writer ?: openWriterLocked()
         current.append(line).append('\n')
         current.flush()
         writtenBytes += line.toByteArray(Charsets.UTF_8).size + 1
         if (writtenBytes >= MAX_BYTES) rotateLocked()
+    }
+
+    private fun openWriterLocked(): FileWriter {
+        val active = File(ensureDir(), activeName())
+        if (!sizeInitialized) {
+            writtenBytes = runCatching { active.length() }.getOrDefault(0L)
+            sizeInitialized = true
+        }
+        return FileWriter(active, true).also { writer = it }
     }
 
     private fun rotateLocked() {
@@ -206,6 +215,7 @@ object RuntimeEventLog {
             val reopened = FileWriter(File(directory, activeName()), true)
             writer = reopened
             writtenBytes = 0
+            sizeInitialized = true
         }.onFailure { Log.w(TAG, "runtime event rotate failed", it) }
     }
 

@@ -283,6 +283,20 @@ class SubscriptionRepository {
         where: 'subscriptionId = ?',
         whereArgs: [id],
       );
+      final versions = await txn.query(
+        'sqlite_master',
+        columns: ['name'],
+        where: 'type = ? AND name = ?',
+        whereArgs: ['table', 'rule_version'],
+        limit: 1,
+      );
+      if (versions.isNotEmpty) {
+        await txn.delete(
+          'rule_version',
+          where: 'group_id = ?',
+          whereArgs: ['sub_$id'],
+        );
+      }
       await txn.delete('subscription', where: 'id = ?', whereArgs: [id]);
     });
     _changed();

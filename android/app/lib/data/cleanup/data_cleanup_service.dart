@@ -196,6 +196,11 @@ class DataCleanupService {
           table: _plan.autoUpdateOrphanTable,
           where: _plan.autoUpdateOrphanWhere,
         );
+        count += await deleteRowsWhere(
+          txn,
+          _plan.orphanVersionTable,
+          _plan.orphanVersionWhere,
+        );
         return count;
       });
       if (_plan.seedPresetOnMain && preset.isNotEmpty && entry.isMain) {

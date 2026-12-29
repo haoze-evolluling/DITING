@@ -6,15 +6,19 @@ import android.content.SharedPreferences
 import android.util.Log
 import com.haoze.diting.control.DataPlaneControl
 import com.haoze.diting.dataplane.DataPlaneState
+import com.haoze.diting.platform.singleThreadExecutor
 
 object StateBroadcaster {
     private const val TAG = "StateBroadcaster"
+    private val worker = singleThreadExecutor("diting-state-broadcast")
 
     fun broadcast(context: Context) {
         val appContext: Context = context.applicationContext
-        if (!AutomationContract.externalAutomationEnabled(appContext)) return
-        runCatching { broadcastInternal(appContext) }
-            .onFailure { Log.w(TAG, "构建或发送状态广播失败", it) }
+        worker.execute {
+            if (!AutomationContract.externalAutomationEnabled(appContext)) return@execute
+            runCatching { broadcastInternal(appContext) }
+                .onFailure { Log.w(TAG, "构建或发送状态广播失败", it) }
+        }
     }
 
     private fun broadcastInternal(context: Context) {
