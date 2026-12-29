@@ -36,11 +36,16 @@ class RecognitionAvatar extends ConsumerWidget {
     if (bytes == null) {
       return _frame(context, _placeholder(context), diameter);
     }
+    final cacheSize = (diameter * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(1, 512);
     return _frame(
       context,
       Image.memory(
         bytes,
         fit: BoxFit.cover,
+        cacheWidth: cacheSize,
+        cacheHeight: cacheSize,
         gaplessPlayback: true,
         errorBuilder: (_, _, _) => _placeholder(context),
       ),

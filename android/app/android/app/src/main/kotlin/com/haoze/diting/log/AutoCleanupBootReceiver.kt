@@ -9,8 +9,15 @@ class AutoCleanupBootReceiver : BroadcastReceiver() {
         val action = intent.action ?: return
         if (action !in HANDLED_ACTIONS) return
         val appContext = context.applicationContext
-        AutoCleanupScheduler.install(appContext)
-        AutoCleanupScheduler.enqueueNow(appContext)
+        val pending = goAsync()
+        Thread({
+            try {
+                AutoCleanupScheduler.install(appContext)
+                AutoCleanupScheduler.enqueueNow(appContext)
+            } finally {
+                pending.finish()
+            }
+        }, "diting-auto-cleanup-boot").apply { isDaemon = true }.start()
     }
 
     companion object {

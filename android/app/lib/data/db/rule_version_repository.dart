@@ -18,8 +18,8 @@ List<String> canonicalRules(CategorizedRules parsed) => [
   for (final rule in parsed.ipRules) rule.rawLine,
 ];
 
-class _VersionMeta {
-  const _VersionMeta({
+class StoredRuleVersionMeta {
+  const StoredRuleVersionMeta({
     required this.id,
     required this.hash,
     required this.ruleCount,
@@ -112,7 +112,10 @@ class RuleVersionRepository {
     return rows.isEmpty ? null : rows.first;
   }
 
-  Future<List<_VersionMeta>> _metadata(String groupId, {int limit = 50}) async {
+  Future<List<StoredRuleVersionMeta>> historyMeta(
+    String groupId, {
+    int limit = 10,
+  }) async {
     await ensureTable();
     final rows = await _db.query(
       'rule_version',
@@ -124,13 +127,24 @@ class RuleVersionRepository {
     );
     return [
       for (final row in rows)
-        _VersionMeta(
+        StoredRuleVersionMeta(
           id: (row['id'] as num?)?.toInt() ?? 0,
           hash: row['hash'] as String? ?? '',
           ruleCount: (row['rule_count'] as num?)?.toInt() ?? 0,
           createdAt: (row['created_at'] as num?)?.toInt() ?? 0,
         ),
     ];
+  }
+
+  Future<StoredRuleVersion?> versionById(int id) async {
+    await ensureTable();
+    final rows = await _db.query(
+      'rule_version',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : _fromRow(rows.first);
   }
 
   Future<void> recordVersion({
@@ -141,7 +155,7 @@ class RuleVersionRepository {
     int? max,
   }) async {
     await ensureTable();
-    final existing = await _metadata(groupId);
+    final existing = await historyMeta(groupId, limit: 50);
     final entries = [
       for (final version in existing)
         RuleVersionEntry(

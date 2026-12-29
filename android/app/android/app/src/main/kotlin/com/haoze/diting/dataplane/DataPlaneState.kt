@@ -38,8 +38,12 @@ object DataPlaneState {
     private const val KEY_START_CONFIG = "startConfig"
 
     private const val RATE_MAX_AGE_MS = 12_000L
+    private const val STATS_PERSIST_INTERVAL_MS = 5_000L
 
     private val writeLock = Any()
+    private val startConfigCache = HashMap<Mode, Map<String, Any?>>()
+    private val lastKeySignature = HashMap<Mode, String>()
+    private val lastStatsWriteAt = HashMap<Mode, Long>()
 
     private val ACTIVE_KEYS = listOf(
         "running",
@@ -61,9 +65,13 @@ object DataPlaneState {
         val app = context.applicationContext
         val changed = synchronized(writeLock) {
             val previous = read(app, mode)
-            val mergedStart = readStartConfig(app, mode).orEmpty() + startConfig.orEmpty()
+            val cachedStart = startConfigCache[mode] ?: readStartConfig(app, mode).orEmpty()
+            val mergedStart = cachedStart + startConfig.orEmpty()
             val envelope = buildEnvelope(mode, detail, mergedStart)
-            writeLocked(app, mode, envelope)
+            writeLocked(app, mode, envelope, sync = true)
+            startConfigCache[mode] = mergedStart
+            lastKeySignature[mode] = signature(envelope)
+            lastStatsWriteAt[mode] = System.currentTimeMillis()
             signature(previous) != signature(envelope)
         }
         if (changed) {
@@ -74,8 +82,18 @@ object DataPlaneState {
     fun publishStats(context: Context, mode: Mode, detail: Map<String, Any?>) {
         val app = context.applicationContext
         synchronized(writeLock) {
-            val startConfig = readStartConfig(app, mode)
-            writeLocked(app, mode, buildEnvelope(mode, detail, startConfig))
+            val now = System.currentTimeMillis()
+            val cachedStart = startConfigCache[mode]
+            val startConfig = cachedStart ?: readStartConfig(app, mode).orEmpty()
+            val envelope = buildEnvelope(mode, detail, startConfig)
+            val keySignature = signature(envelope)
+            val keyChanged = lastKeySignature[mode] != keySignature
+            val lastWrite = lastStatsWriteAt[mode] ?: 0L
+            if (!keyChanged && now - lastWrite < STATS_PERSIST_INTERVAL_MS) return
+            writeLocked(app, mode, envelope, sync = keyChanged)
+            if (cachedStart == null) startConfigCache[mode] = startConfig
+            lastKeySignature[mode] = keySignature
+            lastStatsWriteAt[mode] = now
         }
     }
 
@@ -129,6 +147,9 @@ object DataPlaneState {
         val app = context.applicationContext
         synchronized(writeLock) {
             stateFile(app, mode).delete()
+            startConfigCache.remove(mode)
+            lastKeySignature.remove(mode)
+            lastStatsWriteAt.remove(mode)
         }
         app.sendBroadcast(Intent(ACTION_CHANGED).setPackage(app.packageName))
     }
@@ -205,7 +226,12 @@ object DataPlaneState {
         return map.takeIf { it.isNotEmpty() }
     }
 
-    private fun writeLocked(context: Context, mode: Mode, envelope: Map<String, Any?>) {
+    private fun writeLocked(
+        context: Context,
+        mode: Mode,
+        envelope: Map<String, Any?>,
+        sync: Boolean,
+    ) {
         runCatching {
             val directory = File(context.filesDir, DIR).apply { mkdirs() }
             val target = File(directory, "state-${mode.wire}.json")
@@ -213,7 +239,7 @@ object DataPlaneState {
             FileOutputStream(temp).use { out ->
                 out.write(JSONObject(envelope.toJsonFriendly()).toString().toByteArray())
                 out.flush()
-                out.fd.sync()
+                if (sync) out.fd.sync()
             }
             if (!temp.renameTo(target)) {
                 target.delete()

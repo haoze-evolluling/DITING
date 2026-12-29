@@ -7,6 +7,14 @@ import android.content.Intent
 class AutoCleanupAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != AutoCleanupScheduler.ACTION_TICK) return
-        AutoCleanupScheduler.enqueueNow(context.applicationContext)
+        val appContext = context.applicationContext
+        val pending = goAsync()
+        Thread({
+            try {
+                AutoCleanupScheduler.enqueueNow(appContext)
+            } finally {
+                pending.finish()
+            }
+        }, "diting-auto-cleanup-alarm").apply { isDaemon = true }.start()
     }
 }

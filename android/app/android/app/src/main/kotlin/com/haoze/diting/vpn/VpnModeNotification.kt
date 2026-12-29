@@ -12,37 +12,52 @@ import com.haoze.diting.automation.AutomationContract
 import com.haoze.diting.automation.AutomationPauseReceiver
 import com.haoze.diting.platform.NotificationSettings
 import com.haoze.diting.platform.NotificationStatsLine
+import java.util.concurrent.ConcurrentHashMap
 
 internal object VpnModeNotification {
+    private class StaticParts(
+        val openIntent: PendingIntent,
+        val stopIntent: PendingIntent,
+        val pauseIntent: PendingIntent,
+        val label: String,
+    )
+
+    private val staticCache = ConcurrentHashMap<Int, StaticParts>()
+
+    private fun staticParts(context: Context, profile: VpnModeProfile): StaticParts =
+        staticCache[profile.notificationId] ?: StaticParts(
+            openIntent = PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                },
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+            stopIntent = PendingIntent.getService(
+                context,
+                1,
+                Intent(context, profile.serviceClass).setAction(profile.stopAction),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+            pauseIntent = PendingIntent.getBroadcast(
+                context,
+                2,
+                Intent(context, AutomationPauseReceiver::class.java).apply {
+                    action = AutomationContract.ACTION_PAUSE
+                    putExtra(
+                        AutomationContract.EXTRA_PAUSE_MINUTES,
+                        AutomationContract.DEFAULT_PAUSE_MINUTES,
+                    )
+                    setPackage(context.packageName)
+                },
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+            label = context.applicationInfo.loadLabel(context.packageManager).toString(),
+        ).also { staticCache[profile.notificationId] = it }
+
     fun build(context: Context, profile: VpnModeProfile): Notification {
-        val openIntent = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val stopIntent = PendingIntent.getService(
-            context,
-            1,
-            Intent(context, profile.serviceClass).setAction(profile.stopAction),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val pauseIntent = PendingIntent.getBroadcast(
-            context,
-            2,
-            Intent(context, AutomationPauseReceiver::class.java).apply {
-                action = AutomationContract.ACTION_PAUSE
-                putExtra(
-                    AutomationContract.EXTRA_PAUSE_MINUTES,
-                    AutomationContract.DEFAULT_PAUSE_MINUTES,
-                )
-                setPackage(context.packageName)
-            },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val label = context.applicationInfo.loadLabel(context.packageManager).toString()
+        val parts = staticParts(context, profile)
         val status = NotificationSettings.runningText(
             context,
             profile.notificationMode,
@@ -52,18 +67,18 @@ internal object VpnModeNotification {
         val body = if (detail == null) status else "$status\n$detail"
         val builder = NotificationCompat.Builder(context, profile.channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("$label · ${context.getString(profile.modeTitleRes)}")
+            .setContentTitle("${parts.label} · ${context.getString(profile.modeTitleRes)}")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setContentIntent(openIntent)
-            .addAction(0, context.getString(R.string.vpn_notification_stop), stopIntent)
+            .setContentIntent(parts.openIntent)
+            .addAction(0, context.getString(R.string.vpn_notification_stop), parts.stopIntent)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(NotificationSettings.persistent(context))
         if (profile.pauseAction) {
-            builder.addAction(0, context.getString(R.string.vpn_notification_pause), pauseIntent)
+            builder.addAction(0, context.getString(R.string.vpn_notification_pause), parts.pauseIntent)
         }
         return builder.build()
     }

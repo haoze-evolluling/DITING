@@ -296,14 +296,30 @@ class _DeveloperModeCard extends ConsumerWidget {
   }
 }
 
-class _StorageCard extends ConsumerWidget {
+class _StorageCard extends ConsumerStatefulWidget {
   const _StorageCard({required this.revision});
 
   final int revision;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_StorageCard> createState() => _StorageCardState();
+}
+
+class _StorageCardState extends ConsumerState<_StorageCard> {
+  Future<int>? _future;
+  int? _revision;
+
+  Future<int> _load() {
+    _revision = widget.revision;
+    return _databaseBytes();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
+    if (_future == null || _revision != widget.revision) {
+      _future = _load();
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: CommonCard(
@@ -329,8 +345,8 @@ class _StorageCard extends ConsumerWidget {
               ],
             ),
             FutureBuilder<int>(
-              key: ValueKey(revision),
-              future: _databaseBytes(),
+              key: ValueKey(widget.revision),
+              future: _future,
               builder: (context, snapshot) {
                 final bytes = snapshot.data ?? 0;
                 if (bytes <= 0) return const SizedBox.shrink();

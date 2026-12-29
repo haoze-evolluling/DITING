@@ -51,14 +51,8 @@ class MainActivity : FlutterActivity() {
     private var deepLinkBridge: DeepLinkBridge? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val attempts = CrashGuard.recordLaunch(applicationContext)
+        CrashGuard.recordLaunchAsync(applicationContext)
         super.onCreate(savedInstanceState)
-        if (attempts > 3) {
-            Thread(
-                { CrashGuard.exportOnLaunchIfNeeded(applicationContext, attempts) },
-                "diting-crash-recovery",
-            ).apply { isDaemon = true }.start()
-        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

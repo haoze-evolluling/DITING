@@ -1,6 +1,8 @@
 package com.haoze.diting.log
 
 import android.content.Context
+import com.haoze.diting.platform.ChannelResults
+import com.haoze.diting.platform.singleThreadExecutor
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -12,6 +14,8 @@ class AutoCleanupBridge(private val context: Context) :
         const val CHANNEL = "com.haoze.diting/auto_cleanup"
     }
 
+    private val workers = singleThreadExecutor("diting-auto-cleanup")
+
     fun register(messenger: BinaryMessenger) {
         MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
     }
@@ -20,8 +24,15 @@ class AutoCleanupBridge(private val context: Context) :
         when (call.method) {
             "sync" -> {
                 val json = call.argument<String>("json")
-                val next = AutoCleanupScheduler.sync(context, json)
-                result.success(mapOf("nextRunAtMs" to next))
+                workers.execute {
+                    ChannelResults.ship(
+                        result,
+                        runCatching {
+                            mapOf("nextRunAtMs" to AutoCleanupScheduler.sync(context, json))
+                        },
+                        "sync_failed",
+                    )
+                }
             }
             else -> result.notImplemented()
         }

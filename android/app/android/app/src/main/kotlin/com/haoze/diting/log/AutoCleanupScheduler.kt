@@ -35,7 +35,7 @@ internal object AutoCleanupScheduler {
                 .getSharedPreferences(AutoCleanupSettings.PREFS, Context.MODE_PRIVATE)
                 .edit()
                 .putString(AutoCleanupSettings.POLICY_KEY, raw)
-                .commit()
+                .apply()
         }
         val settings = AutoCleanupSettings.load(appContext)
         val state = AutoCleanupState.load(appContext)

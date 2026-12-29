@@ -108,6 +108,38 @@ void main() {
       );
       expect(await repository.history('sub_2'), isEmpty);
     });
+
+    test('元数据查询不读取规则内容，按 id 可回查完整规则', () async {
+      final rules = ['||a.com^', '||b.com^'];
+      await repository.recordVersion(
+        groupId: 'sub_1',
+        hash: ruleSetHash(rules),
+        ruleCount: rules.length,
+        rules: rules,
+      );
+      final meta = await repository.historyMeta('sub_1');
+      expect(meta, hasLength(1));
+      expect(meta.first.hash, ruleSetHash(rules));
+      expect(meta.first.ruleCount, rules.length);
+      expect(meta.first.createdAt, greaterThan(0));
+
+      final full = await repository.versionById(meta.first.id);
+      expect(full, isNotNull);
+      expect(full!.rules, rules);
+      expect(await repository.versionById(meta.first.id + 999), isNull);
+    });
+
+    test('后台 isolate 对比结果与同步对比一致', () async {
+      final v1 = ['||a.com^', '||b.com^'];
+      final v2 = ['||a.com^', '||c.com^'];
+      final sync = RustRuleVersionCore.instance.diff(v1, v2);
+      final async = await diffRuleVersionsOffThread(v1, v2);
+      expect(async.added, sync.added);
+      expect(async.removed, sync.removed);
+      expect(async.addedCount, sync.addedCount);
+      expect(async.removedCount, sync.removedCount);
+      expect(async.unchangedCount, sync.unchangedCount);
+    });
   });
 
   group('ruleSetHash', () {

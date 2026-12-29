@@ -1,6 +1,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:diting_android/data/db/kernel_core.dart';
@@ -139,4 +140,17 @@ class RustRuleVersionCore {
             if (item is String) item,
         ]
       : const [];
+}
+
+Future<RuleVersionDiff> diffRuleVersionsOffThread(
+  List<String> oldRules,
+  List<String> newRules,
+) async {
+  try {
+    return await Isolate.run(
+      () => RustRuleVersionCore.instance.diff(oldRules, newRules),
+    );
+  } catch (_) {
+    return RustRuleVersionCore.instance.diff(oldRules, newRules);
+  }
 }

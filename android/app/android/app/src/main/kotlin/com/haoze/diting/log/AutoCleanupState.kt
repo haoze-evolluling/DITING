@@ -36,7 +36,7 @@ internal class AutoCleanupState(
         }
         prefs(context).edit()
             .putString(AutoCleanupSettings.STATE_KEY, root.toString())
-            .commit()
+            .apply()
     }
 
     companion object {

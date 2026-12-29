@@ -21,22 +21,35 @@ class AutoBackupBridge(private val context: Context) : MethodChannel.MethodCallH
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "begin" -> result.success(
-                store.begin(call.argument<String>("name").orEmpty()),
-            )
-            "append" -> result.success(
-                store.append(
-                    call.argument<Int>("handle") ?: -1,
-                    call.argument<String>("chunk").orEmpty(),
-                ),
-            )
-            "end" -> result.success(store.end(call.argument<Int>("handle") ?: -1))
-            "abort" -> {
-                store.abort()
-                result.success(null)
+            "begin" -> {
+                val name = call.argument<String>("name").orEmpty()
+                workers.execute {
+                    ChannelResults.success(result, store.begin(name))
+                }
             }
-            "purge" -> ChannelResults.ship(result, runCatching { store.purge() }, "purge_failed")
-            "info" -> ChannelResults.ship(result, runCatching { store.info() }, "info_failed")
+            "append" -> {
+                val handle = call.argument<Int>("handle") ?: -1
+                val chunk = call.argument<String>("chunk").orEmpty()
+                workers.execute {
+                    ChannelResults.success(result, store.append(handle, chunk))
+                }
+            }
+            "end" -> {
+                val handle = call.argument<Int>("handle") ?: -1
+                workers.execute {
+                    ChannelResults.success(result, store.end(handle))
+                }
+            }
+            "abort" -> workers.execute {
+                store.abort()
+                ChannelResults.success(result, null)
+            }
+            "purge" -> workers.execute {
+                ChannelResults.ship(result, runCatching { store.purge() }, "purge_failed")
+            }
+            "info" -> workers.execute {
+                ChannelResults.ship(result, runCatching { store.info() }, "info_failed")
+            }
             "list" -> workers.execute {
                 ChannelResults.ship(result, runCatching { store.list() }, "list_failed")
             }
@@ -50,11 +63,12 @@ class AutoBackupBridge(private val context: Context) : MethodChannel.MethodCallH
                     )
                 }
             }
-            "consumeCrashRecoveryNotice" ->
-                result.success(CrashGuard.consumeNotice(context))
-            "markStartupHealthy" -> {
+            "consumeCrashRecoveryNotice" -> workers.execute {
+                ChannelResults.success(result, CrashGuard.consumeNotice(context))
+            }
+            "markStartupHealthy" -> workers.execute {
                 CrashGuard.markHealthy(context)
-                result.success(null)
+                ChannelResults.success(result, null)
             }
             else -> result.notImplemented()
         }

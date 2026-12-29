@@ -12,9 +12,31 @@ internal object CrashGuard {
     private const val KEY_NOTICE_COUNT = "pending_auto_export_count"
     private const val KEY_NOTICE_AT = "pending_auto_export_at"
     private const val THRESHOLD = 3
+    private const val LAUNCH_WAIT_MS = 5_000L
 
     @Volatile
     private var recordedThisProcess = false
+
+    @Volatile
+    private var launchRecorder: Thread? = null
+
+    fun recordLaunchAsync(context: Context) {
+        val app = context.applicationContext
+        synchronized(this) {
+            if (launchRecorder != null) return
+            val worker = Thread({
+                val attempts = recordLaunch(app)
+                if (attempts > THRESHOLD) {
+                    Thread(
+                        { exportOnLaunchIfNeeded(app, attempts) },
+                        "diting-crash-export",
+                    ).apply { isDaemon = true }.start()
+                }
+            }, "diting-crash-recovery").apply { isDaemon = true }
+            launchRecorder = worker
+            worker.start()
+        }
+    }
 
     @Synchronized
     fun recordLaunch(context: Context): Int {
@@ -27,7 +49,14 @@ internal object CrashGuard {
     }
 
     fun markHealthy(context: Context) {
+        awaitLaunchRecorded()
         prefs(context).edit().putInt(KEY_ATTEMPTS, 0).commit()
+    }
+
+    private fun awaitLaunchRecorded() {
+        val worker = launchRecorder ?: return
+        if (Thread.currentThread() === worker) return
+        runCatching { worker.join(LAUNCH_WAIT_MS) }
     }
 
     fun attempts(context: Context): Int = prefs(context).getInt(KEY_ATTEMPTS, 0)
