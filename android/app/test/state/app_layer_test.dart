@@ -2,6 +2,7 @@ import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/app/theme/colors.dart';
 import 'package:diting_android/app/theme/layout.dart';
 import 'package:diting_android/app/theme/manager.dart';
+import 'package:diting_android/data/db/http_request_repository.dart';
 import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/vpn/dns_config_builder.dart';
@@ -351,6 +352,22 @@ void _enumDisplay(AppL10n l10n) {
       }
       for (final source in RuleSource.values) {
         expectNoRawEnumLiteral(source.label(l10n), 'RuleSource.${source.name}');
+      }
+      for (final status in RequestStatus.values) {
+        expectNoRawEnumLiteral(
+          status.label(l10n),
+          'RequestStatus.${status.name}.label',
+        );
+        expectNoRawEnumLiteral(
+          status.explanation(l10n),
+          'RequestStatus.${status.name}.explanation',
+        );
+      }
+      for (final source in RequestSource.values) {
+        expectNoRawEnumLiteral(
+          source.label(l10n),
+          'RequestSource.${source.name}.label',
+        );
       }
     });
   });

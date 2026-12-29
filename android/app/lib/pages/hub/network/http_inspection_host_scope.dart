@@ -164,7 +164,7 @@ class _HttpInspectionHostScopeSectionState
       return (
         text: l10n.httpInspHostScopeRejected(
           result.errors.length,
-          result.errors.join('；'),
+          result.errors.join(l10n.commonSemicolonSeparator),
         ),
         tone: SectionNoteTone.warning,
         glyph: TablerIcons.alert_triangle,

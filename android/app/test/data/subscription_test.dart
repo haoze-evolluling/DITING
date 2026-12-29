@@ -1,10 +1,34 @@
+import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/db/subscription_models.dart';
 import 'package:diting_android/data/db/subscription_repository.dart';
+import 'package:diting_android/data/subscriptions/subscription_url.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   group('订阅表 SQL', _subscriptionRepository);
+  group('订阅镜像占位符提示', _mirrorPlaceholder);
+}
+
+void _mirrorPlaceholder() {
+  tearDown(() => setCurrentL10n(lookupAppL10n(const Locale('zh'))));
+
+  test('中文界面保留顿号与“或”', () {
+    setCurrentL10n(lookupAppL10n(const Locale('zh')));
+    expect(
+      subscriptionFormErrorText('placeholder'),
+      '镜像模板必须包含 {url}、{urlEncoded}、{scheme}、{host}、{path} 或 {pathAndQuery}',
+    );
+  });
+
+  test('英文界面使用英文标点与连接词', () {
+    setCurrentL10n(lookupAppL10n(const Locale('en')));
+    expect(
+      subscriptionFormErrorText('placeholder'),
+      'A mirror template must contain {url}, {urlEncoded}, {scheme}, {host}, {path} or {pathAndQuery}',
+    );
+  });
 }
 
 void _subscriptionRepository() {

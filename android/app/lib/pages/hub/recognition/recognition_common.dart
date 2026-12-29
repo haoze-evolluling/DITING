@@ -248,7 +248,9 @@ class _RecognitionListPageState extends ConsumerState<RecognitionListPage> {
             )
           else
             generateSection(
-              title: '${widget.sectionTitle}（${visible.length}）',
+              title:
+                  '${widget.sectionTitle}'
+                  '${context.l10n.commonParenthesized('${visible.length}')}',
               items: [
                 for (final member in visible)
                   RecognitionMemberRow(member: member),

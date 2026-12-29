@@ -1,7 +1,9 @@
+import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/state/auto_backup_providers.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -101,12 +103,22 @@ void _bridge() {
     expect(result.content, '{"format":"diting-backup"}');
   });
 
-  test('read 失败时带回原生错误', () async {
-    mock((call) async => {'content': null, 'error': '备份文件不存在'});
+  test('read 失败时按当前语言映射原生错误码', () async {
+    mock((call) async => {'content': null, 'error': 'notFound'});
 
     final result = await AutoBackupBridge().read('missing.json');
     expect(result.isOk, isFalse);
     expect(result.error, '备份文件不存在');
+  });
+
+  test('read 失败时英文界面显示英文错误', () async {
+    mock((call) async => {'content': null, 'error': 'notFound'});
+    setCurrentL10n(lookupAppL10n(const Locale('en')));
+    addTearDown(() => setCurrentL10n(lookupAppL10n(const Locale('zh'))));
+
+    final result = await AutoBackupBridge().read('missing.json');
+    expect(result.isOk, isFalse);
+    expect(result.error, 'The backup file does not exist');
   });
 }
 

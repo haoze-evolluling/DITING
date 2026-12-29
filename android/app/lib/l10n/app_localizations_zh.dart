@@ -5038,16 +5038,16 @@ class AppL10nZh extends AppL10n {
   String get troubleshootHealthy => '正常，没有日志被丢弃';
 
   @override
-  String troubleshootHealthyDetail(String detail, String mode) {
+  String troubleshootHealthyDetail(String mode, String detail) {
     return '正常，没有日志被丢弃（$mode · $detail）';
   }
 
   @override
   String troubleshootDropped(
     int dropped,
-    String failed,
-    int reason,
     String split,
+    int failed,
+    String reason,
   ) {
     return '已丢弃 $dropped 条日志$split，打开失败 $failed 次$reason';
   }
@@ -9548,4 +9548,120 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get ipQualityDetailInvalidJson => '响应不是合法 JSON';
+
+  @override
+  String get obsStatusAll => '全部';
+
+  @override
+  String get obsStatusPassed => '通过';
+
+  @override
+  String get obsStatusRewritten => '覆写';
+
+  @override
+  String get obsStatusBlocked => '过滤';
+
+  @override
+  String get obsStatusError => '失败';
+
+  @override
+  String get obsStatusBypassed => '旁路';
+
+  @override
+  String get obsStatusAllExplanation => '显示所有请求记录';
+
+  @override
+  String get obsStatusPassedExplanation => '请求正常放行，未命中拦截规则';
+
+  @override
+  String get obsStatusRewrittenExplanation => '请求命中了覆写规则，并返回覆写后的结果';
+
+  @override
+  String get obsStatusBlockedExplanation => '请求命中了过滤规则并被拦截';
+
+  @override
+  String get obsStatusErrorExplanation => '请求解析或处理失败';
+
+  @override
+  String get obsStatusBypassedExplanation => '请求未被读取或过滤，直接建立连接';
+
+  @override
+  String get obsSourceAll => '全部';
+
+  @override
+  String get obsSourceDns => 'DNS';
+
+  @override
+  String get obsSourceHttps => 'HTTPS';
+
+  @override
+  String get commonListSeparator => '、';
+
+  @override
+  String get commonClauseSeparator => '，';
+
+  @override
+  String get commonSemicolonSeparator => '；';
+
+  @override
+  String get commonOr => '或';
+
+  @override
+  String commonParenthesized(String text) {
+    return '（$text）';
+  }
+
+  @override
+  String commonQuoted(String text) {
+    return '“$text”';
+  }
+
+  @override
+  String backupSkipMessage(String title, String reason) {
+    return '$title：$reason';
+  }
+
+  @override
+  String get transferAutoBackupErrBusy => '另一个自动备份正在写入';
+
+  @override
+  String get transferAutoBackupErrMkdir => '无法创建自动备份目录';
+
+  @override
+  String get transferAutoBackupErrWrite => '无法写入自动备份';
+
+  @override
+  String get transferAutoBackupErrSessionClosed => '自动备份会话已关闭';
+
+  @override
+  String get transferAutoBackupErrSave => '保存自动备份失败';
+
+  @override
+  String get transferAutoBackupErrList => '无法读取自动备份列表';
+
+  @override
+  String get transferAutoBackupErrNotFound => '备份文件不存在';
+
+  @override
+  String get transferAutoBackupErrTooLarge => '备份文件过大，无法恢复';
+
+  @override
+  String get transferAutoBackupErrRead => '无法读取自动备份';
+
+  @override
+  String get transferAutoBackupErrUnavailable => '自动备份不可用';
+
+  @override
+  String get backupErrNoRecoverableRecords => '备份中没有可恢复的数据库记录';
+
+  @override
+  String get backupErrUnknown => '备份数据无法导入';
+
+  @override
+  String troubleshootBusyTimeout(int ms) {
+    return '忙等 ${ms}ms';
+  }
+
+  @override
+  String get netProfileCoreUnavailable => '网络档案内核不可用';
 }

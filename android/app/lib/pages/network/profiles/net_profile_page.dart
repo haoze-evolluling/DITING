@@ -60,7 +60,7 @@ class NetProfilePage extends ConsumerWidget {
                         ? '${answer['name'] ?? answer['profileId']}'
                         : context.l10n.netProfileNone,
                   ),
-                  subtitle: Text('${answer['reason'] ?? ''}'),
+                  subtitle: Text(netProfileReasonText(context.l10n, answer)),
                 ),
               ],
             ),
@@ -135,6 +135,12 @@ class NetProfilePage extends ConsumerWidget {
           ),
         );
   }
+}
+
+String netProfileReasonText(AppL10n l10n, Map<String, Object?> answer) {
+  final reason = answer['reason'];
+  if (reason == 'coreUnavailable') return l10n.netProfileCoreUnavailable;
+  return reason == null ? '' : '$reason';
 }
 
 Widget _asyncSection<T>(AsyncValue<T> value, Widget Function(T data) build) {

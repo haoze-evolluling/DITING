@@ -169,7 +169,10 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
     }
     if (touched.isEmpty) return l10n.devVacuumNoDb;
     final kb = (freed / 1024).round();
-    return l10n.devVacuumDone(touched.join('、'), kb < 0 ? 0 : kb);
+    return l10n.devVacuumDone(
+      touched.join(l10n.commonListSeparator),
+      kb < 0 ? 0 : kb,
+    );
   }
 
   Future<void> _offerRestart() async {

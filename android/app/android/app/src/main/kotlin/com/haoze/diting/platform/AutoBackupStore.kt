@@ -42,11 +42,11 @@ internal class AutoBackupStore(
 
     fun begin(rawName: String): Map<String, Any?> = synchronized(this) {
         if (session != null) {
-            return mapOf<String, Any?>("handle" to null, "error" to "另一个自动备份正在写入")
+            return mapOf<String, Any?>("handle" to null, "error" to "busy")
         }
         val directory = directory()
         if (!directory.exists() && !directory.mkdirs()) {
-            return mapOf<String, Any?>("handle" to null, "error" to "无法创建自动备份目录")
+            return mapOf<String, Any?>("handle" to null, "error" to "mkdirFailed")
         }
         purgeLocked()
         val name = safeName(rawName)
@@ -62,7 +62,7 @@ internal class AutoBackupStore(
         }.getOrElse { error ->
             runCatching { temp?.delete() }
             Log.w(TAG, "begin failed", error)
-            mapOf<String, Any?>("handle" to null, "error" to (error.message ?: "无法写入自动备份"))
+            mapOf<String, Any?>("handle" to null, "error" to "writeFailed")
         }
     }
 
@@ -83,7 +83,7 @@ internal class AutoBackupStore(
     fun end(handle: Int): Map<String, Any?> = synchronized(this) {
         val current = session
         if (current == null || current.handle != handle) {
-            return mapOf<String, Any?>("saved" to false, "error" to "自动备份会话已关闭")
+            return mapOf<String, Any?>("saved" to false, "error" to "sessionClosed")
         }
         session = null
         val result = runCatching {
@@ -101,7 +101,7 @@ internal class AutoBackupStore(
         }.getOrElse { error ->
             Log.w(TAG, "end failed", error)
             runCatching { current.temp.delete() }
-            mapOf<String, Any?>("saved" to false, "error" to (error.message ?: "保存自动备份失败"))
+            mapOf<String, Any?>("saved" to false, "error" to "saveFailed")
         }
         activeTemps.remove(current.temp)
         return result
@@ -142,7 +142,7 @@ internal class AutoBackupStore(
         Log.w(TAG, "list failed", error)
         mapOf<String, Any?>(
             "items" to emptyList<Map<String, Any?>>(),
-            "error" to (error.message ?: "无法读取自动备份列表"),
+            "error" to "listFailed",
         )
     }
 
@@ -150,12 +150,12 @@ internal class AutoBackupStore(
         val file = backupFiles().firstOrNull { it.name == rawName }
             ?: return@runCatching mapOf<String, Any?>(
                 "content" to null,
-                "error" to "备份文件不存在",
+                "error" to "notFound",
             )
         if (file.length() > MAX_READ_BYTES) {
             return@runCatching mapOf<String, Any?>(
                 "content" to null,
-                "error" to "备份文件过大，无法恢复",
+                "error" to "tooLarge",
             )
         }
         mapOf<String, Any?>(
@@ -166,7 +166,7 @@ internal class AutoBackupStore(
         Log.w(TAG, "read failed", error)
         mapOf<String, Any?>(
             "content" to null,
-            "error" to (error.message ?: "无法读取自动备份"),
+            "error" to "readFailed",
         )
     }
 

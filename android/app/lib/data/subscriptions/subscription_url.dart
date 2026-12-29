@@ -4,9 +4,11 @@ import 'package:diting_android/app/l10n/l10n.dart';
 
 import 'package:diting_android/data/subscriptions/rust_subscription_core.dart';
 
-
-const _placeholderList =
-    '{url}、{urlEncoded}、{scheme}、{host}、{path} 或 {pathAndQuery}';
+String _placeholderList(AppL10n l10n) {
+  final items = ['{url}', '{urlEncoded}', '{scheme}', '{host}', '{path}'];
+  return '${items.join(l10n.commonListSeparator)} '
+      '${l10n.commonOr} {pathAndQuery}';
+}
 
 RustSubscriptionCore get _core => RustSubscriptionCore.instance;
 
@@ -18,7 +20,9 @@ String _urlErrorText(String kind) => switch (kind) {
 };
 
 String _mirrorErrorText(String kind) => switch (kind) {
-  'placeholder' => currentL10n.subsErrMirrorPlaceholder(_placeholderList),
+  'placeholder' => currentL10n.subsErrMirrorPlaceholder(
+    _placeholderList(currentL10n),
+  ),
   'rawUrl' => currentL10n.subsErrRawUrlInvalid,
   _ => currentL10n.subsErrMirrorScheme,
 };
@@ -28,7 +32,9 @@ String? _errorOf(Map<String, Object?> answer) => answer['error'] as String?;
 String subscriptionFormErrorText(String kind) => switch (kind) {
   'pickFile' => currentL10n.subscriptionPickRuleFile,
   'pickTxt' => currentL10n.subscriptionPickTxtFile,
-  'placeholder' => currentL10n.subsErrMirrorPlaceholder(_placeholderList),
+  'placeholder' => currentL10n.subsErrMirrorPlaceholder(
+    _placeholderList(currentL10n),
+  ),
   'scheme' => currentL10n.subsErrMirrorScheme,
   'rawUrl' => currentL10n.subsErrRawUrlInvalid,
   _ => _urlErrorText(kind),

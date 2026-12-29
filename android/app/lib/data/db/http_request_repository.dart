@@ -1,21 +1,35 @@
 library;
 
+import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:diting_android/data/rust/rust_log_query_core.dart';
 
 enum RequestStatus {
-  all('全部', '显示所有请求记录'),
-  passed('通过', '请求正常放行，未命中拦截规则'),
-  rewritten('覆写', '请求命中了覆写规则，并返回覆写后的结果'),
-  blocked('过滤', '请求命中了过滤规则并被拦截'),
-  error('失败', '请求解析或处理失败'),
-  bypassed('旁路', '请求未被读取或过滤，直接建立连接');
+  all,
+  passed,
+  rewritten,
+  blocked,
+  error,
+  bypassed;
 
-  const RequestStatus(this.label, this.explanation);
+  String label(AppL10n l10n) => switch (this) {
+    RequestStatus.all => l10n.obsStatusAll,
+    RequestStatus.passed => l10n.obsStatusPassed,
+    RequestStatus.rewritten => l10n.obsStatusRewritten,
+    RequestStatus.blocked => l10n.obsStatusBlocked,
+    RequestStatus.error => l10n.obsStatusError,
+    RequestStatus.bypassed => l10n.obsStatusBypassed,
+  };
 
-  final String label;
-  final String explanation;
+  String explanation(AppL10n l10n) => switch (this) {
+    RequestStatus.all => l10n.obsStatusAllExplanation,
+    RequestStatus.passed => l10n.obsStatusPassedExplanation,
+    RequestStatus.rewritten => l10n.obsStatusRewrittenExplanation,
+    RequestStatus.blocked => l10n.obsStatusBlockedExplanation,
+    RequestStatus.error => l10n.obsStatusErrorExplanation,
+    RequestStatus.bypassed => l10n.obsStatusBypassedExplanation,
+  };
 
   String get token => switch (this) {
     RequestStatus.all => 'all',
@@ -28,13 +42,15 @@ enum RequestStatus {
 }
 
 enum RequestSource {
-  all('全部'),
-  dns('DNS'),
-  https('HTTPS');
+  all,
+  dns,
+  https;
 
-  const RequestSource(this.label);
-
-  final String label;
+  String label(AppL10n l10n) => switch (this) {
+    RequestSource.all => l10n.obsSourceAll,
+    RequestSource.dns => l10n.obsSourceDns,
+    RequestSource.https => l10n.obsSourceHttps,
+  };
 }
 
 class HttpRequestRecord {

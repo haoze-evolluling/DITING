@@ -98,7 +98,10 @@ class CleanupResult {
 
   String get message {
     if (removed > 0) {
-      final suffix = detail == null ? '' : '（$detail）';
+      final detail = this.detail;
+      final suffix = detail == null
+          ? ''
+          : currentL10n.commonParenthesized(detail);
       return currentL10n.cleanupDoneItems(
         action.title(currentL10n),
         removed,

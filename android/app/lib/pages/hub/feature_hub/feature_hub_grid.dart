@@ -1,3 +1,4 @@
+import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -107,7 +108,9 @@ class _FeatureCardState extends State<_FeatureCard> {
     final card = widget.card;
     return Semantics(
       button: true,
-      label: '${card.title}，${card.description}',
+      label:
+          '${card.title}${context.l10n.commonClauseSeparator}'
+          '${card.description}',
       child: GestureDetector(
         onTapDown: (_) => setState(() => _pressed = true),
         onTapCancel: () => setState(() => _pressed = false),

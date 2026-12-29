@@ -3127,13 +3127,13 @@ abstract class AppL10n {
 
   String get troubleshootHealthy;
 
-  String troubleshootHealthyDetail(String detail, String mode);
+  String troubleshootHealthyDetail(String mode, String detail);
 
   String troubleshootDropped(
     int dropped,
-    String failed,
-    int reason,
     String split,
+    int failed,
+    String reason,
   );
 
   String get troubleshootOverflow;
@@ -5892,6 +5892,78 @@ abstract class AppL10n {
   String get ipQualityDetailConnectFailed;
 
   String get ipQualityDetailInvalidJson;
+
+  String get obsStatusAll;
+
+  String get obsStatusPassed;
+
+  String get obsStatusRewritten;
+
+  String get obsStatusBlocked;
+
+  String get obsStatusError;
+
+  String get obsStatusBypassed;
+
+  String get obsStatusAllExplanation;
+
+  String get obsStatusPassedExplanation;
+
+  String get obsStatusRewrittenExplanation;
+
+  String get obsStatusBlockedExplanation;
+
+  String get obsStatusErrorExplanation;
+
+  String get obsStatusBypassedExplanation;
+
+  String get obsSourceAll;
+
+  String get obsSourceDns;
+
+  String get obsSourceHttps;
+
+  String get commonListSeparator;
+
+  String get commonClauseSeparator;
+
+  String get commonSemicolonSeparator;
+
+  String get commonOr;
+
+  String commonParenthesized(String text);
+
+  String commonQuoted(String text);
+
+  String backupSkipMessage(String title, String reason);
+
+  String get transferAutoBackupErrBusy;
+
+  String get transferAutoBackupErrMkdir;
+
+  String get transferAutoBackupErrWrite;
+
+  String get transferAutoBackupErrSessionClosed;
+
+  String get transferAutoBackupErrSave;
+
+  String get transferAutoBackupErrList;
+
+  String get transferAutoBackupErrNotFound;
+
+  String get transferAutoBackupErrTooLarge;
+
+  String get transferAutoBackupErrRead;
+
+  String get transferAutoBackupErrUnavailable;
+
+  String get backupErrNoRecoverableRecords;
+
+  String get backupErrUnknown;
+
+  String troubleshootBusyTimeout(int ms);
+
+  String get netProfileCoreUnavailable;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

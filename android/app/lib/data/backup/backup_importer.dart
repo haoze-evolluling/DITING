@@ -137,8 +137,8 @@ class BackupImporter {
         if (outcome.failed) return BackupImportResult.failed(outcome.error!);
       }
       if ((answer['ops'] as List? ?? const []).isEmpty) {
-        return const BackupImportResult.failed(
-          'backup contains no recoverable database records',
+        return BackupImportResult.failed(
+          currentL10n.backupErrNoRecoverableRecords,
         );
       }
     }
@@ -224,6 +224,6 @@ class BackupImporter {
     'inspectionNotObject' => currentL10n.backupErrInspectionNotObject,
     'appearanceNotObject' => currentL10n.backupErrAppearanceNotObject,
     'systemNotObject' => currentL10n.backupErrSystemNotObject,
-    _ => kind,
+    _ => currentL10n.backupErrUnknown,
   };
 }

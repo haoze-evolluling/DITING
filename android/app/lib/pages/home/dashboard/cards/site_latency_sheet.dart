@@ -63,7 +63,7 @@ class SiteLatencyTargetSheet extends StatelessWidget {
                   summary == null
                       ? '—'
                       : '${summary.lossPercent.toStringAsFixed(0)}%'
-                            '（${summary.received}/${summary.transmitted}）',
+                            '${context.l10n.commonParenthesized('${summary.received}/${summary.transmitted}')}',
                 ),
               ),
               if (summary?.resolvedAddress case final address?

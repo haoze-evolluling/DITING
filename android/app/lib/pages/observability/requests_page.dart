@@ -117,8 +117,8 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
     final asyncFeed = widget.watchFeed(ref);
     final query = ref.watch(widget.queryProvider);
     final filterLabel = [
-      if (query.source != RequestSource.all) query.source.label,
-      if (query.status != RequestStatus.all) query.status.label,
+      if (query.source != RequestSource.all) query.source.label(context.l10n),
+      if (query.status != RequestStatus.all) query.status.label(context.l10n),
     ].join(' · ');
 
     return CommonScaffold(
@@ -132,7 +132,7 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
           subItems: [
             for (final source in RequestSource.values)
               CommonPopupMenuItem(
-                label: source.label,
+                label: source.label(context.l10n),
                 checked: source == query.source,
                 onPressed: () =>
                     ref.read(widget.queryProvider.notifier).setSource(source),
@@ -145,7 +145,7 @@ class _RequestFeedViewState extends ConsumerState<RequestFeedView> {
           subItems: [
             for (final status in RequestStatus.values)
               CommonPopupMenuItem(
-                label: status.label,
+                label: status.label(context.l10n),
                 checked: status == query.status,
                 onPressed: () =>
                     ref.read(widget.queryProvider.notifier).setStatus(status),

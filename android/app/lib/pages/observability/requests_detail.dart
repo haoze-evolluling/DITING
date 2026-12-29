@@ -81,11 +81,11 @@ class RequestDetailSheet extends StatelessWidget {
             title: request.title.isEmpty ? '—' : request.title,
             chips: [
               TonalChip(
-                label: request.status.label,
+                label: request.status.label(context.l10n),
                 color: statusColor.withValues(alpha: 0.14),
                 foregroundColor: statusColor,
               ),
-              DetailMetaChip(label: request.source.label),
+              DetailMetaChip(label: request.source.label(context.l10n)),
               if (request.cached)
                 DetailMetaChip(label: context.l10n.obsCachedChip),
               DetailMetaChip(label: _stampOf(request.timestamp)),
@@ -136,7 +136,7 @@ class RequestDetailSheet extends StatelessWidget {
                 ),
                 KeyValueRow(
                   label: context.l10n.obsSource,
-                  value: request.source.label,
+                  value: request.source.label(context.l10n),
                 ),
                 if (request.protocol case final protocol?
                     when protocol.isNotEmpty)

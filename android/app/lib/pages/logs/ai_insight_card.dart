@@ -21,7 +21,7 @@ class AiInsightCard extends ConsumerWidget {
         ? state.content
         : null;
     final hasReport = report != null;
-    final headline = report == null ? null : _headlineOf(report);
+    final headline = report == null ? null : aiInsightHeadlineOf(report);
 
     return DashboardCard(
       semanticLabel: context.l10n.logsAiInsight,
@@ -96,18 +96,28 @@ class AiInsightCard extends ConsumerWidget {
   }
 }
 
-String? _headlineOf(String markdown) {
+String? aiInsightHeadlineOf(String markdown) {
   for (final line in markdown.split('\n')) {
-    final text = line
-        .trim()
+    final trimmed = line.trim();
+    if (trimmed.isEmpty) continue;
+    if (RegExp(r'^#{1,6}\s').hasMatch(trimmed)) continue;
+    final text = trimmed
         .replaceAll(RegExp(r'^#{1,6}\s*'), '')
         .replaceAll(RegExp(r'^(?:[-*+]|\d+\.)\s*'), '')
         .replaceAll(RegExp(r'^(?:-{3,}|\*{3,}|_{3,})$'), '')
         .replaceAll(RegExp(r'[*_~`]'), '')
         .trim();
     if (text.length < 8) continue;
-    if (RegExp(r'^【?(?:近期|总体|摘要|结论|分析)').hasMatch(text)) continue;
+    if (_headlineSkipPattern.hasMatch(text)) continue;
     return text;
   }
   return null;
 }
+
+final _headlineSkipPattern = RegExp(
+  r'^【?(?:近期|总体|摘要|结论|分析|总结|概述|'
+  r'summary\b|conclusion\b|analysis\b|overview\b|assessment\b|'
+  r'findings\b|verdict\b|recommendation\b|executive\s+summary\b|'
+  r'key\s+findings\b|risk\s+summary\b|risk\s+level\b)',
+  caseSensitive: false,
+);

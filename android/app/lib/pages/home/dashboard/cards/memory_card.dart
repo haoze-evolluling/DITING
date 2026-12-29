@@ -175,7 +175,7 @@ class _Legend extends StatelessWidget {
     } else {
       text =
           '${dashboardBinaryBytes(value)}'
-          '（${(value * 100 / percentOf).toStringAsFixed(0)}%）';
+          '${context.l10n.commonParenthesized('${(value * 100 / percentOf).toStringAsFixed(0)}%')}';
     }
     return Row(
       mainAxisSize: MainAxisSize.min,

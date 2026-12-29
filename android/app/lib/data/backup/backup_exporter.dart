@@ -162,7 +162,7 @@ class BackupExporter {
     final reason = entry is Map ? entry['reason'] : null;
     final group = BackupGroup.fromKey(key is String ? key : null);
     final title = group?.title(currentL10n) ?? '$key';
-    return '$title：${_reasonMessage('$reason')}';
+    return currentL10n.backupSkipMessage(title, _reasonMessage('$reason'));
   }
 
   static String _reasonMessage(String reason) => switch (reason) {

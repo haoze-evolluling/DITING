@@ -126,8 +126,8 @@ class RequestLogCsvExporter {
     final packageName = request.packageName ?? '';
     return switch (column) {
       RequestLogColumn.time => _stampOf(request.timestamp),
-      RequestLogColumn.source => request.source.label,
-      RequestLogColumn.status => request.status.label,
+      RequestLogColumn.source => request.source.label(currentL10n),
+      RequestLogColumn.status => request.status.label(currentL10n),
       RequestLogColumn.appName =>
         packageName.isEmpty ? '' : (appLabels[packageName] ?? packageName),
       RequestLogColumn.packageName => packageName,

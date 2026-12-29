@@ -1,10 +1,28 @@
 library;
 
+import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/errors/native_error.dart';
 import 'package:diting_android/data/errors/ignore_error.dart';
 import 'package:flutter/services.dart';
 
 const autoBackupChannelName = 'com.haoze.diting/auto_backup';
+
+String? _autoBackupError(Object? raw) {
+  if (raw is! String || raw.isEmpty) return null;
+  return switch (raw) {
+    'busy' => currentL10n.transferAutoBackupErrBusy,
+    'mkdirFailed' => currentL10n.transferAutoBackupErrMkdir,
+    'writeFailed' => currentL10n.transferAutoBackupErrWrite,
+    'sessionClosed' => currentL10n.transferAutoBackupErrSessionClosed,
+    'saveFailed' => currentL10n.transferAutoBackupErrSave,
+    'listFailed' => currentL10n.transferAutoBackupErrList,
+    'notFound' => currentL10n.transferAutoBackupErrNotFound,
+    'tooLarge' => currentL10n.transferAutoBackupErrTooLarge,
+    'readFailed' => currentL10n.transferAutoBackupErrRead,
+    'unavailable' => currentL10n.transferAutoBackupErrUnavailable,
+    _ => raw,
+  };
+}
 
 class AutoBackupBridge {
   AutoBackupBridge({MethodChannel? channel})
@@ -95,7 +113,9 @@ class AutoBackupBridge {
       final raw = await _channel.invokeMethod<Object?>('read', {'name': name});
       return AutoBackupRead.fromMap(raw);
     } on MissingPluginException {
-      return const AutoBackupRead(error: 'native auto backup unavailable');
+      return AutoBackupRead(
+        error: currentL10n.transferAutoBackupErrUnavailable,
+      );
     } on PlatformException catch (error) {
       return AutoBackupRead(
         error: presentNativeError(error, domain: 'CF', source: 'auto_backup'),
@@ -144,7 +164,7 @@ class AutoBackupHandle {
   AutoBackupHandle.unavailable()
     : handle = null,
       name = null,
-      error = 'native auto backup unavailable';
+      error = currentL10n.transferAutoBackupErrUnavailable;
 
   const AutoBackupHandle.failed(String this.error) : handle = null, name = null;
 
@@ -160,7 +180,7 @@ class AutoBackupHandle {
     return AutoBackupHandle(
       handle: handle,
       name: map['name'] as String?,
-      error: map['error'] as String?,
+      error: _autoBackupError(map['error']),
     );
   }
 }
@@ -177,7 +197,7 @@ class AutoBackupWriteResult {
     : saved = false,
       path = null,
       name = null,
-      error = 'native auto backup unavailable';
+      error = currentL10n.transferAutoBackupErrUnavailable;
 
   const AutoBackupWriteResult.failed(String this.error)
     : saved = false,
@@ -195,7 +215,7 @@ class AutoBackupWriteResult {
       saved: map['saved'] == true,
       path: map['path'] as String?,
       name: map['name'] as String?,
-      error: map['error'] as String?,
+      error: _autoBackupError(map['error']),
     );
   }
 }
@@ -238,7 +258,7 @@ class AutoBackupRead {
     final content = map['content'];
     return AutoBackupRead(
       content: content is String ? content : null,
-      error: map['error'] as String?,
+      error: _autoBackupError(map['error']),
     );
   }
 }

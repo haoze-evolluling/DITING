@@ -73,7 +73,7 @@ class RequestRow extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              request.source.label,
+              request.source.label(context.l10n),
               style: AppTextRole.supportingText
                   .of(context)
                   .copyWith(color: colorScheme.onSurfaceVariant),
@@ -88,7 +88,7 @@ class RequestRow extends ConsumerWidget {
                     .copyWith(color: colorScheme.onSurfaceVariant),
               ),
             TonalChip(
-              label: request.status.label,
+              label: request.status.label(context.l10n),
               color: statusColor.withValues(alpha: 0.14),
               foregroundColor: statusColor,
             ),

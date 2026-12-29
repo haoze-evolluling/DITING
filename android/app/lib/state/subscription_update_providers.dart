@@ -502,7 +502,7 @@ class SubscriptionUpdateNotifier extends Notifier<SubscriptionUpdateState>
     ];
     return parts.isEmpty
         ? currentL10n.subscriptionNothingToUpdate
-        : parts.join('，');
+        : parts.join(currentL10n.commonClauseSeparator);
   }
 }
 

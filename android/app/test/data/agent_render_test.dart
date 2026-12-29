@@ -4,6 +4,7 @@ import 'package:diting_android/data/agent/agent_analysis_target.dart';
 import 'package:diting_android/data/agent/agent_api_client.dart';
 import 'package:diting_android/data/agent/markdown/markdown_block.dart';
 import 'package:diting_android/data/agent/markdown/markdown_inline.dart';
+import 'package:diting_android/pages/logs/ai_insight_card.dart';
 import 'package:diting_android/state/agent_providers.dart';
 import 'package:diting_android/state/log_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -105,6 +106,56 @@ void _agentMarkdown() {
       expect(badgeColorOf('安全', _colors), _colors.success);
       expect(badgeColorOf('正常放行', _colors), _colors.info);
       expect(badgeColorOf('旁路直连', _colors), _colors.tertiary);
+    });
+
+    test('英文风险徽标同样使用主题语义色', () {
+      expect(badgeColorOf('High risk', _colors), _colors.error);
+      expect(badgeColorOf('Blocklist', _colors), _colors.error);
+      expect(badgeColorOf('Medium risk', _colors), _colors.warning);
+      expect(badgeColorOf('Low risk', _colors), _colors.caution);
+      expect(badgeColorOf('Safe', _colors), _colors.success);
+      expect(badgeColorOf('Allowlist', _colors), _colors.success);
+      expect(badgeColorOf('Normal allow', _colors), _colors.info);
+      expect(badgeColorOf('Bypass', _colors), _colors.tertiary);
+    });
+
+    test('英文方括号风险标签渲染为加粗着色文本', () {
+      final spans = buildMarkdownInlineSpans('[High risk]', _colors);
+      final span = spans.single as TextSpan;
+      expect(span.text, '[High risk]');
+      expect(span.style?.fontWeight, FontWeight.bold);
+      expect(span.style?.color, _colors.error);
+    });
+
+    test('英文连字符与全大写风险标签同样可识别', () {
+      final hyphen =
+          buildMarkdownInlineSpans('[High-risk]', _colors).single as TextSpan;
+      expect(hyphen.style?.color, _colors.error);
+      final upper =
+          buildMarkdownInlineSpans('[BLOCKED]', _colors).single as TextSpan;
+      expect(upper.style?.color, _colors.error);
+      final safe =
+          buildMarkdownInlineSpans('[SAFE]', _colors).single as TextSpan;
+      expect(safe.style?.color, _colors.success);
+    });
+  });
+
+  group('AI 洞察标题', () {
+    test('跳过中英文标题与 Markdown 标题行', () {
+      expect(
+        aiInsightHeadlineOf('## Summary\n\nThis domain is safe to allow.'),
+        'This domain is safe to allow.',
+      );
+      expect(
+        aiInsightHeadlineOf(
+          'Conclusion: The domain is risky.\n\nDetails follow.',
+        ),
+        'Details follow.',
+      );
+      expect(
+        aiInsightHeadlineOf('## 近期风险摘要\n\n该域名解析正常，未发现风险。'),
+        '该域名解析正常，未发现风险。',
+      );
     });
   });
 }

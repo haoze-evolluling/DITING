@@ -201,13 +201,13 @@ class _DbHealthStatusCardState extends ConsumerState<DbHealthStatusCard> {
       if (!health.probeOk) return l10n.troubleshootHealthy;
       return l10n.troubleshootHealthyDetail(
         health.probeJournalMode,
-        'busy ${health.probeBusyTimeoutMs}ms',
+        l10n.troubleshootBusyTimeout(health.probeBusyTimeoutMs),
       );
     }
     final cause = health.lastCause.isEmpty
         ? health.probeCause
         : health.lastCause;
-    final reason = cause.isEmpty ? '' : '（$cause）';
+    final reason = cause.isEmpty ? '' : l10n.commonParenthesized(cause);
     final split = _dropBreakdown(health.droppedByReason, l10n);
     return l10n.troubleshootDropped(
       health.droppedRows,
@@ -229,6 +229,6 @@ class _DbHealthStatusCardState extends ConsumerState<DbHealthStatusCard> {
         if ((byReason[entry.key] ?? 0) > 0)
           '${entry.value} ${byReason[entry.key]}',
     ];
-    return parts.isEmpty ? '' : '（${parts.join(' · ')}）';
+    return parts.isEmpty ? '' : l10n.commonParenthesized(parts.join(' · '));
   }
 }

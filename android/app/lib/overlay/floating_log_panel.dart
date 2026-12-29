@@ -334,7 +334,7 @@ class _FloatingLogPanelState extends State<FloatingLogPanel> {
         subItems: [
           for (final source in RequestSource.values)
             CommonPopupMenuItem(
-              label: source.label,
+              label: source.label(l10n),
               checked: source == _source,
               onPressed: () => _setSource(source),
             ),
@@ -418,7 +418,7 @@ class _FloatingLogPanelState extends State<FloatingLogPanel> {
         itemBuilder: (context, index) {
           final status = floatingLogStatuses[index];
           return FloatingLogFilterChip(
-            label: status.label,
+            label: status.label(context.l10n),
             count: counts[status] ?? 0,
             selected: status == _status,
             color: status == RequestStatus.all
@@ -485,8 +485,8 @@ class _FloatingLogPanelState extends State<FloatingLogPanel> {
     final colorScheme = context.colorScheme;
     final parts = [
       l10n.floatingLogShown(shown),
-      if (_source != RequestSource.all) _source.label,
-      if (_query.isNotEmpty) '“$_query”',
+      if (_source != RequestSource.all) _source.label(l10n),
+      if (_query.isNotEmpty) l10n.commonQuoted(_query),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(

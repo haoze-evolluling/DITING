@@ -238,7 +238,7 @@ class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
                   children: [
                     for (final option in RequestSource.values)
                       FilterPill(
-                        label: option.label,
+                        label: option.label(l10n),
                         selected: option == _source,
                         onPressed: option == _source
                             ? null
@@ -254,7 +254,7 @@ class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
                   children: [
                     for (final option in RequestStatus.values)
                       FilterPill(
-                        label: option.label,
+                        label: option.label(l10n),
                         selected: option == _status,
                         onPressed: option == _status
                             ? null

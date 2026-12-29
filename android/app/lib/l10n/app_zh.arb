@@ -2993,10 +2993,10 @@
   "troubleshootHealthyDetail": "正常，没有日志被丢弃（{mode} · {detail}）",
   "@troubleshootHealthyDetail": {
     "placeholders": {
-      "detail": {
+      "mode": {
         "type": "String"
       },
-      "mode": {
+      "detail": {
         "type": "String"
       }
     }
@@ -3007,13 +3007,13 @@
       "dropped": {
         "type": "int"
       },
-      "failed": {
+      "split": {
         "type": "String"
       },
-      "reason": {
+      "failed": {
         "type": "int"
       },
-      "split": {
+      "reason": {
         "type": "String"
       }
     }
@@ -5681,5 +5681,72 @@
   "agentParamsTemplateTechnicalPrompt": "你是一名资深网络协议工程师。请对给定的域名和流量快速给出最精炼的技术分类、风险等级与规则处置建议，格式化输出，杜绝多余套话。",
   "agentParamsTemplatePrivacyPrompt": "你是一名数字隐私与数据保护合规审计师。重点分析该域名是否涉及未经授权的用户行为遥测、设备指纹追踪或广告归因统计。",
   "ipQualityDetailConnectFailed": "无法连接",
-  "ipQualityDetailInvalidJson": "响应不是合法 JSON"
+  "ipQualityDetailInvalidJson": "响应不是合法 JSON",
+  "obsStatusAll": "全部",
+  "obsStatusPassed": "通过",
+  "obsStatusRewritten": "覆写",
+  "obsStatusBlocked": "过滤",
+  "obsStatusError": "失败",
+  "obsStatusBypassed": "旁路",
+  "obsStatusAllExplanation": "显示所有请求记录",
+  "obsStatusPassedExplanation": "请求正常放行，未命中拦截规则",
+  "obsStatusRewrittenExplanation": "请求命中了覆写规则，并返回覆写后的结果",
+  "obsStatusBlockedExplanation": "请求命中了过滤规则并被拦截",
+  "obsStatusErrorExplanation": "请求解析或处理失败",
+  "obsStatusBypassedExplanation": "请求未被读取或过滤，直接建立连接",
+  "obsSourceAll": "全部",
+  "obsSourceDns": "DNS",
+  "obsSourceHttps": "HTTPS",
+  "commonListSeparator": "、",
+  "commonClauseSeparator": "，",
+  "commonSemicolonSeparator": "；",
+  "commonOr": "或",
+  "commonParenthesized": "（{text}）",
+  "@commonParenthesized": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "commonQuoted": "“{text}”",
+  "@commonQuoted": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSkipMessage": "{title}：{reason}",
+  "@backupSkipMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAutoBackupErrBusy": "另一个自动备份正在写入",
+  "transferAutoBackupErrMkdir": "无法创建自动备份目录",
+  "transferAutoBackupErrWrite": "无法写入自动备份",
+  "transferAutoBackupErrSessionClosed": "自动备份会话已关闭",
+  "transferAutoBackupErrSave": "保存自动备份失败",
+  "transferAutoBackupErrList": "无法读取自动备份列表",
+  "transferAutoBackupErrNotFound": "备份文件不存在",
+  "transferAutoBackupErrTooLarge": "备份文件过大，无法恢复",
+  "transferAutoBackupErrRead": "无法读取自动备份",
+  "transferAutoBackupErrUnavailable": "自动备份不可用",
+  "backupErrNoRecoverableRecords": "备份中没有可恢复的数据库记录",
+  "backupErrUnknown": "备份数据无法导入",
+  "troubleshootBusyTimeout": "忙等 {ms}ms",
+  "@troubleshootBusyTimeout": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "netProfileCoreUnavailable": "网络档案内核不可用"
 }

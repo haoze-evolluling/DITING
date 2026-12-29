@@ -5220,16 +5220,16 @@ class AppL10nEn extends AppL10n {
   String get troubleshootHealthy => 'Healthy, no logs were dropped';
 
   @override
-  String troubleshootHealthyDetail(String detail, String mode) {
+  String troubleshootHealthyDetail(String mode, String detail) {
     return 'Healthy, no logs were dropped ($mode · $detail)';
   }
 
   @override
   String troubleshootDropped(
     int dropped,
-    String failed,
-    int reason,
     String split,
+    int failed,
+    String reason,
   ) {
     return '$dropped logs dropped$split, $failed open failures$reason';
   }
@@ -9978,4 +9978,132 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get ipQualityDetailInvalidJson => 'Response is not valid JSON';
+
+  @override
+  String get obsStatusAll => 'All';
+
+  @override
+  String get obsStatusPassed => 'Passed';
+
+  @override
+  String get obsStatusRewritten => 'Rewritten';
+
+  @override
+  String get obsStatusBlocked => 'Filtered';
+
+  @override
+  String get obsStatusError => 'Failed';
+
+  @override
+  String get obsStatusBypassed => 'Bypassed';
+
+  @override
+  String get obsStatusAllExplanation => 'Show all request records';
+
+  @override
+  String get obsStatusPassedExplanation =>
+      'Request forwarded normally without matching a block rule';
+
+  @override
+  String get obsStatusRewrittenExplanation =>
+      'Matched a rewrite rule and returned the rewritten result';
+
+  @override
+  String get obsStatusBlockedExplanation =>
+      'Matched a filter rule and was blocked';
+
+  @override
+  String get obsStatusErrorExplanation => 'Request parsing or handling failed';
+
+  @override
+  String get obsStatusBypassedExplanation =>
+      'Request was not inspected or filtered; connected directly';
+
+  @override
+  String get obsSourceAll => 'All';
+
+  @override
+  String get obsSourceDns => 'DNS';
+
+  @override
+  String get obsSourceHttps => 'HTTPS';
+
+  @override
+  String get commonListSeparator => ', ';
+
+  @override
+  String get commonClauseSeparator => ', ';
+
+  @override
+  String get commonSemicolonSeparator => '; ';
+
+  @override
+  String get commonOr => 'or';
+
+  @override
+  String commonParenthesized(String text) {
+    return ' ($text)';
+  }
+
+  @override
+  String commonQuoted(String text) {
+    return '\"$text\"';
+  }
+
+  @override
+  String backupSkipMessage(String title, String reason) {
+    return '$title: $reason';
+  }
+
+  @override
+  String get transferAutoBackupErrBusy =>
+      'Another automatic backup is already being written';
+
+  @override
+  String get transferAutoBackupErrMkdir =>
+      'Could not create the automatic backup folder';
+
+  @override
+  String get transferAutoBackupErrWrite =>
+      'Could not write the automatic backup';
+
+  @override
+  String get transferAutoBackupErrSessionClosed =>
+      'The automatic backup session is closed';
+
+  @override
+  String get transferAutoBackupErrSave => 'Could not save the automatic backup';
+
+  @override
+  String get transferAutoBackupErrList =>
+      'Could not read the automatic backup list';
+
+  @override
+  String get transferAutoBackupErrNotFound => 'The backup file does not exist';
+
+  @override
+  String get transferAutoBackupErrTooLarge =>
+      'The backup file is too large to restore';
+
+  @override
+  String get transferAutoBackupErrRead => 'Could not read the automatic backup';
+
+  @override
+  String get transferAutoBackupErrUnavailable =>
+      'Automatic backup is unavailable';
+
+  @override
+  String get backupErrNoRecoverableRecords =>
+      'The backup contains no recoverable database records';
+
+  @override
+  String get backupErrUnknown => 'The backup data could not be imported';
+
+  @override
+  String troubleshootBusyTimeout(int ms) {
+    return 'busy ${ms}ms';
+  }
+
+  @override
+  String get netProfileCoreUnavailable => 'Network profile engine unavailable';
 }

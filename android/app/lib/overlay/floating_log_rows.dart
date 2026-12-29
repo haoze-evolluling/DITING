@@ -188,7 +188,7 @@ class FloatingLogRow extends StatelessWidget {
         .of(context)
         .copyWith(color: colorScheme.onSurfaceVariant);
     final meta = [
-      request.source.label,
+      request.source.label(context.l10n),
       if (request.packageName case final name? when name.isNotEmpty) name,
     ].join(' · ');
 
@@ -232,7 +232,7 @@ class FloatingLogRow extends StatelessWidget {
                   spacing: 6,
                   children: [
                     TonalChip(
-                      label: request.status.label,
+                      label: request.status.label(context.l10n),
                       color: statusColor.withValues(alpha: 0.14),
                       foregroundColor: statusColor,
                     ),
@@ -320,7 +320,7 @@ class _Details extends StatelessWidget {
               _SmallButton(
                 glyph: TablerIcons.align_left,
                 label: l10n.floatingLogCopyRecord,
-                onPressed: () => onCopy(_recordText(request, lines)),
+                onPressed: () => onCopy(_recordText(request, lines, l10n)),
               ),
             ],
           ),
@@ -332,9 +332,10 @@ class _Details extends StatelessWidget {
   static String _recordText(
     ObservedRequest request,
     List<(String, String)> lines,
+    AppL10n l10n,
   ) => [
     request.title,
-    '${request.source.label} · ${request.status.label}',
+    '${request.source.label(l10n)} · ${request.status.label(l10n)}',
     for (final (label, value) in lines) '$label: $value',
     if (request.message case final message? when message.isNotEmpty) message,
   ].join('\n');

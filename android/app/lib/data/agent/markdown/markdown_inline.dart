@@ -27,33 +27,140 @@ class MarkdownColors {
   final Color info;
 }
 
+const _englishBadgeLabels = [
+  'high risk',
+  'high risk suspicious',
+  'critical',
+  'malicious',
+  'block',
+  'blocked',
+  'blocklist',
+  'block rule',
+  'deny',
+  'reject',
+  'danger',
+  'dangerous',
+  'medium risk',
+  'moderate risk',
+  'moderate concern',
+  'suspicious',
+  'warning',
+  'caution',
+  'low risk',
+  'normal allow',
+  'allow normally',
+  'forward normally',
+  'recommend allow',
+  'normal forward',
+  'safe',
+  'secure',
+  'healthy',
+  'good health',
+  'allowlist',
+  'whitelist',
+  'allow',
+  'allowed',
+  'recommend allowlist',
+  'bypass',
+  'direct bypass',
+  'recommend bypass',
+];
+
+String _caseInsensitivePattern(String phrase) => phrase.split('').map((char) {
+  if (char == ' ') return r'[\s-]+';
+  final lower = char.toLowerCase();
+  final upper = char.toUpperCase();
+  if (lower == upper) return char;
+  return '[$lower$upper]';
+}).join();
+
+final _englishBadgePattern = _englishBadgeLabels
+    .map(_caseInsensitivePattern)
+    .join('|');
+
 final _inlineTokenRegex = RegExp(
   r'(\*\*\*[\s\S]+?\*\*\*|___[\s\S]+?___|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[\s\S]+?~~|'
   r'`[^`\n]+`|\[([^\]]+)\]\(([^)]+)\)|'
   r'(?<!\*)\*(?!\*)[\s\S]+?(?<!\*)\*(?!\*)|'
   r'(?<![\p{L}\p{N}_])_(?![\s_])[\s\S]+?(?<![\s_])_(?![\p{L}\p{N}_])|'
   r'【(?:高危|高风险可疑|中风险|存在一般隐患|低风险|安全|健康良好|建议正常放行|'
-  r'建议加入白名单|建议加入屏蔽规则|建议旁路直连)】)',
+  r'建议加入白名单|建议加入屏蔽规则|建议旁路直连)】|'
+  '\\[(?:$_englishBadgePattern)\\]|'
+  '【(?:$_englishBadgePattern)】)',
   unicode: true,
 );
 
 Color? badgeColorOf(String text, MarkdownColors colors) {
-  if (text.contains('高危') || text.contains('高风险') || text.contains('屏蔽规则')) {
+  final normalized = text
+      .toLowerCase()
+      .replaceAll('-', ' ')
+      .replaceAll(RegExp(r'\s+'), ' ');
+  bool hasAny(List<String> words) => words.any(
+    (word) => RegExp('\\b${RegExp.escape(word)}\\b').hasMatch(normalized),
+  );
+  if (text.contains('高危') ||
+      text.contains('高风险') ||
+      text.contains('屏蔽规则') ||
+      hasAny(const [
+        'high risk',
+        'critical',
+        'malicious',
+        'block',
+        'blocked',
+        'blocklist',
+        'block rule',
+        'deny',
+        'reject',
+        'danger',
+        'dangerous',
+      ])) {
     return colors.error;
   }
-  if (text.contains('中风险') || text.contains('存在一般隐患')) {
+  if (text.contains('中风险') ||
+      text.contains('存在一般隐患') ||
+      hasAny(const [
+        'medium risk',
+        'moderate risk',
+        'moderate concern',
+        'suspicious',
+        'warning',
+        'caution',
+      ])) {
     return colors.warning;
   }
-  if (text.contains('低风险')) {
+  if (text.contains('低风险') || hasAny(const ['low risk'])) {
     return colors.caution;
   }
-  if (text.contains('安全') || text.contains('健康良好') || text.contains('白名单')) {
-    return colors.success;
-  }
-  if (text.contains('正常放行')) {
+  if (text.contains('正常放行') ||
+      hasAny(const [
+        'normal allow',
+        'allow normally',
+        'forward normally',
+        'recommend allow',
+        'normal forward',
+      ])) {
     return colors.info;
   }
-  if (text.contains('旁路直连')) return colors.tertiary;
+  if (text.contains('安全') ||
+      text.contains('健康良好') ||
+      text.contains('白名单') ||
+      hasAny(const [
+        'safe',
+        'secure',
+        'healthy',
+        'good health',
+        'allowlist',
+        'whitelist',
+        'allow',
+        'allowed',
+        'recommend allowlist',
+      ])) {
+    return colors.success;
+  }
+  if (text.contains('旁路直连') ||
+      hasAny(const ['bypass', 'direct bypass', 'recommend bypass'])) {
+    return colors.tertiary;
+  }
   return null;
 }
 
@@ -165,6 +272,16 @@ InlineSpan _spanForToken(
       style: TextStyle(
         fontWeight: FontWeight.bold,
         color: badgeColorOf(token, colors) ?? colors.primary,
+      ),
+    );
+  }
+
+  if (token.startsWith('[') && token.endsWith(']')) {
+    return TextSpan(
+      text: token,
+      style: TextStyle(
+        fontWeight: FontWeight.bold,
+        color: badgeColorOf(token, colors) ?? colors.base,
       ),
     );
   }
