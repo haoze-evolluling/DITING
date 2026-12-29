@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diting_engine::outbound::{Config, Outbound, Route, StatusDispatcher, StatusSink};
+use diting_engine::outbound::{Config, Outbound, Route, StatusDispatcher, StatusSink, Target};
 use diting_engine::protect::{Protector, ProtectorHandle};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -305,4 +305,82 @@ async fn the_resolvers_dials_stay_direct_for_the_per_app_scope() {
     assert_eq!(&buffer, b"dot");
     assert_eq!(accepted.load(Ordering::Relaxed), 1);
     assert!(proxy.targets.lock().expect("targets").is_empty());
+}
+
+#[tokio::test]
+async fn socks5_connect_forwards_a_domain_target() {
+    let proxy = support::proxies::spawn_socks5_proxy();
+    let outbound = make(&socks5_config(proxy.address), ProtectorHandle::new());
+    let target = Target::domain("www.google.com", 443).expect("domain");
+    let mut stream = outbound
+        .dial_tcp(Route::Proxy, target)
+        .await
+        .expect("socks5 dial");
+    stream.write_all(b"ping").await.expect("write");
+    let mut buffer = [0u8; 4];
+    stream.read_exact(&mut buffer).await.expect("read");
+    assert_eq!(&buffer, b"ping");
+    assert_eq!(
+        proxy.targets.lock().expect("targets").as_slice(),
+        &["www.google.com:443"]
+    );
+}
+
+#[tokio::test]
+async fn http_connect_forwards_a_domain_target() {
+    let (proxy, targets) = support::proxies::spawn_http_proxy("200 Connection established");
+    let outbound = make(&http_config(proxy), ProtectorHandle::new());
+    let target = Target::domain("www.google.com", 443).expect("domain");
+    let mut stream = outbound
+        .dial_tcp(Route::Proxy, target)
+        .await
+        .expect("http connect");
+    stream.write_all(b"body").await.expect("write");
+    let mut buffer = [0u8; 4];
+    stream.read_exact(&mut buffer).await.expect("read");
+    assert_eq!(&buffer, b"body");
+    assert_eq!(
+        targets.lock().expect("targets").as_slice(),
+        &["www.google.com:443"]
+    );
+}
+
+#[tokio::test]
+async fn socks5_udp_associate_forwards_a_domain_target() {
+    let proxy = support::proxies::spawn_socks5_proxy();
+    let outbound = make(&socks5_config(proxy.address), ProtectorHandle::new());
+    let target = Target::domain("www.google.com", 443).expect("domain");
+    let transport = outbound
+        .dial_udp(Route::Proxy, target)
+        .await
+        .expect("udp associate");
+    assert_eq!(transport.send(b"quic").await.expect("send"), 4);
+    let mut buffer = [0u8; 32];
+    let read = tokio::time::timeout(Duration::from_secs(2), transport.recv(&mut buffer))
+        .await
+        .expect("the relay answers")
+        .expect("recv");
+    assert_eq!(&buffer[..read], b"quic");
+    assert_eq!(
+        proxy.datagram_targets.lock().expect("datagrams").as_slice(),
+        &["www.google.com:443"]
+    );
+}
+
+#[tokio::test]
+async fn the_resolvers_tcp_dial_forwards_a_domain_target() {
+    let proxy = support::proxies::spawn_socks5_proxy();
+    let dialer = resolver_dialer(&socks5_config(proxy.address));
+    let mut stream = dialer
+        .connect_tcp("dns.example", "853")
+        .await
+        .expect("proxied DoH dial");
+    stream.write_all(b"dot").await.expect("write");
+    let mut buffer = [0u8; 3];
+    stream.read_exact(&mut buffer).await.expect("read");
+    assert_eq!(&buffer, b"dot");
+    assert_eq!(
+        proxy.targets.lock().expect("targets").as_slice(),
+        &["dns.example:853"]
+    );
 }

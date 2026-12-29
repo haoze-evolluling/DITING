@@ -54,6 +54,7 @@ pub fn spawn_udp_echo() -> (SocketAddr, Arc<AtomicUsize>) {
 pub struct Socks5Proxy {
     pub address: SocketAddr,
     pub targets: Arc<Mutex<Vec<String>>>,
+    pub datagram_targets: Arc<Mutex<Vec<String>>>,
 }
 
 pub fn spawn_socks5_proxy() -> Socks5Proxy {
@@ -65,15 +66,23 @@ pub fn spawn_socks5_proxy() -> Socks5Proxy {
         .expect("timeout");
     let relay_port = relay.local_addr().expect("relay addr").port();
     let targets = Arc::new(Mutex::new(Vec::new()));
+    let datagram_targets = Arc::new(Mutex::new(Vec::new()));
 
     {
         let relay = relay.try_clone().expect("clone the relay");
+        let datagram_targets = Arc::clone(&datagram_targets);
         std::thread::spawn(move || {
             let mut buffer = [0u8; 4096];
             loop {
                 let Ok((read, peer)) = relay.recv_from(&mut buffer) else {
                     continue;
                 };
+                if let Some(target) = datagram_target(&buffer[..read]) {
+                    datagram_targets
+                        .lock()
+                        .expect("datagram targets")
+                        .push(target);
+                }
                 let _ = relay.send_to(&buffer[..read], peer);
             }
         });
@@ -88,7 +97,42 @@ pub fn spawn_socks5_proxy() -> Socks5Proxy {
         }
     });
 
-    Socks5Proxy { address, targets }
+    Socks5Proxy {
+        address,
+        targets,
+        datagram_targets,
+    }
+}
+
+fn datagram_target(packet: &[u8]) -> Option<String> {
+    if packet.len() < 4 || packet[..3] != [0, 0, 0] {
+        return None;
+    }
+    let mut offset = 4;
+    let host = match packet[3] {
+        0x01 => {
+            let octets = packet.get(offset..offset + 4)?;
+            offset += 4;
+            format!("{}.{}.{}.{}", octets[0], octets[1], octets[2], octets[3])
+        }
+        0x04 => {
+            let octets = packet.get(offset..offset + 16)?;
+            offset += 16;
+            let mut bytes = [0u8; 16];
+            bytes.copy_from_slice(octets);
+            std::net::Ipv6Addr::from(bytes).to_string()
+        }
+        0x03 => {
+            let length = usize::from(*packet.get(offset)?);
+            offset += 1;
+            let name = packet.get(offset..offset + length)?;
+            offset += length;
+            String::from_utf8_lossy(name).into_owned()
+        }
+        _ => return None,
+    };
+    let port = u16::from_be_bytes([*packet.get(offset)?, *packet.get(offset + 1)?]);
+    Some(format!("{host}:{port}"))
 }
 
 fn serve_socks5(stream: &mut std::net::TcpStream, recorded: &Mutex<Vec<String>>, relay_port: u16) {

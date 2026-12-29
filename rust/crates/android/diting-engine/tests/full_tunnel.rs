@@ -47,6 +47,32 @@ fn engine_for(upstream: SocketAddr) -> Arc<Engine> {
     engine
 }
 
+fn client_hello(host: &[u8]) -> Vec<u8> {
+    let mut entry = vec![0x00];
+    entry.extend_from_slice(&(host.len() as u16).to_be_bytes());
+    entry.extend_from_slice(host);
+    let mut list = (entry.len() as u16).to_be_bytes().to_vec();
+    list.extend_from_slice(&entry);
+    let mut extension = vec![0x00, 0x00];
+    extension.extend_from_slice(&(list.len() as u16).to_be_bytes());
+    extension.extend_from_slice(&list);
+    let mut body = vec![0x01, 0, 0, 0, 0x03, 0x03];
+    body.extend_from_slice(&[0u8; 32]);
+    body.push(0x00);
+    body.extend_from_slice(&[0x00, 0x02, 0x13, 0x01]);
+    body.extend_from_slice(&[0x01, 0x00]);
+    body.extend_from_slice(&(extension.len() as u16).to_be_bytes());
+    body.extend_from_slice(&extension);
+    let handshake_len = body.len() - 4;
+    body[1] = (handshake_len >> 16) as u8;
+    body[2] = (handshake_len >> 8) as u8;
+    body[3] = handshake_len as u8;
+    let mut record = vec![0x16, 0x03, 0x01];
+    record.extend_from_slice(&(body.len() as u16).to_be_bytes());
+    record.extend_from_slice(&body);
+    record
+}
+
 #[test]
 fn a_udp_dns_query_crosses_the_tunnel() {
     let (upstream, queries) = support::spawn_udp_upstream([1, 2, 3, 4], false);
@@ -585,6 +611,134 @@ fn restarting_the_link_keeps_the_run_counters() {
     assert!(
         engine.tun_document().is_some(),
         "the new session is attached"
+    );
+
+    engine.stop_full();
+}
+
+fn socks5_proxied_app(engine: &Engine, port: u16) {
+    struct Uid(i32);
+    impl UidResolver for Uid {
+        fn resolve(
+            &self,
+            _protocol: i32,
+            _app_ip: &[u8],
+            _app_port: u16,
+            _server_ip: &[u8],
+            _server_port: u16,
+        ) -> i32 {
+            self.0
+        }
+    }
+    engine
+        .attribution()
+        .install_uid_resolver(Arc::new(Uid(10086)));
+    let error = engine.configure_outbound_proxy(&format!(
+        r#"{{"enabled":true,"protocol":"socks5","host":"127.0.0.1","port":{},"scope":"apps","uids":[10086]}}"#,
+        port
+    ));
+    assert!(error.is_empty(), "{error}");
+}
+
+fn resolve_via_tunnel(link: &MemoryLink, client: IpEndpoint, name: &str, id: u16) {
+    link.feed(wire::emit_udp(
+        client,
+        server(DNS_PORT),
+        &support::query_wire(name, id),
+    ));
+    wait_udp(link, |segment| {
+        segment.src == server(DNS_PORT) && segment.dst == client
+    })
+    .expect("the DNS answer came back");
+}
+
+#[test]
+fn a_proxied_tcp_flow_uses_the_dns_answer_domain() {
+    let (upstream, _queries) = support::spawn_udp_upstream([10, 20, 30, 40], false);
+    let proxy = support::proxies::spawn_socks5_proxy();
+    let engine = engine_for(upstream);
+    socks5_proxied_app(&engine, proxy.address.port());
+    let link = Arc::new(MemoryLink::new(1400));
+    engine
+        .start_full_with_link(link.clone())
+        .expect("the session starts");
+
+    resolve_via_tunnel(&link, app(40006), "proxied.example", 11);
+
+    let destination = wire::endpoint_v4([10, 20, 30, 40], 443);
+    let mut client = Client::new(app(40007), destination);
+    client.connect(&link);
+    link.feed(client.data(b"proxied"));
+    let local = client.local;
+    let remote = client.remote;
+    let echoed = wait_tcp(&link, |segment| {
+        !segment.payload.is_empty() && segment.src == remote && segment.dst == local
+    })
+    .expect("the proxy echoed the bytes");
+    assert_eq!(echoed.payload, b"proxied");
+    assert_eq!(
+        proxy.targets.lock().expect("targets").as_slice(),
+        &["proxied.example:443"]
+    );
+
+    engine.stop_full();
+}
+
+#[test]
+fn a_proxied_tls_flow_uses_the_sni_domain() {
+    let (upstream, _queries) = support::spawn_udp_upstream([10, 20, 30, 40], false);
+    let proxy = support::proxies::spawn_socks5_proxy();
+    let engine = engine_for(upstream);
+    socks5_proxied_app(&engine, proxy.address.port());
+    let link = Arc::new(MemoryLink::new(1400));
+    engine
+        .start_full_with_link(link.clone())
+        .expect("the session starts");
+
+    let destination = wire::endpoint_v4([10, 20, 30, 40], 443);
+    let mut client = Client::new(app(40008), destination);
+    client.connect(&link);
+    let hello = client_hello(b"sni.example");
+    link.feed(client.data(&hello));
+    let local = client.local;
+    let remote = client.remote;
+    let echoed = wait_tcp(&link, |segment| {
+        !segment.payload.is_empty() && segment.src == remote && segment.dst == local
+    })
+    .expect("the proxy echoed the hello");
+    assert_eq!(echoed.payload, hello);
+    assert_eq!(
+        proxy.targets.lock().expect("targets").as_slice(),
+        &["sni.example:443"]
+    );
+
+    engine.stop_full();
+}
+
+#[test]
+fn a_proxied_udp_flow_uses_the_dns_answer_domain() {
+    let (upstream, _queries) = support::spawn_udp_upstream([10, 20, 30, 40], false);
+    let proxy = support::proxies::spawn_socks5_proxy();
+    let engine = engine_for(upstream);
+    socks5_proxied_app(&engine, proxy.address.port());
+    let link = Arc::new(MemoryLink::new(1400));
+    engine
+        .start_full_with_link(link.clone())
+        .expect("the session starts");
+
+    resolve_via_tunnel(&link, app(40009), "quic.example", 12);
+
+    let destination = wire::endpoint_v4([10, 20, 30, 40], 443);
+    let udp_client = app(40010);
+    link.feed(wire::emit_udp(udp_client, destination, b"quic"));
+    let answer = wait_udp(&link, |segment| {
+        segment.src == destination && segment.dst == udp_client
+    })
+    .expect("the proxy echoed the datagram");
+    assert_eq!(answer.payload, b"quic");
+    assert_eq!(
+        proxy.datagram_targets.lock().expect("datagrams").as_slice(),
+        &["quic.example:443"]
     );
 
     engine.stop_full();

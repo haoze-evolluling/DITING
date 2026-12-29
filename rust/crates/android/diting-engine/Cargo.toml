@@ -9,10 +9,10 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-diting-runtime = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
-diting-engine-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
-diting-dns-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
-diting-policy-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
+diting-runtime = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-engine-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-dns-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-policy-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
 jni = "0.22"
 serde_json = "1"
 
@@ -20,9 +20,9 @@ serde_json = "1"
 libc = "0.2"
 
 [dev-dependencies]
-diting-ratelimit-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
-diting-cert-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
-diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
+diting-ratelimit-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-cert-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
 bytes = "1"
 http = "1"
 http-body-util = "0.1"

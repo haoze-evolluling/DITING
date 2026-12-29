@@ -8,5 +8,5 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-diting-ffi-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
+diting-ffi-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
 serde_json = "1"

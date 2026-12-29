@@ -37,5 +37,5 @@ const-oid = { version = "0.10", features = ["db"] }
 der = "0.8"
 x509-cert = "0.3"
 
-diting-cert-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
-diting-cosmetic-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "059437452b37b495d64e493a35fc6033de02e047" }
+diting-cert-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-cosmetic-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
