@@ -294,6 +294,7 @@ object DataPlaneState {
                 target.delete()
                 if (!temp.renameTo(target)) {
                     temp.delete()
+                    synchronized(cacheLock) { envelopeCache.remove(mode) }
                     return
                 }
             }
