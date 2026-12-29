@@ -1,6 +1,7 @@
 import 'package:diting_android/ui/context.dart';
 import 'package:diting_android/ui/icons/icons.dart';
 import 'package:diting_android/ui/popup.dart';
+import 'package:diting_android/ui/press_region.dart';
 import 'package:diting_android/ui/shape.dart';
 import 'package:diting_android/ui/typography.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,15 +38,17 @@ class PopupSelectButton<T> extends StatelessWidget {
       targetBuilder: (open) => Semantics(
         button: true,
         label: semanticLabel,
-        child: InkWell(
-          customBorder: AppShape.standard,
+        child: PressRegion(
           onTap: open,
+          shape: AppShape.standard,
+          overlay: PressRegion.pressOverlay,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 24),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 4,
                 children: [
                   Text(

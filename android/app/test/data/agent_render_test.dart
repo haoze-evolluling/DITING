@@ -97,6 +97,15 @@ void _agentMarkdown() {
       expect(text, contains('官方文档'));
       expect(text, isNot(contains('https://example.test')));
     });
+
+    test('风险徽标使用主题语义色', () {
+      expect(badgeColorOf('高危', _colors), _colors.error);
+      expect(badgeColorOf('中风险', _colors), _colors.warning);
+      expect(badgeColorOf('低风险', _colors), _colors.caution);
+      expect(badgeColorOf('安全', _colors), _colors.success);
+      expect(badgeColorOf('正常放行', _colors), _colors.info);
+      expect(badgeColorOf('旁路直连', _colors), _colors.tertiary);
+    });
   });
 }
 
@@ -106,6 +115,10 @@ const _colors = MarkdownColors(
   codeBackground: Color(0xFFEEEEEE),
   error: Color(0xFFFF0000),
   tertiary: Color(0xFF00FF00),
+  warning: Color(0xFFFF8800),
+  caution: Color(0xFFFFCC00),
+  success: Color(0xFF008800),
+  info: Color(0xFF0088FF),
 );
 
 void _agentSession() {

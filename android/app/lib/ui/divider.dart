@@ -11,6 +11,9 @@ class CommonDivider extends StatelessWidget {
   static Color colorOf(BuildContext context) =>
       context.colorScheme.onSurface.withValues(alpha: 0.14);
 
+  static Color subtleColorOf(BuildContext context) =>
+      context.colorScheme.onSurface.withValues(alpha: 0.08);
+
   static BorderSide createBorderSide(BuildContext context) =>
       BorderSide(color: colorOf(context), width: 0);
 

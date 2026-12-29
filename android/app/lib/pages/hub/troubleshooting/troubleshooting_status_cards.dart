@@ -138,29 +138,24 @@ class _RecordingSettingsCardState extends ConsumerState<RecordingSettingsCard>
     final status = ref.watch(runtimeLogStatusProvider).value;
     final capturing = status?.capturing ?? false;
     final detailed = status?.detailed ?? false;
-    return CommonCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ListItem.toggle(
-            leading: Icon(
-              capturing ? TablerIcons.circle_check : TablerIcons.player_record,
-              size: 20,
-            ),
-            title: Text(l10n.troubleshootRecordLogs),
-            subtitle: Text(_switchSubtitle(l10n, status)),
-            value: capturing,
-            onChanged: _busy ? null : (value) => _onToggle(value),
-          ),
-          ListItem.toggle(
-            leading: const Icon(TablerIcons.adjustments, size: 20),
-            title: Text(l10n.troubleshootDetailMode),
-            value: detailed,
-            onChanged: _busy ? null : _onModeToggle,
-          ),
-        ],
+    return generateGroup([
+      ListItem.toggle(
+        leading: Icon(
+          capturing ? TablerIcons.circle_check : TablerIcons.player_record,
+          size: 20,
+        ),
+        title: Text(l10n.troubleshootRecordLogs),
+        subtitle: Text(_switchSubtitle(l10n, status)),
+        value: capturing,
+        onChanged: _busy ? null : (value) => _onToggle(value),
       ),
-    );
+      ListItem.toggle(
+        leading: const Icon(TablerIcons.adjustments, size: 20),
+        title: Text(l10n.troubleshootDetailMode),
+        value: detailed,
+        onChanged: _busy ? null : _onModeToggle,
+      ),
+    ]);
   }
 }
 

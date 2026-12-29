@@ -109,9 +109,7 @@ class _ShareBar extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: ColoredBox(
-                color: colorScheme.onSurface.withValues(alpha: 0.08),
-              ),
+              child: ColoredBox(color: CommonDivider.subtleColorOf(context)),
             ),
             Positioned.fill(
               child: FractionallySizedBox(

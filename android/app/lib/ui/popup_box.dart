@@ -103,8 +103,17 @@ class _CommonPopupBoxState extends State<CommonPopupBox> {
       if (enabled != null) {
         return;
       }
-      if (element.widget case final InkResponse response) {
-        enabled = response.onTap != null;
+      final widget = element.widget;
+      if (widget is InkResponse) {
+        enabled = widget.onTap != null;
+        return;
+      }
+      if (widget is PressRegion) {
+        enabled = widget.onTap != null;
+        return;
+      }
+      if (widget is PressSurface) {
+        enabled = widget.onPressed != null && !widget.inert;
         return;
       }
       element.visitChildren(visit);

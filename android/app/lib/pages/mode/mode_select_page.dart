@@ -244,11 +244,7 @@ class _ModeFeatureList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: colorScheme.onSurface.withValues(alpha: 0.08),
-          ),
+          const CommonDivider(height: 1, thickness: 1),
           for (final (glyph, title, detail) in features)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

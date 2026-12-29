@@ -9,13 +9,10 @@ import 'package:material_ui/material_ui.dart';
 class AgentParamsPage extends ConsumerWidget {
   const AgentParamsPage({super.key});
 
-  static const _templatePrompts = <String>[
-    '你是一名网络安全与 DNS 威胁情报专家。擅长对域名安全性、防盗链、'
-        'DGA 随机特征、恶意软件外联及追踪探针进行分析，并给出明确的处置建议。',
-    '你是一名资深网络协议工程师。请对给定的域名和流量快速给出最精炼的'
-        '技术分类、风险等级与规则处置建议，格式化输出，杜绝多余套话。',
-    '你是一名数字隐私与数据保护合规审计师。重点分析该域名是否涉及未经授权的'
-        '用户行为遥测、设备指纹追踪或广告归因统计。',
+  static List<String> _templatePrompts(AppL10n l10n) => [
+    l10n.agentParamsTemplateSecurityPrompt,
+    l10n.agentParamsTemplateTechnicalPrompt,
+    l10n.agentParamsTemplatePrivacyPrompt,
   ];
 
   static List<String> _templateLabels(AppL10n l10n) => [
@@ -28,7 +25,9 @@ class AgentParamsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(agentApiProvider);
     final notifier = ref.read(agentApiProvider.notifier);
-    final temperatureLabel = _temperatureLabel(context.l10n, state.temperature);
+    final l10n = context.l10n;
+    final templatePrompts = _templatePrompts(l10n);
+    final temperatureLabel = _temperatureLabel(l10n, state.temperature);
     return CommonScaffold(
       title: context.l10n.agentParamsTitle,
       body: PageBody(
@@ -53,9 +52,7 @@ class AgentParamsPage extends ConsumerWidget {
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final (index, label) in _templateLabels(
-                      context.l10n,
-                    ).indexed)
+                    for (final (index, label) in _templateLabels(l10n).indexed)
                       TonalChip(
                         label: label,
                         color: context.raisedSurfaceLevel.colorOf(
@@ -63,7 +60,7 @@ class AgentParamsPage extends ConsumerWidget {
                         ),
                         foregroundColor: context.colorScheme.onSurfaceVariant,
                         onPressed: () =>
-                            notifier.setSystemPrompt(_templatePrompts[index]),
+                            notifier.setSystemPrompt(templatePrompts[index]),
                       ),
                   ],
                 ),

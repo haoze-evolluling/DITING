@@ -48,7 +48,12 @@ class _TrafficChart extends StatelessWidget {
                   .of(context)
                   .copyWith(color: context.colorScheme.onSurfaceVariant),
             ),
-            const Expanded(child: Divider(height: 1)),
+            Expanded(
+              child: Divider(
+                height: 1,
+                color: CommonDivider.subtleColorOf(context),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),

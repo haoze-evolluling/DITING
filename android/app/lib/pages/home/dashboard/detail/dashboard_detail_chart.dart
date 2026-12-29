@@ -45,7 +45,7 @@ class DashboardDetailChart extends StatelessWidget {
               bottom: 0,
               child: Container(
                 height: 1,
-                color: colorScheme.onSurface.withValues(alpha: 0.08),
+                color: CommonDivider.subtleColorOf(context),
               ),
             ),
             if (values.length < 2)

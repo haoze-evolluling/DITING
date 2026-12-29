@@ -341,7 +341,7 @@ class _RequestLogExportPageState extends ConsumerState<RequestLogExportPage> {
     height: 1,
     indent: 16,
     endIndent: 16,
-    color: context.colorScheme.outlineVariant,
+    color: CommonDivider.colorOf(context),
   );
 
   String _rangeLabel(AppL10n l10n, RequestLogExportRange range) =>

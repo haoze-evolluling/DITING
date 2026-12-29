@@ -5882,6 +5882,12 @@ abstract class AppL10n {
   String get searchGroupHome;
 
   String get searchGroupSystem;
+
+  String get agentParamsTemplateSecurityPrompt;
+
+  String get agentParamsTemplateTechnicalPrompt;
+
+  String get agentParamsTemplatePrivacyPrompt;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

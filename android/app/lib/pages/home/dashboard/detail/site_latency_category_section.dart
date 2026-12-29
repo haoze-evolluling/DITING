@@ -74,10 +74,7 @@ class SiteLatencyCategorySection extends StatelessWidget {
         children: [
           for (final (index, target) in targets.indexed) ...[
             if (index > 0)
-              Container(
-                height: 1,
-                color: colorScheme.onSurface.withValues(alpha: 0.08),
-              ),
+              Container(height: 1, color: CommonDivider.colorOf(context)),
             SiteLatencyRow(
               target: target,
               summary: results[target.id],
@@ -155,7 +152,11 @@ class SiteLatencyRow extends StatelessWidget {
                   shape: AppShape.standard,
                 ),
                 child: Center(
-                  child: SiteIconView(target.icon, size: 17, color: statusColor),
+                  child: SiteIconView(
+                    target.icon,
+                    size: 17,
+                    color: statusColor,
+                  ),
                 ),
               ),
               Expanded(

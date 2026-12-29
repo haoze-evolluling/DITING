@@ -95,7 +95,6 @@ class _ErrorReportSheetState extends ConsumerState<ErrorReportSheet> {
             ),
             const SizedBox(height: 10),
             ListItem.toggle(
-              padding: EdgeInsets.zero,
               leading: const Icon(TablerIcons.logs, size: 20),
               title: Text(l10n.errorReportIncludeEvents),
               value: _includeEvents,

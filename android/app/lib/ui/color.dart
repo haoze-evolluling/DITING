@@ -281,6 +281,12 @@ final _warningPalette = TonalPalette.fromHct(
   Hct.fromInt(Colors.orange.toARGB32()),
 );
 
+final _cautionPalette = TonalPalette.fromHct(
+  Hct.fromInt(Colors.amber.toARGB32()),
+);
+
+final _infoPalette = TonalPalette.fromHct(Hct.fromInt(Colors.blue.toARGB32()));
+
 extension ColorExtension on Color {
   Color get opacity80 {
     return withValues(alpha: 0.8);
@@ -362,6 +368,10 @@ extension ColorSchemeExtension on ColorScheme {
   Color get warningContainer => _toneOf(_warningPalette, 90, 30);
 
   Color get onWarningContainer => _toneOf(_warningPalette, 30, 90);
+
+  Color get caution => _toneOf(_cautionPalette, 40, 80);
+
+  Color get info => _toneOf(_infoPalette, 40, 80);
 
   Color? delayColor(int? delay) {
     if (delay == null) return null;

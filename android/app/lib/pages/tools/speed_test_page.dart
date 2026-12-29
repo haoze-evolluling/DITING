@@ -285,7 +285,7 @@ class _SpeedResultRow extends StatelessWidget {
                     children: [
                       Positioned.fill(
                         child: ColoredBox(
-                          color: colorScheme.onSurface.withValues(alpha: 0.08),
+                          color: CommonDivider.subtleColorOf(context),
                         ),
                       ),
                       Positioned.fill(

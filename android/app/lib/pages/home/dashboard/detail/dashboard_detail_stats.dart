@@ -138,7 +138,7 @@ class DashboardDetailRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final divider = colorScheme.onSurface.withValues(alpha: 0.08);
+    final divider = CommonDivider.colorOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

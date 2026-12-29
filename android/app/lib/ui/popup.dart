@@ -23,6 +23,8 @@ import 'divider.dart';
 import 'goo.dart';
 import 'liquid_glass.dart';
 import 'navigation_dock.dart' show ElasticPress, ElasticPressHandle;
+import 'press_region.dart';
+import 'press_surface.dart';
 import 'text.dart';
 part 'popup_route.dart';
 part 'popup_morph.dart';

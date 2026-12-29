@@ -28,53 +28,59 @@ class SiteLatencyTargetSheet extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.only(top: context.contentTopPadding, bottom: 24),
         children: [
-          ListHeader(title: context.l10n.siteLatencySheetLatency),
-          ListItem(
-            leading: const Icon(TablerIcons.link, size: 20),
-            title: Text(context.l10n.siteLatencySheetCategory),
-            trailing: Text(target.category.label(context.l10n)),
-          ),
-          ListItem(
-            leading: const Icon(TablerIcons.link, size: 20),
-            title: Text(context.l10n.siteLatencySheetTarget),
-            subtitle: Text(target.host),
-          ),
-          ListItem(
-            leading: const Icon(TablerIcons.gauge, size: 20),
-            title: Text(context.l10n.siteLatencySheetAverage),
-            trailing: Text(ms(summary?.avgMs)),
-          ),
-          ListItem(
-            leading: const Icon(TablerIcons.arrow_down, size: 20),
-            title: Text(context.l10n.siteLatencySheetMinMax),
-            trailing: Text('${ms(summary?.minMs)} / ${ms(summary?.maxMs)}'),
-          ),
-          ListItem(
-            leading: const Icon(TablerIcons.wind, size: 20),
-            title: Text(context.l10n.siteLatencySheetJitter),
-            trailing: Text(ms(summary?.jitterMs)),
-          ),
-          ListItem(
-            leading: const Icon(TablerIcons.alert_triangle, size: 20),
-            title: Text(context.l10n.siteLatencySheetLoss),
-            trailing: Text(
-              summary == null
-                  ? '—'
-                  : '${summary.lossPercent.toStringAsFixed(0)}%'
-                        '（${summary.received}/${summary.transmitted}）',
-            ),
-          ),
-          if (summary?.resolvedAddress case final address?
-              when address.isNotEmpty)
-            ListItem(
-              leading: const Icon(TablerIcons.server_2, size: 20),
-              title: Text(context.l10n.siteLatencySheetDns),
-              subtitle: Text('${summary!.addressFamily ?? ''} $address'.trim()),
-            ),
-          ListItem(
-            leading: const Icon(TablerIcons.clock, size: 20),
-            title: Text(context.l10n.siteLatencySheetLastRun),
-            trailing: Text(elapsedAgoLabel(lastRunAt)),
+          generateSection(
+            title: context.l10n.siteLatencySheetLatency,
+            items: [
+              ListItem(
+                leading: const Icon(TablerIcons.link, size: 20),
+                title: Text(context.l10n.siteLatencySheetCategory),
+                trailing: Text(target.category.label(context.l10n)),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.link, size: 20),
+                title: Text(context.l10n.siteLatencySheetTarget),
+                subtitle: Text(target.host),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.gauge, size: 20),
+                title: Text(context.l10n.siteLatencySheetAverage),
+                trailing: Text(ms(summary?.avgMs)),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.arrow_down, size: 20),
+                title: Text(context.l10n.siteLatencySheetMinMax),
+                trailing: Text('${ms(summary?.minMs)} / ${ms(summary?.maxMs)}'),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.wind, size: 20),
+                title: Text(context.l10n.siteLatencySheetJitter),
+                trailing: Text(ms(summary?.jitterMs)),
+              ),
+              ListItem(
+                leading: const Icon(TablerIcons.alert_triangle, size: 20),
+                title: Text(context.l10n.siteLatencySheetLoss),
+                trailing: Text(
+                  summary == null
+                      ? '—'
+                      : '${summary.lossPercent.toStringAsFixed(0)}%'
+                            '（${summary.received}/${summary.transmitted}）',
+                ),
+              ),
+              if (summary?.resolvedAddress case final address?
+                  when address.isNotEmpty)
+                ListItem(
+                  leading: const Icon(TablerIcons.server_2, size: 20),
+                  title: Text(context.l10n.siteLatencySheetDns),
+                  subtitle: Text(
+                    '${summary!.addressFamily ?? ''} $address'.trim(),
+                  ),
+                ),
+              ListItem(
+                leading: const Icon(TablerIcons.clock, size: 20),
+                title: Text(context.l10n.siteLatencySheetLastRun),
+                trailing: Text(elapsedAgoLabel(lastRunAt)),
+              ),
+            ],
           ),
           if (summary == null)
             SectionNote(

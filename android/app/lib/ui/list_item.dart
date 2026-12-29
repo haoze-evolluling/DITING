@@ -8,12 +8,10 @@ class ListItem<T> extends StatelessWidget {
   final Widget title;
   final Widget? subtitle;
   final EdgeInsets padding;
-  final ListTileTitleAlignment tileTitleAlignment;
   final Widget? trailing;
   final _ListItemAction _action;
   final double? horizontalTitleGap;
   final double minVerticalPadding;
-  final Color? color;
   final double? minTileHeight;
   final void Function()? onTap;
 
@@ -27,10 +25,8 @@ class ListItem<T> extends StatelessWidget {
     this.trailing,
     this.horizontalTitleGap,
     this.onTap,
-    this.color,
     this.minTileHeight,
     this.minVerticalPadding = listRowVerticalPadding,
-    this.tileTitleAlignment = ListTileTitleAlignment.center,
   }) : _action = const _DefaultAction();
 
   ListItem.next({
@@ -43,10 +39,8 @@ class ListItem<T> extends StatelessWidget {
     this.trailing,
     required Widget widget,
     this.horizontalTitleGap,
-    this.color,
     this.minTileHeight,
     this.minVerticalPadding = listRowVerticalPadding,
-    this.tileTitleAlignment = ListTileTitleAlignment.center,
   }) : _action = _NextAction(widget: widget),
        onTap = null;
 
@@ -62,10 +56,8 @@ class ListItem<T> extends StatelessWidget {
     required String Function(T value) textBuilder,
     required ValueChanged<T> onChanged,
     this.horizontalTitleGap,
-    this.color,
     this.minTileHeight,
     this.minVerticalPadding = listRowVerticalPadding,
-    this.tileTitleAlignment = ListTileTitleAlignment.center,
   }) : _action = _OptionsAction<T>(
          options: options,
          value: value,
@@ -92,10 +84,8 @@ class ListItem<T> extends StatelessWidget {
     TextInputType? keyboardType,
     String? resetValue,
     this.horizontalTitleGap,
-    this.color,
     this.minTileHeight,
     this.minVerticalPadding = listRowVerticalPadding,
-    this.tileTitleAlignment = ListTileTitleAlignment.center,
   }) : _action = _InputAction(
          title: dialogTitle,
          value: value,
@@ -118,10 +108,8 @@ class ListItem<T> extends StatelessWidget {
     bool value = false,
     ValueChanged<bool?>? onChanged,
     this.horizontalTitleGap,
-    this.color,
     this.minTileHeight,
     this.minVerticalPadding = listRowVerticalPadding,
-    this.tileTitleAlignment = ListTileTitleAlignment.center,
   }) : _action = _CheckboxAction(value: value, onChanged: onChanged),
        trailing = null,
        onTap = null;
@@ -136,10 +124,8 @@ class ListItem<T> extends StatelessWidget {
     required bool value,
     ValueChanged<bool>? onChanged,
     this.horizontalTitleGap,
-    this.color,
     this.minTileHeight,
     this.minVerticalPadding = listRowVerticalPadding,
-    this.tileTitleAlignment = ListTileTitleAlignment.center,
   }) : _action = _ToggleAction(value: value, onChanged: onChanged),
        trailing = null,
        onTap = null;
@@ -151,36 +137,27 @@ class ListItem<T> extends StatelessWidget {
     Widget? trailing,
     Widget? leading,
   }) {
-    if (position != null) {
-      return ItemPositionProvider(
-        position: position,
-        child: DecorationListItem(
-          leading: leading ?? this.leading,
-          useItemIcon: useItemIcon,
-          title: title,
-          subtitle: subtitle,
-          trailing: trailing ?? this.trailing,
-          contentPadding: padding,
-          horizontalTitleGap: horizontalTitleGap,
-          onPressed: onTap,
-        ),
-      );
-    }
-    return ListTile(
-      key: key,
-      tileColor: color,
-      titleTextStyle: context.listRowTitleStyle,
-      subtitleTextStyle: context.listRowSubtitleStyle,
+    final embedded = context.surfaceLevel != SurfaceLevel.page;
+    final flat = position == null && embedded;
+    final item = DecorationListItem(
+      flat: flat,
       leading: leading ?? this.leading,
-      horizontalTitleGap: horizontalTitleGap,
+      useItemIcon: useItemIcon,
       title: title,
-      minTileHeight: minTileHeight ?? listRowMinHeight,
-      minVerticalPadding: minVerticalPadding,
       subtitle: subtitle,
-      titleAlignment: tileTitleAlignment,
-      onTap: onTap,
       trailing: trailing ?? this.trailing,
       contentPadding: padding,
+      horizontalTitleGap: horizontalTitleGap,
+      minVerticalPadding: minVerticalPadding,
+      minHeight: minTileHeight,
+      onPressed: onTap,
+    );
+    if (flat) {
+      return item;
+    }
+    return ItemPositionProvider(
+      position: position ?? ItemPosition.startAndEnd,
+      child: item,
     );
   }
 

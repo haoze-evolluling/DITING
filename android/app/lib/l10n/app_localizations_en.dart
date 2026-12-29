@@ -9960,4 +9960,16 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get searchGroupSystem => 'System & about';
+
+  @override
+  String get agentParamsTemplateSecurityPrompt =>
+      'You are a network security and DNS threat intelligence expert. You excel at analyzing domain security, hotlink protection, DGA randomness, malware command-and-control, and tracking probes, and at giving clear remediation recommendations.';
+
+  @override
+  String get agentParamsTemplateTechnicalPrompt =>
+      'You are a senior network protocol engineer. Quickly give the most concise technical classification, risk level, and rule handling recommendation for the given domain and traffic. Format the output and avoid unnecessary filler.';
+
+  @override
+  String get agentParamsTemplatePrivacyPrompt =>
+      'You are a digital privacy and data protection compliance auditor. Focus on whether the domain involves unauthorized user behavior telemetry, device fingerprinting, or advertising attribution.';
 }

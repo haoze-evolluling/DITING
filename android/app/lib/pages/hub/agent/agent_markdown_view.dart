@@ -22,6 +22,10 @@ class AgentMarkdownView extends StatelessWidget {
       codeBackground: colorScheme.surfaceContainerHighest,
       error: colorScheme.error,
       tertiary: colorScheme.tertiary,
+      warning: colorScheme.warning,
+      caution: colorScheme.caution,
+      success: colorScheme.success,
+      info: colorScheme.info,
     );
     final blocks = parseMarkdownBlocks(markdown);
     return Column(
@@ -101,7 +105,7 @@ class AgentMarkdownView extends StatelessWidget {
           ),
         );
       case MarkdownDivider():
-        return Divider(height: 20, color: colorScheme.outlineVariant);
+        return Divider(height: 20, color: CommonDivider.colorOf(context));
       case MarkdownTable(:final headers, :final rows):
         return _Table(headers: headers, rows: rows, colors: colors);
     }
@@ -219,7 +223,7 @@ class _CodeBlock extends StatelessWidget {
               ],
             ),
           ),
-          Divider(height: 1, color: colorScheme.outlineVariant),
+          Divider(height: 1, color: CommonDivider.colorOf(context)),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.all(12),

@@ -10,6 +10,10 @@ class MarkdownColors {
     required this.codeBackground,
     required this.error,
     required this.tertiary,
+    required this.warning,
+    required this.caution,
+    required this.success,
+    required this.info,
   });
 
   final Color base;
@@ -17,6 +21,10 @@ class MarkdownColors {
   final Color codeBackground;
   final Color error;
   final Color tertiary;
+  final Color warning;
+  final Color caution;
+  final Color success;
+  final Color info;
 }
 
 final _inlineTokenRegex = RegExp(
@@ -34,16 +42,16 @@ Color? badgeColorOf(String text, MarkdownColors colors) {
     return colors.error;
   }
   if (text.contains('中风险') || text.contains('存在一般隐患')) {
-    return const Color(0xFFE65100);
+    return colors.warning;
   }
   if (text.contains('低风险')) {
-    return const Color(0xFFF57F17);
+    return colors.caution;
   }
   if (text.contains('安全') || text.contains('健康良好') || text.contains('白名单')) {
-    return const Color(0xFF2E7D32);
+    return colors.success;
   }
   if (text.contains('正常放行')) {
-    return const Color(0xFF1976D2);
+    return colors.info;
   }
   if (text.contains('旁路直连')) return colors.tertiary;
   return null;

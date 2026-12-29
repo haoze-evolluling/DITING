@@ -1,4 +1,3 @@
-
 import 'package:diting_android/widgets/dashboard/dashboard_density.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/ui/ui.dart';
@@ -120,11 +119,7 @@ class DashboardCardHeader extends StatelessWidget {
         spacing: 8,
         children: [
           if (glyph case final glyph?)
-            Icon(
-              glyph,
-              size: glyphSize,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            Icon(glyph, size: glyphSize, color: colorScheme.onSurfaceVariant),
           Expanded(
             child: Wrap(
               spacing: 8,
@@ -142,9 +137,9 @@ class DashboardCardHeader extends StatelessWidget {
             ),
           ),
           for (final child in trailing)
-            SizedBox(
-              height: height,
-              child: Center(child: child),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: height),
+              child: Center(heightFactor: 1, child: child),
             ),
           if (chevron)
             Icon(
@@ -244,7 +239,6 @@ class DashboardChip extends StatelessWidget {
   }
 }
 
-
 class DashboardIconButton extends StatelessWidget {
   const DashboardIconButton({
     super.key,
@@ -265,6 +259,7 @@ class DashboardIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
+      height: DashboardCardHeader.height,
       child: OverflowBox(
         minHeight: size,
         maxHeight: size,

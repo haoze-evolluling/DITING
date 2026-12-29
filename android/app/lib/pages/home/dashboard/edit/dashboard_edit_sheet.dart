@@ -44,17 +44,21 @@ class DashboardEditSheet extends ConsumerWidget {
                 bottom: 24,
               ),
               children: [
-                ListHeader(title: context.l10n.dashboardAvailableCards),
-                for (final widget in available)
-                  ListItem(
-                    leading: Icon(_glyphOf(widget)),
-                    title: Text(widget.label(context.l10n)),
-                    trailing: const Icon(TablerIcons.circle_plus, size: 20),
-                    onTap: () {
-                      notifier.add(widget);
-                      Navigator.of(context).maybePop();
-                    },
-                  ),
+                generateSection(
+                  title: context.l10n.dashboardAvailableCards,
+                  items: [
+                    for (final widget in available)
+                      ListItem(
+                        leading: Icon(_glyphOf(widget)),
+                        title: Text(widget.label(context.l10n)),
+                        trailing: const Icon(TablerIcons.circle_plus, size: 20),
+                        onTap: () {
+                          notifier.add(widget);
+                          Navigator.of(context).maybePop();
+                        },
+                      ),
+                  ],
+                ),
               ],
             ),
     );
@@ -69,5 +73,4 @@ class DashboardEditSheet extends ConsumerWidget {
     DashboardWidget.memoryInfo => TablerIcons.cpu_2,
     DashboardWidget.intranetIp => TablerIcons.devices,
   };
-
 }
