@@ -2429,6 +2429,7 @@
   "subsErrTimeout": "Download timed out (read {seconds} s)",
   "subsErrTls": "TLS handshake failed; check the certificate or the mirror address",
   "subsErrEmptyResponse": "The subscription response was empty",
+  "subsErrTooLarge": "The subscription response is too large (over {mb} MB); the download was stopped",
   "subsLargeConfirmTitle": "Import large subscription",
   "subsLargeConfirmMessage": "This subscription is about {mb} MB. Importing and running it may slow the app down or cause other problems. Import it anyway?",
   "subsLargeConfirmAction": "Import anyway",

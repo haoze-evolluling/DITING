@@ -88,23 +88,35 @@ class AppDatabase {
   }
 
   static Future<void> _repairSchema(Database db, DatabaseKind kind) async {
+    final statements = DatabaseSchema.statementsFor(kind);
+    final requiredTables = DatabaseSchema.tableNamesFor(kind);
+    final expected = <String>{
+      ...requiredTables,
+      for (final statement in statements)
+        ?DatabaseSchema.objectNameFor(statement),
+    };
+    final existing = await _schemaObjects(db);
+    if (expected.every(existing.contains)) return;
     await db.transaction((txn) async {
-      await _createIfMissing(txn, DatabaseSchema.statementsFor(kind));
+      await _createIfMissing(txn, statements);
     });
-    final missing = <String>[];
-    for (final table in DatabaseSchema.tableNamesFor(kind)) {
-      final rows = await db.query(
-        'sqlite_master',
-        columns: ['name'],
-        where: 'type = ? AND name = ?',
-        whereArgs: ['table', table],
-        limit: 1,
-      );
-      if (rows.isEmpty) missing.add(table);
-    }
+    final after = await _schemaObjects(db);
+    final missing = requiredTables.where((table) => !after.contains(table));
     if (missing.isNotEmpty) {
       throw StateError('${kind.fileName} missing tables: ${missing.join(',')}');
     }
+  }
+
+  static Future<Set<String>> _schemaObjects(Database db) async {
+    final rows = await db.query(
+      'sqlite_master',
+      columns: ['name'],
+      where: "type IN ('table', 'index', 'trigger')",
+    );
+    return {
+      for (final row in rows)
+        if (row['name'] case final String name) name,
+    };
   }
 
   static Future<int> _applicationId(Database db) async {

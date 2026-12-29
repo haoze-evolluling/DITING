@@ -3,6 +3,15 @@ library;
 import 'package:diting_android/data/db/storage_contract.dart';
 
 abstract final class DatabaseSchema {
+  static final RegExp _schemaObjectName = RegExp(
+    r'CREATE\s+(?:UNIQUE\s+)?(?:TABLE|INDEX|TRIGGER)\s+'
+    r'(?:IF\s+NOT\s+EXISTS\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?',
+    caseSensitive: false,
+  );
+
+  static String? objectNameFor(String statement) =>
+      _schemaObjectName.firstMatch(statement)?.group(1);
+
   static List<String> statementsFor(DatabaseKind kind) => switch (kind) {
     DatabaseKind.normalRules ||
     DatabaseKind.expressRules ||
@@ -122,6 +131,23 @@ CREATE TABLE `rule_list_cache_dirty` (`id` INTEGER PRIMARY KEY)''';
             'INSERT OR IGNORE INTO `rule_list_cache_dirty` (`id`) VALUES (1); END',
   ];
 
+  static const _ruleSnapshotVersion = '''
+CREATE TABLE `rule_snapshot_version` (`id` INTEGER PRIMARY KEY CHECK (`id` = 1), `version` INTEGER NOT NULL)''';
+
+  static const _ruleSnapshotVersionSeed =
+      'INSERT OR IGNORE INTO `rule_snapshot_version` (`id`, `version`) '
+      'VALUES (1, 0)';
+
+  static final List<String> _ruleSnapshotVersionTriggers = [
+    for (final table in _ruleListStateTrackedTables)
+      for (final operation in const ['INSERT', 'UPDATE', 'DELETE'])
+        'CREATE TRIGGER IF NOT EXISTS '
+            '`rule_snapshot_version_${table}_${operation.toLowerCase()}` '
+            'AFTER $operation ON `$table` BEGIN '
+            'UPDATE `rule_snapshot_version` SET `version` = `version` + 1 '
+            'WHERE `id` = 1; END',
+  ];
+
   static const _ruleTables = <String>[
     _blockRule,
     _blockRuleSource,
@@ -143,11 +169,14 @@ CREATE TABLE `rule_list_cache_dirty` (`id` INTEGER PRIMARY KEY)''';
     _ruleListState,
     _ruleListDirty,
     _ruleListStateSeed,
+    _ruleSnapshotVersion,
+    _ruleSnapshotVersionSeed,
   ];
 
   static final List<String> _ruleSchemaStatements = [
     ..._ruleTables,
     ..._ruleListStateTriggers,
+    ..._ruleSnapshotVersionTriggers,
   ];
 
   static const ruleTableNames = <String>[
@@ -170,6 +199,7 @@ CREATE TABLE `rule_list_cache_dirty` (`id` INTEGER PRIMARY KEY)''';
     'mirror_template',
     'rule_list_cache_state',
     'rule_list_cache_dirty',
+    'rule_snapshot_version',
   ];
 
   static const subscriptionTableNames = <String>[
@@ -248,9 +278,11 @@ CREATE TABLE `app_traffic_hourly` (`date` TEXT NOT NULL, `hour` INTEGER NOT NULL
   static const _ruleIndexes = <String>[
     'CREATE INDEX `index_block_rule_appScope` ON `block_rule` (`appScope`)',
     'CREATE UNIQUE INDEX `index_block_rule_pattern_important_appScope_appInverted_denyallow_dnsType_isRegex` ON `block_rule` (`pattern`, `important`, `appScope`, `appInverted`, `denyallow`, `dnsType`, `isRegex`)',
+    "CREATE INDEX `index_block_rule_special` ON `block_rule` (`id`) WHERE `isWildcard` = 1 OR instr(`pattern`, '*') > 0 OR `appScope` IS NOT NULL OR `appInverted` = 1 OR `isRegex` = 1 OR `denyallow` IS NOT NULL OR `dnsType` IS NOT NULL",
     'CREATE INDEX `index_block_rule_source_source` ON `block_rule_source` (`source`)',
     'CREATE INDEX `index_allow_rule_appScope` ON `allow_rule` (`appScope`)',
     'CREATE UNIQUE INDEX `index_allow_rule_pattern_important_appScope_appInverted_denyallow_dnsType_isRegex` ON `allow_rule` (`pattern`, `important`, `appScope`, `appInverted`, `denyallow`, `dnsType`, `isRegex`)',
+    "CREATE INDEX `index_allow_rule_special` ON `allow_rule` (`id`) WHERE `isWildcard` = 1 OR instr(`pattern`, '*') > 0 OR `appScope` IS NOT NULL OR `appInverted` = 1 OR `isRegex` = 1 OR `denyallow` IS NOT NULL OR `dnsType` IS NOT NULL",
     'CREATE INDEX `index_allow_rule_source_source` ON `allow_rule_source` (`source`)',
     'CREATE UNIQUE INDEX `index_rewrite_rule_pattern_targetType_targetValue` ON `rewrite_rule` (`pattern`, `targetType`, `targetValue`)',
     'CREATE INDEX `index_rewrite_rule_source_source` ON `rewrite_rule_source` (`source`)',

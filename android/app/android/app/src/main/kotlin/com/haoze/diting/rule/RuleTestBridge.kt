@@ -50,9 +50,16 @@ class RuleTestBridge(
         }
         executor.execute {
             runCatching {
-                val snapshot = RuleSnapshotStore.buildSnapshotJson(context.applicationContext, dataset)
-                val rewrite = RuleSnapshotStore.buildRewriteRulesJson(context.applicationContext, dataset)
-                val answer = JSONObject(RuleTestNative.check(snapshot, rewrite, domain, app, qtype))
+                val snapshot = RuleSnapshotStore.testSnapshot(context.applicationContext, dataset)
+                val answer = JSONObject(
+                    RuleTestNative.check(
+                        snapshot.snapshotJson,
+                        snapshot.rewriteJson,
+                        domain,
+                        app,
+                        qtype,
+                    ),
+                )
                 val rewriteEntry = answer.optJSONObject("rewrite")
                 val map = HashMap<String, Any?>().apply {
                     put("action", answer.getString("action"))

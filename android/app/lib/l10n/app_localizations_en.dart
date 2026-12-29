@@ -7859,6 +7859,11 @@ class AppL10nEn extends AppL10n {
   String get subsErrEmptyResponse => 'The subscription response was empty';
 
   @override
+  String subsErrTooLarge(int mb) {
+    return 'The subscription response is too large (over $mb MB); the download was stopped';
+  }
+
+  @override
   String get subsLargeConfirmTitle => 'Import large subscription';
 
   @override

@@ -7521,6 +7521,11 @@ class AppL10nZh extends AppL10n {
   String get subsErrEmptyResponse => '订阅响应为空';
 
   @override
+  String subsErrTooLarge(int mb) {
+    return '订阅响应过大（超过 $mb MB），已中止下载';
+  }
+
+  @override
   String get subsLargeConfirmTitle => '导入较大的订阅';
 
   @override

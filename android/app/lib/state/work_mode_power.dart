@@ -12,6 +12,7 @@ class PowerNotifier extends Notifier<PowerState> {
 
   bool _restoreOnLaunch = false;
   bool _awaitingService = false;
+  bool _statsPollingWanted = false;
   Timer? _statsTimer;
   Timer? _uptimeTimer;
   Timer? _guardTimer;
@@ -34,6 +35,13 @@ class PowerNotifier extends Notifier<PowerState> {
       _guardTimer?.cancel();
       _readyTimer?.cancel();
     });
+    ref.listen<bool>(
+      appForegroundProvider,
+      (_, _) => _syncStatsPolling(refreshNow: true),
+    );
+    final watchers = ref.read(serviceStatsWatchersProvider);
+    watchers.addListener(_onStatsWatchersChanged);
+    ref.onDispose(() => watchers.removeListener(_onStatsWatchersChanged));
     ref.read(vpnControllerProvider).onPrepareResult = _onPrepareResult;
     ref.read(expressVpnControllerProvider).onPrepareResult = _onPrepareResult;
     final settings = ref.read(legacySettingsProvider);
@@ -268,22 +276,62 @@ class PowerNotifier extends Notifier<PowerState> {
     );
   }
 
+  bool get _canPollStats =>
+      ref.read(appForegroundProvider) &&
+      ref.read(serviceStatsWatchersProvider).hasWatchers;
+
+  void _onStatsWatchersChanged() {
+    if (_disposed) return;
+    scheduleMicrotask(() {
+      if (_disposed) return;
+      _syncStatsPolling(refreshNow: true);
+    });
+  }
+
   void _ensureStatsPolling() {
-    _statsTimer ??= Timer.periodic(
-      const Duration(seconds: 3),
-      (_) => syncStatus(),
-    );
-    _uptimeTimer ??= Timer.periodic(
-      const Duration(seconds: 1),
-      (_) => ref.read(serviceStatsProvider.notifier).refreshUptime(),
-    );
+    _statsPollingWanted = true;
+    _syncStatsPolling();
   }
 
   void _cancelStatsPolling() {
+    _statsPollingWanted = false;
+    _stopStatsPolling();
+  }
+
+  void _stopStatsPolling() {
     _statsTimer?.cancel();
     _statsTimer = null;
     _uptimeTimer?.cancel();
     _uptimeTimer = null;
+  }
+
+  void _syncStatsPolling({bool refreshNow = false}) {
+    if (_disposed) return;
+    if (!_statsPollingWanted) {
+      _stopStatsPolling();
+      return;
+    }
+    if (!_canPollStats) {
+      _stopStatsPolling();
+      if (refreshNow && ref.read(appForegroundProvider)) {
+        unawaited(syncStatus());
+      }
+      return;
+    }
+    if (_statsTimer != null && _uptimeTimer != null) return;
+    _stopStatsPolling();
+    _statsTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => syncStatus(),
+    );
+    _uptimeTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => ref.read(serviceStatsProvider.notifier).refreshUptime(),
+    );
+    if (refreshNow) {
+      unawaited(syncStatus());
+      ref.read(serviceStatsProvider.notifier).refreshUptime();
+    }
   }
 
   Future<void> stop() async {

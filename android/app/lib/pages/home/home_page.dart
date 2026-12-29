@@ -23,10 +23,7 @@ class HomePage extends ConsumerStatefulWidget {
 }
 
 class _HomePageState extends ConsumerState<HomePage>
-    with
-        WidgetsBindingObserver,
-        PageVisibilityMixin<HomePage>,
-        LogScopeVisibilityMixin<HomePage> {
+    with PageVisibilityMixin<HomePage>, LogScopeVisibilityMixin<HomePage> {
   SpeedSeriesNotifier? _speed;
   LogLiveRefreshNotifier? _logRefresh;
   bool _polling = false;
@@ -34,7 +31,6 @@ class _HomePageState extends ConsumerState<HomePage>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     _speed = ref.read(speedSeriesProvider.notifier);
     _logRefresh = ref.read(logLiveRefreshProvider.notifier);
   }
@@ -63,20 +59,12 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) return;
-    if (ref.read(workModeProvider) == AppWorkMode.server) return;
-    ref.read(powerProvider.notifier).syncStatus();
-  }
-
-  @override
   void dispose() {
     detachLogScopes();
     if (_polling) {
       _speed?.detachPolling();
       _logRefresh?.detachPolling();
     }
-    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 

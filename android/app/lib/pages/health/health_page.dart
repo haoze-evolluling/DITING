@@ -3,17 +3,26 @@ library;
 import 'package:diting_android/data/errors/error_presenter.dart';
 import 'package:diting_android/pages/health/health_score.dart';
 import 'package:diting_android/state/health_providers.dart';
+import 'package:diting_android/state/service_stats_visibility.dart';
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class HealthPage extends ConsumerWidget {
+class HealthPage extends ConsumerStatefulWidget {
   const HealthPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HealthPage> createState() => _HealthPageState();
+}
+
+class _HealthPageState extends ConsumerState<HealthPage>
+    with
+        PageVisibilityMixin<HealthPage>,
+        ServiceStatsVisibilityMixin<HealthPage> {
+  @override
+  Widget build(BuildContext context) {
     final asyncReport = ref.watch(healthReportProvider);
     return CommonScaffold(
       title: context.l10n.healthTitle,

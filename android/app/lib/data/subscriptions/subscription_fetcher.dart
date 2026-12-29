@@ -14,6 +14,8 @@ import 'package:diting_android/app/l10n/l10n.dart';
 
 const int maxSubscriptionBytes = 2 * 1024 * 1024;
 
+const int maxSubscriptionHardBytes = 16 * 1024 * 1024;
+
 class SubscriptionFetchResult {
   const SubscriptionFetchResult({
     required this.outcome,
@@ -105,11 +107,13 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
     this.userAgent = appFallbackUserAgent,
     this.onProgress,
     this.globalMirrorTemplate,
+    this.maxBodyBytes = maxSubscriptionHardBytes,
   }) : _clientFactory = clientFactory ?? HttpClient.new;
 
   final HttpClient Function() _clientFactory;
   final Duration connectTimeout;
   final Duration readTimeout;
+  final int maxBodyBytes;
 
   final String userAgent;
 
@@ -182,6 +186,15 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
       return _fallbackOr(
         SubscriptionFetchResult.failed(
           currentL10n.subsErrTimeout((error.duration ?? readTimeout).inSeconds),
+          requestedUrl: requestedUrl,
+          usedMirror: usedMirror,
+        ),
+        allowFallback,
+      );
+    } on _SubscriptionTooLargeException {
+      return _fallbackOr(
+        SubscriptionFetchResult.failed(
+          currentL10n.subsErrTooLarge((maxBodyBytes / (1024 * 1024)).ceil()),
           requestedUrl: requestedUrl,
           usedMirror: usedMirror,
         ),
@@ -310,7 +323,7 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
       requestedUrl: requestedUrl,
       usedMirror: usedMirror,
       content: content,
-      bodyBytes: body,
+      bodyBytes: content == null ? body : null,
     );
   }
 
@@ -326,13 +339,23 @@ class HttpSubscriptionFetcher implements SubscriptionFetcher {
 
   Future<Uint8List> _readBody(HttpClientResponse response) async {
     final total = response.contentLength;
+    if (total > maxBodyBytes) {
+      throw const _SubscriptionTooLargeException();
+    }
     final builder = BytesBuilder(copy: false);
     await for (final chunk in response.timeout(readTimeout)) {
+      if (builder.length + chunk.length > maxBodyBytes) {
+        throw const _SubscriptionTooLargeException();
+      }
       builder.add(chunk);
       onProgress?.call(builder.length, total);
     }
     return builder.takeBytes();
   }
+}
+
+class _SubscriptionTooLargeException implements Exception {
+  const _SubscriptionTooLargeException();
 }
 
 int _countEffectiveLinesBytes(Uint8List bytes) {

@@ -7,6 +7,7 @@ import 'package:diting_android/pages/home/dashboard/detail/dashboard_detail_part
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/state/dashboard_providers.dart';
 import 'package:diting_android/state/primary_provider_providers.dart';
+import 'package:diting_android/state/service_stats_visibility.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:diting_android/widgets/stat_strip.dart';
@@ -15,11 +16,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class StatusDetailPage extends ConsumerWidget {
+class StatusDetailPage extends ConsumerStatefulWidget {
   const StatusDetailPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatusDetailPage> createState() => _StatusDetailPageState();
+}
+
+class _StatusDetailPageState extends ConsumerState<StatusDetailPage>
+    with
+        PageVisibilityMixin<StatusDetailPage>,
+        ServiceStatsVisibilityMixin<StatusDetailPage> {
+  @override
+  Widget build(BuildContext context) {
     final core = ref.watch(coreStateProvider);
     final mode = ref.watch(workModeProvider);
     final stats = ref.watch(serviceStatsProvider);

@@ -14,7 +14,9 @@ const _criticalPermissions = [AppPermission.vpn, AppPermission.notification];
 
 final healthReportProvider = FutureProvider<HealthReport>((ref) async {
   final core = ref.watch(coreStateProvider);
-  final stats = ref.watch(serviceStatsProvider);
+  final stats = ref.watch(
+    serviceStatsProvider.select((s) => (s.queries, s.cacheHits, s.blocked)),
+  );
   final primary = ref.watch(primaryProviderProvider);
   final subs = ref
       .watch(subscriptionEntriesProvider)
@@ -53,9 +55,9 @@ final healthReportProvider = FutureProvider<HealthReport>((ref) async {
       totalRules: totalRules,
       failedSubs: failedSubs,
       totalSubs: subs.length,
-      queries: stats.queries,
-      cacheHits: stats.cacheHits,
-      blocked: stats.blocked,
+      queries: stats.$1,
+      cacheHits: stats.$2,
+      blocked: stats.$3,
     ),
   );
 });

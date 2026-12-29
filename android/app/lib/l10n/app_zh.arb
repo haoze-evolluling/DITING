@@ -4638,6 +4638,14 @@
   },
   "subsErrTls": "TLS 握手失败，请检查证书或镜像地址",
   "subsErrEmptyResponse": "订阅响应为空",
+  "subsErrTooLarge": "订阅响应过大（超过 {mb} MB），已中止下载",
+  "@subsErrTooLarge": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
   "subsLargeConfirmTitle": "导入较大的订阅",
   "subsLargeConfirmMessage": "该订阅约 {mb} MB。导入和运行可能变慢，或引发其他问题，是否继续导入？",
   "@subsLargeConfirmMessage": {

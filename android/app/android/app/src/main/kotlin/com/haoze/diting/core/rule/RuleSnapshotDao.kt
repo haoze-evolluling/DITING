@@ -4,8 +4,6 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import com.haoze.diting.log.AppDatabase
-import java.util.Collections
-import java.util.WeakHashMap
 
 data class EnabledRule(
     val pattern: String,
@@ -116,13 +114,16 @@ class RuleSnapshotDao private constructor(private val db: SQLiteDatabase) {
             RULE_COLUMNS + "${kind.ruleTable} r " +
                 "JOIN ${kind.sourceTable} s ON s.ruleId = r.id " +
                 "WHERE r.enabled = 1 AND s.enabled = 1 AND s.source GLOB 'sub_*' " +
-                "AND (r.isWildcard = 1 OR r.pattern LIKE '%*%' OR r.appScope IS NOT NULL OR r.appInverted = 1 OR r.isRegex = 1 OR r.denyallow IS NOT NULL OR r.dnsType IS NOT NULL)" +
+                "AND r.id IN (${specialRuleIdQuery(kind.ruleTable)})" +
                 GROUP_BY_RULE,
             null,
         ).use { cursor ->
             while (cursor.moveToNext()) action(readEnabledRule(cursor))
         }
     }
+
+    private fun specialRuleIdQuery(table: String): String =
+        "SELECT id FROM $table WHERE $SPECIAL_RULE_CONDITION"
 
     private fun readEnabledRule(cursor: Cursor) = EnabledRule(
         pattern = cursor.getString(0),
@@ -261,20 +262,30 @@ class RuleSnapshotDao private constructor(private val db: SQLiteDatabase) {
     fun close() = Unit
 
     fun ruleFingerprint(): String {
-        val dataVersion = pragmaLong("PRAGMA data_version")
-        synchronized(fingerprintCache) {
-            fingerprintCache[db]?.let { cached ->
-                if (cached.dataVersion == dataVersion) return cached.value
+        val version = readSnapshotVersion()
+        if (version != null) {
+            val parts = ArrayList<Pair<String, Triple<Long, Long, Long>?>>(8)
+            for (kind in RuleKind.entries) {
+                parts += kind.ruleTable to versionFingerprint(kind.ruleTable, version)
+                parts += kind.sourceTable to versionFingerprint(kind.sourceTable, version)
             }
+            parts += "rewrite_rule" to versionFingerprint("rewrite_rule", version)
+            parts += "rewrite_rule_source" to versionFingerprint("rewrite_rule_source", version)
+            return RuleIndexNative.ruleFingerprint(parts)
         }
-        val value = computeFingerprint()
-        synchronized(fingerprintCache) {
-            fingerprintCache[db] = CachedFingerprint(dataVersion, value)
-        }
-        return value
+        return RuleIndexNative.ruleFingerprint(legacyFingerprintParts())
     }
 
-    private fun computeFingerprint(): String {
+    private fun versionFingerprint(table: String, version: Long): Triple<Long, Long, Long>? =
+        if (AppDatabase.hasTable(db, table)) Triple(version, 0L, 0L) else null
+
+    private fun readSnapshotVersion(): Long? = runCatching {
+        db.rawQuery("SELECT version FROM rule_snapshot_version WHERE id = 1", null).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getLong(0) else null
+        }
+    }.getOrNull()
+
+    private fun legacyFingerprintParts(): List<Pair<String, Triple<Long, Long, Long>?>> {
         val parts = ArrayList<Pair<String, Triple<Long, Long, Long>?>>(8)
         for (kind in RuleKind.entries) {
             parts += kind.ruleTable to countFingerprint(kind.ruleTable)
@@ -282,12 +293,8 @@ class RuleSnapshotDao private constructor(private val db: SQLiteDatabase) {
         }
         parts += "rewrite_rule" to countFingerprint("rewrite_rule")
         parts += "rewrite_rule_source" to countFingerprint("rewrite_rule_source")
-        return RuleIndexNative.ruleFingerprint(parts)
+        return parts
     }
-
-    private fun pragmaLong(sql: String): Long = runCatching {
-        db.rawQuery(sql, null).use { if (it.moveToFirst()) it.getLong(0) else -1L }
-    }.getOrDefault(-1L)
 
     private fun countFingerprint(table: String): Triple<Long, Long, Long>? {
         if (!AppDatabase.hasTable(db, table)) return null
@@ -303,13 +310,12 @@ class RuleSnapshotDao private constructor(private val db: SQLiteDatabase) {
         ALLOW("allow_rule", "allow_rule_source"),
     }
 
-    private data class CachedFingerprint(val dataVersion: Long, val value: String)
-
     companion object {
         private const val PAGE_SIZE = 2000
 
-        private val fingerprintCache =
-            Collections.synchronizedMap(WeakHashMap<SQLiteDatabase, CachedFingerprint>())
+        private const val SPECIAL_RULE_CONDITION =
+            "isWildcard = 1 OR instr(pattern, '*') > 0 OR appScope IS NOT NULL OR " +
+                "appInverted = 1 OR isRegex = 1 OR denyallow IS NOT NULL OR dnsType IS NOT NULL"
 
         private const val RULE_COLUMNS =
             "SELECT r.pattern, MIN(s.source) AS source, r.important AS important, " +

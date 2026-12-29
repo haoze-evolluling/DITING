@@ -12,9 +12,11 @@ import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/vpn/dns_config_builder.dart';
 import 'package:diting_android/data/vpn/power_state.dart';
 import 'package:diting_android/data/vpn/vpn_bridge.dart';
+import 'package:diting_android/state/app_lifecycle_providers.dart';
 import 'package:diting_android/state/outbound_proxy_providers.dart';
 import 'package:diting_android/state/provider_catalog_providers.dart';
 import 'package:diting_android/state/server_providers.dart';
+import 'package:diting_android/state/service_stats_visibility.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

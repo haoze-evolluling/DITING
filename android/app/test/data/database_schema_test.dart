@@ -127,6 +127,105 @@ void main() {
     });
   });
 
+  test('schema 语句对象名可解析', () {
+    for (final kind in DatabaseKind.values) {
+      for (final statement in DatabaseSchema.statementsFor(kind)) {
+        if (statement.trimLeft().startsWith('INSERT')) continue;
+        expect(
+          DatabaseSchema.objectNameFor(statement),
+          isNotNull,
+          reason: statement,
+        );
+      }
+    }
+  });
+
+  group('schema 修复合并校验', () {
+    setUpAll(() {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+    });
+
+    test('缺失索引或触发器时重新打开会自动补建', () async {
+      final dir = await databaseFactory.getDatabasesPath();
+      final path = '$dir/${StorageContract.normalRulesDatabase}';
+      await databaseFactory.deleteDatabase(path);
+      addTearDown(() => databaseFactory.deleteDatabase(path));
+
+      final opened = await AppDatabase.open(
+        StorageContract.normalRulesDatabase,
+      );
+      expect(opened, isNotNull);
+      await opened!.execute('DROP INDEX `index_block_rule_special`');
+      await opened.execute(
+        'DROP TRIGGER `rule_snapshot_version_block_rule_insert`',
+      );
+      await opened.close();
+
+      final reopened = await AppDatabase.open(
+        StorageContract.normalRulesDatabase,
+      );
+      expect(reopened, isNotNull);
+      final objects = await reopened!.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type IN ('table', 'index', 'trigger')",
+      );
+      final names = {for (final row in objects) row['name'] as String};
+      expect(names, contains('index_block_rule_special'));
+      expect(names, contains('rule_snapshot_version_block_rule_insert'));
+      expect(names, contains('rule_snapshot_version'));
+      await reopened.close();
+    });
+
+    test('规则快照版本触发器随规则写入递增', () async {
+      final dir = await databaseFactory.getDatabasesPath();
+      final path = '$dir/${StorageContract.normalRulesDatabase}';
+      await databaseFactory.deleteDatabase(path);
+      addTearDown(() => databaseFactory.deleteDatabase(path));
+
+      final db = await AppDatabase.open(StorageContract.normalRulesDatabase);
+      expect(db, isNotNull);
+      Future<int> version() async {
+        final rows = await db!.rawQuery(
+          'SELECT version FROM rule_snapshot_version WHERE id = 1',
+        );
+        return (rows.single['version'] as num).toInt();
+      }
+
+      expect(await version(), 0);
+      final id = await db!.insert('block_rule', {
+        'pattern': 'example.com',
+        'rawLine': '||example.com^',
+        'addedAt': 0,
+        'enabled': 1,
+        'important': 0,
+        'appInverted': 0,
+        'isWildcard': 0,
+        'isRegex': 0,
+      });
+      expect(await version(), 1);
+      await db.insert('block_rule_source', {
+        'ruleId': id,
+        'source': 'sub_1',
+        'enabled': 1,
+      });
+      expect(await version(), 2);
+      await db.update(
+        'block_rule',
+        {'enabled': 0},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      expect(await version(), 3);
+      await db.delete(
+        'block_rule_source',
+        where: 'ruleId = ?',
+        whereArgs: [id],
+      );
+      expect(await version(), 4);
+      await db.close();
+    });
+  });
+
   group('schema v7 迁移', () {
     setUpAll(() {
       sqfliteFfiInit();

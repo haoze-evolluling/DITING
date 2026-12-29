@@ -12,6 +12,7 @@ import 'package:diting_android/data/native/deep_link_bridge.dart';
 import 'package:diting_android/data/native/tile_bridge.dart';
 import 'package:diting_android/data/subscriptions/subscription_deeplink.dart';
 import 'package:diting_android/router.dart';
+import 'package:diting_android/state/app_lifecycle_providers.dart';
 import 'package:diting_android/state/appearance_extra_providers.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/auto_backup_providers.dart';
@@ -116,6 +117,7 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
+      onStateChange: _onLifecycleState,
       onResume: _onResume,
       onPause: _cancelAutoUpdateDue,
     );
@@ -130,6 +132,12 @@ class _DitingAppState extends ConsumerState<DitingApp> {
   }
 
   void _onResume() => _runStartupChecks();
+
+  void _onLifecycleState(AppLifecycleState state) {
+    ref
+        .read(appForegroundProvider.notifier)
+        .setForeground(state == AppLifecycleState.resumed);
+  }
 
   void _runStartupChecks({bool immediate = false}) {
     _maybeApplyTileStart();

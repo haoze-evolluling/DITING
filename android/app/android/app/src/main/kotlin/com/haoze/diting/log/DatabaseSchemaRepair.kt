@@ -57,8 +57,50 @@ internal object DatabaseSchemaRepair {
         "CREATE INDEX IF NOT EXISTS index_automation_event_rule_id_ts ON automation_event (rule_id, ts)",
     )
 
+    private val ruleSnapshotTables = listOf(
+        "CREATE TABLE IF NOT EXISTS rule_snapshot_version (id INTEGER PRIMARY KEY CHECK (id = 1), version INTEGER NOT NULL)",
+        "INSERT OR IGNORE INTO rule_snapshot_version (id, version) VALUES (1, 0)",
+    )
+
+    private val ruleSnapshotTrackedTables = listOf(
+        "block_rule",
+        "block_rule_source",
+        "allow_rule",
+        "allow_rule_source",
+        "rewrite_rule",
+        "rewrite_rule_source",
+    )
+
+    private const val RULE_SPECIAL_CONDITION =
+        "isWildcard = 1 OR instr(pattern, '*') > 0 OR appScope IS NOT NULL OR " +
+            "appInverted = 1 OR isRegex = 1 OR denyallow IS NOT NULL OR dnsType IS NOT NULL"
+
+    private fun ruleSnapshotTriggers(tables: Set<String>): List<String> =
+        ruleSnapshotTrackedTables.filter { it in tables }.flatMap { table ->
+            listOf("INSERT", "UPDATE", "DELETE").map { operation ->
+                "CREATE TRIGGER IF NOT EXISTS rule_snapshot_version_${table}_${operation.lowercase()} " +
+                    "AFTER $operation ON $table BEGIN " +
+                    "UPDATE rule_snapshot_version SET version = version + 1 WHERE id = 1; END"
+            }
+        }
+
+    private fun ruleSpecialIndexes(tables: Set<String>): List<String> =
+        listOf("block_rule", "allow_rule")
+            .filter { it in tables }
+            .map { table ->
+                "CREATE INDEX IF NOT EXISTS index_${table}_special ON $table (id) " +
+                    "WHERE $RULE_SPECIAL_CONDITION"
+            }
+
     fun repair(db: SQLiteDatabase, name: String) {
         if (db.version < 7) return
+        if (name == StorageContract.NORMAL_RULES ||
+            name == StorageContract.EXPRESS_RULES ||
+            name == StorageContract.SERVER_RULES
+        ) {
+            repairRuleSnapshot(db)
+            return
+        }
         val statements = when (name) {
             StorageContract.NORMAL_LOGS, StorageContract.EXPRESS_LOGS,
             StorageContract.SERVER_LOGS -> logTables + logIndexes
@@ -68,6 +110,38 @@ internal object DatabaseSchemaRepair {
         db.beginTransaction()
         try {
             statements.forEach(db::execSQL)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun repairRuleSnapshot(db: SQLiteDatabase) {
+        val ready = db.rawQuery(
+            "SELECT COUNT(*) FROM sqlite_master WHERE " +
+                "(type = 'table' AND name = 'rule_snapshot_version') OR " +
+                "(type = 'trigger' AND name = 'rule_snapshot_version_block_rule_insert') OR " +
+                "(type = 'index' AND name = 'index_block_rule_special')",
+            null,
+        ).use { it.moveToFirst() && it.getInt(0) >= 3 }
+        if (ready) return
+        val tables = db.rawQuery(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN " +
+                "('block_rule','block_rule_source','allow_rule','allow_rule_source'," +
+                "'rewrite_rule','rewrite_rule_source')",
+            null,
+        ).use { cursor ->
+            val names = HashSet<String>()
+            while (cursor.moveToNext()) names.add(cursor.getString(0))
+            names
+        }
+        db.beginTransaction()
+        try {
+            (
+                ruleSnapshotTables +
+                    ruleSnapshotTriggers(tables) +
+                    ruleSpecialIndexes(tables)
+                ).forEach(db::execSQL)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()

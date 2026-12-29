@@ -6,18 +6,27 @@ import 'package:diting_android/widgets/dashboard/dashboard_format.dart';
 import 'package:diting_android/widgets/dashboard/dashboard_style.dart';
 import 'package:diting_android/state/dashboard_providers.dart';
 import 'package:diting_android/state/primary_provider_providers.dart';
+import 'package:diting_android/state/service_stats_visibility.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:diting_android/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class StatusCard extends ConsumerWidget {
+class StatusCard extends ConsumerStatefulWidget {
   const StatusCard({super.key, this.onDetail});
 
   final VoidCallback? onDetail;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatusCard> createState() => _StatusCardState();
+}
+
+class _StatusCardState extends ConsumerState<StatusCard>
+    with
+        PageVisibilityMixin<StatusCard>,
+        ServiceStatsVisibilityMixin<StatusCard> {
+  @override
+  Widget build(BuildContext context) {
     final core = ref.watch(coreStateProvider);
     final mode = ref.watch(workModeProvider);
     final primary = ref.watch(primaryProviderProvider);
@@ -39,11 +48,11 @@ class StatusCard extends ConsumerWidget {
             title: context.l10n.statusTitle,
             leading: [DashboardChip(label: label, tone: tone, dot: true)],
             trailing: [
-              if (onDetail != null)
+              if (widget.onDetail != null)
                 DashboardIconButton(
                   glyph: TablerIcons.chevron_right,
                   tooltip: context.l10n.dashboardDetailTooltip,
-                  onPressed: onDetail,
+                  onPressed: widget.onDetail,
                 ),
             ],
           ),

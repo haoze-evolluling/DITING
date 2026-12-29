@@ -8,11 +8,17 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 
+data class RuleTestSnapshot(
+    val snapshotJson: String,
+    val rewriteJson: String,
+)
+
 object RuleSnapshotStore {
     private const val TAG = "RuleSnapshotStore"
     private const val STAMP_FILE = "stamp"
 
-    private const val STAMP_VERSION = "2"
+    private const val STAMP_VERSION = "3"
+    private const val MAX_CACHED_TEST_SNAPSHOT_CHARS = 4 * 1024 * 1024
     private const val KEY_DOMAIN_RULES_ENABLED = "domain_rules_enabled"
     private const val ADDRESS_RULES_PREFS = "dns_vpn_prefs"
     private const val ADDRESS_RULES_KEY = "address_rules_enabled"
@@ -127,6 +133,71 @@ object RuleSnapshotStore {
             runCatching { file.delete() }
         }
     }
+
+    fun testSnapshot(context: Context, dataset: RuleDataset): RuleTestSnapshot {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(dataset.prefsName(), Context.MODE_PRIVATE)
+        val filterEnabled = prefs.getBoolean(KEY_DOMAIN_RULES_ENABLED, true)
+        val appAllowlistRaw = app.getSharedPreferences(APP_ALLOWLIST_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_APP_ALLOWLIST_RULES, null)
+        val indexSignatureBefore = indexSignature(app, dataset)
+        val fingerprint = withDao(app, dataset) { it.ruleFingerprint() }
+        if (fingerprint != null) {
+            synchronized(testSnapshotCache) {
+                testSnapshotCache[dataset]?.let { cached ->
+                    if (cached.fingerprint == fingerprint &&
+                        cached.filterEnabled == filterEnabled &&
+                        cached.appAllowlistRaw == appAllowlistRaw &&
+                        cached.indexSignature == indexSignatureBefore
+                    ) {
+                        return cached.value
+                    }
+                }
+            }
+        }
+        val snapshot = buildSnapshotJson(app, dataset)
+        val rewrite = buildRewriteRulesJson(app, dataset)
+        val settled = fingerprint != null &&
+            withDao(app, dataset) { it.ruleFingerprint() } == fingerprint
+        val indexSignatureAfter = indexSignature(app, dataset)
+        val value = RuleTestSnapshot(snapshot, rewrite)
+        synchronized(testSnapshotCache) {
+            if (settled && snapshot.length <= MAX_CACHED_TEST_SNAPSHOT_CHARS) {
+                testSnapshotCache[dataset] = CachedTestSnapshot(
+                    fingerprint = fingerprint!!,
+                    filterEnabled = filterEnabled,
+                    appAllowlistRaw = appAllowlistRaw,
+                    indexSignature = indexSignatureAfter,
+                    value = value,
+                )
+            } else {
+                testSnapshotCache.remove(dataset)
+            }
+        }
+        return value
+    }
+
+    private fun indexSignature(context: Context, dataset: RuleDataset): String {
+        val directory = RuleIndexLayout.rootDirectory(context.filesDir, dataset)
+        return listOf(
+            RuleIndexLayout.blockIndex(directory),
+            RuleIndexLayout.blockImportantIndex(directory),
+            RuleIndexLayout.allowIndex(directory),
+            RuleIndexLayout.allowImportantIndex(directory),
+        ).joinToString("|") { file ->
+            if (file.exists() && file.length() > 0) "${file.length()}" else "-"
+        }
+    }
+
+    private data class CachedTestSnapshot(
+        val fingerprint: String,
+        val filterEnabled: Boolean,
+        val appAllowlistRaw: String?,
+        val indexSignature: String,
+        val value: RuleTestSnapshot,
+    )
+
+    private val testSnapshotCache = HashMap<RuleDataset, CachedTestSnapshot>()
 
     private fun writeRules(
         writer: RuleSnapshotPayloadWriter,

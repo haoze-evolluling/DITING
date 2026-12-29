@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:diting_android/app/l10n/l10n.dart';
 import 'package:diting_android/data/mock/mock_data.dart';
 import 'package:diting_android/state/rules_providers.dart';
@@ -15,9 +17,17 @@ class BatchEditorPage extends ConsumerStatefulWidget {
 }
 
 class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
+  static const _parseDebounce = Duration(milliseconds: 200);
+
   final _controller = TextEditingController();
 
   var _kind = RuleKind.block;
+
+  Timer? _debounce;
+  List<MockRule>? _rulesSource;
+  Set<String> _existing = const {};
+  String? _parsedText;
+  RuleLineParseResult? _parsedResult;
 
   @override
   void initState() {
@@ -28,22 +38,40 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     super.dispose();
   }
 
-  void _onTextChanged() => setState(() {});
+  void _onTextChanged() {
+    _debounce?.cancel();
+    _debounce = Timer(_parseDebounce, () {
+      if (!mounted) return;
+      setState(() {});
+    });
+  }
 
-  RuleLineParseResult get _parsed => parseRuleLines(
-    _controller.text,
-    existing: {
-      for (final rule in ref.read(rulesOfKindProvider(_kind))) rule.pattern,
-    },
-  );
+  RuleLineParseResult _parsedFor(String text) {
+    final cached = _parsedResult;
+    if (cached != null && _parsedText == text) return cached;
+    final parsed = parseRuleLines(text, existing: _existing);
+    _parsedText = text;
+    _parsedResult = parsed;
+    return parsed;
+  }
+
+  void _syncExisting(List<MockRule> rules) {
+    if (identical(rules, _rulesSource)) return;
+    _rulesSource = rules;
+    _existing = {for (final rule in rules) rule.pattern};
+    _parsedText = null;
+    _parsedResult = null;
+  }
 
   Future<void> _submit() async {
-    final parsed = _parsed;
+    _debounce?.cancel();
+    final parsed = _parsedFor(_controller.text);
     if (parsed.accepted.isEmpty) {
       return;
     }
@@ -93,7 +121,8 @@ class _BatchEditorPageState extends ConsumerState<BatchEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final parsed = _parsed;
+    _syncExisting(ref.watch(rulesOfKindProvider(_kind)));
+    final parsed = _parsedFor(_controller.text);
     final colorScheme = context.colorScheme;
     final canSubmit = parsed.accepted.isNotEmpty;
 

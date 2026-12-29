@@ -4617,6 +4617,8 @@ abstract class AppL10n {
 
   String get subsErrEmptyResponse;
 
+  String subsErrTooLarge(int mb);
+
   String get subsLargeConfirmTitle;
 
   String subsLargeConfirmMessage(String mb);

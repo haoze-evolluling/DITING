@@ -16,6 +16,7 @@ class FakeVpnController implements VpnController {
 
   int startCalls = 0;
   int stopCalls = 0;
+  int statusCalls = 0;
   VpnStartRequest? lastRequest;
   VpnStatus statusValue = const VpnStatus(running: false, persisted: false);
 
@@ -49,7 +50,10 @@ class FakeVpnController implements VpnController {
   Future<void> stop() async => stopCalls++;
 
   @override
-  Future<VpnStatus> status() async => statusValue;
+  Future<VpnStatus> status() async {
+    statusCalls++;
+    return statusValue;
+  }
 
   @override
   Future<VpnTrafficRates> trafficRates() async {

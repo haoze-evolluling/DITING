@@ -508,7 +508,7 @@ RuleLineParseResult parseRuleLines(
   final accepted = <String>[];
   final duplicated = <String>[];
   final rejected = <String>[];
-  final seen = {...existing};
+  final seen = <String>{};
   for (final raw in text.split('\n')) {
     final line = raw.trim();
     if (line.isEmpty) {
@@ -518,7 +518,7 @@ RuleLineParseResult parseRuleLines(
       rejected.add(line);
       continue;
     }
-    if (!seen.add(line)) {
+    if (existing.contains(line) || !seen.add(line)) {
       duplicated.add(line);
       continue;
     }

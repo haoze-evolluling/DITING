@@ -7,8 +7,10 @@ import 'package:diting_android/data/prefs/legacy_prefs_store.dart';
 import 'package:diting_android/data/prefs/legacy_settings_provider.dart';
 import 'package:diting_android/data/vpn/vpn_bridge.dart';
 import 'package:diting_android/pages/config/on_demand_capabilities.dart';
+import 'package:diting_android/state/app_lifecycle_providers.dart';
 import 'package:diting_android/state/appearance_providers.dart';
 import 'package:diting_android/state/on_demand_runner.dart';
+import 'package:diting_android/state/service_stats_visibility.dart';
 import 'package:diting_android/state/work_mode_providers.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,60 @@ void main() {
   group('简洁模式', _expressMode);
   group('引擎计数', _engineStats);
   group('按需连接', _onDemand);
+  group('统计轮询可见性', _statsPollingVisibility);
+}
+
+void _statsPollingVisibility() {
+  ProviderContainer container(FakeVpnController controller) {
+    final store = MemoryLegacyPrefsStore({
+      'diting_settings': {'app_work_mode': 'normal'},
+      'dns_vpn_prefs': {'vpn_running': true},
+    });
+    return ProviderContainer(
+      overrides: [
+        legacyPrefsStoreProvider.overrideWithValue(store),
+        vpnControllerProvider.overrideWithValue(controller),
+        ruleRepositoryProvider.overrideWithValue(null),
+      ],
+    );
+  }
+
+  test('后台与页面不可见时暂停统计轮询，恢复后立即同步', () {
+    fakeAsync((async) {
+      final controller = FakeVpnController(prepared: true)
+        ..statusValue = const VpnStatus(running: true, persisted: true);
+      final c = container(controller);
+      addTearDown(c.dispose);
+      c.read(serviceStatsWatchersProvider).attach();
+      expect(c.read(powerProvider), PowerState.starting);
+      async.flushMicrotasks();
+      expect(c.read(powerProvider), PowerState.running);
+
+      final started = controller.statusCalls;
+      async.elapse(const Duration(seconds: 3));
+      expect(controller.statusCalls, greaterThan(started));
+
+      c.read(appForegroundProvider.notifier).setForeground(false);
+      async.flushMicrotasks();
+      final background = controller.statusCalls;
+      async.elapse(const Duration(seconds: 10));
+      expect(controller.statusCalls, background);
+
+      c.read(appForegroundProvider.notifier).setForeground(true);
+      async.flushMicrotasks();
+      expect(controller.statusCalls, background + 1);
+
+      c.read(serviceStatsWatchersProvider).detach();
+      async.flushMicrotasks();
+      final hidden = controller.statusCalls;
+      async.elapse(const Duration(seconds: 10));
+      expect(controller.statusCalls, hidden);
+
+      c.read(serviceStatsWatchersProvider).attach();
+      async.flushMicrotasks();
+      expect(controller.statusCalls, hidden + 1);
+    });
+  });
 }
 
 void _powerGuard() {
