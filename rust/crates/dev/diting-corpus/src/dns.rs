@@ -165,6 +165,16 @@ fn name_wire_len(bytes: &[u8]) -> Option<usize> {
     }
 }
 
+fn resolved_answer(case: &Case, query_wire: &[u8]) -> Vec<u8> {
+    match case.plan {
+        Plan::RewriteCname(target) => {
+            let target_query = query(target, case.qtype);
+            upstream_answer(&target_query, &[[1, 2, 3, 4]])
+        }
+        _ => upstream_answer(query_wire, &[[1, 2, 3, 4]]),
+    }
+}
+
 pub fn build_plan(plan: Plan, query_wire: &[u8], resolved: &[u8]) -> Option<ReplyPlan> {
     match plan {
         Plan::Block(mode) => reply::block(query_wire, mode),
@@ -181,7 +191,7 @@ pub fn build() -> String {
         .into_iter()
         .map(|case| {
             let query_wire = query(case.name, case.qtype);
-            let resolved = upstream_answer(&query_wire, &[[1, 2, 3, 4]]);
+            let resolved = resolved_answer(&case, &query_wire);
             let plan = build_plan(case.plan, &query_wire, &resolved)
                 .expect("every corpus case produces a plan");
             let rendered = if plan.is_not_applicable() {
@@ -390,12 +400,10 @@ mod tests {
     fn every_case_produces_a_plan() {
         for case in cases() {
             let query_wire = query(case.name, case.qtype);
-            let resolved = upstream_answer(&query_wire, &[[1, 2, 3, 4]]);
+            let resolved = resolved_answer(&case, &query_wire);
             let plan = build_plan(case.plan, &query_wire, &resolved)
                 .unwrap_or_else(|| panic!("{} produced no plan", case.id));
-            if case.id != "rewrite-cname" {
-                assert!(!plan.is_not_applicable(), "{} is not applicable", case.id);
-            }
+            assert!(!plan.is_not_applicable(), "{} is not applicable", case.id);
         }
     }
 

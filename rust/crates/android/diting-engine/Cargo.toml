@@ -1,6 +1,6 @@
 [package]
 name = "diting-engine"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
 description = "Android JNI and TUN adapter for the platform-neutral Diting runtime"
 publish = false
@@ -9,10 +9,10 @@ publish = false
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-diting-runtime = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
-diting-engine-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
-diting-dns-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
-diting-policy-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-runtime = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
+diting-engine-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
+diting-dns-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
+diting-policy-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
 jni = "0.22"
 serde_json = "1"
 
@@ -20,9 +20,9 @@ serde_json = "1"
 libc = "0.2"
 
 [dev-dependencies]
-diting-ratelimit-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
-diting-cert-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
-diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-ratelimit-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
+diting-cert-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
+diting-dns-cache-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
 bytes = "1"
 http = "1"
 http-body-util = "0.1"

@@ -25,7 +25,7 @@ fn scratch(label: &str) -> String {
 }
 
 #[test]
-fn http3_is_dropped_only_for_the_inspected_apps() {
+fn http3_is_dropped_for_every_app() {
     let dir = scratch("quic-gate");
     let engine = Arc::new(Engine::new());
     let (pem, messages) = engine.mitm_state().start(&dir, &engine.upstream_trust());
@@ -51,8 +51,8 @@ fn http3_is_dropped_only_for_the_inspected_apps() {
     };
     assert_eq!(
         admit_flow(&engine, false, &quic, &other),
-        FlowAction::Relay,
-        "an app that is not inspected keeps its QUIC"
+        FlowAction::Blocked,
+        "every app's UDP :443 is dropped while HTTP/3 filtering is on"
     );
 
     engine.mitm_state().stop();

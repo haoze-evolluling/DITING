@@ -1,6 +1,6 @@
 [package]
 name = "diting-netstack-spike"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
 description = "Stage 0 spike for the Android engine migration: prove that smoltcp can transparently accept the arbitrary destination addresses and ports a TUN device delivers"
 publish = false

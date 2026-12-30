@@ -1,6 +1,6 @@
 [package]
 name = "diting-tun-spike"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
 description = "Stage 0 spike for the Android engine migration: the JNI facade, TUN fd ownership, VpnService.protect ordering and the callback thread model the TUN data plane will use"
 publish = false

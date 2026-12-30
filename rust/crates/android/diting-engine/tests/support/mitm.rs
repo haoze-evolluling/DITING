@@ -12,7 +12,7 @@ use diting_engine::netstack::TcpKey;
 use diting_engine::resolver::trust::add_pem_roots;
 use diting_engine::tunnel::dnsflow::Inbound;
 use diting_engine::tunnel::gate::FlowContext;
-use diting_engine::tunnel::queue::{Event, Events};
+use diting_engine::tunnel::queue::{Event, Events, FlowKey};
 use diting_engine::tunnel::stats::TunnelCounters;
 use http::{HeaderMap, Request, StatusCode};
 use http_body_util::{BodyExt, Empty};
@@ -500,7 +500,7 @@ pub async fn spawn_flow(
         let Ok((socket, peer)) = listener.accept().await else {
             return;
         };
-        let key = TcpKey::new(endpoint(target), endpoint(peer));
+        let key = FlowKey::new(TcpKey::new(endpoint(target), endpoint(peer)), 0);
         let context = FlowContext { uid, app };
         let (tx, rx) = tokio::sync::mpsc::channel(64);
         let events = Arc::new(Events::new(2048));

@@ -653,7 +653,7 @@ fn resolve_via_tunnel(link: &MemoryLink, client: IpEndpoint, name: &str, id: u16
 }
 
 #[test]
-fn a_proxied_tcp_flow_uses_the_dns_answer_domain() {
+fn a_proxied_tcp_flow_without_a_hostname_falls_back_to_the_target_ip() {
     let (upstream, _queries) = support::spawn_udp_upstream([10, 20, 30, 40], false);
     let proxy = support::proxies::spawn_socks5_proxy();
     let engine = engine_for(upstream);
@@ -678,7 +678,7 @@ fn a_proxied_tcp_flow_uses_the_dns_answer_domain() {
     assert_eq!(echoed.payload, b"proxied");
     assert_eq!(
         proxy.targets.lock().expect("targets").as_slice(),
-        &["proxied.example:443"]
+        &["10.20.30.40:443"]
     );
 
     engine.stop_full();
@@ -716,7 +716,7 @@ fn a_proxied_tls_flow_uses_the_sni_domain() {
 }
 
 #[test]
-fn a_proxied_udp_flow_uses_the_dns_answer_domain() {
+fn a_proxied_udp_flow_falls_back_to_the_target_ip() {
     let (upstream, _queries) = support::spawn_udp_upstream([10, 20, 30, 40], false);
     let proxy = support::proxies::spawn_socks5_proxy();
     let engine = engine_for(upstream);
@@ -738,7 +738,7 @@ fn a_proxied_udp_flow_uses_the_dns_answer_domain() {
     assert_eq!(answer.payload, b"quic");
     assert_eq!(
         proxy.datagram_targets.lock().expect("datagrams").as_slice(),
-        &["quic.example:443"]
+        &["10.20.30.40:443"]
     );
 
     engine.stop_full();

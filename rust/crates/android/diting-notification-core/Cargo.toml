@@ -1,6 +1,6 @@
 [package]
 name = "diting-notification-core"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
 description = "Foreground-notification settings and detail-line formatting for the Android services"
 publish = false

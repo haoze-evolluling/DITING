@@ -1,6 +1,6 @@
 [package]
 name = "diting-event-core"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
 description = "Frozen event-envelope schema (state_changed) and JNI builder for the Android automations"
 publish = false

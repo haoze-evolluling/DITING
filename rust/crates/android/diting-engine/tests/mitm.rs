@@ -145,7 +145,10 @@ async fn a_tls_flow_is_decrypted_and_the_stylesheet_link_is_injected() {
         "the HTML request lost Accept-Encoding"
     );
     assert_eq!(origin.request_count(), 1);
-    assert_eq!(origin.requests.lock().expect("requests")[0].0, HOST);
+    assert_eq!(
+        origin.requests.lock().expect("requests")[0].0,
+        format!("{HOST}:{}", origin.address.port()),
+    );
 
     let session = engine.mitm_state().session().expect("the session is live");
     assert_eq!(client.peer_certificates.len(), 2, "leaf then root");

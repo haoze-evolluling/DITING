@@ -1,6 +1,6 @@
 [package]
 name = "diting-schedule-core"
-version = "0.1.0"
+version.workspace = true
 edition = "2021"
 description = "Pure scheduling kernel: interval/daily/cron/window/pause evaluation with an injected clock"
 publish = false
@@ -9,5 +9,5 @@ publish = false
 crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
-diting-ffi-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "5c41712ffcabe98c451c0aac0ad676b462ba507c" }
+diting-ffi-core = { git = "https://github.com/haoze-evolluling/DITING-Engine", rev = "fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4" }
 serde_json = "1"
