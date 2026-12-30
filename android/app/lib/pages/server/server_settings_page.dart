@@ -27,9 +27,6 @@ class ServerSettingsPage extends ConsumerWidget {
     final status = snapshot.status;
     final launchAsync = ref.watch(serverLaunchSettingsProvider);
     final launch = launchAsync.value ?? const ServerLaunchSettings();
-    final port = status.running
-        ? status.port
-        : (config.listen.root ? 53 : 1053);
     return CommonScaffold(
       title: context.l10n.serverSettingsTitle,
       body: PageBody(
@@ -91,10 +88,32 @@ class ServerSettingsPage extends ConsumerWidget {
                       )
                     : null,
               ),
-              ListItem(
+              ListItem.input(
                 leading: const Icon(TablerIcons.activity, size: 20),
                 title: Text(context.l10n.serverPort),
-                trailing: _ServerValue(label: '$port'),
+                subtitle: Text(
+                  status.active && status.port != config.listen.port
+                      ? context.l10n.serverPortActive(status.port)
+                      : context.l10n.serverPortBody,
+                ),
+                trailing: _ServerValue(label: '${config.listen.port}'),
+                dialogTitle: context.l10n.serverPort,
+                value: '${config.listen.port}',
+                keyboardType: TextInputType.number,
+                maxLength: 5,
+                validator: (raw) =>
+                    _validatePort(context.l10n, raw, root: config.listen.root),
+                onChanged: (raw) {
+                  final value = int.tryParse(raw?.trim() ?? '');
+                  if (value == null || value == config.listen.port) return;
+                  _saveListen(
+                    context,
+                    ref,
+                    config,
+                    port: value,
+                    active: status.active,
+                  );
+                },
               ),
               ListItem(
                 leading: const Icon(TablerIcons.target, size: 20),
@@ -178,19 +197,29 @@ class ServerSettingsPage extends ConsumerWidget {
     bool? root,
     bool? localTakeover,
     bool? blockDot,
+    int? port,
     required bool active,
   }) async {
     final nextRoot = root ?? config.listen.root;
     final nextLocal = nextRoot
         ? (localTakeover ?? config.listen.localTakeover)
         : false;
+    var nextPort = port ?? config.listen.port;
+    if (port == null && nextRoot != config.listen.root) {
+      if (nextRoot && nextPort == serverDefaultPort) {
+        nextPort = serverDefaultRootPort;
+      } else if (!nextRoot && nextPort < serverMinUnprivilegedPort) {
+        nextPort = serverDefaultPort;
+      }
+    }
+    nextPort = normalizeServerPort(nextPort, root: nextRoot);
     try {
       await ref
           .read(serverControllerProvider.notifier)
           .saveConfig(
             config.copyWith(
               listen: ServerListenConfig(
-                port: nextRoot ? 53 : 1053,
+                port: nextPort,
                 bindAddress: config.listen.bindAddress,
                 root: nextRoot,
                 lan: true,
@@ -251,6 +280,17 @@ class ServerSettingsPage extends ConsumerWidget {
       }
     }
   }
+}
+
+String? _validatePort(AppL10n l10n, String? raw, {required bool root}) {
+  final value = int.tryParse(raw?.trim() ?? '');
+  if (value == null || value < serverMinPort || value > serverMaxPort) {
+    return l10n.serverPortRange;
+  }
+  if (!root && value < serverMinUnprivilegedPort) {
+    return l10n.serverPortPrivileged;
+  }
+  return null;
 }
 
 String _formatTime(DateTime value) {

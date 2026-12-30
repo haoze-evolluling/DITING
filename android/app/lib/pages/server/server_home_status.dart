@@ -28,8 +28,11 @@ class ServerStatusOverview extends StatelessWidget {
     final scheme = context.colorScheme;
     final l10n = context.l10n;
     final running = status.running;
+    final active = status.active;
+    final port = active ? status.port : config.listen.effectivePort;
+    final root = active ? status.root : config.listen.root;
     final address = status.addresses.isEmpty
-        ? '0.0.0.0:${status.port}'
+        ? '0.0.0.0:$port'
         : status.addresses.join('  ·  ');
     final state = running
         ? l10n.serverListening
@@ -68,9 +71,9 @@ class ServerStatusOverview extends StatelessWidget {
                 ),
               ),
               MetaChip(
-                label: status.root
-                    ? l10n.serverRootMode
-                    : l10n.serverNonRootMode,
+                label: root
+                    ? l10n.serverRootMode(port)
+                    : l10n.serverNonRootMode(port),
               ),
               if (status.localTakeover)
                 MetaChip(label: l10n.serverLocalTakeoverChip),
@@ -197,7 +200,7 @@ class ServerStatusOverview extends StatelessWidget {
             ],
           ),
           Text(
-            l10n.serverClientHint(status.port),
+            l10n.serverClientHint(port),
             style: AppTextRole.supportingText
                 .of(context)
                 .copyWith(color: scheme.onSurfaceVariant),

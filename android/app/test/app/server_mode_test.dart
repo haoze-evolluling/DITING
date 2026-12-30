@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:diting_android/data/server/server_models.dart';
 import 'package:diting_android/data/server/server_runtime_models.dart';
 import 'package:diting_android/state/server_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -123,6 +124,29 @@ void main() {
     expect(stopped.status.running, isFalse);
     expect(stopped.status.stopping, isFalse);
     expect(stopWatch.elapsedMilliseconds, lessThan(500));
+  });
+
+  test('server controller follows the configured custom port', () async {
+    final client = FakeServerClient(
+      config: ServerConfig.defaults().copyWith(
+        listen: const ServerListenConfig(port: 5353, root: false),
+      ),
+    );
+    final container = ProviderContainer(
+      overrides: [serverClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(() {
+      container.dispose();
+      client.dispose();
+    });
+
+    await container.read(serverControllerProvider.future);
+    await container
+        .read(serverControllerProvider.notifier)
+        .start(preferRoot: false);
+    final running = container.read(serverControllerProvider).value!;
+    expect(running.status.port, 5353);
+    expect(running.status.addresses, ['0.0.0.0:5353']);
   });
 
   test('restarting status stays active and keeps the last error', () {

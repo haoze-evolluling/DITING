@@ -5173,9 +5173,9 @@ abstract class AppL10n {
 
   String get serverStopped;
 
-  String get serverRootMode;
+  String serverRootMode(int port);
 
-  String get serverNonRootMode;
+  String serverNonRootMode(int port);
 
   String get serverLocalTakeoverChip;
 
@@ -5540,6 +5540,14 @@ abstract class AppL10n {
   String get serverLogDomainCopied;
 
   String get serverPort;
+
+  String get serverPortBody;
+
+  String serverPortActive(int port);
+
+  String get serverPortRange;
+
+  String get serverPortPrivileged;
 
   String get serverSettingsProbeRoot;
 

@@ -79,6 +79,7 @@ class SharedServerClient implements ServerClient {
           'preferRoot': preferRoot,
           'localTakeover': preferRoot && config.listen.localTakeover,
           'blockDot': config.listen.blockDot,
+          'port': config.listen.port,
           'dnsConfig': tunnelDocument(_serverSettings).document,
         }) ==
         true;
@@ -199,6 +200,7 @@ class SharedServerClient implements ServerClient {
       'preferRoot': config.listen.root,
       'localTakeover': config.listen.localTakeover,
       'blockDot': config.listen.blockDot,
+      'port': config.listen.port,
     });
     if ((await status()).running) {
       await _invoke('apply_dns_config', {

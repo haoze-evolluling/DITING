@@ -12,6 +12,7 @@ class ServerRootScriptTest {
     fun `local takeover installs redirect, dot block and private dns handling`() {
         val script = ServerRootScript.build(
             port = 1053,
+            publicPort = 53,
             localPort = 1054,
             appUid = 10123,
             vpnUid = -1,
@@ -21,7 +22,8 @@ class ServerRootScriptTest {
         )
 
         assertTrue(script.contains("PREROUTING"))
-        assertTrue(script.contains("--dport 53 -j REDIRECT --to-ports"))
+        assertTrue(script.contains("PUBLIC_PORT=53"))
+        assertTrue(script.contains("--dport \"\$PUBLIC_PORT\" -j REDIRECT --to-ports \"\$PORT\""))
         assertTrue(script.contains("LOCAL_PORT=1054"))
         assertTrue(script.contains("--to-ports \"\$PORT\""))
         assertTrue(script.contains("-p udp --dport 53 -j REDIRECT --to-ports \"\$LOCAL_PORT\""))
@@ -37,9 +39,31 @@ class ServerRootScriptTest {
     }
 
     @Test
+    fun `custom public port redirects to the internal port`() {
+        val script = ServerRootScript.build(
+            port = 1053,
+            publicPort = 5353,
+            localPort = 1054,
+            appUid = 10123,
+            vpnUid = -1,
+            localTakeover = false,
+            blockDot = true,
+            stateFile = stateFile,
+        )
+
+        assertTrue(script.contains("PORT=1053"))
+        assertTrue(script.contains("PUBLIC_PORT=5353"))
+        assertTrue(script.contains("--dport \"\$PUBLIC_PORT\" -j REDIRECT --to-ports \"\$PORT\""))
+        assertTrue(script.contains("if [ \"\$PUBLIC_PORT\" != \"\$PORT\" ]; then"))
+        assertTrue(script.contains("LOCAL=0"))
+        assertFalse(script.contains("LOCAL=1"))
+    }
+
+    @Test
     fun `lan-only script keeps local takeover disabled`() {
         val script = ServerRootScript.build(
             port = 1053,
+            publicPort = 53,
             localPort = 1054,
             appUid = 10123,
             vpnUid = -1,
@@ -58,6 +82,7 @@ class ServerRootScriptTest {
     fun `dot blocking can be disabled`() {
         val script = ServerRootScript.build(
             port = 1053,
+            publicPort = 53,
             localPort = 1054,
             appUid = 10123,
             vpnUid = -1,
@@ -75,6 +100,7 @@ class ServerRootScriptTest {
     fun `local takeover exempts a running vpn app from the redirect`() {
         val script = ServerRootScript.build(
             port = 1053,
+            publicPort = 53,
             localPort = 1054,
             appUid = 10123,
             vpnUid = 10342,
@@ -95,6 +121,7 @@ class ServerRootScriptTest {
     fun `missing vpn app keeps the exemption rule disabled`() {
         val script = ServerRootScript.build(
             port = 1053,
+            publicPort = 53,
             localPort = 1054,
             appUid = 10123,
             vpnUid = -1,

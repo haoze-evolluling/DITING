@@ -26,7 +26,7 @@ object ServerNotification {
         }
         val root = state["root"] as? Boolean == true
         val local = state["localTakeover"] as? Boolean == true
-        val port = (state["port"] as? Number)?.toInt() ?: 1053
+        val port = (state["port"] as? Number)?.toInt() ?: ServerPorts.INTERNAL_PORT
         return context.getString(
             when {
                 local -> R.string.server_notification_running_local

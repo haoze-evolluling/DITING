@@ -76,6 +76,7 @@ class ServerBridge(
         val preferRoot = call.argument<Boolean>("preferRoot") ?: false
         val localTakeover = call.argument<Boolean>("localTakeover") ?: false
         val blockDot = call.argument<Boolean>("blockDot") ?: true
+        val port = (call.argument<Number>("port"))?.toInt()
         val dnsConfig = call.argument<String>("dnsConfig")
         respondAsync(result) {
             ServerDnsService.start(
@@ -84,6 +85,7 @@ class ServerBridge(
                 dnsConfig = dnsConfig,
                 localTakeover = localTakeover,
                 blockDot = blockDot,
+                port = port,
             )
         }
     }
@@ -131,6 +133,9 @@ class ServerBridge(
         }
         call.argument<Boolean>("blockDot")?.let {
             ServerPreference.setBlockDot(context, it)
+        }
+        (call.argument<Number>("port"))?.toInt()?.let {
+            ServerPreference.setPort(context, it)
         }
         result.success(true)
     }

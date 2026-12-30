@@ -708,7 +708,7 @@ List<GlobalSearchEntry> _serverSettingEntries(
       group,
       subtitle: l10n.serverSettingsTitle,
       glyphName: 'sliders',
-      keywords: const ['监听端口', '端口', 'port', '53', '1053', '服务器'],
+      keywords: const ['监听端口', '自定义端口', '端口', 'port', '53', '1053', '服务器'],
     ),
     _entry(
       l10n.serverSettingsProbeRoot,

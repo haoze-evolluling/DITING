@@ -70,6 +70,9 @@ class ServerDnsService : Service() {
     private var blockDotSetting: Boolean = true
 
     @Volatile
+    private var listenPortSetting: Int = ServerPorts.INTERNAL_PORT
+
+    @Volatile
     private var localTakeoverActive: Boolean = false
 
     @Volatile
@@ -141,15 +144,23 @@ class ServerDnsService : Service() {
         val preferRoot = flag(intent, EXTRA_PREFER_ROOT, ServerPreference.preferRoot(this))
         val localTakeover = flag(intent, EXTRA_LOCAL_TAKEOVER, ServerPreference.localTakeover(this))
         val blockDot = flag(intent, EXTRA_BLOCK_DOT, ServerPreference.blockDot(this))
+        val rawPort = if (intent?.hasExtra(EXTRA_PORT) == true) {
+            intent.getIntExtra(EXTRA_PORT, ServerPorts.INTERNAL_PORT)
+        } else {
+            ServerPreference.port(this, preferRoot)
+        }
+        val listenPort = ServerPorts.normalize(rawPort, preferRoot)
         stopRequested = false
         restartAttempts = 0
         preferRootSetting = preferRoot
         localTakeoverSetting = preferRoot && localTakeover
         blockDotSetting = blockDot
+        listenPortSetting = listenPort
         ServerPreference.setPreferRoot(this, preferRoot)
         ServerPreference.setLocalTakeover(this, localTakeoverSetting)
         ServerPreference.setBlockDot(this, blockDotSetting)
-        ServerProcessState.begin(preferRoot, localTakeoverSetting)
+        ServerPreference.setPort(this, listenPort)
+        ServerProcessState.begin(preferRoot, localTakeoverSetting, listenPort)
         publishState(notifyBar = false)
         worker.execute { launch(config, preferRoot) }
         return START_STICKY
@@ -186,27 +197,19 @@ class ServerDnsService : Service() {
                 stopEngine()
                 return
             }
-            current.startStandalone(ServerPortRedirect.INTERNAL_PORT, ServerPortRedirect.LOCAL_PORT)
-            val redirect = if (preferRoot) {
-                applyPortRedirect()
-            } else {
-                ServerPortRedirect.Result(lan = false, local = false)
-            }
-            localTakeoverActive = redirect.local
-            ipv6NatActive = redirect.ipv6Nat
+            val serving = startServing(current, preferRoot)
+            localTakeoverActive = serving.localTakeover
+            ipv6NatActive = serving.ipv6Nat
             localIpv6Bypass = localTakeoverActive && !ipv6NatActive &&
                 LocalDnsIpv6.activeNetworkUsesIpv6Dns(this)
             if (localIpv6Bypass) {
                 RuntimeEventLog.warn("server", "local_takeover.ipv6_bypass")
             }
-            val rooted = redirect.lan
             dnsConfig = config
             ServerProcessState.ready(
-                root = rooted,
-                port = if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT,
-                addresses = listOf(
-                    "0.0.0.0:${if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT}",
-                ),
+                root = serving.rooted,
+                port = serving.port,
+                addresses = listOf("0.0.0.0:${serving.port}"),
                 pid = Process.myPid().toLong(),
                 localTakeover = localTakeoverActive,
                 localIpv6Bypass = localIpv6Bypass,
@@ -215,7 +218,7 @@ class ServerDnsService : Service() {
             AutoCleanupServiceLoop.acquire(this, AutoCleanupServiceLoop.OWNER_SERVER)
             startMonitor()
             publishState(notifyBar = true)
-            Log.i(TAG, "server DNS listening on 0.0.0.0:${if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT}")
+            Log.i(TAG, "server DNS listening on 0.0.0.0:${serving.port}")
         } catch (t: Throwable) {
             Log.e(TAG, "server DNS failed", t)
             RuntimeEventLog.error(
@@ -231,18 +234,59 @@ class ServerDnsService : Service() {
     private fun flag(intent: Intent?, extra: String, fallback: Boolean): Boolean =
         intent?.getBooleanExtra(extra, fallback) ?: fallback
 
-    private fun applyPortRedirect(): ServerPortRedirect.Result {
+    private data class Serving(
+        val rooted: Boolean,
+        val port: Int,
+        val localTakeover: Boolean,
+        val ipv6Nat: Boolean,
+    )
+
+    private fun startServing(current: Engine, preferRoot: Boolean): Serving {
+        val listenPort = listenPortSetting
+        val needsRedirect = preferRoot && listenPort != ServerPorts.INTERNAL_PORT
+        val needsLocal = preferRoot && localTakeoverSetting
+        val redirect = if (needsRedirect || needsLocal) {
+            applyPortRedirect(listenPort)
+        } else {
+            ServerPortRedirect.Result(lan = false, local = false)
+        }
+        val redirectActive = needsRedirect && redirect.lan
+        val enginePort = when {
+            redirectActive -> ServerPorts.INTERNAL_PORT
+            listenPort >= ServerPorts.MIN_UNPRIVILEGED_PORT -> listenPort
+            else -> ServerPorts.INTERNAL_PORT
+        }
+        val localPort = ServerPorts.localPortFor(enginePort)
+        current.startStandalone(enginePort, localPort)
+        val port = if (redirectActive) listenPort else enginePort
+        val rooted = preferRoot && (redirectActive || (needsLocal && redirect.local))
+        return Serving(
+            rooted = rooted,
+            port = port,
+            localTakeover = redirect.local,
+            ipv6Nat = redirect.ipv6Nat,
+        )
+    }
+
+    private fun applyPortRedirect(publicPort: Int): ServerPortRedirect.Result {
         val applied = ServerPortRedirect.apply(
             context = this,
-            port = ServerPortRedirect.INTERNAL_PORT,
+            publicPort = publicPort,
+            port = ServerPorts.INTERNAL_PORT,
+            localPort = ServerPorts.LOCAL_PORT,
             appUid = applicationInfo.uid,
             vpnUid = VpnOwner.activeUid(this),
             localTakeover = localTakeoverSetting,
             blockDot = blockDotSetting,
         )
         if (!applied.lan) {
-            Log.w(TAG, "root 授权不可用，回退到端口 ${ServerPortRedirect.INTERNAL_PORT}")
-        } else if (localTakeoverSetting && !applied.local) {
+            if (publicPort >= ServerPorts.MIN_UNPRIVILEGED_PORT) {
+                Log.w(TAG, "root 授权不可用，改为直接监听端口 $publicPort")
+            } else {
+                Log.w(TAG, "root 授权不可用，回退到端口 ${ServerPorts.INTERNAL_PORT}")
+            }
+        }
+        if (localTakeoverSetting && !applied.local) {
             Log.w(TAG, "本机 DNS 接管未生效，继续只提供局域网 DNS")
             RuntimeEventLog.warn("server", "local_takeover.fail")
         }
@@ -415,27 +459,20 @@ class ServerDnsService : Service() {
                 stopEngine()
                 return
             }
-            next.startStandalone(ServerPortRedirect.INTERNAL_PORT, ServerPortRedirect.LOCAL_PORT)
+            val serving = startServing(next, previousRoot)
             if (stopRequested) {
                 stopEngine()
                 return
             }
-            val redirect = if (previousRoot) {
-                applyPortRedirect()
-            } else {
-                ServerPortRedirect.Result(lan = false, local = false)
-            }
-            localTakeoverActive = redirect.local
-            ipv6NatActive = redirect.ipv6Nat
+            localTakeoverActive = serving.localTakeover
+            ipv6NatActive = serving.ipv6Nat
             ipv6CheckAt = 0L
             localIpv6Bypass = localTakeoverActive && !ipv6NatActive &&
                 LocalDnsIpv6.activeNetworkUsesIpv6Dns(this@ServerDnsService)
-            val rooted = redirect.lan
-            val port = if (rooted) 53 else ServerPortRedirect.INTERNAL_PORT
             ServerProcessState.ready(
-                root = rooted,
-                port = port,
-                addresses = listOf("0.0.0.0:$port"),
+                root = serving.rooted,
+                port = serving.port,
+                addresses = listOf("0.0.0.0:${serving.port}"),
                 pid = Process.myPid().toLong(),
                 localTakeover = localTakeoverActive,
                 localIpv6Bypass = localIpv6Bypass,
@@ -457,7 +494,7 @@ class ServerDnsService : Service() {
         vpnRefreshUid = vpnUid
         vpnRefreshAt = now
         RuntimeEventLog.info("server", "local_takeover.vpn_change", "uid" to vpnUid.toString())
-        val applied = applyPortRedirect()
+        val applied = applyPortRedirect(listenPortSetting)
         ipv6NatActive = applied.ipv6Nat
         ipv6CheckAt = 0L
         if (applied.local != localTakeoverActive) {
@@ -467,7 +504,7 @@ class ServerDnsService : Service() {
             publishState(notifyBar = false)
         }
         if (!applied.lan) {
-            Log.w(TAG, "VPN 变化后重新安装 53 端口重定向失败")
+            Log.w(TAG, "VPN 变化后重新安装端口重定向失败")
             RuntimeEventLog.error("server", "local_takeover.reapply_fail")
         }
     }
@@ -551,7 +588,7 @@ class ServerDnsService : Service() {
         ServerProcessState.failed(
             message,
             root = false,
-            port = ServerPortRedirect.INTERNAL_PORT,
+            port = listenPortSetting,
             localTakeover = false,
         )
         publishState(notifyBar = false)
@@ -563,6 +600,7 @@ class ServerDnsService : Service() {
             "preferRoot" to preferRootSetting,
             "localTakeover" to localTakeoverSetting,
             "blockDot" to blockDotSetting,
+            "port" to listenPortSetting,
         )
         dnsConfig?.takeIf { it.isNotBlank() }?.let { startConfig["dnsConfig"] = it }
         ServerProcessState.publish(this, startConfig)
@@ -606,6 +644,7 @@ class ServerDnsService : Service() {
         const val EXTRA_PREFER_ROOT = "prefer_root"
         const val EXTRA_LOCAL_TAKEOVER = "local_takeover"
         const val EXTRA_BLOCK_DOT = "block_dot"
+        const val EXTRA_PORT = "port"
 
         @Volatile
         private var live: ServerDnsService? = null
@@ -624,10 +663,15 @@ class ServerDnsService : Service() {
             dnsConfig: String?,
             localTakeover: Boolean? = null,
             blockDot: Boolean? = null,
+            port: Int? = null,
         ): Boolean {
             val config = dnsConfig?.takeIf { it.isNotBlank() }
                 ?: ServerPreference.lastDnsConfig(context)
             if (config.isNullOrBlank()) return false
+            val resolvedPort = ServerPorts.normalize(
+                port ?: ServerPreference.port(context, preferRoot),
+                preferRoot,
+            )
             val intent = Intent(context, ServerDnsService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_PREFER_ROOT, preferRoot)
@@ -636,6 +680,7 @@ class ServerDnsService : Service() {
                     preferRoot && (localTakeover ?: ServerPreference.localTakeover(context)),
                 )
                 putExtra(EXTRA_BLOCK_DOT, blockDot ?: ServerPreference.blockDot(context))
+                putExtra(EXTRA_PORT, resolvedPort)
                 putExtra(EXTRA_DNS_CONFIG, config)
             }
             return runCatching {

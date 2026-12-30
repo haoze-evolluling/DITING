@@ -7,9 +7,9 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 object ServerPortRedirect {
-    const val INTERNAL_PORT = 1053
+    const val INTERNAL_PORT = ServerPorts.INTERNAL_PORT
 
-    const val LOCAL_PORT = 1054
+    const val LOCAL_PORT = ServerPorts.LOCAL_PORT
 
     data class Result(
         val lan: Boolean,
@@ -31,6 +31,12 @@ object ServerPortRedirect {
     private var activePort = 0
 
     @Volatile
+    private var activePublicPort = 0
+
+    @Volatile
+    private var activeLocalPort = 0
+
+    @Volatile
     private var activeUid = -1
 
     @Volatile
@@ -50,13 +56,17 @@ object ServerPortRedirect {
 
     fun apply(
         context: Context,
+        publicPort: Int,
         port: Int,
+        localPort: Int,
         appUid: Int,
         vpnUid: Int,
         localTakeover: Boolean,
         blockDot: Boolean,
     ): Result = synchronized(installLock) {
         if (activePort == port &&
+            activePublicPort == publicPort &&
+            activeLocalPort == localPort &&
             activeUid == appUid &&
             activeVpnUid == vpnUid &&
             activeLocalRequest == localTakeover &&
@@ -68,8 +78,16 @@ object ServerPortRedirect {
         clear(wait = true)
         reconcile(context)
         if (localTakeover) ensureStateFile(context)
-        val script = writeScript(context, port, appUid, vpnUid, localTakeover, blockDot)
-            ?: return EMPTY
+        val script = writeScript(
+            context,
+            publicPort,
+            port,
+            localPort,
+            appUid,
+            vpnUid,
+            localTakeover,
+            blockDot,
+        ) ?: return EMPTY
         runCatching {
             val started = ProcessBuilder(
                 "su",
@@ -78,7 +96,7 @@ object ServerPortRedirect {
             ).redirectErrorStream(true).start()
             val answer = readFirstLine(started)
             if (answer?.trim()?.startsWith(READY) != true) {
-                Log.w(TAG, "53 端口重定向未启用: $answer")
+                Log.w(TAG, "端口重定向未启用: $answer")
                 runCatching { started.destroy() }
                 return EMPTY
             }
@@ -87,6 +105,8 @@ object ServerPortRedirect {
             val ipv6Nat = tokens.getOrNull(2) == "1"
             process = started
             activePort = port
+            activePublicPort = publicPort
+            activeLocalPort = localPort
             activeUid = appUid
             activeVpnUid = vpnUid
             activeLocalRequest = localTakeover
@@ -94,7 +114,7 @@ object ServerPortRedirect {
             activeResult = Result(lan = true, local = local, ipv6Nat = ipv6Nat)
             activeResult
         }.getOrElse {
-            Log.w(TAG, "53 端口重定向执行失败", it)
+            Log.w(TAG, "端口重定向执行失败", it)
             EMPTY
         }
     }
@@ -107,17 +127,19 @@ object ServerPortRedirect {
         val current = process ?: return
         process = null
         activePort = 0
+        activePublicPort = 0
+        activeLocalPort = 0
         activeUid = -1
         activeVpnUid = -1
         activeLocalRequest = false
         activeBlockDot = false
         activeResult = EMPTY
         runCatching { current.outputStream.close() }
-            .onFailure { Log.w(TAG, "关闭 53 端口重定向输入失败", it) }
+            .onFailure { Log.w(TAG, "关闭端口重定向输入失败", it) }
         val reap = {
             runCatching {
                 if (!current.waitFor(3, TimeUnit.SECONDS)) current.destroy()
-            }.onFailure { Log.w(TAG, "清理 53 端口重定向失败", it) }
+            }.onFailure { Log.w(TAG, "清理端口重定向失败", it) }
         }
         if (wait) {
             reap()
@@ -155,7 +177,9 @@ object ServerPortRedirect {
 
     private fun writeScript(
         context: Context,
+        publicPort: Int,
         port: Int,
+        localPort: Int,
         appUid: Int,
         vpnUid: Int,
         localTakeover: Boolean,
@@ -164,7 +188,8 @@ object ServerPortRedirect {
         val file = File(context.filesDir, SCRIPT_NAME)
         val content = ServerRootScript.build(
             port = port,
-            localPort = LOCAL_PORT,
+            publicPort = publicPort,
+            localPort = localPort,
             appUid = appUid,
             vpnUid = vpnUid,
             localTakeover = localTakeover,
@@ -176,7 +201,7 @@ object ServerPortRedirect {
         }
         file
     }.getOrElse {
-        Log.w(TAG, "写入 53 端口重定向脚本失败", it)
+        Log.w(TAG, "写入端口重定向脚本失败", it)
         null
     }
 
@@ -187,7 +212,7 @@ object ServerPortRedirect {
                 started.inputStream.bufferedReader().readLine()
             }.get(TIMEOUT_MS, TimeUnit.MILLISECONDS)
         } catch (t: Throwable) {
-            Log.w(TAG, "等待 53 端口重定向超时或失败", t)
+            Log.w(TAG, "等待端口重定向超时或失败", t)
             null
         } finally {
             reader.shutdownNow()

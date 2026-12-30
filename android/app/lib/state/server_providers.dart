@@ -233,7 +233,10 @@ class ServerController extends AsyncNotifier<ServerSnapshot> {
           restarting: false,
           running: false,
           root: preferRoot,
-          port: preferRoot ? 53 : 1053,
+          port: normalizeServerPort(
+            current.config.listen.port,
+            root: preferRoot,
+          ),
           clearError: true,
         ),
       ),

@@ -6,7 +6,7 @@ import java.io.File
 /**
  * 服务器模式的 Root 重定向脚本生成器。
  *
- * 入站（局域网）部分沿用服务器模式原有实现；本机接管部分移植自 BlockAds
+ * 入站（局域网）部分把配置的对外端口重定向到内核监听端口；本机接管部分移植自 BlockAds
  * 7.2.1 的 `IptablesManager`（GPL-3.0）：
  * - `nat OUTPUT` 自定义链把本机 UDP/TCP 53 重定向到内核监听端口；
  * - `filter OUTPUT` 可选拒绝 TCP 853，迫使应用回退到普通 DNS；
@@ -28,6 +28,7 @@ internal object ServerRootScript {
 
     fun build(
         port: Int,
+        publicPort: Int,
         localPort: Int,
         appUid: Int,
         vpnUid: Int,
@@ -37,6 +38,7 @@ internal object ServerRootScript {
     ): String = """
         #!/system/bin/sh
         PORT=$port
+        PUBLIC_PORT=$publicPort
         LOCAL_PORT=$localPort
         APP_UID=$appUid
         VPN_UID=$vpnUid
@@ -46,13 +48,13 @@ internal object ServerRootScript {
         STATE_FILE=${ServerRoot.shellQuote(stateFile)}
 
         add_lan_rule() {
-            "${'$'}1" -t nat -C PREROUTING -p "${'$'}2" --dport 53 -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null ||
-                "${'$'}1" -t nat -I PREROUTING -p "${'$'}2" --dport 53 -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null
+            "${'$'}1" -t nat -C PREROUTING -p "${'$'}2" --dport "${'$'}PUBLIC_PORT" -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null ||
+                "${'$'}1" -t nat -I PREROUTING -p "${'$'}2" --dport "${'$'}PUBLIC_PORT" -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null
         }
 
         del_lan_rule() {
-            while "${'$'}1" -t nat -C PREROUTING -p "${'$'}2" --dport 53 -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null; do
-                "${'$'}1" -t nat -D PREROUTING -p "${'$'}2" --dport 53 -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null || break
+            while "${'$'}1" -t nat -C PREROUTING -p "${'$'}2" --dport "${'$'}PUBLIC_PORT" -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null; do
+                "${'$'}1" -t nat -D PREROUTING -p "${'$'}2" --dport "${'$'}PUBLIC_PORT" -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null || break
             done
         }
 
@@ -91,11 +93,13 @@ internal object ServerRootScript {
 
         cleanup() {
             remove_local
-            del_lan_rule iptables udp
-            del_lan_rule iptables tcp
-            if command -v ip6tables >/dev/null 2>&1; then
-                del_lan_rule ip6tables udp
-                del_lan_rule ip6tables tcp
+            if [ "${'$'}PUBLIC_PORT" != "${'$'}PORT" ]; then
+                del_lan_rule iptables udp
+                del_lan_rule iptables tcp
+                if command -v ip6tables >/dev/null 2>&1; then
+                    del_lan_rule ip6tables udp
+                    del_lan_rule ip6tables tcp
+                fi
             fi
             restore_private_dns
         }
@@ -182,17 +186,19 @@ internal object ServerRootScript {
             return 0
         }
 
-        add_lan_rule iptables udp
-        add_lan_rule iptables tcp
-        if command -v ip6tables >/dev/null 2>&1; then
-            add_lan_rule ip6tables udp
-            add_lan_rule ip6tables tcp
-        fi
+        if [ "${'$'}PUBLIC_PORT" != "${'$'}PORT" ]; then
+            add_lan_rule iptables udp
+            add_lan_rule iptables tcp
+            if command -v ip6tables >/dev/null 2>&1; then
+                add_lan_rule ip6tables udp
+                add_lan_rule ip6tables tcp
+            fi
 
-        iptables -t nat -C PREROUTING -p udp --dport 53 -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null || {
-            echo "APPLY_FAILED"
-            exit 4
-        }
+            iptables -t nat -C PREROUTING -p udp --dport "${'$'}PUBLIC_PORT" -j REDIRECT --to-ports "${'$'}PORT" 2>/dev/null || {
+                echo "APPLY_FAILED"
+                exit 4
+            }
+        fi
 
         if [ "${'$'}LOCAL" = "1" ]; then
             enable_local || true

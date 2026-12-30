@@ -25,8 +25,33 @@ void main() {
   test('服务器监听配置默认不接管本机 DNS 且阻止 DoT', () {
     const listen = ServerListenConfig();
 
+    expect(listen.port, 53);
+    expect(listen.root, isTrue);
     expect(listen.localTakeover, isFalse);
     expect(listen.blockDot, isTrue);
+  });
+
+  test('服务器监听配置支持自定义端口往返保存', () {
+    const rootListen = ServerListenConfig(port: 5353, root: true);
+    const nonRootListen = ServerListenConfig(port: 5353, root: false);
+
+    expect(ServerListenConfig.fromJson(rootListen.toJson()).port, 5353);
+    expect(ServerListenConfig.fromJson(nonRootListen.toJson()).port, 5353);
+  });
+
+  test('旧版监听配置缺少端口时按 Root 模式补默认值', () {
+    expect(ServerListenConfig.fromJson({'root': true}).port, 53);
+    expect(ServerListenConfig.fromJson({'root': false}).port, 1053);
+  });
+
+  test('非 Root 模式的特权端口与越界端口回退到默认端口', () {
+    expect(ServerListenConfig.fromJson({'root': false, 'port': 53}).port, 1053);
+    expect(ServerListenConfig.fromJson({'root': true, 'port': 70000}).port, 53);
+    expect(ServerListenConfig.fromJson({'root': false, 'port': 0}).port, 1053);
+    expect(
+      const ServerListenConfig(port: 5353, root: false).effectivePort,
+      5353,
+    );
   });
 
   test('旧版监听配置缺少本机接管字段时保持兼容', () {

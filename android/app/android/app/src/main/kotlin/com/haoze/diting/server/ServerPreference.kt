@@ -9,6 +9,7 @@ object ServerPreference {
     private const val KEY_PREFER_ROOT = "prefer_root"
     private const val KEY_LOCAL_TAKEOVER = "local_takeover"
     private const val KEY_BLOCK_DOT = "block_dot"
+    private const val KEY_PORT = "port"
     private const val KEY_AUTO_START = "auto_start"
     private const val KEY_AUTO_RESTART = "auto_restart"
     private const val KEY_LAST_DNS_CONFIG = "last_dns_config"
@@ -59,6 +60,32 @@ object ServerPreference {
 
     fun setBlockDot(context: Context, value: Boolean) =
         putRuntimeBoolean(context, KEY_BLOCK_DOT, value)
+
+    fun port(
+        context: Context,
+        preferRoot: Boolean = preferRoot(context),
+    ): Int {
+        val runtime = runtimePrefs(context)
+        if (runtime.contains(KEY_PORT)) {
+            return ServerPorts.normalize(runtime.getInt(KEY_PORT, 0), preferRoot)
+        }
+        val fromState = (DataPlaneState
+            .startConfig(context, DataPlaneState.Mode.SERVER)
+            ?.get("port") as? Number)?.toInt()
+        if (fromState != null) {
+            return ServerPorts.normalize(fromState, preferRoot)
+        }
+        val stored = prefs(context).getInt(KEY_PORT, 0)
+        if (stored != 0) {
+            return ServerPorts.normalize(stored, preferRoot)
+        }
+        return if (preferRoot) ServerPorts.DEFAULT_ROOT_PORT else ServerPorts.INTERNAL_PORT
+    }
+
+    fun setPort(context: Context, value: Int) {
+        if (!ServerPorts.isValid(value)) return
+        runtimePrefs(context).edit().putInt(KEY_PORT, value).apply()
+    }
 
     fun autoStart(context: Context): Boolean =
         prefs(context).getBoolean(KEY_AUTO_START, false)

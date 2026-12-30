@@ -8724,7 +8724,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get modeServerFeature1Body =>
-      'The in-app DNS engine listens on port 53 or 1053 for LAN clients';
+      'The in-app DNS engine listens on a configurable port for LAN clients';
 
   @override
   String get modeServerFeature2 => 'Shared across devices';
@@ -8749,7 +8749,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get onboardingTipServer1 =>
-      'Root is optional on first start; without it the server listens on port 1053.';
+      'Root is optional on first start; without it the server listens on port 1053 by default, and you can set a custom port in server settings.';
 
   @override
   String get onboardingTipServer2 =>
@@ -8781,10 +8781,14 @@ class AppL10nEn extends AppL10n {
   String get serverStopped => 'Not running';
 
   @override
-  String get serverRootMode => 'Root · 53';
+  String serverRootMode(int port) {
+    return 'Root · $port';
+  }
 
   @override
-  String get serverNonRootMode => 'Non-root · 1053';
+  String serverNonRootMode(int port) {
+    return 'Non-root · $port';
+  }
 
   @override
   String get serverLocalTakeoverChip => 'Local DNS';
@@ -9324,7 +9328,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get serverSettingsRootBody =>
-      'Bind port 53 through su, then drop to the app UID';
+      'Redirect the listening port to the kernel through su';
 
   @override
   String get serverSettingsRootRestartHint =>
@@ -9389,6 +9393,22 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get serverPort => 'Listening port';
+
+  @override
+  String get serverPortBody =>
+      'Port clients connect to; non-root mode requires 1024 or higher';
+
+  @override
+  String serverPortActive(int port) {
+    return 'Currently listening on $port; restart the service to switch';
+  }
+
+  @override
+  String get serverPortRange => 'Port must be between 1 and 65535';
+
+  @override
+  String get serverPortPrivileged =>
+      'Non-root mode requires a port between 1024 and 65535';
 
   @override
   String get serverSettingsProbeRoot => 'Probe root';

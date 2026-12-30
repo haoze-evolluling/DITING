@@ -39,12 +39,13 @@ class FakeServerClient implements ServerClient {
 
   @override
   Future<bool> start({required bool preferRoot}) async {
+    final port = normalizeServerPort(_config.listen.port, root: preferRoot);
     emitStatus(
       ServerStatus(
         running: true,
         root: preferRoot,
-        port: preferRoot ? 53 : 1053,
-        addresses: [preferRoot ? '0.0.0.0:53' : '0.0.0.0:1053'],
+        port: port,
+        addresses: ['0.0.0.0:$port'],
       ),
     );
     return true;

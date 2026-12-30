@@ -5071,14 +5071,14 @@
   "troubleshootLogsDownloadFailed": "下载失败",
   "commonSaved": "已保存",
   "modeServerFeature1": "局域网 DNS 服务",
-  "modeServerFeature1Body": "应用内 DNS 内核监听 53 或 1053，为局域网设备提供解析",
+  "modeServerFeature1Body": "应用内 DNS 内核支持自定义监听端口，为局域网设备提供解析",
   "modeServerFeature2": "多设备共享",
   "modeServerFeature2Body": "手机、电脑和智能设备共用同一套过滤与缓存",
   "modeServerFeature3": "规则与缓存",
   "modeServerFeature3Body": "支持 AdGuard 规则订阅、自定义规则和 DNS 缓存",
   "modeServerFeature4": "查询日志",
   "modeServerFeature4Body": "记录客户端、命中规则、上游与耗时，便于排查问题",
-  "onboardingTipServer1": "首次启动可选择授予 Root；未授权时服务器监听 1053 端口。",
+  "onboardingTipServer1": "首次启动可选择授予 Root；未授权时默认监听 1053 端口，可在服务器设置中自定义。",
   "onboardingTipServer2": "将客户端 DNS 设置为手机局域网地址与监听端口即可使用。",
   "onboardingTipServer3": "服务器配置、规则缓存与查询日志独立保存，不影响其他模式。",
   "serverRetry": "重试",
@@ -5088,8 +5088,22 @@
   "serverStop": "关闭 DNS 服务",
   "serverListening": "正在监听",
   "serverStopped": "未运行",
-  "serverRootMode": "Root · 53",
-  "serverNonRootMode": "非 Root · 1053",
+  "serverRootMode": "Root · {port}",
+  "@serverRootMode": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNonRootMode": "非 Root · {port}",
+  "@serverNonRootMode": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
   "serverLocalTakeoverChip": "本机接管",
   "serverClientHint": "将客户端 DNS 设置为本机 IP 的 {port} 端口",
   "@serverClientHint": {
@@ -5357,7 +5371,7 @@
   "serverSettingsListen": "监听",
   "serverSettingsRoot": "Root 模式",
   "serverSettingsRootRunning": "运行中不能切换 Root 模式",
-  "serverSettingsRootBody": "使用 su 绑定 53 端口后降权到应用 UID",
+  "serverSettingsRootBody": "使用 su 将监听端口重定向到内核",
   "serverSettingsRootRestartHint": "已保存，重启 DNS 服务后生效",
   "serverSettingsLocalTakeover": "接管本机 DNS",
   "serverSettingsLocalBody": "Root 下把本机 53 重定向到内核，不建立 VPN",
@@ -5378,6 +5392,17 @@
   "serverLogCopyDomain": "复制域名",
   "serverLogDomainCopied": "已复制域名",
   "serverPort": "监听端口",
+  "serverPortBody": "客户端连接使用的端口；非 Root 模式需 ≥ 1024",
+  "serverPortActive": "当前监听 {port}，重启服务后切换",
+  "@serverPortActive": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "serverPortRange": "端口需在 1–65535 之间",
+  "serverPortPrivileged": "非 Root 模式端口需在 1024–65535 之间",
   "serverSettingsProbeRoot": "检测 Root",
   "serverSettingsStorage": "数据与存储",
   "serverSettingsDataDir": "数据目录",

@@ -36,16 +36,19 @@
 
 ## 监听与 Root
 
-内核始终以应用 UID 在 `0.0.0.0:1053`（含 IPv6）监听；开启本机接管时再额外启动一个只绑定
-`127.0.0.1:1054`（含 `::1`）的监听。Root 只用于把 53 端口转到内核：
+监听端口保存在服务器配置的 `listen.port`，可在服务器设置中自定义（1–65535）。默认 Root 模式为
+`53`，非 Root 模式为 `1053`。非 Root 模式下内核以应用 UID 直接监听 `0.0.0.0:<port>`（含 IPv6），
+端口需不小于 1024；Root 模式下通过 `su` 把配置的端口重定向到内核的 1053；监听端口本身就是 1053
+时直接监听，不需要重定向。开启本机接管时再额外启动一个只绑定 `127.0.0.1:1054`（含 `::1`）的
+监听；若局域网监听端口为 1054，则本机监听自动改用 1055 避免冲突。
 
 | 启动方式 | 对外端口 | 行为 |
 | --- | --- | --- |
-| 非 Root | `1053` | 直接监听 1053，客户端需显式指定端口 |
-| Root | `53` | 通过 `su` 执行一段极小的 iptables 脚本，把入站 UDP/TCP 53 REDIRECT 到 1053 |
-| Root + 本机接管 | `53` / `1054` | 入站 53 → 1053（`0.0.0.0`）；本机 `nat OUTPUT` 53 → 1054（仅回环） |
+| 非 Root | `<port>`（默认 `1053`，需 ≥ 1024） | 直接监听 `<port>`，客户端需显式指定端口 |
+| Root | `<port>`（默认 `53`） | 通过 `su` 执行一段极小的 iptables 脚本，把入站 UDP/TCP `<port>` REDIRECT 到 1053 |
+| Root + 本机接管 | `<port>` / `1054` | 入站 `<port>` → 1053（`0.0.0.0`）；本机 `nat OUTPUT` 53 → 1054（仅回环） |
 
-端口重定向由 `ServerPortRedirect` 完成，脚本来自应用私有目录：
+端口重定向由 `ServerPortRedirect` 完成，脚本来自应用私有目录（`PORT=1053`、`PUBLIC_PORT=53`）：
 
 ```text
 iptables  -t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 1053
@@ -54,9 +57,11 @@ ip6tables -t nat -I PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 1053
 ip6tables -t nat -I PREROUTING -p tcp --dport 53 -j REDIRECT --to-ports 1053
 ```
 
-REDIRECT 只改目的地址，源地址保持不变，所以内核日志里的客户端 IP 是真实值。脚本在 `su` 会话里
-阻塞读取 stdin；App 进程退出后 stdin 关闭，脚本的 EXIT trap 会删除规则，不会残留“把 DNS 指向
-死端口”的规则。Root 不可用、`iptables` 缺失或规则校验失败时自动回退到 1053，并在日志中说明。
+自定义端口时脚本使用 `--dport "$PUBLIC_PORT"` 与 `--to-ports "$PORT"`；当两者相等时跳过局域网
+重定向规则。REDIRECT 只改目的地址，源地址保持不变，所以内核日志里的客户端 IP 是真实值。脚本在
+`su` 会话里阻塞读取 stdin；App 进程退出后 stdin 关闭，脚本的 EXIT trap 会删除规则，不会残留
+“把 DNS 指向死端口”的规则。Root 不可用、`iptables` 缺失或规则校验失败时：自定义端口 ≥ 1024
+改为直接监听该端口，特权端口（如 53）自动回退到 1053，并在日志中说明。
 
 Root 探测仍是带 6 秒超时的 `su -c id -u`。启动偏好 `prefer_root` 保存在 `server_mode_prefs`。
 
@@ -75,11 +80,11 @@ BlockAds 7.2.1 的 Root Proxy Mode（GPL-3.0）：
 | Private DNS | 接管前读取 `private_dns_mode` 原值并写入 `files/server_private_dns.state`，然后置为 `off`；停止时恢复 |
 | IPv6 | `ip6tables nat` 可用时与 IPv4 同构；内核缺少 IPv6 NAT 时不动 IPv6 DNS，避免 netd 解析器持续选中被拒绝的服务器 |
 
-本机接管必须使用单独的 `127.0.0.1:1054` 监听：`REDIRECT` 在 `nat OUTPUT` 里会把目的地址
-改成 `127.0.0.1`，应答源地址也必须是 `127.0.0.1` 才能被 conntrack 还原成原始 DNS 服务器。
-若与局域网共用 `0.0.0.0:1053`，内核会按客户端地址选择源地址（例如 VPN 隧道地址
-`198.18.0.1`），客户端会把应答当成伪造包丢弃并回 ICMP 不可达，表现为“解析成功写入日志但
-本机仍然拿不到结果”。
+本机接管必须使用单独的 `127.0.0.1:1054`（局域网监听端口为 1054 时为 1055）监听：`REDIRECT` 在
+`nat OUTPUT` 里会把目的地址改成 `127.0.0.1`，应答源地址也必须是 `127.0.0.1` 才能被 conntrack
+还原成原始 DNS 服务器。若与局域网共用 `0.0.0.0:<port>`，内核会按客户端地址选择源地址（例如
+VPN 隧道地址 `198.18.0.1`），客户端会把应答当成伪造包丢弃并回 ICMP 不可达，表现为“解析成功写入
+日志但本机仍然拿不到结果”。
 
 VPN 应用放行的原因是：Clash 一类代理会把自身发往上游的 UDP/TCP 53 从本机 socket 发出。
 如果这些查询也被重定向回内核，内核查上游时又会进入 VPN 隧道、再次被 VPN 的 DNS 劫持，
@@ -175,7 +180,7 @@ Kotlin `DnsLogWriter` 写入 `diting_server_logs_v2.dns_log`。`EngineLogCallbac
 - 这两个开关通过 `launch_settings` / `set_launch_settings` 读写，不写入 `ServerConfig`。
 
 服务启动顺序：创建前台通知 → 新建 `Engine` → 应用 DNS 配置 → 挂载日志、分辨率、Bootstrap 与缓存
-镜像 → 装载服务器规则 → `startStandalone(1053)` → 视 Root 情况启用 53 重定向 → 上报
+镜像 → 装载服务器规则 → 视 Root 情况安装端口重定向 → `startStandalone(监听端口)` → 上报
 `ServerProcessState.ready`。失败时保留错误并停止。
 
 ## 调试

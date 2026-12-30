@@ -8349,7 +8349,7 @@ class AppL10nZh extends AppL10n {
   String get modeServerFeature1 => '局域网 DNS 服务';
 
   @override
-  String get modeServerFeature1Body => '应用内 DNS 内核监听 53 或 1053，为局域网设备提供解析';
+  String get modeServerFeature1Body => '应用内 DNS 内核支持自定义监听端口，为局域网设备提供解析';
 
   @override
   String get modeServerFeature2 => '多设备共享';
@@ -8370,7 +8370,8 @@ class AppL10nZh extends AppL10n {
   String get modeServerFeature4Body => '记录客户端、命中规则、上游与耗时，便于排查问题';
 
   @override
-  String get onboardingTipServer1 => '首次启动可选择授予 Root；未授权时服务器监听 1053 端口。';
+  String get onboardingTipServer1 =>
+      '首次启动可选择授予 Root；未授权时默认监听 1053 端口，可在服务器设置中自定义。';
 
   @override
   String get onboardingTipServer2 => '将客户端 DNS 设置为手机局域网地址与监听端口即可使用。';
@@ -8400,10 +8401,14 @@ class AppL10nZh extends AppL10n {
   String get serverStopped => '未运行';
 
   @override
-  String get serverRootMode => 'Root · 53';
+  String serverRootMode(int port) {
+    return 'Root · $port';
+  }
 
   @override
-  String get serverNonRootMode => '非 Root · 1053';
+  String serverNonRootMode(int port) {
+    return '非 Root · $port';
+  }
 
   @override
   String get serverLocalTakeoverChip => '本机接管';
@@ -8917,7 +8922,7 @@ class AppL10nZh extends AppL10n {
   String get serverSettingsRootRunning => '运行中不能切换 Root 模式';
 
   @override
-  String get serverSettingsRootBody => '使用 su 绑定 53 端口后降权到应用 UID';
+  String get serverSettingsRootBody => '使用 su 将监听端口重定向到内核';
 
   @override
   String get serverSettingsRootRestartHint => '已保存，重启 DNS 服务后生效';
@@ -8978,6 +8983,20 @@ class AppL10nZh extends AppL10n {
 
   @override
   String get serverPort => '监听端口';
+
+  @override
+  String get serverPortBody => '客户端连接使用的端口；非 Root 模式需 ≥ 1024';
+
+  @override
+  String serverPortActive(int port) {
+    return '当前监听 $port，重启服务后切换';
+  }
+
+  @override
+  String get serverPortRange => '端口需在 1–65535 之间';
+
+  @override
+  String get serverPortPrivileged => '非 Root 模式端口需在 1024–65535 之间';
 
   @override
   String get serverSettingsProbeRoot => '检测 Root';

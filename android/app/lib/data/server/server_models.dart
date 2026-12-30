@@ -2,9 +2,23 @@ library;
 
 part 'server_settings_models.dart';
 
+const serverDefaultPort = 1053;
+const serverDefaultRootPort = 53;
+const serverMinPort = 1;
+const serverMaxPort = 65535;
+const serverMinUnprivilegedPort = 1024;
+
+int normalizeServerPort(int port, {required bool root}) {
+  if (port < serverMinPort || port > serverMaxPort) {
+    return root ? serverDefaultRootPort : serverDefaultPort;
+  }
+  if (!root && port < serverMinUnprivilegedPort) return serverDefaultPort;
+  return port;
+}
+
 class ServerListenConfig {
   const ServerListenConfig({
-    this.port = 1053,
+    this.port = serverDefaultRootPort,
     this.bindAddress = '0.0.0.0',
     this.root = true,
     this.lan = true,
@@ -21,15 +35,23 @@ class ServerListenConfig {
 
   final bool blockDot;
 
-  factory ServerListenConfig.fromJson(Map<String, Object?> json) =>
-      ServerListenConfig(
-        port: (json['port'] as num?)?.toInt() ?? 1053,
-        bindAddress: json['bindAddress'] as String? ?? '0.0.0.0',
-        root: json['root'] == true,
-        lan: json['lan'] != false,
-        localTakeover: json['localTakeover'] == true,
-        blockDot: json['blockDot'] != false,
-      );
+  int get effectivePort => normalizeServerPort(port, root: root);
+
+  factory ServerListenConfig.fromJson(Map<String, Object?> json) {
+    final root = json['root'] == true;
+    final rawPort = (json['port'] as num?)?.toInt();
+    return ServerListenConfig(
+      port: normalizeServerPort(
+        rawPort ?? (root ? serverDefaultRootPort : serverDefaultPort),
+        root: root,
+      ),
+      bindAddress: json['bindAddress'] as String? ?? '0.0.0.0',
+      root: root,
+      lan: json['lan'] != false,
+      localTakeover: json['localTakeover'] == true,
+      blockDot: json['blockDot'] != false,
+    );
+  }
 
   Map<String, Object?> toJson() => {
     'port': port,

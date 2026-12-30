@@ -2769,14 +2769,14 @@
   "troubleshootLogsDownloadFailed": "Download failed",
   "commonSaved": "Saved",
   "modeServerFeature1": "LAN DNS service",
-  "modeServerFeature1Body": "The in-app DNS engine listens on port 53 or 1053 for LAN clients",
+  "modeServerFeature1Body": "The in-app DNS engine listens on a configurable port for LAN clients",
   "modeServerFeature2": "Shared across devices",
   "modeServerFeature2Body": "Phones, computers and smart devices share one filter and cache",
   "modeServerFeature3": "Rules and cache",
   "modeServerFeature3Body": "AdGuard subscriptions, custom rules and DNS caching",
   "modeServerFeature4": "Query logs",
   "modeServerFeature4Body": "Track clients, matched rules, upstreams and latency",
-  "onboardingTipServer1": "Root is optional on first start; without it the server listens on port 1053.",
+  "onboardingTipServer1": "Root is optional on first start; without it the server listens on port 1053 by default, and you can set a custom port in server settings.",
   "onboardingTipServer2": "Point client DNS at the phone's LAN address and listening port.",
   "onboardingTipServer3": "Server configuration, rule caches and query logs are stored separately from other modes.",
   "serverRetry": "Retry",
@@ -2786,8 +2786,22 @@
   "serverStop": "Stop DNS service",
   "serverListening": "Listening",
   "serverStopped": "Not running",
-  "serverRootMode": "Root · 53",
-  "serverNonRootMode": "Non-root · 1053",
+  "serverRootMode": "Root · {port}",
+  "@serverRootMode": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "serverNonRootMode": "Non-root · {port}",
+  "@serverNonRootMode": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
   "serverLocalTakeoverChip": "Local DNS",
   "serverClientHint": "Set client DNS to this device's IP on port {port}",
   "@serverClientHint": {
@@ -3055,7 +3069,7 @@
   "serverSettingsListen": "Listening",
   "serverSettingsRoot": "Root mode",
   "serverSettingsRootRunning": "Stop the server to change root mode",
-  "serverSettingsRootBody": "Bind port 53 through su, then drop to the app UID",
+  "serverSettingsRootBody": "Redirect the listening port to the kernel through su",
   "serverSettingsRootRestartHint": "Saved. Restart the DNS service to apply",
   "serverSettingsLocalTakeover": "Take over this device's DNS",
   "serverSettingsLocalBody": "Redirect local port 53 to the kernel under root without creating a VPN",
@@ -3076,6 +3090,17 @@
   "serverLogCopyDomain": "Copy domain",
   "serverLogDomainCopied": "Domain copied",
   "serverPort": "Listening port",
+  "serverPortBody": "Port clients connect to; non-root mode requires 1024 or higher",
+  "serverPortActive": "Currently listening on {port}; restart the service to switch",
+  "@serverPortActive": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "serverPortRange": "Port must be between 1 and 65535",
+  "serverPortPrivileged": "Non-root mode requires a port between 1024 and 65535",
   "serverSettingsProbeRoot": "Probe root",
   "serverSettingsStorage": "Data and storage",
   "serverSettingsDataDir": "Data directory",

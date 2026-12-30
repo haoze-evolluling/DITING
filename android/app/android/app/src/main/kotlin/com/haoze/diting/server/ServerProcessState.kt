@@ -36,7 +36,11 @@ object ServerProcessState {
         listeners.remove(listener)
     }
 
-    fun begin(preferRoot: Boolean, localTakeover: Boolean = false) {
+    fun begin(
+        preferRoot: Boolean,
+        localTakeover: Boolean = false,
+        port: Int = if (preferRoot) ServerPorts.DEFAULT_ROOT_PORT else ServerPorts.INTERNAL_PORT,
+    ) {
         val current = synchronized(lock) {
             runningFlag = false
             startingFlag = true
@@ -45,7 +49,7 @@ object ServerProcessState {
             rootFlag = preferRoot
             localFlag = localTakeover
             ipv6BypassFlag = false
-            portValue = if (preferRoot) 53 else 1053
+            portValue = port
             addressesValue = emptyList()
             startedAtValue = 0L
             errorValue = null
