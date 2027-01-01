@@ -31,4 +31,13 @@ class ServerPortsTest {
         assertEquals(1054, ServerPorts.localPortFor(5353))
         assertEquals(1055, ServerPorts.localPortFor(1054))
     }
+
+    @Test
+    fun `engine listens on the configured port unless it is privileged`() {
+        assertEquals(2053, ServerPorts.enginePortFor(2053))
+        assertEquals(5353, ServerPorts.enginePortFor(5353))
+        assertEquals(1024, ServerPorts.enginePortFor(1024))
+        assertEquals(1053, ServerPorts.enginePortFor(53))
+        assertEquals(1053, ServerPorts.enginePortFor(0))
+    }
 }
