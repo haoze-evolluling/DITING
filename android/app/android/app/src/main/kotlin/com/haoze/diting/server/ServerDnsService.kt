@@ -243,23 +243,21 @@ class ServerDnsService : Service() {
 
     private fun startServing(current: Engine, preferRoot: Boolean): Serving {
         val listenPort = listenPortSetting
-        val needsRedirect = preferRoot && listenPort != ServerPorts.INTERNAL_PORT
+        // 配置端口本身可以绑定时直接监听它，只有特权端口才借道 1053 由 Root 脚本转发，
+        // 否则自定义端口在 Root 下依然会去抢 1053，被别的程序占用时启动失败。
+        val enginePort = ServerPorts.enginePortFor(listenPort)
+        val localPort = ServerPorts.localPortFor(enginePort)
+        val needsLanRedirect = preferRoot && listenPort != enginePort
         val needsLocal = preferRoot && localTakeoverSetting
-        val redirect = if (needsRedirect || needsLocal) {
+        val redirect = if (needsLanRedirect || needsLocal) {
             applyPortRedirect(listenPort)
         } else {
             ServerPortRedirect.Result(lan = false, local = false)
         }
-        val redirectActive = needsRedirect && redirect.lan
-        val enginePort = when {
-            redirectActive -> ServerPorts.INTERNAL_PORT
-            listenPort >= ServerPorts.MIN_UNPRIVILEGED_PORT -> listenPort
-            else -> ServerPorts.INTERNAL_PORT
-        }
-        val localPort = ServerPorts.localPortFor(enginePort)
+        val lanRedirected = needsLanRedirect && redirect.lan
         current.startStandalone(enginePort, localPort)
-        val port = if (redirectActive) listenPort else enginePort
-        val rooted = preferRoot && (redirectActive || (needsLocal && redirect.local))
+        val port = if (lanRedirected) listenPort else enginePort
+        val rooted = preferRoot && (lanRedirected || (needsLocal && redirect.local))
         return Serving(
             rooted = rooted,
             port = port,
@@ -268,20 +266,21 @@ class ServerDnsService : Service() {
         )
     }
 
-    private fun applyPortRedirect(publicPort: Int): ServerPortRedirect.Result {
+    private fun applyPortRedirect(listenPort: Int): ServerPortRedirect.Result {
+        val enginePort = ServerPorts.enginePortFor(listenPort)
         val applied = ServerPortRedirect.apply(
             context = this,
-            publicPort = publicPort,
-            port = ServerPorts.INTERNAL_PORT,
-            localPort = ServerPorts.LOCAL_PORT,
+            publicPort = listenPort,
+            port = enginePort,
+            localPort = ServerPorts.localPortFor(enginePort),
             appUid = applicationInfo.uid,
             vpnUid = VpnOwner.activeUid(this),
             localTakeover = localTakeoverSetting,
             blockDot = blockDotSetting,
         )
         if (!applied.lan) {
-            if (publicPort >= ServerPorts.MIN_UNPRIVILEGED_PORT) {
-                Log.w(TAG, "root 授权不可用，改为直接监听端口 $publicPort")
+            if (listenPort >= ServerPorts.MIN_UNPRIVILEGED_PORT) {
+                Log.w(TAG, "root 授权不可用，改为直接监听端口 $listenPort")
             } else {
                 Log.w(TAG, "root 授权不可用，回退到端口 ${ServerPorts.INTERNAL_PORT}")
             }
