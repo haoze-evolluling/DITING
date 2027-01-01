@@ -70,3 +70,6 @@ screenshots/
 
 .tmp-test/
 .tmp_verify/
+
+# 项目介绍视频（本地生成，不随仓库提交）
+.video/
