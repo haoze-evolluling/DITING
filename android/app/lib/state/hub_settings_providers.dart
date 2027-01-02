@@ -178,6 +178,12 @@ List<AiProviderPreset> aiProviderPresets(AppL10n l10n) => <AiProviderPreset>[
     baseUrl: 'https://openrouter.ai/api/v1',
   ),
   AiProviderPreset(
+    id: 'aiapi-network',
+    name: 'AI API (aiapi.network)',
+    group: l10n.aiPresetAggregator,
+    baseUrl: 'https://api.aiapi.network/v1',
+  ),
+  AiProviderPreset(
     id: 'ollama',
     name: l10n.aiProviderOllamaLocal,
     group: l10n.aiPresetAggregator,

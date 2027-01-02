@@ -67,6 +67,12 @@ void _agentAnalysis() {
         ),
         'https://x.test/v1/chat/completions',
       );
+      expect(
+        AgentApiClient.resolveChatCompletionsEndpoint(
+          'https://api.aiapi.network/v1',
+        ),
+        'https://api.aiapi.network/v1/chat/completions',
+      );
     });
   });
 
