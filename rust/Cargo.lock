@@ -287,46 +287,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "diting-agent-core"
-version = "2026.12.0"
-dependencies = [
- "base64",
- "diting-ffi-core",
- "regex",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "diting-app-update-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-backup-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
 name = "diting-bootstrap-core"
 version = "2026.12.0"
 source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4#fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4"
 dependencies = [
  "diting-ffi-core",
-]
-
-[[package]]
-name = "diting-captive-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
 ]
 
 [[package]]
@@ -344,14 +309,6 @@ dependencies = [
  "sec1",
  "sha2",
  "x509-cert",
-]
-
-[[package]]
-name = "diting-cleanup-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
 ]
 
 [[package]]
@@ -409,16 +366,6 @@ dependencies = [
  "diting-dns-wire",
  "diting-ffi-core",
  "diting-payload-core",
-]
-
-[[package]]
-name = "diting-dns-config-core"
-version = "2026.12.0"
-dependencies = [
- "diting-config-core",
- "diting-ffi-core",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -515,14 +462,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "diting-event-core"
-version = "2026.12.0"
-dependencies = [
- "jni",
- "serde_json",
-]
-
-[[package]]
 name = "diting-ffi-core"
 version = "2026.12.0"
 source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4#fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4"
@@ -551,78 +490,6 @@ version = "2026.12.0"
 source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4#fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4"
 dependencies = [
  "regex",
-]
-
-[[package]]
-name = "diting-hit-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-ip-quality-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-kernels"
-version = "2026.12.0"
-dependencies = [
- "diting-agent-core",
- "diting-app-update-core",
- "diting-backup-core",
- "diting-captive-core",
- "diting-cleanup-core",
- "diting-dns-config-core",
- "diting-event-core",
- "diting-hit-core",
- "diting-ip-quality-core",
- "diting-leak-core",
- "diting-log-core",
- "diting-log-query-core",
- "diting-netprofile-core",
- "diting-notification-core",
- "diting-outbound-proxy-core",
- "diting-probe-core",
- "diting-recognition-core",
- "diting-response-core",
- "diting-rule-core",
- "diting-rule-import-core",
- "diting-rule-store-core",
- "diting-rule-version-core",
- "diting-schedule-core",
- "diting-services-core",
- "diting-subscription-core",
- "diting-vpn-config-core",
-]
-
-[[package]]
-name = "diting-leak-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-log-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "jni",
-]
-
-[[package]]
-name = "diting-log-query-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
 ]
 
 [[package]]
@@ -668,15 +535,6 @@ name = "diting-native"
 version = "2026.12.0"
 dependencies = [
  "diting-engine",
- "diting-kernels",
-]
-
-[[package]]
-name = "diting-netprofile-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
 ]
 
 [[package]]
@@ -684,24 +542,6 @@ name = "diting-netstack-spike"
 version = "2026.12.0"
 dependencies = [
  "smoltcp",
-]
-
-[[package]]
-name = "diting-notification-core"
-version = "2026.12.0"
-dependencies = [
- "jni",
- "serde_json",
-]
-
-[[package]]
-name = "diting-outbound-proxy-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "diting-proxy-core",
- "jni",
- "serde_json",
 ]
 
 [[package]]
@@ -718,15 +558,6 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "diting-probe-core"
-version = "2026.12.0"
-dependencies = [
- "diting-dns-wire",
- "jni",
- "regex",
 ]
 
 [[package]]
@@ -747,14 +578,6 @@ source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e
 dependencies = [
  "diting-ffi-core",
  "diting-payload-core",
-]
-
-[[package]]
-name = "diting-recognition-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
 ]
 
 [[package]]
@@ -780,45 +603,6 @@ dependencies = [
 name = "diting-response-core"
 version = "2026.12.0"
 source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4#fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-rule-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "diting-policy-core",
- "jni",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "diting-rule-import-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "diting-rule-core",
- "diting-rule-store-core",
- "jni",
- "rusqlite",
- "serde_json",
-]
-
-[[package]]
-name = "diting-rule-store-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-rule-version-core"
-version = "2026.12.0"
 dependencies = [
  "diting-ffi-core",
  "serde_json",
@@ -877,38 +661,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "diting-schedule-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
-name = "diting-services-core"
-version = "2026.12.0"
-source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4#fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4"
-dependencies = [
- "diting-ffi-core",
- "serde_json",
-]
-
-[[package]]
 name = "diting-sniffer-core"
 version = "2026.12.0"
 source = "git+https://github.com/haoze-evolluling/DITING-Engine?rev=fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4#fb13cd5f1e9e1b942b6dc5fd78d9be98e2b671a4"
 dependencies = [
  "diting-ffi-core",
  "diting-name-core",
-]
-
-[[package]]
-name = "diting-subscription-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "diting-schedule-core",
- "serde_json",
 ]
 
 [[package]]
@@ -938,15 +696,6 @@ dependencies = [
  "diting-ffi-core",
  "diting-go-compat",
  "diting-payload-core",
-]
-
-[[package]]
-name = "diting-vpn-config-core"
-version = "2026.12.0"
-dependencies = [
- "diting-ffi-core",
- "jni",
- "serde_json",
 ]
 
 [[package]]
@@ -1002,18 +751,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fallible-iterator"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
-
-[[package]]
-name = "fallible-streaming-iterator"
-version = "0.1.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a"
-
-[[package]]
 name = "ff"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1051,12 +788,6 @@ name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
-
-[[package]]
-name = "foldhash"
-version = "0.1.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
 name = "futures-channel"
@@ -1173,27 +904,9 @@ dependencies = [
 
 [[package]]
 name = "hashbrown"
-version = "0.15.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
-dependencies = [
- "foldhash",
-]
-
-[[package]]
-name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
-
-[[package]]
-name = "hashlink"
-version = "0.10.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7382cf6263419f2d8df38c55d7da83da5c18aef87fc7a7fc1fb1e344edfe14c1"
-dependencies = [
- "hashbrown 0.15.5",
-]
 
 [[package]]
 name = "heapless"
@@ -1320,7 +1033,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855"
 dependencies = [
  "equivalent",
- "hashbrown 0.17.1",
+ "hashbrown",
 ]
 
 [[package]]
@@ -1383,17 +1096,6 @@ name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
-
-[[package]]
-name = "libsqlite3-sys"
-version = "0.34.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91632f3b4fb6bd1d72aa3d78f41ffecfcf2b1a6648d8c241dbe7dbfaf4875e15"
-dependencies = [
- "cc",
- "pkg-config",
- "vcpkg",
-]
 
 [[package]]
 name = "lock_api"
@@ -1518,12 +1220,6 @@ dependencies = [
  "der",
  "spki",
 ]
-
-[[package]]
-name = "pkg-config"
-version = "0.3.34"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "primefield"
@@ -1653,20 +1349,6 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
-]
-
-[[package]]
-name = "rusqlite"
-version = "0.36.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3de23c3319433716cf134eed225fe9986bc24f63bed9be9f20c329029e672dc7"
-dependencies = [
- "bitflags 2.13.2",
- "fallible-iterator",
- "fallible-streaming-iterator",
- "hashlink",
- "libsqlite3-sys",
- "smallvec",
 ]
 
 [[package]]
@@ -2101,12 +1783,6 @@ name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
-
-[[package]]
-name = "vcpkg"
-version = "0.2.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "walkdir"

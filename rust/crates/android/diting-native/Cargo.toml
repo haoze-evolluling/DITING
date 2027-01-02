@@ -2,13 +2,12 @@
 name = "diting-native"
 version.workspace = true
 edition = "2021"
-description = "One Android cdylib: tunnel engine and UI kernels in one LTO unit"
+description = "Android static library linked into libditing_native.so by the NDK clang++ final link"
 publish = false
 
 [lib]
 name = "diting_native"
-crate-type = ["cdylib"]
+crate-type = ["staticlib"]
 
 [dependencies]
 diting-engine = { path = "../diting-engine" }
-diting-kernels = { path = "../diting-kernels" }

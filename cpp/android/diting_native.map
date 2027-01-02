@@ -1,0 +1,7 @@
+{
+  global:
+    diting_*;
+    Java_com_haoze_*;
+  local:
+    *;
+};

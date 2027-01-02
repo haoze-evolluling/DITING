@@ -6,11 +6,16 @@
 *.aar
 
 rust/target/
+cpp/build-host/
+cpp/build-android/
 rust/tools/log-smoke/out/
-rust/tools/rule-index-smoke/out/
+rust/tools/rule-core-smoke/out/
+rust/tools/rule-import-smoke/out/
 rust/tools/outbound-proxy-smoke/out/
 rust/tools/vpn-plan-smoke/out/
 rust/tools/notification-smoke/out/
+rust/tools/event-smoke/out/
+rust/tools/probe-smoke/out/
 rust/tools/engine-smoke/out/
 rust/tools/tun-spike-smoke/out/
 android/app/android/app/src/main/jniLibs/

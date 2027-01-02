@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Cross-compile the Rust artifacts for Android and drop them into the Flutter app's jniLibs.
+"""Cross-compile the native artifacts for Android and drop them into the Flutter app's jniLibs.
 
 One library is built per ABI:
 
-* `libditing_native.so` — one fat cdylib containing the tunnel engine's JNI facade and every
-  Flutter/Kotlin UI kernel. Sharing one LTO unit removes the duplicate DNS/TLS/HTTP stack that was
-  previously linked into separate artifacts.
+* `libditing_native.so` — the merged native library, produced by the NDK clang++ final link
+  (CMake + Ninja cross-build, scheme A). The Rust side is compiled to a staticlib (`diting-native`:
+  the tunnel engine's JNI facade and the remaining Rust UI kernels); the migrated UI kernels
+  (schedule, subscription, VPN config, backup, log, notification and event) are built from `cpp/`
+  as CMake static libraries.
+  Both archives are linked together with a version script that exports only `diting_*` and
+  `Java_com_haoze_*` symbols.
 
 The merged library also carries the tunnel engine behind express and normal modes: lifecycle and
 JNI facade, the DNS pipeline with its four upstream transports, TUN + transparent netstack, the
@@ -15,20 +19,25 @@ messages, resolver scheduling, upstream transport, bootstrap, gate, connlog, pro
 filter, cosmetic injection, sniffer, request rules, config, telemetry), so none of them ships as
 its own `.so` any more - they are regular Rust dependencies instead of `dlopen`'d libraries.
 
-The UI-side kernels below are linked by the `diting-kernels` umbrella into the same
-`libditing_native.so` (the names below are their former per-kernel `.so` names). Each keeps its own
-C ABI / JNI entry points, and Dart/Kotlin load every one of them from that single merged library.
+The remaining Rust UI-side kernels below are linked by the `diting-kernels` umbrella into the same
+`libditing_native.so` (the names below are their former per-kernel `.so` names); the migrated
+rule-store, rule-core and rule-import kernels are C++ CMake static libraries under `cpp/kernels/`
+linked directly. Each keeps its own C ABI / JNI entry points, and Dart/Kotlin load every one of them
+from that single merged library.
 
-* `diting-rule-core` - rule parsing, rule search, the DTRI writer and the
-  `applyRuleSnapshot` document builder (Dart/Kotlin callers).
-* `libditing_probe_core.so` - the network-diagnostics kernel the app's JNI probes call (host text
-  cleanup, the A/AAAA query wire, the answer walk over the shared wire reader, `ping` /
-  `traceroute` output parsing and the latency arithmetic).
-* `libditing_log_core.so` - the log and statistics kernel the app's JNI `LogNative` calls (the
-  `dns_log` / `http_request_log` / `dns_race_log` / `bootstrap_log` row classification with its
-  log-mode filter, the retention windows, the notification counters and transfer rates, the
-  per-UID traffic buckets, the write-health counters, the crash-buffer selection, the two
-  attribution LRUs and the writer queues with their flush/overflow/backoff policy).
+* `libditing_rule_core.so` - the rule core the Dart/Kotlin callers load (C++ implementation under
+  `cpp/kernels/rule_core/`: rule parsing, rule search, the DTRI writer, the
+  `applyRuleSnapshot` document builder and the JNI entry points for the compiler, snapshot and
+  index helpers).
+* `libditing_probe_core.so` - the network-diagnostics kernel the app's JNI probes call (C++
+  implementation under `cpp/kernels/probe/`: host text cleanup, the A/AAAA query wire, the inlined
+  answer walk, `ping` / `traceroute` output parsing and the latency arithmetic).
+* `libditing_log_core.so` - the log and statistics kernel the app's JNI `LogNative` calls
+  (C++ implementation under `cpp/kernels/log/`: the `dns_log` / `http_request_log` /
+  `dns_race_log` / `bootstrap_log` row classification with its log-mode filter, the retention
+  windows, the notification counters and transfer rates, the per-UID traffic buckets, the
+  write-health counters, the crash-buffer selection, the two attribution LRUs and the writer
+  queues with their flush/overflow/backoff policy).
 * `libditing_agent_core.so` - the AI-assistant kernel the Flutter app loads over `dart:ffi` (the
   four-step clipboard recogniser, the legacy key masks, the two analysis prompts, the log-table
   traffic summary with its rendered section, and the OpenAI-compatible endpoint / request /
@@ -40,12 +49,13 @@ C ABI / JNI entry points, and Dart/Kotlin load every one of them from that singl
 * `libditing_backup_core.so` - the backup kernel the Flutter app loads over `dart:ffi` (the
   fifteen groups, the document envelope, every merge / dedupe / counter of an import, and the plan
   the app then stores).
-* `libditing_rule_store_core.so` - the rule-table kernel the Flutter app loads over `dart:ffi` (row
-  to rule mapping, every unique-key predicate, the per-app scope comparisons, the import statement
-  plan and the orphan sweep).
-* `libditing_rule_import_core.so` - the subscription-import kernel (parses the fetched document,
-  builds the rule-store plan and executes it against the rules database in one transaction, so rule
-  rows never cross a boundary as JSON). On Android the app enters it through JNI
+* `libditing_rule_store_core.so` - the rule-table kernel the Flutter app loads over `dart:ffi` (C++
+  implementation under `cpp/kernels/rule_store/`: row to rule mapping, every unique-key predicate,
+  the per-app scope comparisons, the import statement plan and the orphan sweep).
+* `libditing_rule_import_core.so` - the subscription-import kernel (C++ implementation under
+  `cpp/kernels/rule_import/`: parses the fetched document, builds the rule-store plan and executes
+  it against the rules database in one transaction, so rule rows never cross a boundary as JSON;
+  SQLite is vendored under `cpp/third_party/sqlite3/`). On Android the app enters it through JNI
   (`Java_com_haoze_diting_rule_RuleImportNative_call`) from the `:ruleimport` process: bundled
   SQLite and the main process's Android SQLite are different implementations that only coordinate
   through cross-process file locks, so the writer must not share a process with sqflite. Desktop
@@ -67,8 +77,9 @@ C ABI / JNI entry points, and Dart/Kotlin load every one of them from that singl
   (egress-IP probe bodies, the three public source replies, the type classifier and the report
   summary).
 * `libditing_outbound_proxy_core.so` - the outbound-proxy configuration kernel the Flutter app
-  loads over `dart:ffi` and Kotlin calls through JNI (engine validation rules, the app package /
-  installed / target checks, the engine JSON, stored-field normalization and `packages` → `uids`).
+  loads over `dart:ffi` and Kotlin calls through JNI (C++ implementation under
+  `cpp/kernels/outbound_proxy/`: engine validation rules, the app package / installed / target
+  checks, the engine JSON, stored-field normalization and `packages` → `uids`).
 * `libditing_vpn_config_core.so` - the VPN plan and watchdog kernel Kotlin calls through JNI
   (normal/express TUN addresses, DNS, bypass-LAN and resolver-hijack routes, IPv6 decision,
   MTU/blocking, the excluded-package union, the start defaults, and the onRevoke confirmation /
@@ -76,6 +87,9 @@ C ABI / JNI entry points, and Dart/Kotlin load every one of them from that singl
 * `libditing_notification_core.so` - the foreground-notification kernel Kotlin calls through JNI
   (the ordered detail items with their legacy speed fallback, the custom/default/fallback running
   text, the localized label lookup, US-grouped counts and the `↑ 1.5 MB/s` rate text).
+* `libditing_event_core.so` - the automation event kernel Kotlin calls through JNI (the frozen
+  `state_changed` envelope with sorted keys, work-mode folding, timestamp clamping and schema
+  validation).
 
 Each of these is the only implementation of its decisions: a missing library is a hard error, not a
 second code path. Without the engine nothing starts at all. Without the rule index a rule import
@@ -85,8 +99,8 @@ kernel every Ping / traceroute / custom-resolver / DNS-latency panel reports the
 unavailable; without the AI kernel, the DNS-config kernel, the backup kernel, the rule-store
 kernel, the subscription kernel, the log-query kernel, the cleanup kernel, the update-check kernel,
 the recognition kernel, the IP-quality kernel, the outbound-proxy config kernel, the VPN plan
-kernel or the notification kernel the matching screen throws instead of drifting from the format
-the native side writes. Answers and the tunnel stay untouched in those cases.
+kernel, the notification kernel or the event kernel the matching screen throws instead of drifting
+from the format the native side writes. Answers and the tunnel stay untouched in those cases.
 
 Run this before every APK build (build_apk.bat does it for you):
 
@@ -116,18 +130,217 @@ ANDROID_API = 28
 REQUIRED_NATIVE_EXPORTS = (
     "diting_native_abi_version",
     "Java_com_haoze_diting_engine_Engine_nativeNew",
+    "Java_com_haoze_diting_log_LogNative_attrClear",
+    "Java_com_haoze_diting_log_LogNative_attrFree",
+    "Java_com_haoze_diting_log_LogNative_attrNew",
+    "Java_com_haoze_diting_log_LogNative_attrPackageLookup",
+    "Java_com_haoze_diting_log_LogNative_attrPackageStore",
+    "Java_com_haoze_diting_log_LogNative_attrUidLookup",
+    "Java_com_haoze_diting_log_LogNative_attrUidStore",
     "Java_com_haoze_diting_log_LogNative_bootstrapRow",
+    "Java_com_haoze_diting_log_LogNative_bootstrapRows",
+    "Java_com_haoze_diting_log_LogNative_bootstrapRowsSubmit",
+    "Java_com_haoze_diting_log_LogNative_captureLine",
+    "Java_com_haoze_diting_log_LogNative_capturePlan",
+    "Java_com_haoze_diting_log_LogNative_captureSessionFree",
+    "Java_com_haoze_diting_log_LogNative_captureSessionNew",
+    "Java_com_haoze_diting_log_LogNative_crashSelect",
+    "Java_com_haoze_diting_log_LogNative_dnsBatch",
+    "Java_com_haoze_diting_log_LogNative_dnsBatchSubmit",
+    "Java_com_haoze_diting_log_LogNative_healthDropped",
+    "Java_com_haoze_diting_log_LogNative_healthFree",
+    "Java_com_haoze_diting_log_LogNative_healthNew",
+    "Java_com_haoze_diting_log_LogNative_healthOpenFailure",
+    "Java_com_haoze_diting_log_LogNative_healthSnapshot",
+    "Java_com_haoze_diting_log_LogNative_healthWarn",
+    "Java_com_haoze_diting_log_LogNative_httpEvent",
+    "Java_com_haoze_diting_log_LogNative_httpEvents",
+    "Java_com_haoze_diting_log_LogNative_mirrorLayout",
+    "Java_com_haoze_diting_log_LogNative_mirrorRows",
+    "Java_com_haoze_diting_log_LogNative_queueBackoff",
+    "Java_com_haoze_diting_log_LogNative_queueClose",
+    "Java_com_haoze_diting_log_LogNative_queueFree",
+    "Java_com_haoze_diting_log_LogNative_queueInBackoff",
+    "Java_com_haoze_diting_log_LogNative_queueIsClosed",
+    "Java_com_haoze_diting_log_LogNative_queueLatchMissing",
+    "Java_com_haoze_diting_log_LogNative_queueMarkClosed",
+    "Java_com_haoze_diting_log_LogNative_queueMissingLatched",
+    "Java_com_haoze_diting_log_LogNative_queueNew",
+    "Java_com_haoze_diting_log_LogNative_queuePendingLen",
+    "Java_com_haoze_diting_log_LogNative_queueRequeue",
+    "Java_com_haoze_diting_log_LogNative_queueResetBackoff",
+    "Java_com_haoze_diting_log_LogNative_queueRetryWait",
+    "Java_com_haoze_diting_log_LogNative_queueSubmit",
+    "Java_com_haoze_diting_log_LogNative_queueSubmitMany",
+    "Java_com_haoze_diting_log_LogNative_queueTake",
+    "Java_com_haoze_diting_log_LogNative_raceRow",
+    "Java_com_haoze_diting_log_LogNative_raceRows",
+    "Java_com_haoze_diting_log_LogNative_raceRowsSubmit",
+    "Java_com_haoze_diting_log_LogNative_rateSnapshot",
+    "Java_com_haoze_diting_log_LogNative_rateTick",
+    "Java_com_haoze_diting_log_LogNative_retentionPlan",
+    "Java_com_haoze_diting_log_LogNative_runtimeEventFree",
+    "Java_com_haoze_diting_log_LogNative_runtimeEventLine",
+    "Java_com_haoze_diting_log_LogNative_runtimeEventNew",
+    "Java_com_haoze_diting_log_LogNative_runtimeEventSetLevel",
+    "Java_com_haoze_diting_log_LogNative_statsFree",
+    "Java_com_haoze_diting_log_LogNative_statsNew",
+    "Java_com_haoze_diting_log_LogNative_statsRateReset",
+    "Java_com_haoze_diting_log_LogNative_statsRequestReset",
+    "Java_com_haoze_diting_log_LogNative_statsSnapshot",
+    "Java_com_haoze_diting_log_LogNative_storeDocument",
+    "Java_com_haoze_diting_log_LogNative_storeIndex",
+    "Java_com_haoze_diting_log_LogNative_trafficBackoff",
+    "Java_com_haoze_diting_log_LogNative_trafficClear",
+    "Java_com_haoze_diting_log_LogNative_trafficFree",
+    "Java_com_haoze_diting_log_LogNative_trafficInBackoff",
+    "Java_com_haoze_diting_log_LogNative_trafficNew",
+    "Java_com_haoze_diting_log_LogNative_trafficOnTick",
+    "Java_com_haoze_diting_log_LogNative_trafficRequeue",
+    "Java_com_haoze_diting_log_LogNative_trafficResetBackoff",
+    "Java_com_haoze_diting_log_LogNative_trafficTake",
     "diting_agent_core_abi_version",
+    "diting_agent_core_paste",
+    "diting_agent_core_secret",
+    "diting_agent_core_prompt",
+    "diting_agent_core_summary",
+    "diting_agent_core_api",
+    "diting_dns_config_core_abi_version",
+    "diting_dns_config_core_alloc",
+    "diting_dns_config_core_free",
+    "diting_dns_config_core_tunnel",
+    "diting_dns_config_core_server",
+    "diting_dns_config_core_providers",
+    "diting_dns_config_core_upstreams",
+    "diting_outbound_proxy_core_abi_version",
+    "diting_outbound_proxy_core_alloc",
+    "diting_outbound_proxy_core_free",
+    "diting_outbound_proxy_core_call",
+    "Java_com_haoze_diting_proxy_OutboundProxyNative_normalizeProtocol",
+    "Java_com_haoze_diting_proxy_OutboundProxyNative_normalizeScope",
+    "Java_com_haoze_diting_proxy_OutboundProxyNative_normalizeTargets",
+    "Java_com_haoze_diting_proxy_OutboundProxyNative_packages",
+    "Java_com_haoze_diting_proxy_OutboundProxyNative_applyUids",
+    "Java_com_haoze_diting_net_ProbeNative_sanitizeHost",
+    "Java_com_haoze_diting_net_ProbeNative_isIpLiteral",
+    "Java_com_haoze_diting_net_ProbeNative_traceResponseLine",
+    "Java_com_haoze_diting_net_ProbeNative_dohEndpoint",
+    "Java_com_haoze_diting_net_ProbeNative_buildDnsQuery",
+    "Java_com_haoze_diting_net_ProbeNative_dnsResponseSucceeded",
+    "Java_com_haoze_diting_net_ProbeNative_parseDnsServerReply",
+    "Java_com_haoze_diting_net_ProbeNative_pingSummary",
+    "Java_com_haoze_diting_net_ProbeNative_latencyStats",
+    "Java_com_haoze_diting_net_ProbeNative_traceHop",
     "diting_dns_abi_version",
-    "diting_kernels_abi_version",
+    "diting_services_core_abi_version",
+    "diting_services_core_alloc",
+    "diting_services_core_free",
+    "diting_services_core_call",
+    "diting_rule_store_core_abi_version",
+    "diting_rule_store_core_alloc",
+    "diting_rule_store_core_free",
+    "diting_rule_store_core_rows",
+    "diting_rule_store_core_plan",
+    "diting_rule_core_abi_version",
+    "diting_rule_core_alloc",
+    "diting_rule_core_free",
+    "diting_rule_core_parse",
+    "diting_rule_core_stream_begin",
+    "diting_rule_core_stream_next",
+    "diting_rule_core_stream_free",
+    "diting_rule_core_search_abi_version",
+    "diting_rule_core_search_build",
+    "diting_rule_core_search_query",
+    "diting_rule_core_search_free_index",
+    "Java_com_haoze_diting_core_rule_RustRuleIndexCompiler_compile",
+    "Java_com_haoze_diting_core_rule_RustRuleIndexCompiler_compileFile",
+    "Java_com_haoze_diting_core_rule_RuleSnapshotNative_build",
+    "Java_com_haoze_diting_core_rule_RuleSnapshotNative_buildFile",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_paths",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_dtriValidate",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_snapshotPlan",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_triePaths",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_appAllowlist",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_ruleFingerprint",
+    "Java_com_haoze_diting_core_rule_RuleIndexNative_rewriteRules",
     "diting_rule_import_core_abi_version",
+    "diting_rule_import_core_alloc",
+    "diting_rule_import_core_free",
+    "diting_rule_import_core_call",
     "Java_com_haoze_diting_rule_RuleImportNative_call",
+    "diting_schedule_core_abi_version",
+    "diting_schedule_core_call",
+    "diting_subscription_core_abi_version",
+    "diting_subscription_core_call",
+    "diting_backup_core_abi_version",
+    "diting_backup_core_export",
+    "diting_backup_core_import",
+    "diting_app_update_core_abi_version",
+    "diting_app_update_core_call",
+    "diting_captive_core_abi_version",
+    "diting_captive_core_call",
+    "diting_leak_core_abi_version",
+    "diting_leak_core_call",
+    "diting_hit_core_abi_version",
+    "diting_hit_core_call",
+    "diting_cleanup_core_abi_version",
+    "diting_cleanup_core_call",
+    "diting_recognition_core_abi_version",
+    "diting_recognition_core_call",
+    "diting_rule_version_core_abi_version",
+    "diting_rule_version_core_call",
+    "diting_netprofile_core_abi_version",
+    "diting_netprofile_core_call",
+    "diting_ip_quality_core_abi_version",
+    "diting_ip_quality_core_call",
+    "diting_log_query_core_abi_version",
+    "diting_log_query_core_call",
+    "Java_com_haoze_diting_vpn_VpnPlanNative_routePlan",
+    "Java_com_haoze_diting_vpn_VpnPlanNative_startDefaults",
+    "Java_com_haoze_diting_watchdog_VpnWatchdogNative_newHandle",
+    "Java_com_haoze_diting_watchdog_VpnWatchdogNative_evaluate",
+    "Java_com_haoze_diting_platform_NotificationNative_statsItems",
+    "Java_com_haoze_diting_platform_NotificationNative_runningText",
+    "Java_com_haoze_diting_platform_NotificationNative_compose",
+    "Java_com_haoze_diting_automation_EventNative_buildStateChanged",
+    "Java_com_haoze_diting_automation_EventNative_schemaVersion",
 )
 
 TARGETS = {
     "arm64": ("arm64-v8a", "aarch64-linux-android"),
     "x86_64": ("x86_64", "x86_64-linux-android"),
 }
+
+CPP_DIR = PROJECT_ROOT / "cpp"
+VERSION_SCRIPT = CPP_DIR / "android" / "diting_native.map"
+CPP_ARCHIVES = (
+    "diting_common",
+    "diting_services_core",
+    "diting_log_core",
+    "diting_schedule_core",
+    "diting_subscription_core",
+    "diting_vpn_config_core",
+    "diting_backup_core",
+    "diting_app_update_core",
+    "diting_captive_core",
+    "diting_leak_core",
+    "diting_hit_core",
+    "diting_cleanup_core",
+    "diting_recognition_core",
+    "diting_rule_version_core",
+    "diting_netprofile_core",
+    "diting_ip_quality_core",
+    "diting_log_query_core",
+    "diting_agent_core",
+    "diting_dns_config_core",
+    "diting_outbound_proxy_core",
+    "diting_probe_core",
+    "diting_rule_store_core",
+    "diting_rule_core",
+    "diting_rule_import_core",
+    "diting_notification_core",
+    "diting_event_core",
+)
 
 
 def log(message: str) -> None:
@@ -218,6 +431,86 @@ def ensure_target(triple: str) -> bool:
     return added.returncode == 0
 
 
+def ndk_binary(ndk: Path, host: str, name: str) -> Path:
+    binary = ndk / "toolchains" / "llvm" / "prebuilt" / host / "bin" / name
+    if sys.platform.startswith("win") and not binary.suffix:
+        binary = binary.with_suffix(".cmd")
+    return binary
+
+
+def build_cpp(abi: str, abi_dir: str, ndk: Path, profile: str) -> list[Path] | None:
+    cmake = shutil.which("cmake")
+    if cmake is None:
+        log("找不到 cmake")
+        return None
+    build_dir = CPP_DIR / "build-android" / abi
+    toolchain = ndk / "build" / "cmake" / "android.toolchain.cmake"
+    configure = [
+        cmake,
+        "-S",
+        str(CPP_DIR),
+        "-B",
+        str(build_dir),
+        f"-DCMAKE_TOOLCHAIN_FILE={toolchain}",
+        f"-DANDROID_ABI={abi_dir}",
+        f"-DANDROID_PLATFORM=android-{ANDROID_API}",
+        "-DCMAKE_BUILD_TYPE=Release" if profile == "release" else "-DCMAKE_BUILD_TYPE=Debug",
+        "-DDITING_BUILD_TESTS=OFF",
+    ]
+    if shutil.which("ninja") is not None:
+        configure.extend(["-G", "Ninja"])
+    log(f"配置 C++ 内核 {abi} ({abi_dir})")
+    if subprocess.run(configure, check=False).returncode != 0:
+        return None
+    if subprocess.run([cmake, "--build", str(build_dir)], check=False).returncode != 0:
+        return None
+    archives = [build_dir / f"lib{name}.a" for name in CPP_ARCHIVES]
+    missing = [str(archive) for archive in archives if not archive.is_file()]
+    if missing:
+        log(f"C++ 静态库缺失: {', '.join(missing)}")
+        return None
+    return archives
+
+
+def link_native(abi: str, abi_dir: str, triple: str, ndk: Path, profile: str,
+                rust_archive: Path, cpp_archives: list[Path]) -> Path | None:
+    host = host_tag()
+    if host is None:
+        return None
+    clangxx = ndk_binary(ndk, host, f"{triple}{ANDROID_API}-clang++")
+    if not clangxx.is_file():
+        log(f"找不到 NDK C++ 链接器 {clangxx}")
+        return None
+    build_dir = CPP_DIR / "build-android" / abi
+    output = build_dir / NATIVE_LIBRARY
+    command = [
+        str(clangxx),
+        "-shared",
+        "-o",
+        str(output),
+        f"-Wl,-soname,{NATIVE_LIBRARY}",
+        "-Wl,--whole-archive",
+        str(rust_archive),
+        *[str(archive) for archive in cpp_archives],
+        "-Wl,--no-whole-archive",
+        f"-Wl,--version-script={VERSION_SCRIPT}",
+        "-Wl,--gc-sections",
+        "-Wl,--strip-all",
+        "-Wl,-z,max-page-size=16384",
+        "-static-libstdc++",
+        "-ldl",
+        "-lm",
+        "-llog",
+    ]
+    log(f"链接 {NATIVE_LIBRARY} ({abi}, {triple}, {profile})")
+    if subprocess.run(command, check=False).returncode != 0:
+        return None
+    if not output.is_file():
+        log(f"链接产物缺失: {output}")
+        return None
+    return output
+
+
 def build(abi: str, ndk: Path, profile: str) -> Path | None:
     abi_dir, triple = TARGETS[abi]
     if not ensure_target(triple):
@@ -228,15 +521,13 @@ def build(abi: str, ndk: Path, profile: str) -> Path | None:
     if host is None:
         log("不支持的主机平台")
         return None
-    clang = ndk / "toolchains" / "llvm" / "prebuilt" / host / "bin" / f"{triple}{ANDROID_API}-clang"
-    if sys.platform.startswith("win"):
-        clang = clang.with_suffix(".cmd")
+    clang = ndk_binary(ndk, host, f"{triple}{ANDROID_API}-clang")
     if not clang.is_file():
         log(f"找不到 NDK 链接器 {clang}")
         return None
 
-    llvm_ar = ndk / "toolchains" / "llvm" / "prebuilt" / host / "bin" / "llvm-ar"
-    if sys.platform.startswith("win"):
+    llvm_ar = ndk_binary(ndk, host, "llvm-ar")
+    if not llvm_ar.is_file():
         llvm_ar = llvm_ar.with_suffix(".exe")
 
     environment = dict(os.environ)
@@ -256,17 +547,24 @@ def build(abi: str, ndk: Path, profile: str) -> Path | None:
     if profile == "release":
         command.append("--release")
 
-    log(f"编译 {abi} ({triple}, {profile})")
+    log(f"编译 Rust 静态库 {abi} ({triple}, {profile})")
     built = subprocess.run(command, env=environment, check=False)
     if built.returncode != 0:
+        return None
+    rust_archive = RUST_DIR / "target" / triple / profile / "libditing_native.a"
+    if not rust_archive.is_file():
+        log(f"Rust 静态库缺失: {rust_archive}")
+        return None
+
+    cpp_archives = build_cpp(abi, abi_dir, ndk, profile)
+    if cpp_archives is None:
+        return None
+    native_artifact = link_native(abi, abi_dir, triple, ndk, profile, rust_archive, cpp_archives)
+    if native_artifact is None:
         return None
 
     destination = JNI_LIBS_DIR / abi_dir
     destination.mkdir(parents=True, exist_ok=True)
-    native_artifact = RUST_DIR / "target" / triple / profile / NATIVE_LIBRARY
-    if not native_artifact.is_file():
-        log(f"构建产物缺失: {native_artifact}")
-        return None
     shutil.copy2(native_artifact, destination / NATIVE_LIBRARY)
     log(f"{native_artifact.name} -> {destination / NATIVE_LIBRARY}")
     if not verify_exports(destination / NATIVE_LIBRARY, ndk):

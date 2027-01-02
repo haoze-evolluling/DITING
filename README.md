@@ -117,7 +117,7 @@ Rust 工作区包含 Android 与开发验证两组 crate，目录位于 `rust/cr
 | 分组 | 目录 | 主要 crate | 职责 |
 | --- | --- | --- | --- |
 | 平台共用 | `haoze-evolluling/DITING-Engine` | `diting-engine-core`、`diting-dns-wire`、`diting-dns-core`、`diting-dns-cache-core`、`diting-resolver-core`、`diting-upstream-core`、`diting-policy-core`、`diting-mitm-core`、`diting-cert-core`、`diting-config-core`、`diting-bootstrap-core`、`diting-proxy-core`、`diting-safebrowsing-core`、`diting-services-core`、`diting-telemetry-core`、`diting-go-compat` 等 | 解析、缓存、上游传输、策略与 HTTPS 检查、配置文档、出站拨号、日志与统计 |
-| Android 专用 | `rust/crates/android/` | `diting-engine`、`diting-kernels`、`diting-native`、`diting-rule-core`、`diting-log-core`、`diting-probe-core`、`diting-rule-import-core`、`diting-vpn-config-core`、`diting-notification-core` 等 | 隧道引擎与 JNI 门面、UI 侧内核、规则与日志内核、合并原生库 |
+| Android 专用 | `rust/crates/android/` | `diting-engine`、`diting-kernels`、`diting-native` | 隧道引擎与 JNI 门面、构建胶水（UI 侧内核已迁移至 `cpp/kernels/`） |
 | 测试与验证 | `rust/crates/dev/` | `diting-corpus`、`diting-mitm-spike`、`diting-netstack-spike`、`diting-tun-spike` | 基线语料与迁移阶段验证 |
 
 桌面端（特权服务、Web 管理页与桌面 Rust crate）位于 [`haoze-evolluling/DITING-Desktop`](https://github.com/haoze-evolluling/DITING-Desktop)，与 Android 端一样通过 Git 依赖引用 `diting-engine-core` 等共享内核，不依赖本仓库代码。
@@ -198,7 +198,7 @@ python rust/verify.py
 python rust/verify.py --all
 ```
 
-`verify.py` 默认运行主工作区与已锁定提交的 DITING-Engine 共享内核的格式检查、Clippy（警告视为错误）与测试；可追加 `--android`、`--engine`、`--smoke`、`--dart`、`--bench`。`--all` 依次运行 `--engine`、`--android`、`--dart` 与 `--bench`，`--smoke` 需要单独指定。
+`verify.py` 默认运行主工作区与已锁定提交的 DITING-Engine 共享内核的格式检查、Clippy（警告视为错误）与测试；可追加 `--android`、`--engine`、`--smoke`、`--dart`。`--all` 依次运行 `--engine`、`--android` 与 `--dart`，`--smoke` 需要单独指定。
 
 ### Flutter 测试
 

@@ -15,6 +15,12 @@ public final class NotificationNative {
             "ordered and deduplicated"
         );
         check(native_.statsItems("", true, true).isEmpty(), "explicit empty");
+        check(
+            native_.statsItems("\u3000total\u00a0, total, passed", true, false)
+                .equals("total\npassed"),
+            "unicode trim and dedupe"
+        );
+        check(native_.statsItems(null, true, true) == null, "null raw");
 
         check(
             native_.runningText("  custom  ", "mode", "fallback").equals("  custom  "),
@@ -22,6 +28,11 @@ public final class NotificationNative {
         );
         check(native_.runningText("  ", "mode", "fallback").equals("mode"), "mode default");
         check(native_.runningText("", " ", "fallback").equals("fallback"), "fallback");
+        check(
+            native_.runningText("\u3000", "\u00a0", "fallback").equals("fallback"),
+            "unicode blank fallback"
+        );
+        check(native_.runningText(null, "mode", "fallback") == null, "null custom");
 
         String line = native_.compose(
             "total\nspeed\npassed",
@@ -57,6 +68,27 @@ public final class NotificationNative {
         check(
             native_.compose("unknown", "", 0, 0, 0, 0, 0, 0, true, 0, 0) == null,
             "unknown item"
+        );
+        check(
+            native_.compose(
+                "total\nfailed", "{\"total\":123,\"failed\":null}",
+                1_234, 0, 0, 1, 0, 0, false, 0, 0
+            ).equals("123 1,234  ·  失败 1"),
+            "non-string labels"
+        );
+        check(
+            native_.compose(
+                "speed", "", 0, 0, 0, 0, 0, 0, true, 1_048_575, 1_048_576
+            ).equals("↑ 1024 KB/s  ↓ 1.0 MB/s"),
+            "rate units"
+        );
+        check(
+            native_.compose(null, "{}", 0, 0, 0, 0, 0, 0, false, 0, 0) == null,
+            "null items"
+        );
+        check(
+            native_.compose("total", null, 0, 0, 0, 0, 0, 0, false, 0, 0) == null,
+            "null labels"
         );
 
         System.out.println("notification smoke ok: " + checks + " checks");

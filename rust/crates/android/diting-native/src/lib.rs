@@ -1,7 +1,6 @@
 #![allow(unused_imports)]
 
 pub use diting_engine;
-pub use diting_kernels;
 
 pub const NATIVE_ABI_VERSION: u32 = 1;
 
