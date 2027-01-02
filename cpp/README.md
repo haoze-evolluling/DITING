@@ -44,7 +44,7 @@
 - `kernels/rule_store/` 复刻规则行映射、唯一键谓词、应用作用域比较、导入语句计划与孤儿清理；`kernels/rule_import/` 内置与 `serde_json` 兼容的严格 JSON 解析器（含精确错误文本）、与 `rusqlite` 0.36 行为/错误文本对齐的 RAII `Connection`/`Statement`/`Transaction` 封装，以及 Windows `FormatMessageW`/POSIX 文件读写错误映射，复刻订阅导入事务、回滚、订阅状态更新与 `knownHash` 跳过逻辑。
 - 所有 C ABI / JNI 边界均为 `noexcept` 并在最外层捕获全部异常；句柄表使用互斥锁保护的 `HandleRegistry`，对象在锁外析构。
 - `kernels/log/` 的 JNI 载荷使用大端自描述二进制 wire（`u32` 长度前缀的字符串/字节块、`u8` tag、`i32`/`i64` 大端），与 Rust 参考实现逐字节兼容；`Traffic::take` 按日期插入顺序与包名字典序确定性输出，`runtime_event` 脱敏对非 ASCII 字段值采用安全字节扫描（不触发 Rust 参考实现的切片 panic）。
-- 最终链接（方案 A）：Android 侧由 NDK `clang++` 将 Rust `diting-native` staticlib 与这里的静态库合并链接为 `libditing_native.so`，通过 `android/diting_native.map` 仅导出 `diting_*` 与 `Java_com_haoze_*`。
+- 最终链接（方案 A）：Android 侧由 NDK `clang++` 将 Rust `diting-native` staticlib 与这里的静态库合并链接为 `libditing_native.so`，通过 `android/diting_native.map` 仅导出 `diting_*` 与 `Java_com_haoze_*`；DITING-Engine 的四个 C++23 内核（`diting-name-core`、`diting-request-core`、`diting-sniffer-core`、`diting-dns-wire`，薄 Rust 包装）由 `diting-cpp-sys` 以 `libditing_engine_cpp.a` 提供，在 whole-archive 之后链接并复用这里的 `diting_common` 公共层符号。
 
 ## 宿主构建与测试
 
@@ -65,10 +65,11 @@ python rust/build_android.py --abi arm64   # 或 --abi all
 
 脚本会依次：
 
-1. `cargo build -p diting-native --release --target <triple>` 生成 `libditing_native.a`；
-2. 用 NDK CMake 工具链将 `cpp/` 交叉编译为静态库；
-3. 用 NDK `clang++` 完成最终链接并拷贝到 `android/app/android/app/src/main/jniLibs/<abi>/libditing_native.so`；
-4. 用 `llvm-nm` 校验必需导出符号。
+1. 通过 `cargo metadata` 定位 `diting-cpp-sys` 检出目录，用 NDK CMake 构建 DITING-Engine 的 `libditing_engine_cpp.a`（输出到 `rust/target/engine-cpp/<abi>-<profile>`）；
+2. `cargo build -p diting-native --release --target <triple>` 生成 `libditing_native.a`（传入 `DITING_CPP_LIB_DIR` 与 `DITING_CPP_SKIP_LINK=1`，避免 Rust 静态库重复打包 C++ 目标文件）；
+3. 用 NDK CMake 工具链将 `cpp/` 交叉编译为静态库；
+4. 用 NDK `clang++` 完成最终链接（whole-archive 链接 Rust staticlib 与 `cpp/` 静态库，随后链接 `libditing_engine_cpp.a`）并拷贝到 `android/app/android/app/src/main/jniLibs/<abi>/libditing_native.so`；
+5. 用 `llvm-nm` 校验必需导出符号。
 
 ## 验证
 

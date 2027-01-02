@@ -116,8 +116,8 @@ Rust 工作区包含 Android 与开发验证两组 crate，目录位于 `rust/cr
 
 | 分组 | 目录 | 主要 crate | 职责 |
 | --- | --- | --- | --- |
-| 平台共用 | `haoze-evolluling/DITING-Engine` | `diting-engine-core`、`diting-dns-wire`、`diting-dns-core`、`diting-dns-cache-core`、`diting-resolver-core`、`diting-upstream-core`、`diting-policy-core`、`diting-mitm-core`、`diting-cert-core`、`diting-config-core`、`diting-bootstrap-core`、`diting-proxy-core`、`diting-safebrowsing-core`、`diting-services-core`、`diting-telemetry-core`、`diting-go-compat` 等 | 解析、缓存、上游传输、策略与 HTTPS 检查、配置文档、出站拨号、日志与统计 |
-| Android 专用 | `rust/crates/android/` | `diting-engine`、`diting-kernels`、`diting-native` | 隧道引擎与 JNI 门面、构建胶水（UI 侧内核已迁移至 `cpp/kernels/`） |
+| 平台共用 | `haoze-evolluling/DITING-Engine` | `diting-engine-core`、`diting-dns-wire`、`diting-dns-core`、`diting-dns-cache-core`、`diting-resolver-core`、`diting-upstream-core`、`diting-policy-core`、`diting-mitm-core`、`diting-cert-core`、`diting-config-core`、`diting-bootstrap-core`、`diting-proxy-core`、`diting-safebrowsing-core`、`diting-services-core`、`diting-telemetry-core`、`diting-go-compat` 等 | 解析、缓存、上游传输、策略与 HTTPS 检查、配置文档、出站拨号、日志与统计；`diting-name-core`、`diting-request-core`、`diting-sniffer-core`、`diting-dns-wire` 的 C++23 实现通过 `diting-cpp-sys` 以静态库链接 |
+| Android 专用 | `rust/crates/android/` | `diting-engine`、`diting-native` | 隧道引擎与 JNI 门面、构建胶水（UI 侧内核已迁移至 `cpp/kernels/`） |
 | 测试与验证 | `rust/crates/dev/` | `diting-corpus`、`diting-mitm-spike`、`diting-netstack-spike`、`diting-tun-spike` | 基线语料与迁移阶段验证 |
 
 桌面端（特权服务、Web 管理页与桌面 Rust crate）位于 [`haoze-evolluling/DITING-Desktop`](https://github.com/haoze-evolluling/DITING-Desktop)，与 Android 端一样通过 Git 依赖引用 `diting-engine-core` 等共享内核，不依赖本仓库代码。

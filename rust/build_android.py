@@ -18,6 +18,9 @@ statically (policy, DNS cache and
 messages, resolver scheduling, upstream transport, bootstrap, gate, connlog, proxy, cert, MITM
 filter, cosmetic injection, sniffer, request rules, config, telemetry), so none of them ships as
 its own `.so` any more - they are regular Rust dependencies instead of `dlopen`'d libraries.
+The DITING-Engine C++23 kernels (name, request, sniffer and DNS wire) are built from the
+`diting-cpp-sys` git checkout as `libditing_engine_cpp.a` and linked after the whole-archive block,
+so their shared common-layer symbols resolve to this repository's `diting_common` archive.
 
 The remaining Rust UI-side kernels below are linked by the `diting-kernels` umbrella into the same
 `libditing_native.so` (the names below are their former per-kernel `.so` names); the migrated
@@ -116,6 +119,7 @@ API-level clang wrapper for Android API 28, which matches `minSdk` in the app's 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -472,8 +476,86 @@ def build_cpp(abi: str, abi_dir: str, ndk: Path, profile: str) -> list[Path] | N
     return archives
 
 
+def engine_cpp_source() -> Path | None:
+    metadata = subprocess.run(
+        [
+            "cargo",
+            "metadata",
+            "--format-version",
+            "1",
+            "--manifest-path",
+            str(RUST_DIR / "Cargo.toml"),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if metadata.returncode != 0:
+        log(f"cargo metadata 失败: {metadata.stderr.strip()}")
+        return None
+    try:
+        packages = json.loads(metadata.stdout)["packages"]
+    except (ValueError, KeyError) as error:
+        log(f"cargo metadata 解析失败: {error}")
+        return None
+    for package in packages:
+        if package.get("name") == "diting-cpp-sys":
+            return Path(package["manifest_path"]).parent.parent / "cpp"
+    log("未找到 diting-cpp-sys 依赖")
+    return None
+
+
+def build_engine_cpp(abi: str, abi_dir: str, ndk: Path, profile: str) -> Path | None:
+    source = engine_cpp_source()
+    if source is None or not source.is_dir():
+        log(f"找不到 DITING-Engine C++ 源码: {source}")
+        return None
+    cmake = shutil.which("cmake")
+    if cmake is None:
+        log("找不到 cmake")
+        return None
+    build_dir = RUST_DIR / "target" / "engine-cpp" / f"{abi}-{profile}"
+    marker = build_dir / ".source"
+    if marker.is_file() and marker.read_text(encoding="utf-8").strip() != str(source):
+        shutil.rmtree(build_dir, ignore_errors=True)
+    toolchain = ndk / "build" / "cmake" / "android.toolchain.cmake"
+    configure = [
+        cmake,
+        "-S",
+        str(source),
+        "-B",
+        str(build_dir),
+        f"-DCMAKE_TOOLCHAIN_FILE={toolchain}",
+        f"-DANDROID_ABI={abi_dir}",
+        f"-DANDROID_PLATFORM=android-{ANDROID_API}",
+        "-DCMAKE_BUILD_TYPE=Release" if profile == "release" else "-DCMAKE_BUILD_TYPE=Debug",
+        "-DDITING_BUILD_TESTS=OFF",
+        "-DDITING_BUILD_SHARED=OFF",
+    ]
+    if shutil.which("ninja") is not None:
+        configure.extend(["-G", "Ninja"])
+    log(f"配置 DITING-Engine C++ 内核 {abi} ({abi_dir})")
+    if subprocess.run(configure, check=False).returncode != 0:
+        return None
+    build_dir.mkdir(parents=True, exist_ok=True)
+    marker.write_text(str(source), encoding="utf-8")
+    build = [cmake, "--build", str(build_dir), "--target", "diting_engine_cpp"]
+    if subprocess.run(build, check=False).returncode != 0:
+        return None
+    archive = build_dir / "libditing_engine_cpp.a"
+    if not archive.is_file():
+        archive = build_dir / "Release" / "libditing_engine_cpp.a"
+    if not archive.is_file():
+        log(f"DITING-Engine C++ 静态库缺失: {build_dir}")
+        return None
+    return archive
+
+
 def link_native(abi: str, abi_dir: str, triple: str, ndk: Path, profile: str,
-                rust_archive: Path, cpp_archives: list[Path]) -> Path | None:
+                rust_archive: Path, cpp_archives: list[Path],
+                engine_archive: Path) -> Path | None:
     host = host_tag()
     if host is None:
         return None
@@ -493,6 +575,7 @@ def link_native(abi: str, abi_dir: str, triple: str, ndk: Path, profile: str,
         str(rust_archive),
         *[str(archive) for archive in cpp_archives],
         "-Wl,--no-whole-archive",
+        str(engine_archive),
         f"-Wl,--version-script={VERSION_SCRIPT}",
         "-Wl,--gc-sections",
         "-Wl,--strip-all",
@@ -530,10 +613,18 @@ def build(abi: str, ndk: Path, profile: str) -> Path | None:
     if not llvm_ar.is_file():
         llvm_ar = llvm_ar.with_suffix(".exe")
 
+    engine_archive = build_engine_cpp(abi, abi_dir, ndk, profile)
+    if engine_archive is None:
+        return None
+
     environment = dict(os.environ)
     environment[f"CARGO_TARGET_{triple.upper().replace('-', '_')}_LINKER"] = str(clang)
     environment[f"CC_{triple.replace('-', '_')}"] = str(clang)
     environment[f"AR_{triple.replace('-', '_')}"] = str(llvm_ar)
+    environment["DITING_CPP_LIB_DIR"] = str(engine_archive.parent)
+    environment["DITING_CPP_SKIP_LINK"] = "1"
+    environment["ANDROID_NDK_HOME"] = str(ndk)
+    environment["ANDROID_NDK_ROOT"] = str(ndk)
     command = [
         "cargo",
         "build",
@@ -559,7 +650,9 @@ def build(abi: str, ndk: Path, profile: str) -> Path | None:
     cpp_archives = build_cpp(abi, abi_dir, ndk, profile)
     if cpp_archives is None:
         return None
-    native_artifact = link_native(abi, abi_dir, triple, ndk, profile, rust_archive, cpp_archives)
+    native_artifact = link_native(
+        abi, abi_dir, triple, ndk, profile, rust_archive, cpp_archives, engine_archive
+    )
     if native_artifact is None:
         return None
 
